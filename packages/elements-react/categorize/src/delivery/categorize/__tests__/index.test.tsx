@@ -8,6 +8,7 @@ import { Categorize } from '../index';
 import CategorizeProvider from '../index';
 import { closestDroppableKeyboardCoordinates } from '../keyboard-coordinates';
 import { categoriesFirst } from '../collision-detection';
+import { moveChoiceToCategory } from '@pie-lib/categorize';
 
 let capturedDragProviderProps: any;
 
@@ -625,6 +626,93 @@ describe('categorize', () => {
       provider.onRegionKeyDown(enter);
 
       expect(provider.state.selectedItem).toEqual(fromPool);
+    });
+
+    // A reusable choice can sit in one category more than once: only the copy that landed carries the result.
+    it('tells copies of a choice in one category apart by their position', () => {
+      const provider = makeNamedProvider();
+      const first = { id: 'c1', value: 'lists specifics', categoryId: 'cat-1', choiceIndex: 0 };
+      const landed = { ...first, choiceIndex: 1 };
+
+      provider.setResultNote({ id: 'c1', categoryId: 'cat-1', choiceIndex: 1, message: 'Placed.' });
+
+      expect(provider.shouldFocus(landed)).toBe(true);
+      expect(provider.shouldFocus(first)).toBe(false);
+      expect(provider.getChoiceLabel(first)).toBe('Answer choice: lists specifics in category Yes');
+
+      provider.onChoiceBlur(first);
+      expect(provider.getChoiceLabel(landed)).toMatch(/^Placed\./);
+    });
+
+    it('notes where a keyboard drop lands: after what the category already holds', () => {
+      const provider = makeNamedProvider();
+
+      provider.props = { ...provider.props, session: { answers: [{ category: 'cat-1', choices: ['c2'] }] } };
+      provider.announceResult(fromPool, 'cat-1', () => 'placed', true);
+
+      expect(provider.state.resultNote).toEqual({
+        id: 'c1',
+        categoryId: 'cat-1',
+        choiceIndex: 1,
+        message: 'Placed answer choice lists specifics in drop area for category Yes.',
+      });
+    });
+
+    // The choice stays in the tile that has focus, which a new name alone would not make a screen reader read.
+    it('says a keyboard drop that moved nothing in the live region, not in a tile name', () => {
+      const provider = makeNamedProvider();
+
+      provider.announceResult(placed, 'cat-1', () => 'unchanged', true);
+
+      expect(provider.state.resultNote).toBeNull();
+      expect(provider.state.resultMessage).toBe(
+        'Answer choice explains ideas is no longer selected. Use TAB to move to an answer choice.',
+      );
+    });
+
+    it('leaves a full category to its warning dialog', () => {
+      const provider = makeNamedProvider();
+
+      provider.announceResult(fromPool, 'cat-1', () => 'area-full', true);
+
+      expect(provider.state.resultNote).toBeNull();
+      expect(provider.state.resultMessage).toBe('');
+    });
+  });
+
+  describe('dropChoice on a full category', () => {
+    const makeCategorize = () => {
+      const instance: any = new (Categorize as any)({
+        ...defaultProps,
+        model: { ...defaultProps.model, maxChoicesPerCategory: 2 },
+        session: { answers: [{ category: 'cat-1', choices: ['c1', 'c2'] }] },
+        onAnswersChange: vi.fn(),
+      });
+
+      instance.state = {};
+      instance.setState = (s: any) => Object.assign(instance.state, s);
+
+      return instance;
+    };
+
+    beforeEach(() => {
+      vi.mocked(moveChoiceToCategory).mockImplementation((_id, from, to, _index, answers) =>
+        from === to ? answers : [],
+      );
+    });
+
+    it('refuses a choice from elsewhere and shows the warning', () => {
+      const categorize = makeCategorize();
+
+      expect(categorize.dropChoice('cat-1', { id: 'c3', categoryId: undefined })).toBe('area-full');
+      expect(categorize.state.showMaxChoiceAlert).toBe(true);
+    });
+
+    it('takes back a choice of its own as a drop that moved nothing, without the warning', () => {
+      const categorize = makeCategorize();
+
+      expect(categorize.dropChoice('cat-1', { id: 'c1', categoryId: 'cat-1', choiceIndex: 0 })).toBe('unchanged');
+      expect(categorize.state.showMaxChoiceAlert).toBeUndefined();
     });
   });
 

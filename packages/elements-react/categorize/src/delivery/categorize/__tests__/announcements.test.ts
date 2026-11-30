@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadLocale } from '@pie-element/shared-i18n';
 
 import { catalogs } from '../../../i18n/index.js';
@@ -66,6 +66,17 @@ describe('plainText', () => {
     // MathML is read as speech; LaTeX can't be, so it is named by position.
     expect(hasRichContent('<math><mn>1</mn></math>')).toBe(false);
     expect(hasRichContent('plain')).toBe(false);
+  });
+});
+
+describe('plainText without a DOM (server rendering)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('decodes entities, and leaves a number past the last code point as written', () => {
+    vi.stubGlobal('DOMParser', undefined);
+
+    expect(plainText('<p>A&#x42;&#67; &amp; D</p>')).toBe('ABC & D');
+    expect(plainText('a &#99999999; b &#x110000;')).toBe('a &#99999999; b &#x110000;');
   });
 });
 

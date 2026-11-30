@@ -69,7 +69,12 @@ const decode = (text: string) =>
   text.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (entity, dec, hex, name) => {
     const code = dec ? Number(dec) : hex ? parseInt(hex, 16) : undefined;
 
-    return code !== undefined ? String.fromCodePoint(code) : (ENTITIES[name.toLowerCase()] ?? entity);
+    // A number past the last code point is not a character, so it is left as written.
+    if (code !== undefined) {
+      return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+    }
+
+    return ENTITIES[name.toLowerCase()] ?? entity;
   });
 
 // MathML as it is said: a fraction as "numerator over denominator", anything else as its tokens in order.

@@ -160,11 +160,11 @@ const DraggableChoice = ({
     selectedItem.choiceIndex === choiceIndex;
 
   // Not memoized: the name follows the item's language, its categories' labels and what a drop just did.
-  const label = getChoiceLabel?.({ id, value: content, categoryId });
+  const label = getChoiceLabel?.({ id, value: content, categoryId, choiceIndex });
 
   // After a keyboard drop the choice lands in a new element, so focus would otherwise fall to the page.
   const nodeRef = React.useRef(null);
-  const wantsFocus = !!shouldFocus?.({ id, categoryId });
+  const wantsFocus = !!shouldFocus?.({ id, categoryId, choiceIndex });
 
   React.useEffect(() => {
     if (wantsFocus) {
@@ -208,7 +208,7 @@ const DraggableChoice = ({
       }}
       style={{ margin: '4px', ...(!disabled && { touchAction: 'none' }), ...extraStyle }}
       onClick={handleClick}
-      onBlur={() => onChoiceBlur?.({ id, categoryId })}
+      onBlur={() => onChoiceBlur?.({ id, categoryId, choiceIndex })}
       {...listeners}
       {...draggableAttributes(attributes)}
       // The name says what the tile is: "Answer choice: …", and after a keyboard drop what the drop did.
@@ -238,7 +238,7 @@ DraggableChoice.propTypes = {
   getChoiceLabel: PropTypes.func,
   /** Whether this tile is the one a keyboard drop just landed on, which takes focus. */
   shouldFocus: PropTypes.func,
-  /** Told when this tile loses focus, from `{ id, categoryId }`, so the drop's result leaves its name. */
+  /** Told when this tile loses focus, from `{ id, categoryId, choiceIndex }`, so the drop's result leaves its name. */
   onChoiceBlur: PropTypes.func,
 };
 

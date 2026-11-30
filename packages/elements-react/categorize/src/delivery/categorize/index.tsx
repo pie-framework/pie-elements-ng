@@ -185,6 +185,7 @@ export class Categorize extends React.Component {
     // treat special case when there are as many choices as maxChoicesPerCategory is
     else if (
       draggedChoice &&
+      draggedChoice.categoryId !== categoryId &&
       maxChoicesPerCategory > 1 &&
       answer &&
       answer.choices &&
@@ -204,7 +205,13 @@ export class Categorize extends React.Component {
     }
 
     // treat special case when there are more choices that maxChoicesPerCategory is (testing purpose in pits)
-    else if (maxChoicesPerCategory !== 0 && answer && answer.choices && answer.choices.length > maxChoicesPerCategory) {
+    else if (
+      draggedChoice?.categoryId !== categoryId &&
+      maxChoicesPerCategory !== 0 &&
+      answer &&
+      answer.choices &&
+      answer.choices.length > maxChoicesPerCategory
+    ) {
       newAnswers = answers;
       this.setState({ showMaxChoiceAlert: true });
       full = true;
@@ -224,7 +231,8 @@ export class Categorize extends React.Component {
       onAnswersChange(newAnswers);
     }
 
-    // A full category shows its warning; any other drop that left the answers as they were moved nothing.
+    // A full category shows its warning, unless the choice came from it; any other drop that left the
+    // answers as they were moved nothing.
     if (full) {
       return Placement.AREA_FULL;
     }
@@ -522,12 +530,28 @@ class CategorizeProvider extends React.Component {
     this.setState({ resultNote: note });
   };
 
-  onChoiceBlur: any = ({ id, categoryId }) => {
-    const note = this.state.resultNote;
+  // Whether a tile is the one the result note is about. A reusable choice can sit in one category more than
+  // once, so the tile is told apart by its position there too.
+  isNoteTile: any = (note, { id, categoryId, choiceIndex }) =>
+    !!note && note.id === id && note.categoryId === categoryId && note.choiceIndex === choiceIndex;
 
-    if (note && note.id === id && note.categoryId === categoryId) {
+  onChoiceBlur: any = (tile) => {
+    if (this.isNoteTile(this.state.resultNote, tile)) {
       this.setResultNote(null);
     }
+  };
+
+  // Where in the target category a dropped choice lands: at the end, or in place of the one it displaces in a
+  // one-choice category. Undefined for the pool, whose tiles have no position.
+  landingIndex: any = (target, answers) => {
+    if (target === undefined) {
+      return undefined;
+    }
+
+    const inTarget = answers.find((a) => a.category === target)?.choices ?? [];
+    const { maxChoicesPerCategory } = this.getAnnouncementContext().config;
+
+    return maxChoicesPerCategory === 1 && inTarget.length === 1 ? 0 : inTarget.length;
   };
 
   // Applies the drop and announces what it did. The wording is read against the answers as they are
@@ -536,29 +560,33 @@ class CategorizeProvider extends React.Component {
   announceResult: any = (selected, targetId, apply, viaTile = false) => {
     const { i18n, config } = this.getAnnouncementContext();
     const target = targetId === CHOICES_BOARD_ID ? undefined : targetId;
-    const message = describePlacementResult(i18n, config, this.props.session?.answers ?? [], selected, target);
+    const answers = this.props.session?.answers ?? [];
+    const message = describePlacementResult(i18n, config, answers, selected, target);
+    const choiceIndex = this.landingIndex(target, answers);
     const result = apply();
 
-    // A full category opens its warning dialog, which the screen reader reads by itself.
-    if (result === Placement.AREA_FULL && selected.categoryId !== target) {
+    // A full category opens its warning dialog, which is described by its message, so it is read as it opens.
+    if (result === Placement.AREA_FULL) {
       return;
     }
 
     // Any other drop that did not take effect changes nothing and reads as the end of the selection.
-    const text =
-      result === Placement.PLACED || selected.categoryId === target
-        ? message
-        : describeDeselection(i18n, config, selected);
+    if (result !== Placement.PLACED) {
+      // The choice stays in the tile that has focus, so no new focus would read a note in its name.
+      this.announce(describeDeselection(i18n, config, selected), viaTile ? 0 : RESULT_DELAY_MS);
+
+      return;
+    }
 
     if (viaTile) {
-      this.setResultNote({ id: selected.id, categoryId: target, message: text });
+      this.setResultNote({ id: selected.id, categoryId: target, choiceIndex, message });
 
       return;
     }
 
     // After a drop focus goes back to a tile, which a screen reader then reads; said at once, the result
     // would be talked over, so it follows that.
-    this.announce(text, RESULT_DELAY_MS);
+    this.announce(message, RESULT_DELAY_MS);
   };
 
   getTileName: any = (choice) => {
@@ -573,7 +601,7 @@ class CategorizeProvider extends React.Component {
     const label = this.getTileName(choice);
     const note = this.state.resultNote;
 
-    if (note && note.id === choice.id && note.categoryId === choice.categoryId) {
+    if (this.isNoteTile(note, choice)) {
       const { i18n, config } = this.getAnnouncementContext();
 
       return `${note.message} ${label ?? describeChoiceTile(i18n, config, choice)}`;
@@ -583,11 +611,7 @@ class CategorizeProvider extends React.Component {
   };
 
   // The tile a keyboard drop just landed on takes focus, so the learner keeps their place and hears its name.
-  shouldFocus: any = ({ id, categoryId }) => {
-    const note = this.state.resultNote;
-
-    return !!note && note.id === id && note.categoryId === categoryId;
-  };
+  shouldFocus: any = (tile) => this.isNoteTile(this.state.resultNote, tile);
 
   // Rows 9 to 11 for a target that takes real focus while a choice is click-selected: what ENTER does there.
   getTargetLabel: any = (selected, targetId) => {

@@ -424,3 +424,94 @@ Continue from SP-5 ("to state the theory" is in row 3).
 ### SP-7 Mouse
 1. **Click** "to explain the purpose of the paragraph". **Hear:** "Selected answer choice to explain the purpose of the paragraph. Use TAB to move to a drop area." and nothing about "Press ENTER to move…".
 2. **Click** the row 1 cell. After a short pause **hear:** "Placed answer choice to explain the purpose of the paragraph in drop area for category in row 1 and column Purpose of the Sentence."
+
+---
+
+## Production item E225657 (list, up to 2 per category, choices below)
+
+Open http://localhost:5222/categorize/deliver?demo=screen-reader-e225657 and reload before each case. Press **Tab** until the screen reader says "Answer choice: …".
+- Categories: **Category 1** Structure of “Say Yes to Solar Energy”, **Category 2** Structure of “Say No to Solar Energy”. The labels have curly quotes. The caption panel shows them; whether they are spoken depends on the screen reader's punctuation setting. Either is a pass.
+- Choices (cannot be reused), in this order: "lists specifics between an introduction and conclusion", "identifies a problem and suggests a solution", "explains ideas with comparisons and contrasts", "highlights key points by grouping them together", "tells about events in time order", "gives main arguments supported by details".
+- Correct answer: Say Yes = identifies a problem…, gives main arguments…; Say No = lists specifics…, highlights key points….
+
+### EA-1 Read the item (rows 1–4)
+1. Put the screen reader cursor on the prompt "Drag TWO phrases from below into each column…" and read on.
+
+**Hear, in order:**
+- "The question has 2 categories, which can each hold up to 2 answer choices. There are 6 answer choices, which cannot be reused."
+- "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
+- "Category 1 Structure of “Say Yes to Solar Energy” contains 0 answer choices."
+- "Category 2 Structure of “Say No to Solar Energy” contains 0 answer choices."
+- "6 available answer choices. Answer choice: lists specifics between an introduction and conclusion … (all six, in the order above) End of available answer choices. Use TAB to move to an answer choice."
+
+### EA-2 The simple success path (rows 5, 7, 9, 12)
+1. **Tab** to "identifies a problem and suggests a solution". **Hear:** "Answer choice: identifies a problem and suggests a solution", then "Press ENTER to select."
+2. **Enter**. **Hear:** "Selected answer choice identifies a problem and suggests a solution. Use TAB to move to a drop area."
+3. **Tab**. **Hear:** "Selected drop area for category Structure of “Say Yes to Solar Energy”. Press ENTER to move selected answer choice identifies a problem and suggests a solution here or TAB to move to a different drop area."
+4. **Enter**. **Hear:** "Placed answer choice identifies a problem and suggests a solution in drop area for category Structure of “Say Yes to Solar Energy”." then "Answer choice: identifies a problem and suggests a solution in category Structure of “Say Yes to Solar Energy”". Focus stays on that choice.
+5. Place "gives main arguments supported by details" in Category 1 the same way.
+6. Read the intro again. **Hear:** "Category 1 Structure of “Say Yes to Solar Energy” contains 2 answer choices. answer choice identifies a problem and suggests a solution answer choice gives main arguments supported by details End of answer choices." and "4 available answer choices. …".
+
+### EA-3 Category that is full (row 12 error)
+1. Continue from EA-2 (Category 1 holds two). Select "lists specifics between an introduction and conclusion", **Tab** to Category 1, **Enter**.
+
+**Hear:** "Warning … You've reached the limit of 2 responses per area. To add another response, one must first be removed." Press **Cancel**. The choice is still in the pool.
+
+### EA-4 Move, then remove (rows 6, 13, 10, 14)
+1. Continue from EA-2. **Tab** to "identifies a problem and suggests a solution" in Category 1. **Hear:** "Answer choice: identifies a problem and suggests a solution in category Structure of “Say Yes to Solar Energy”".
+2. **Enter**, **Tab** to Category 2, **Enter**. **Hear:** "Moved answer choice identifies a problem and suggests a solution from drop area for category Structure of “Say Yes to Solar Energy” to drop area for category Structure of “Say No to Solar Energy”."
+3. With focus on it, **Enter**, then **Tab** until the pool. **Hear:** "Press ENTER to remove selected answer choice identifies a problem and suggests a solution from drop area for category Structure of “Say No to Solar Energy” or TAB to move to a category drop area."
+4. **Enter**. **Hear:** "Removed answer choice identifies a problem and suggests a solution from drop area for category Structure of “Say No to Solar Energy”." The choice is back in the pool.
+
+### EA-5 Cancel (rows 8, 11, 15)
+1. Reload. **Tab** to a choice, **Enter**, **Esc**. **Hear:** "Answer choice … is no longer selected. Use TAB to move to an answer choice."
+2. **Tab** to a choice, **Enter**, **Tab** three times (Category 1, Category 2, pool). **Hear:** "Press ENTER to leave selected answer choice … unplaced or TAB to move to a category drop area." **Enter**. **Hear:** "Answer choice … is no longer selected. Use TAB to move to an answer choice."
+
+---
+
+## Production item E229047 (2 by 3 matrix, 1 per cell, choices below)
+
+Open http://localhost:5222/categorize/deliver?demo=screen-reader-e229047 and reload before each case.
+- Columns: Volume, Pitch. Rows: Range, Unit of Measure, What Is Measured (capital "Is", as authored).
+- While a choice is selected, **Tab** visits Range/Volume, Range/Pitch, Unit of Measure/Volume, Unit of Measure/Pitch, What Is Measured/Volume, What Is Measured/Pitch, then the pool.
+- Choices (cannot be reused), in this order: "soft to loud", "frequencies", "hertz", "loudness", "decibel", "low to high".
+- Correct answer: Range = soft to loud / low to high; Unit of Measure = decibel / hertz; What Is Measured = loudness / frequencies.
+
+### EB-1 Read the item (rows 1–4)
+1. Put the screen reader cursor on the prompt "Drag each word or phrase into the correct category." and read on.
+
+**Hear, in order:**
+- "The question has 6 categories, arranged in a 2 by 3 matrix. Each category can hold 1 answer choice."
+- "The column labels are: Column 1: Volume Column 2: Pitch"
+- "The row labels are: Row 1: Range Row 2: Unit of Measure Row 3: What Is Measured"
+- "There are 6 answer choices, which cannot be reused."
+- "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
+- Six lines, "The category in row Range and column Volume is empty." through "The category in row What Is Measured and column Pitch is empty."
+- "6 available answer choices. Answer choice: soft to loud … End of available answer choices. Use TAB to move to an answer choice."
+
+### EB-2 Place into a cell (rows 5, 7, 9, 12, 6)
+1. **Tab** to "soft to loud". **Hear:** "Answer choice: soft to loud", then "Press ENTER to select."
+2. **Enter**. **Hear:** "Selected answer choice soft to loud. Use TAB to move to a drop area."
+3. **Tab**. **Hear:** "Selected drop area for category in row Range and column Volume. Press ENTER to move selected answer choice soft to loud here or TAB to move to a different drop area."
+4. **Enter**. **Hear:** "Placed answer choice soft to loud in drop area for category in row Range and column Volume." then "Answer choice: soft to loud in category in row Range and column Volume".
+
+### EB-3 Replace the choice in a cell (row 12)
+1. Continue from EB-2. **Tab** to "low to high", **Enter**, **Tab** once (Range/Volume), **Enter**.
+
+**Hear:** "Placed answer choice low to high in drop area for category in row Range and column Volume. To make room for it, answer choice soft to loud was removed." "soft to loud" is back in the pool.
+
+### EB-4 Move between cells (rows 6, 13)
+1. Continue from EB-3. **Tab** to "low to high" in Range/Volume, **Enter**, **Tab** once (Range/Pitch), **Enter**.
+
+**Hear:** "Moved answer choice low to high from drop area for category in row Range and column Volume to drop area for category in row Range and column Pitch."
+
+### EB-5 Remove (rows 10, 14)
+1. Continue from EB-4. With focus on "low to high", **Enter**, then **Tab** until the pool.
+
+**Hear:** "Press ENTER to remove selected answer choice low to high from drop area for category in row Range and column Pitch or TAB to move to a category drop area."
+2. **Enter**. **Hear:** "Removed answer choice low to high from drop area for category in row Range and column Pitch."
+
+### EB-6 The intro follows your answers (row 3)
+1. Place "decibel" in Unit of Measure/Volume. Read the intro.
+
+**Hear:** "The category in row Unit of Measure and column Volume contains answer choice decibel." and "5 available answer choices. …".
