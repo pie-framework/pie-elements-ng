@@ -209,6 +209,10 @@ export class PlacementOrdering extends React.Component {
 
   containerRef = React.createRef<HTMLDivElement>();
 
+  // dnd-kit leaves a drag's sensor listening after its context unmounts, so a pointer released later can end
+  // that drag on this unmounted component: nothing is announced from it, nor left pending.
+  private unmounted = false;
+
   constructor(props) {
     super(props);
 
@@ -525,13 +529,17 @@ export class PlacementOrdering extends React.Component {
   getI18n: any = () => catalogs.forLocale(this.getLanguage());
 
   announce: any = (message, { afterFocus = false } = {}) => {
-    if (!message) {
+    if (!message || this.unmounted) {
       return;
     }
 
     // Each message is a new announcement, so the same one twice in a row is said twice. The region clears
     // itself a moment after it is said, which for a held-back result is after the delay below.
-    const say = () => this.setState({ announcement: nextAnnouncement(message) });
+    const say = () => {
+      if (!this.unmounted) {
+        this.setState({ announcement: nextAnnouncement(message) });
+      }
+    };
 
     if (afterFocus) {
       // A newer result replaces one still waiting; an immediate message (a selection, a button move) leaves it,
@@ -547,6 +555,7 @@ export class PlacementOrdering extends React.Component {
   };
 
   componentWillUnmount() {
+    this.unmounted = true;
     clearTimeout(this.announceTimer);
   }
 
