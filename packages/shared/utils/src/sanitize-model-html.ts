@@ -98,9 +98,11 @@ const EXTRA_ATTRS = [
 // Every frame runs in the same sandbox and permissions, whatever it loads: its own scripts and
 // storage, sandboxed popups and form posts, fullscreen, picture-in-picture and protected media. It
 // cannot navigate the host page, open dialogs, download, autoplay or reach the device. Which
-// origins a frame may load is the host's call, made in its CSP `frame-src`.
+// origins a frame may load is the host's call, made in its CSP `frame-src`. Each permission is
+// granted to any origin (`*`): with no allowlist it covers only the `src`'s origin, and a redirect,
+// such as the editor's `youtube.com/embed` to `www.youtube.com`, would lose it.
 const FRAME_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation';
-const FRAME_ALLOW = 'encrypted-media; fullscreen; picture-in-picture';
+const FRAME_ALLOW = 'encrypted-media *; fullscreen *; picture-in-picture *';
 
 // Resolves a protocol-relative `src` to https and a relative one to an origin no frame may load.
 const NO_ORIGIN = 'https://invalid.invalid';

@@ -130,7 +130,9 @@ describe('sanitizeModelHtml', () => {
     expect(iframe?.getAttribute('sandbox')).toBe(
       'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation'
     );
-    expect(iframe?.getAttribute('allow')).toBe('encrypted-media; fullscreen; picture-in-picture');
+    expect(iframe?.getAttribute('allow')).toBe(
+      'encrypted-media *; fullscreen *; picture-in-picture *'
+    );
     expect(iframe?.hasAttribute('allowfullscreen')).toBe(false);
   });
 
