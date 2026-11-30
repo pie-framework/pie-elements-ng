@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import classNames from 'clsx';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
+import { draggableAttributes } from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
 
 import EvaluationIcon from './evaluation-icon.js';
@@ -205,10 +206,9 @@ const PossibleResponse = ({
       }}
       onClick={handleClick}
       {...listeners}
-      {...attributes}
-      // The name says what the tile is, so dnd-kit's "draggable" would only get in its way.
+      {...draggableAttributes(attributes)}
+      // The name says what the tile is: "Answer choice: …", with the drop area it sits in.
       aria-label={label}
-      aria-roledescription={label ? undefined : attributes['aria-roledescription']}
     >
       <StyledSpan html={data.value} className={promptClassNames} />
       <EvaluationIcon isCorrect={data.isCorrect} containerStyle={evaluationStyle} />
