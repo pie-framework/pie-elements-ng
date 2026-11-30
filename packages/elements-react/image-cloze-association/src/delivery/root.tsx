@@ -45,7 +45,7 @@ import Image from './image-container.js';
 import InteractiveSection from './interactive-section.js';
 import PossibleResponses from './possible-responses.js';
 import { getUnansweredAnswers, getAnswersCorrectness } from './utils-correctness.js';
-import PossibleResponse from './possible-response.js';
+import PossibleResponse, { isResultTile } from './possible-response.js';
 import { closestDroppableKeyboardCoordinates } from './keyboard-coordinates.js';
 import {
   choiceText,
@@ -116,8 +116,10 @@ export class ImageClozeAssociationComponent extends React.Component {
     // keep only last maxResponsePerZone answers for each zone
     let limitedAnswers = flatMap(groupedAnswers, (grp) => grp.slice(-(maxResponsePerZone || 1)));
     answers = limitedAnswers
-      // set id for each answer
-      .map((answer, index) => ({ ...answer, id: `${index}` }))
+      // An id of its own, apart from the choices' (their position, `0`, `1`…): a tile's id is its dnd-kit id
+      // and what an answer is moved and removed by, so a saved answer sharing one with a pool tile would drag
+      // with that tile's data, and be removed or replaced along with it.
+      .map((answer, index) => ({ ...answer, id: `answer-${index}` }))
       // return only answer which have a valid container index
       .filter((answer) => answer.containerIndex < responseContainers.length);
 
@@ -190,8 +192,9 @@ export class ImageClozeAssociationComponent extends React.Component {
     clearTimeout(this.noteTimer);
   }
 
-  // The result of a keyboard drop is read as part of the name of the tile that takes focus: a screen reader
-  // reads a newly focused element for sure, but drops a live region that updates while it does.
+  // The result of a keyboard drop that moves focus is read as part of the name of the tile that takes it: a
+  // screen reader reads a newly focused element for sure, but drops a live region that updates while it does.
+  // The note names the tile by id, value and area, and that tile takes focus (see possible-response.tsx).
   setResultNote: any = (note) => {
     clearTimeout(this.noteTimer);
     this.setState({ resultNote: note });
@@ -203,7 +206,8 @@ export class ImageClozeAssociationComponent extends React.Component {
 
   // Applies the drop and announces what it did. The wording is read against the answers as they are
   // before the drop; `apply` says whether the drop took effect, so a refusal is never announced as a
-  // placement, whichever rule refused it. `viaTile` is for a keyboard drop, which hands focus to a tile.
+  // placement, whichever rule refused it. `viaTile` is for a keyboard drop, whose result is read wherever
+  // focus is once the drop has rendered (see settleKeyboardDrop).
   announceResult: any = (selected, target, apply, viaTile = false) => {
     const { i18n, config } = this.getAnnouncementContext();
     const { answers, maxResponsePerZone } = this.state;
@@ -221,7 +225,8 @@ export class ImageClozeAssociationComponent extends React.Component {
           : describeDeselection(i18n, config, selected);
 
     if (viaTile && result !== Placement.AREA_FULL) {
-      this.setResultNote({ value: selected.value, containerIndex: target, message: text });
+      // Which tile holds the choice after the drop is only known once the drop has rendered.
+      this.setState(null, () => this.settleKeyboardDrop(selected, target, text));
 
       return;
     }
@@ -229,6 +234,32 @@ export class ImageClozeAssociationComponent extends React.Component {
     // After a drop focus goes back to a tile, which a screen reader then reads; said at once, the result
     // would be talked over, so it follows that.
     this.announce(text, RESULT_DELAY_MS);
+  };
+
+  // Reads a keyboard drop's result where focus is after it, from the answers and the pool as the drop left them.
+  // When the dragged tile is still where it was, focus stays on it and nothing new is read, so the live region
+  // says it: a reusable choice placed from the pool, which stays there, or a drop that moved nothing. Otherwise
+  // the dragged tile is gone and the tile now holding the choice takes focus, its name carrying the result. For a
+  // reusable choice that tile is a new copy, or the pool's own tile, so dnd-kit cannot hand focus to it by id.
+  settleKeyboardDrop: any = (selected, target, text) => {
+    const { answers, possibleResponses } = this.state;
+    const tilesOfOrigin = selected.containerIndex === undefined ? possibleResponses : answers;
+    const stays = tilesOfOrigin.some((tile) => isResultTile(selected, tile));
+    // A choice placed in an area is the last of that area's answers; one sent back is the pool's tile for it.
+    const landing = stays
+      ? undefined
+      : target === undefined
+        ? (possibleResponses.find((tile) => tile.id === selected.id && tile.value === selected.value) ??
+          possibleResponses.find((tile) => tile.value === selected.value))
+        : [...answers].reverse().find((tile) => tile.containerIndex === target && tile.value === selected.value);
+
+    if (!landing) {
+      this.announce(text, RESULT_DELAY_MS);
+
+      return;
+    }
+
+    this.setResultNote({ id: landing.id, value: landing.value, containerIndex: landing.containerIndex, message: text });
   };
 
   onDragStart: any = (event) => {
@@ -240,6 +271,8 @@ export class ImageClozeAssociationComponent extends React.Component {
     // dnd-kit reports where the drag starts as the first "over"; that is not a move the learner made.
     this.awaitingFirstOver = true;
     this.setResultNote(null);
+    // A new drag outdates the last drop's result, which would otherwise interrupt the new selection.
+    clearTimeout(this.announceTimer);
 
     if (active?.data?.current) {
       this.setState({
@@ -421,12 +454,12 @@ export class ImageClozeAssociationComponent extends React.Component {
 
   // Names a tile for a screen reader. A choice with no text of its own is named by its position among
   // the model's choices, which holds in the pool and in an area.
-  getChoiceLabel: any = (value, containerIndex) => {
+  getChoiceLabel: any = (value, containerIndex, id) => {
     const label = this.getTileName(value, containerIndex);
     const note = this.state.resultNote;
 
     // The tile a keyboard drop just landed on carries what the drop did, which is what is read as it takes focus.
-    if (note && note.value === value && note.containerIndex === containerIndex) {
+    if (isResultTile(note, { id, value, containerIndex })) {
       const { i18n, config } = this.getAnnouncementContext();
 
       return `${note.message} ${label ?? describeChoiceTile(i18n, config, { value, containerIndex })}`;
@@ -493,6 +526,12 @@ export class ImageClozeAssociationComponent extends React.Component {
     let { possibleResponses } = this.state;
     let answersToStore;
 
+    // Dropped back on the area it is in: nothing moves. It is not one more answer for that area, so a full
+    // area does not refuse it, and a reusable copy keeps its id, and with it the focus.
+    if (answer.containerIndex === responseContainerIndex) {
+      return Placement.UNCHANGED;
+    }
+
     const answersInThisContainer = [];
     const answersInOtherContainers = [];
 
@@ -526,14 +565,14 @@ export class ImageClozeAssociationComponent extends React.Component {
 
       // answers will be:
       // + shifted answers for the current container
-      // + if duplicatesAllowed, all the other answers from other containers
+      // + if duplicatesAllowed, all the other answers from other containers, except the one that was dragged
       //   else: all the answers from other containers that are not having the same value
       // + new answer
       answersToStore = [
         ...answersInThisContainer, // shifted
-        // TODO allow duplicates case Question: should we remove answer from a container if dragged to another container?
-        // if yes, this should do it: add a.id !== answer.id instead of 'true'
-        ...answersInOtherContainers.filter((a) => (duplicateResponses ? true : a.value !== answer.value)), // un-shifted
+        // A reusable copy dragged from another area moves, as it does onto an area with room: kept in the area it
+        // came from too, it would be copied only when the area it goes to is full.
+        ...answersInOtherContainers.filter((a) => (duplicateResponses ? a.id !== answer.id : a.value !== answer.value)), // un-shifted
         {
           ...answer,
           containerIndex: responseContainerIndex,
@@ -546,8 +585,6 @@ export class ImageClozeAssociationComponent extends React.Component {
       //   else: all the answers that are not having the same value
       // + new answer
       answersToStore = [
-        // TODO allow duplicates case Question: should we remove answer from a container if dragged to another container?
-        // if yes, this should do it: add a.id !== answer.id instead of 'true'
         ...answers.filter((a) => (duplicateResponses ? a.id !== answer.id : a.value !== answer.value)),
         {
           ...answer,
@@ -682,6 +719,7 @@ export class ImageClozeAssociationComponent extends React.Component {
       responseContainerPadding,
       imageDropTargetPadding,
       maxResponsePerZone,
+      resultNote: this.state.resultNote,
       selectedResponse: this.state.selectedResponse,
       onSelectClick: this.onResponseClick,
       onPlacementClick: this.onPlacementClick,
@@ -716,6 +754,7 @@ export class ImageClozeAssociationComponent extends React.Component {
           }}
           isVertical={isVertical}
           minHeight={isVertical ? image?.height : undefined}
+          resultNote={this.state.resultNote}
           selectedResponse={this.state.selectedResponse}
           onSelectClick={this.onResponseClick}
           onPlacementClick={this.onPlacementClick}

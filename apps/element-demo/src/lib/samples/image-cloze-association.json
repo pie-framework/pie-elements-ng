@@ -345,6 +345,59 @@
         "id": "4",
         "element": "image-cloze-association"
       }
+    },
+    {
+      "id": "flamingos",
+      "title": "Beach (one area, reusable choice)",
+      "description": "One drop area that holds up to seven answer choices, and a single choice that can be reused. Exercises the one-area wording and keyboard drops of a reusable choice, which leave the choice in the pool.",
+      "tags": ["image-cloze-association", "screen-reader", "a11y"],
+      "model": {
+        "element": "image-cloze-association",
+        "id": "flamingos-1",
+        "prompt": "<p>Move a flamingo onto the beach for each flamingo in the story.</p>",
+        "duplicate_responses": true,
+        "max_response_per_zone": 7,
+        "shuffle": false,
+        "partialScoring": false,
+        "responseAreaFill": "rgba(255, 255, 255, 0.9)",
+        "uiStyle": {
+          "possibilityListPosition": "bottom"
+        },
+        "image": {
+          "width": 465,
+          "height": 313,
+          "scale": false,
+          "src": "/image-cloze-association/tire-pieces-graph.svg",
+          "alt": "a beach"
+        },
+        "response_containers": [
+          {
+            "x": 10,
+            "y": 20,
+            "width": "80%",
+            "height": "40%",
+            "aria_label": "box for flamingos",
+            "pointer": "none"
+          }
+        ],
+        "possible_responses": ["<p>flamingo</p>"],
+        "validation": {
+          "scoring_type": "exactMatch",
+          "valid_response": {
+            "score": 1,
+            "value": [
+              {
+                "images": ["<p>flamingo</p>", "<p>flamingo</p>"]
+              }
+            ]
+          },
+          "alt_responses": []
+        }
+      },
+      "session": {
+        "id": "5",
+        "element": "image-cloze-association"
+      }
     }
   ]
 }

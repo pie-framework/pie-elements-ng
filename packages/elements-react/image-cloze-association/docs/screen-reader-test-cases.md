@@ -12,14 +12,15 @@ Checks the delivery element against the screen reader announcement spec (rows 1�
 | `number-line` | `/image-cloze-association/deliver?demo=number-line` | 5 (a box for 8 … 12) | 1 | 1 (star) | no |
 | `number-line-blanks` | `…?demo=number-line-blanks` | 2 (box for the first / second blank) | 1 | 4 (1, 10, 11, 0) | no |
 | `venn` | `…?demo=venn` | 3 (zebras only, both zebras and horses, horses only) | 2 | 4 (grass, wild, pets, stripes) | no |
+| `flamingos` | `…?demo=flamingos` | 1 (box for flamingos) | 7 | 1 (flamingo) | yes |
 
 3. Turn on VoiceOver (Cmd+F5) and its caption panel (VO+F8, Speech tab, "Show caption panel"). Use Safari. Repeat on Windows with NVDA in Firefox or Chrome when you can.
 4. Reload the page before each case. Everything is by keyboard: Tab, Enter or Space, Esc.
-5. "Hear" means the sentence appears in the caption panel. The tile name and "Press ENTER to select." are also read after most keyboard drops, so a sentence may be followed by them.
+5. "Hear" means the sentence appears in the caption panel. After a keyboard drop the result is read where focus is. If the choice moved, focus goes to the tile that now holds it, and the result is read with that tile's name and "Press ENTER to select.". If focus stayed where it was, the result is read on its own. Focus stays when a reusable choice is placed from the pool (it stays in the pool) and when a drop moves nothing.
 
 ## Result columns
 
-- **Page check** is an automated run on 2026-11-26 with a real browser and real key presses. It confirms the page puts the expected text in the focused tile's name or in a live region. It does not prove VoiceOver speaks it.
+- **Page check** is an automated run with a real browser and real key presses: on 2026-11-26, and on 2026-11-27 for the `flamingos` rows. The e2e spec also runs CN-2's case on `venn`. It confirms the page puts the expected text in the focused tile's name or in a live region. It does not prove VoiceOver speaks it.
 - **VoiceOver** and **NVDA** are for the tester: Pass, Fail (write what you heard), or N/A.
 
 ## Intro (read after the prompt)
@@ -43,12 +44,12 @@ Checks the delivery element against the screen reader announcement spec (rows 1�
 | FC-1 | 5 | `number-line-blanks` | Tab to the choice "1" | "Answer choice: 1" then "Press ENTER to select." No "draggable". | Pass | | |
 | SE-1 | 7 | `number-line-blanks` | Enter on "1" | "Selected answer choice 1. Use TAB to move to a drop area." | Pass | | |
 | SE-2 | 7 | `number-line-blanks` | Space on "0" | Same wording as SE-1 | Pass | | |
-| SE-3 | 7 | item with one drop area | Select a choice | "…Use TAB to move to drop area." (no "a") | Not run (no one-area demo) | | |
+| SE-3 | 7 | `flamingos` | Select the flamingo | "Selected answer choice flamingo. Use TAB to move to drop area." (no "a") | Pass | | |
 | DA-1 | 9 | `number-line-blanks` | Select "1", Tab to the first area | "Selected drop area box for the first blank. Press ENTER to move selected answer choice 1 here or TAB to move to a different drop area." | Pass | | |
-| DA-2 | 9 | item with one drop area | Same | Ends "…here or ESC to cancel." | Not run | | |
+| DA-2 | 9 | `flamingos` | Select the flamingo, Tab to the area | "Selected drop area box for flamingos. Press ENTER to move selected answer choice flamingo here or ESC to cancel." | Pass | | |
 | PO-1 | 11 | `number-line-blanks` | Select "10", Tab past the areas to the pool | "Press ENTER to leave selected answer choice 10 unplaced or TAB to move to a drop area." | Pass | | |
 | PO-2 | 10 | `number-line-blanks` | Place 11, select it, Tab to the pool | "Press ENTER to remove selected answer choice 11 from box for the second blank drop area or TAB to move to a drop area." | Pass | | |
-| PO-3 | 10, 11 | item with one drop area | Same | Ends with "ESC to cancel." (row 10) and "move to drop area." (row 11) | Not run | | |
+| PO-3 | 10, 11 | `flamingos` | Select the flamingo, Tab to the area, Tab to the pool. Then place a flamingo, select the placed one and Tab to the pool | Row 11: "Press ENTER to leave selected answer choice flamingo unplaced or TAB to move to drop area." Row 10: "Press ENTER to remove selected answer choice flamingo from box for flamingos drop area or ESC to cancel." | Pass | | |
 | FC-2 | 6 | `number-line-blanks` | Place 11 in the first blank, Tab to it | "Answer choice: 11 in drop area box for the first blank" then "Press ENTER to select." | Pass | | |
 
 ## Results of an action
@@ -62,7 +63,10 @@ Checks the delivery element against the screen reader announcement spec (rows 1�
 | MV-1 | 13 | `number-line-blanks` | Select the placed 11, Tab to the second blank, Enter | "Moved answer choice 11 from box for the first blank drop area to box for the second blank drop area." | Pass | | |
 | RM-1 | 14 | `number-line-blanks` | Select the placed 11, Tab to the pool, Enter | "Removed answer choice 11 from box for the second blank drop area." | Pass | | |
 | CN-1 | 8 | `number-line-blanks` | Select "0", press Esc | "Answer choice 0 is no longer selected. Use TAB to move to an answer choice." | Pass | | |
-| CN-2 | 15 | `number-line-blanks` | Select "10", Tab to the pool, Enter | Same wording as CN-1 for "10" | Pass | | |
+| CN-2 | 15 | `number-line-blanks` | Select "10", Tab to the pool, Enter | Same wording as CN-1 for "10". Focus stays on "10", so the sentence is read on its own. | Pass | | |
+| PL-5 | 12 | `flamingos` | Select the flamingo, Tab to the area, Enter. Then do it again | Each time: "Placed answer choice flamingo in box for flamingos drop area." Focus stays on the flamingo in the pool. | Pass | | |
+| RM-2 | 14 | `flamingos` | Place a flamingo, select the placed one, Tab to the pool, Enter | "Removed answer choice flamingo from box for flamingos drop area." then "Answer choice: flamingo". Focus moves to the flamingo in the pool. | Pass | | |
+| MV-2 | 13 | item with two areas and a reusable choice | Place the choice, select the placed one, Tab to the other area, Enter | "Moved answer choice … from … drop area to … drop area." Focus moves to the choice in its new area. | Unit test only (no such demo) | | |
 
 ## Workflows and rules
 

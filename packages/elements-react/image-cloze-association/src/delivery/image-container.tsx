@@ -33,6 +33,7 @@ class ImageContainer extends Component {
       responseContainerPadding,
       imageDropTargetPadding,
       maxResponsePerZone,
+      resultNote,
       selectedResponse,
       onSelectClick,
       onPlacementClick,
@@ -83,6 +84,7 @@ class ImageContainer extends Component {
               responseContainerPadding={responseContainerPadding}
               imageDropTargetPadding={imageDropTargetPadding}
               maxResponsePerZone={maxResponsePerZone}
+              resultNote={resultNote}
               selectedResponse={selectedResponse}
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
@@ -111,6 +113,7 @@ ImageContainer.propTypes = {
   responseContainerPadding: PropTypes.string,
   imageDropTargetPadding: PropTypes.string,
   maxResponsePerZone: PropTypes.number,
+  resultNote: PropTypes.object,
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,

@@ -64,6 +64,14 @@ const StyledSpan: any = styled(StaticHTMLSpan)(() => ({
   },
 }));
 
+/** Whether `tile` is the one `note` names: the same id, value and place (an area, or the pool when undefined). */
+export const isResultTile = (note, tile) =>
+  !!note &&
+  !!tile &&
+  note.id === tile.id &&
+  note.value === tile.value &&
+  note.containerIndex === tile.containerIndex;
+
 const PossibleResponse = ({
   canDrag,
   containerStyle = {},
@@ -72,14 +80,25 @@ const PossibleResponse = ({
   onDragBegin,
   answerChoiceTransparency = false,
   isOverlay = false,
+  resultNote = null,
   selectedResponse = null,
   onSelectClick,
   onPlacementClick,
 }) => {
   const rootRef = useRef(null);
   // Not memoized: the name follows the item's language and its drop areas' labels, which the tile cannot see change.
-  const label = getChoiceLabel?.(data.value, data.containerIndex);
+  const label = getChoiceLabel?.(data.value, data.containerIndex, data.id);
   const longPressTimer = useRef(null);
+  const holdsResult = !isOverlay && isResultTile(resultNote, data);
+
+  // The tile a keyboard drop leaves the choice on takes focus, so its name, which says what the drop did, is read.
+  // dnd-kit hands focus back by the dragged tile's id, which a reusable choice's new copy, or the pool tile it
+  // returns to, does not have. Each drop's note is a new object, so a second drop onto the same tile refocuses it.
+  useEffect(() => {
+    if (holdsResult) {
+      rootRef.current?.focus();
+    }
+  }, [holdsResult, resultNote]);
 
   // While a choice is selected the tab path runs through the response areas and the pool, the
   // places it can go, so no choice is a tab stop; with nothing selected every choice is, in the
@@ -205,6 +224,7 @@ PossibleResponse.propTypes = {
   onDragBegin: PropTypes.func.isRequired,
   answerChoiceTransparency: PropTypes.bool,
   isOverlay: PropTypes.bool,
+  resultNote: PropTypes.object,
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,

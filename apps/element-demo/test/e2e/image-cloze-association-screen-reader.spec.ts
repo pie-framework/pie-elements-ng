@@ -1,5 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
-import { deliveryContainer, getSessionState, openDeliverRoute } from './test-helpers';
+import {
+  deliveryContainer,
+  getModelFromSource,
+  getSessionState,
+  openDeliverRoute,
+  switchTab,
+  updateModelInSource,
+} from './test-helpers';
 
 /**
  * image-cloze-association's screen reader announcements, driven by real key presses on the venn demo:
@@ -112,6 +119,29 @@ test.describe('image-cloze-association: screen reader announcements', () => {
     expect(await areasHolding(page)).toEqual([]);
   });
 
+  test('row 15: a choice carried back to the pool keeps focus, and the live region ends the selection', async ({
+    page,
+  }) => {
+    const stripes = choice(page, 'stripes');
+
+    await stripes.focus();
+    await pressInTurn(page, ['Enter']);
+    // The carry starts over the pool, so Tab goes round the areas and back to it.
+    for (let i = 0; i < 4; i += 1) {
+      await pressInTurn(page, ['Tab']);
+      const text = await dragRegion(page).textContent();
+      if (text?.startsWith('Press ENTER to leave')) break;
+    }
+    await pressInTurn(page, ['Enter']);
+
+    await expect(resultRegion(page)).toHaveText(
+      'Answer choice stripes is no longer selected. Use TAB to move to an answer choice.'
+    );
+    await expect(stripes).toBeFocused();
+    expect(await focusedName(page)).toBe('Answer choice: stripes');
+    expect(await areasHolding(page)).toEqual([]);
+  });
+
   test('rows 12, 6, 13, 10 and 14: place, focus, move and remove', async ({ page }) => {
     // Row 12: place grass in the first area Tab reaches.
     await choice(page, 'grass').focus();
@@ -209,5 +239,146 @@ test.describe('image-cloze-association: screen reader announcements', () => {
         /\d+ of \d+ (drop|response) areas|complete|incomplete|filled/i
       );
     }
+  });
+});
+
+/**
+ * The flamingos demo: one drop area holding up to 7 choices, and one choice that can be reused. A reusable
+ * choice stays in the pool when it is placed, and each placement is a new copy, so a keyboard drop is read
+ * wherever focus is after it rather than where the dragged tile went.
+ */
+test.describe('image-cloze-association: screen reader announcements for a reusable choice', () => {
+  const AREA = 'box for flamingos';
+
+  // Found by where it is, not by name: just after a drop its name also says what the drop did.
+  const poolTile = (page: Page) =>
+    deliveryContainer(page)
+      .getByRole('group', { name: 'Choices list', exact: true })
+      .getByRole('button')
+      .first();
+
+  const placedTile = (page: Page) =>
+    deliveryContainer(page)
+      .getByRole('button', { name: `Answer choice: flamingo in drop area ${AREA}`, exact: true })
+      .first();
+
+  test.beforeEach(async ({ page }) => {
+    await openDeliverRoute(page, 'image-cloze-association', 'flamingos');
+    await expect(poolTile(page)).toBeVisible();
+  });
+
+  test('rows 1, 7, 9 and 11 with one drop area', async ({ page }) => {
+    const paragraphs = await deliveryContainer(page)
+      .locator('div[style*="white-space: nowrap"]:not([role="status"])')
+      .allTextContents();
+    expect(paragraphs[0]).toBe(
+      'The image shows a beach. It has 1 drop area, which can hold up to 7 answer choices. There is 1 answer choice, which can be reused.'
+    );
+
+    await poolTile(page).focus();
+    await pressInTurn(page, ['Enter']);
+    await expect(dragRegion(page)).toHaveText(
+      'Selected answer choice flamingo. Use TAB to move to drop area.'
+    );
+    await pressInTurn(page, ['Tab']);
+    await expect(dragRegion(page)).toHaveText(
+      `Selected drop area ${AREA}. Press ENTER to move selected answer choice flamingo here or ESC to cancel.`
+    );
+    await pressInTurn(page, ['Tab']);
+    await expect(dragRegion(page)).toHaveText(
+      'Press ENTER to leave selected answer choice flamingo unplaced or TAB to move to drop area.'
+    );
+  });
+
+  test('row 12: the pool tile keeps focus, and the live region says each placement', async ({
+    page,
+  }) => {
+    const pool = poolTile(page);
+
+    await pool.focus();
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(() => areasHolding(page)).toEqual([0]);
+    await expect(resultRegion(page)).toHaveText(
+      `Placed answer choice flamingo in ${AREA} drop area.`
+    );
+    await expect(pool).toBeFocused();
+    expect(await focusedName(page)).toBe('Answer choice: flamingo');
+
+    // Focus is still on the choice, so the next copy goes straight in, and is said as well.
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(() => areasHolding(page)).toEqual([0, 0]);
+    await expect(resultRegion(page)).toHaveText(
+      `Placed answer choice flamingo in ${AREA} drop area.`
+    );
+    await expect(pool).toBeFocused();
+  });
+
+  test('row 14: removing a copy hands focus to the pool tile, which says the removal', async ({
+    page,
+  }) => {
+    await poolTile(page).focus();
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(() => areasHolding(page)).toEqual([0]);
+
+    await placedTile(page).focus();
+    // The carry starts over the area the copy is in; the next Tab reaches the pool.
+    await pressInTurn(page, ['Enter', 'Tab']);
+    await expect(dragRegion(page)).toHaveText(
+      `Press ENTER to remove selected answer choice flamingo from ${AREA} drop area or ESC to cancel.`
+    );
+    await pressInTurn(page, ['Enter']);
+
+    await expect.poll(() => areasHolding(page)).toEqual([]);
+    await expect(poolTile(page)).toBeFocused();
+    await expect(async () => {
+      expect(await focusedName(page)).toBe(
+        `Removed answer choice flamingo from ${AREA} drop area. Answer choice: flamingo`
+      );
+    }).toPass({ timeout: 3000 });
+  });
+});
+
+/**
+ * Row 13 for a reusable choice needs several drop areas, which the flamingos demo does not have: the venn
+ * demo, switched to reusable choices. A move gives the copy a new id, so the area it lands in has to take
+ * focus itself, and its name says the move.
+ */
+test.describe('image-cloze-association: a reusable choice moved between drop areas', () => {
+  test('row 13: focus follows the copy to the other area, which says the move', async ({
+    page,
+  }) => {
+    await page.goto('/image-cloze-association/source?demo=venn');
+    await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
+    const model = await getModelFromSource(page);
+    await updateModelInSource(page, { ...model, duplicate_responses: true });
+    await switchTab(page, 'deliver');
+    await expect(choice(page, 'grass')).toBeVisible();
+
+    // Place a copy of grass in the first area Tab reaches.
+    await choice(page, 'grass').focus();
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(() => areasHolding(page)).toHaveLength(1);
+    const first = (await areasHolding(page))[0];
+    // Reusable, so grass is still in the pool after it is placed.
+    await expect(
+      deliveryContainer(page)
+        .getByRole('group', { name: 'Choices list', exact: true })
+        .getByRole('button', { name: /^(.+\. )?Answer choice: grass$/ })
+    ).toHaveCount(1);
+
+    // Carry the copy on to the next area.
+    await deliveryContainer(page)
+      .getByRole('button', { name: /^Answer choice: grass in drop area / })
+      .first()
+      .focus();
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+
+    await expect.poll(() => areasHolding(page)).toHaveLength(1);
+    await expect.poll(async () => (await areasHolding(page))[0]).not.toBe(first);
+    await expect(async () => {
+      expect(await focusedName(page)).toMatch(
+        /^Moved answer choice grass from .+ drop area to .+ drop area\. Answer choice: grass in drop area .+$/
+      );
+    }).toPass({ timeout: 3000 });
   });
 });

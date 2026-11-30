@@ -42,17 +42,26 @@ const CHOICE_DROP_ELEMENTS = new Set([
 /**
  * Drag the first choice onto the first drop zone holding no choice yet, so not the pool it comes
  * from, which can come first (categorize with its choices above). A choice is an enabled dnd-kit
- * draggable; a drop zone is a click-to-place `role="button"` without the draggable roledescription,
- * a focusable `role="group"` where the zone holds draggables (categorize), a `role="group"` named
- * by its label where the zone is not a tab stop (match-list's response areas), or a `role="group"`
- * named by `aria-label` (image-cloze-association's response areas while nothing is selected).
+ * draggable: it has the draggable roledescription, or, named for what it is in its place
+ * (image-cloze-association's "Answer choice: …"), it still points to dnd-kit's drag instructions. A
+ * drop zone is a click-to-place `role="button"` that is not a draggable, a focusable `role="group"`
+ * where the zone holds draggables (categorize), a `role="group"` named by its label where the zone
+ * is not a tab stop (match-list's response areas), or a `role="group"` named by `aria-label`
+ * (image-cloze-association's response areas while nothing is selected).
  */
 async function dragFirstChoiceToFirstDropZone(page: Page, root: Locator) {
-  const CHOICE = '[aria-roledescription="draggable"][aria-disabled="false"]';
+  const DRAGGABLE = [
+    '[aria-roledescription="draggable"]',
+    // @pie-lib/drag's provider names the instructions; dnd-kit's own name is the fallback.
+    '[aria-describedby^="drag-instructions"]',
+    '[aria-describedby^="DndDescribedBy"]',
+  ];
+  const CHOICE = DRAGGABLE.map((marker) => `${marker}[aria-disabled="false"]`).join(', ');
+  const NOT_DRAGGABLE = DRAGGABLE.map((marker) => `:not(${marker})`).join('');
   const choice = root.locator(CHOICE).first();
   const dropZone = root
     .locator(
-      '[role="button"]:not([aria-roledescription]), [role="group"][tabindex="0"], [role="group"][aria-labelledby], [role="group"][aria-label]'
+      `[role="button"]:not([aria-roledescription])${NOT_DRAGGABLE}, [role="group"][tabindex="0"], [role="group"][aria-labelledby], [role="group"][aria-label]`
     )
     .filter({ hasNot: page.locator(CHOICE) })
     .first();
