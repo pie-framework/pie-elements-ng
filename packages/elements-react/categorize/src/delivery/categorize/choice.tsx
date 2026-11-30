@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import debug from 'debug';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { uid } from '@pie-lib/drag';
+import { draggableAttributes, uid } from '@pie-lib/drag';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import { color } from '@pie-lib/render-ui';
@@ -196,20 +196,23 @@ const DraggableChoice = ({
     onSelectClick?.(dragData);
   };
 
+  // dnd-kit's PointerSensor needs `touch-action: none` on what a finger picks up, or the browser
+  // claims the touch as a page pan and cancels the drag. The choice carries it, not the categories
+  // or the pool around it, which never start a drag (see droppable-placeholder.tsx), so nothing
+  // else supplies it. A disabled choice never drags and leaves the page its gestures.
   return (
     <div
       ref={(node) => {
         nodeRef.current = node;
         setNodeRef(node);
       }}
-      style={{ margin: '4px', ...extraStyle }}
+      style={{ margin: '4px', ...(!disabled && { touchAction: 'none' }), ...extraStyle }}
       onClick={handleClick}
       onBlur={() => onChoiceBlur?.({ id, categoryId })}
       {...listeners}
-      {...attributes}
-      // The name says what the tile is, so dnd-kit's "draggable" would only get in its way.
+      {...draggableAttributes(attributes)}
+      // The name says what the tile is: "Answer choice: …", and after a keyboard drop what the drop did.
       aria-label={label}
-      aria-roledescription={label ? undefined : attributes['aria-roledescription']}
     >
       <Layout
         id={id}

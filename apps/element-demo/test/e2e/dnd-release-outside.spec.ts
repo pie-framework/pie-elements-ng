@@ -8,6 +8,7 @@ import {
   switchTab,
   updateModelInSource,
   waitForMathRendering,
+  DND_DRAGGABLE,
 } from './test-helpers';
 
 type Point = { x: number; y: number };
@@ -15,10 +16,10 @@ type Box = { x: number; y: number; width: number; height: number };
 type Input = 'mouse' | 'touch';
 
 const INPUTS: Input[] = ['mouse', 'touch'];
-const DRAGGABLE = '[aria-roledescription="draggable"]';
-// categorize names its tiles itself ("Answer choice: …", and after a keyboard drop what the drop did), and a
-// named tile drops dnd-kit's role description, so its tiles are found as the buttons the drag instructions describe.
-const CATEGORIZE_CHOICE = '[role="button"][aria-describedby]';
+const DRAGGABLE = DND_DRAGGABLE;
+// categorize names its tiles itself ("Answer choice: …", and after a keyboard drop what the drop did), so its
+// tiles are found as the buttons @pie-lib/drag marks draggable.
+const CATEGORIZE_CHOICE = `[role="button"]${DND_DRAGGABLE}`;
 
 async function boxOf(locator: Locator): Promise<Box> {
   await locator.waitFor({ state: 'visible' });

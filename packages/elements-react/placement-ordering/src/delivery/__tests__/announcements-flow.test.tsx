@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
 import PlacementOrderingComponent from '../placement-ordering';
 
@@ -43,6 +43,15 @@ const target = (index: number, id: string, value: string) => ({ id, type: 'targe
 const dragged = (data: object) => ({ id: 'tile', data: { current: data } });
 const over = (data: object) => ({ id: 'slot', data: { current: data } });
 
+// A drop or a cancel is announced once focus has settled on its tile, 300ms later.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 // A session holds one entry per sort position, empty ones included.
 const setup = (placed: (string | undefined)[] = [], props: object = {}) => {
   const onSessionChange = vi.fn();
@@ -50,9 +59,27 @@ const setup = (placed: (string | undefined)[] = [], props: object = {}) => {
   const view = render(
     <PlacementOrdering model={{ ...model, ...props }} session={{ value }} onSessionChange={onSessionChange} />,
   );
-  const status = () => view.container.querySelector('[aria-live="polite"]')?.textContent;
+  // The element's own live region empties itself 100ms after each message, so what it said is read
+  // from the nodes added to it, not from what it still holds.
+  const region = view.container.querySelector('[aria-live="assertive"]') as HTMLElement;
+  const observer = new MutationObserver(() => {});
+  observer.observe(region, { childList: true });
+  const said = () =>
+    observer
+      .takeRecords()
+      .flatMap((record) => [...record.addedNodes])
+      .map((node) => node.textContent ?? '')
+      .filter(Boolean);
+  // The last message said once a held-back result has had time to land.
+  const status = () => {
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
-  return { ...view, onSessionChange, status };
+    return said().at(-1) ?? region.textContent;
+  };
+
+  return { ...view, onSessionChange, status, region };
 };
 
 describe('PlacementOrdering screen reader announcements', () => {
@@ -216,19 +243,85 @@ describe('PlacementOrdering screen reader announcements', () => {
   });
 
   it('announces a cancel again when the same one is made twice', () => {
-    const { status } = setup(['c1']);
+    const { status, container } = setup(['c1']);
     const active = dragged(choice('c2', 'Lemon'));
     const cancel = () => {
       act(() => provider.props.onDragStart({ active }));
       act(() => provider.props.onDragCancel());
     };
+    const message = () => container.querySelector('[aria-live="assertive"] > span');
 
     cancel();
     const first = status();
+    const firstNode = message();
     cancel();
 
-    expect(status()).not.toBe(first);
-    expect(status()?.trim()).toBe(first);
+    // The same text, in a new node, which a live region announces again.
+    expect(status()).toBe(first);
+    expect(message()).not.toBe(firstNode);
+  });
+
+  it('says what a drop did only once focus has settled, so it is the last thing read', () => {
+    const { container, status } = setup(['c1']);
+    const active = dragged(choice('c2', 'Lemon'));
+
+    act(() => provider.props.onDragStart({ active }));
+    act(() => provider.props.onDragEnd({ active, over: over(target(1, 'c2', '')) }));
+
+    const region = () => container.querySelector('[aria-live="assertive"]')?.textContent;
+
+    expect(region()).toBe('');
+    act(() => {
+      vi.advanceTimersByTime(299);
+    });
+    expect(region()).toBe('');
+    expect(status()).toContain('Lemon');
+  });
+
+  it('still says what a drop did when a selection is made before focus has settled', () => {
+    const { container, status } = setup(['c1']);
+    const active = dragged(choice('c2', 'Lemon'));
+
+    act(() => provider.props.onDragStart({ active }));
+    act(() => provider.props.onDragEnd({ active, over: over(target(1, 'c2', '')) }));
+    // a click on another object, made straight away, is announced at once
+    fireEvent.click(container.querySelector('[data-tile-id$="choice-c3"]') as Element);
+
+    expect(status()).toContain('Lemon');
+  });
+
+  it('empties its live region once a held-back result has been said', () => {
+    const { region } = setup(['c1']);
+    const active = dragged(choice('c2', 'Lemon'));
+
+    act(() => provider.props.onDragStart({ active }));
+    act(() => provider.props.onDragEnd({ active, over: over(target(1, 'c2', '')) }));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(region.textContent).toContain('Placed object Lemon');
+
+    act(() => {
+      vi.advanceTimersByTime(99);
+    });
+    expect(region.textContent).toContain('Placed object Lemon');
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(region.textContent).toBe('');
+  });
+
+  it('empties its live region 100ms after a selection is said', () => {
+    const { container, region } = setup(['c1']);
+
+    fireEvent.click(container.querySelector('[data-tile-id$=":choice-c2"]') as HTMLElement);
+    expect(region.textContent).toBe('Selected object Lemon Use TAB to move to a sorted position.');
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(region.textContent).toBe('');
   });
 
   it('announces an object let go where nothing takes it', () => {
@@ -246,7 +339,7 @@ describe('PlacementOrdering screen reader announcements', () => {
     const { container } = setup([], { config: { orientation: 'vertical', includeTargets: false } });
 
     // its live region only says where a move button put an object
-    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent('');
+    expect(container.querySelector('[aria-live="assertive"]')).toHaveTextContent('');
     expect(container.textContent).not.toContain('objects are on the sorted list');
     expect(provider.props.accessibility).toBeUndefined();
   });

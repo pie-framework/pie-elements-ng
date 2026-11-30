@@ -13,8 +13,30 @@ const YES = 'Structure of Say Yes to Solar Energy';
 const PROBLEM = 'identifies a problem and suggests a solution';
 const ARGUMENTS = 'gives main arguments supported by details';
 
-/** dnd-kit's own live region, which the element leaves empty: two regions compete in JAWS. */
-const dndRegion = (page: Page) => page.locator('[id^="DndLiveRegion"]').first();
+/**
+ * Records every message @pie-lib/drag's announcer says. The element leaves it silent, as two regions compete
+ * in JAWS. It empties itself 100 ms after a message (PIE-1547), so a message is caught as it lands rather than
+ * read from the region later. Call before the page loads.
+ */
+const recordDragMessages = (page: Page) =>
+  page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { __dragSaid: string[] }).__dragSaid = said;
+    const last = new WeakMap<Element, string>();
+    new MutationObserver(() => {
+      for (const region of document.querySelectorAll(
+        '[id^="drag-instructions"][id$="-announcer"][aria-live]'
+      )) {
+        const text = (region.textContent ?? '').trim();
+        if (text && text !== last.get(region)) said.push(text);
+        last.set(region, text);
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+
+/** Every message the drag announcer has said. */
+const dragMessages = (page: Page): Promise<string[]> =>
+  page.evaluate(() => (window as unknown as { __dragSaid?: string[] }).__dragSaid ?? []);
 
 /** The element's one live region, which carries everything announced while selecting and placing. */
 const resultRegion = (page: Page) => deliveryContainer(page).locator('[role="status"]').first();
@@ -54,6 +76,7 @@ const introParagraphs = (page: Page) =>
 
 test.describe('categorize: screen reader announcements, categories in a list', () => {
   test.beforeEach(async ({ page }) => {
+    await recordDragMessages(page);
     await openDeliverRoute(page, 'categorize', 'screen-reader-list');
     await expect(
       deliveryContainer(page)
@@ -92,7 +115,7 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await expect(resultRegion(page)).toHaveText(
       `Selected answer choice ${PROBLEM}. Use TAB to move to a drop area.`
     );
-    await expect(dndRegion(page)).toHaveText('');
+    expect(await dragMessages(page)).toEqual([]);
   });
 
   test('rows 9 and 11: categories and the pool are read while a choice is carried', async ({
@@ -248,12 +271,13 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await expect(resultRegion(page)).not.toContainText(
       'Press ENTER to move selected answer choice'
     );
-    await expect(dndRegion(page)).toHaveText('');
+    expect(await dragMessages(page)).toEqual([]);
   });
 });
 
 test.describe('categorize: screen reader announcements, categories in a matrix', () => {
   test.beforeEach(async ({ page }) => {
+    await recordDragMessages(page);
     await openDeliverRoute(page, 'categorize', 'screen-reader-matrix');
     await expect(
       deliveryContainer(page)
@@ -331,6 +355,7 @@ test.describe('categorize: screen reader announcements, reusable choices', () =>
   test('row 12: focus goes to the tile that landed, and the result leaves its name with focus', async ({
     page,
   }) => {
+    await recordDragMessages(page);
     await openDeliverRoute(page, 'categorize', 'calculus-concepts');
     const tile = deliveryContainer(page).locator('[role="button"][tabindex="0"]').first();
     await expect(tile).toBeVisible();
