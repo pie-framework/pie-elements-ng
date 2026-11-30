@@ -48,6 +48,7 @@ const ImageDropTarget = ({
   onDrop,
   index,
   label,
+  resultNote,
   selectedResponse,
   onSelectClick,
   onPlacementClick,
@@ -163,6 +164,7 @@ const ImageDropTarget = ({
               containerStyle={{
                 padding: imageDropTargetPadding ? imageDropTargetPadding : shouldHaveSmallPadding ? '2px' : '6px 10px',
               }}
+              resultNote={resultNote}
               selectedResponse={selectedResponse}
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
@@ -191,6 +193,7 @@ ImageDropTarget.propTypes = {
   imageDropTargetPadding: PropTypes.string,
   maxResponsePerZone: PropTypes.number,
   label: PropTypes.string,
+  resultNote: PropTypes.object,
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
