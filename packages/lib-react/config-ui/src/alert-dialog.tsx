@@ -24,34 +24,41 @@ const AlertDialog = ({
   disableAutoFocus = false,
   disableEnforceFocus = false,
   disableRestoreFocus = false,
-}) => (
-  <Dialog
-    open={open}
-    disableAutoFocus={disableAutoFocus}
-    disableEnforceFocus={disableEnforceFocus}
-    disableRestoreFocus={disableRestoreFocus}
-    onClose={onClose}
-  >
-    {title && <StyledDialogTitle>{title}</StyledDialogTitle>}
-    {text && (
-      <DialogContent>
-        <StyledDialogContentText>{text}</StyledDialogContentText>
-      </DialogContent>
-    )}
-    <DialogActions>
-      {onClose && (
-        <Button onClick={onClose} color="primary">
-          {onCloseText}
-        </Button>
+}) => {
+  const textId = React.useId();
+
+  return (
+    // An alert dialog whose message is its description, so a screen reader reads the message, not only the title.
+    <Dialog
+      role="alertdialog"
+      aria-describedby={text ? textId : undefined}
+      open={open}
+      disableAutoFocus={disableAutoFocus}
+      disableEnforceFocus={disableEnforceFocus}
+      disableRestoreFocus={disableRestoreFocus}
+      onClose={onClose}
+    >
+      {title && <StyledDialogTitle>{title}</StyledDialogTitle>}
+      {text && (
+        <DialogContent>
+          <StyledDialogContentText id={textId}>{text}</StyledDialogContentText>
+        </DialogContent>
       )}
-      {onConfirm && (
-        <Button autoFocus onClick={onConfirm} color="primary">
-          {onConfirmText}
-        </Button>
-      )}
-    </DialogActions>
-  </Dialog>
-);
+      <DialogActions>
+        {onClose && (
+          <Button onClick={onClose} color="primary">
+            {onCloseText}
+          </Button>
+        )}
+        {onConfirm && (
+          <Button autoFocus onClick={onConfirm} color="primary">
+            {onConfirmText}
+          </Button>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+};
 
 AlertDialog.propTypes = {
   text: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
