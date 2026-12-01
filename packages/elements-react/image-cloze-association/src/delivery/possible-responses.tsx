@@ -26,6 +26,7 @@ const PossibleResponses = ({
   customStyle,
   isVertical,
   minHeight,
+  resultNote,
   selectedResponse,
   onSelectClick,
   onPlacementClick,
@@ -75,6 +76,7 @@ const PossibleResponses = ({
             onDragBegin={onDragBegin}
             answerChoiceTransparency={answerChoiceTransparency}
             containerStyle={{ margin: '4px' }}
+            resultNote={resultNote}
             selectedResponse={selectedResponse}
             onSelectClick={onSelectClick}
             onPlacementClick={onPlacementClick}
@@ -94,6 +96,7 @@ PossibleResponses.propTypes = {
   customStyle: PropTypes.object,
   isVertical: PropTypes.bool,
   minHeight: PropTypes.number,
+  resultNote: PropTypes.object,
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,

@@ -52,7 +52,7 @@ describe('ImageContainer drop targets', () => {
     const answer = within(screen.getByRole('group', { name: 'Response area 2 of 3' })).getByRole('button', {
       name: 'Mercury',
     });
-    expect(answer).toHaveAttribute('aria-roledescription', 'draggable');
+    expect(answer).not.toHaveAttribute('aria-roledescription');
     expect(answer).toHaveAttribute('tabindex', '0');
   });
 
@@ -143,6 +143,16 @@ describe('ImageContainer drop targets', () => {
     for (const target of targets) {
       expect(target).toHaveAttribute('tabindex', '-1');
     }
+  });
+
+  it('tint the target under the pointer translucently, so the image under it stays readable', () => {
+    renderImageContainer({ selectedResponse: { id: 'a2', value: 'Venus' } });
+    const target = screen.getByRole('button', { name: 'Response area 1 of 3' });
+
+    fireEvent.mouseEnter(target);
+
+    expect(target).toHaveClass('is-over');
+    expect(getComputedStyle(target).backgroundColor).toBe('rgba(224, 224, 224, 0.4)');
   });
 });
 

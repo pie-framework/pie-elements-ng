@@ -24,9 +24,10 @@ const ResponseContainer: any = styled('div')(() => ({
   '&.dashed': {
     border: `2px dashed ${color.text()}`,
   },
+  // Translucent, so writing in the image under the area stays readable: black on white keeps 6:1.
   '&.is-over': {
     border: '1px solid rgb(158, 158, 158)',
-    backgroundColor: 'rgb(224, 224, 224)',
+    backgroundColor: 'rgba(224, 224, 224, 0.4)',
   },
 }));
 
@@ -47,6 +48,7 @@ const ImageDropTarget = ({
   onDrop,
   index,
   label,
+  resultNote,
   selectedResponse,
   onSelectClick,
   onPlacementClick,
@@ -162,6 +164,7 @@ const ImageDropTarget = ({
               containerStyle={{
                 padding: imageDropTargetPadding ? imageDropTargetPadding : shouldHaveSmallPadding ? '2px' : '6px 10px',
               }}
+              resultNote={resultNote}
               selectedResponse={selectedResponse}
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
@@ -190,6 +193,7 @@ ImageDropTarget.propTypes = {
   imageDropTargetPadding: PropTypes.string,
   maxResponsePerZone: PropTypes.number,
   label: PropTypes.string,
+  resultNote: PropTypes.object,
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,

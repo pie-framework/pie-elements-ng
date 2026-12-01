@@ -6,6 +6,7 @@ import {
   openDeliverRoute,
   switchTab,
   updateModelInSource,
+  DND_DRAGGABLE,
 } from './test-helpers';
 
 /**
@@ -14,10 +15,14 @@ import {
  * areas and the pool, the places it can go.
  */
 
-const CHOICE = '[aria-roledescription="draggable"][aria-disabled="false"]';
+const CHOICE = `${DND_DRAGGABLE}[aria-disabled="false"]`;
 // The default demo's two response areas, by their authored names.
 const STEEPER = 'Label for the steeper line';
 const LESS_STEEP = 'Label for the less steep line';
+// The pool of choices, by its name.
+const POOL = 'Choices list';
+
+const poolOf = (root: Locator) => root.getByRole('group', { name: POOL, exact: true });
 
 async function placed(page: Page): Promise<number> {
   const session = await getSessionState(page);
@@ -65,7 +70,7 @@ test.describe('image-cloze-association: the tab path', () => {
     const areas = root
       .getByRole('group', { name: STEEPER })
       .or(root.getByRole('group', { name: LESS_STEEP }));
-    const pool = root.locator('[role="group"]:not([aria-label])');
+    const pool = poolOf(root);
     const tabStops = root.locator('[tabindex="0"]');
 
     // Placed by click, so one choice sits in a response area.
@@ -136,7 +141,7 @@ test.describe('image-cloze-association: the tab path', () => {
       await switchTab(page, 'deliver');
       const root = deliveryContainer(page);
       await expect(root.locator(CHOICE).first()).toBeVisible();
-      const pool = root.locator('[role="group"]:not([aria-label])');
+      const pool = poolOf(root);
       const poolBox = await pool.boundingBox();
       const imageBox = await root.getByRole('img', { name: /response areas/ }).boundingBox();
       if (!poolBox || !imageBox) throw new Error('No bounding box');
@@ -152,10 +157,8 @@ test.describe('image-cloze-association: the tab path', () => {
       await root.locator(CHOICE).first().click();
       const stops = await root
         .locator('[tabindex="0"]')
-        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? 'pool'));
-      expect(stops).toEqual(
-        poolFirst ? ['pool', STEEPER, LESS_STEEP] : [STEEPER, LESS_STEEP, 'pool']
-      );
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
+      expect(stops).toEqual(poolFirst ? [POOL, STEEPER, LESS_STEEP] : [STEEPER, LESS_STEEP, POOL]);
     });
   }
 });
