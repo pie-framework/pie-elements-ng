@@ -1,5 +1,13 @@
 # @pie-element/complex-rubric
 
+## 8.0.11
+
+### Patch Changes
+
+- [#772](https://github.com/pie-framework/pie-elements-ng/pull/772) [`3efc52c`](https://github.com/pie-framework/pie-elements-ng/commit/3efc52c7753432c3633a05f507ee4600006d38a1) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - fix(complex-rubric,multi-trait-rubric): send a new model for every authoring edit (PIE-1659)
+- Updated dependencies [[`43200c3`](https://github.com/pie-framework/pie-elements-ng/commit/43200c351cc94a2982980a952c99339e01378e5c)]:
+  - @pie-element/multi-trait-rubric@9.0.11
+
 ## 8.0.10
 
 ### Patch Changes
