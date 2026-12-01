@@ -48,49 +48,40 @@ export default class MultiTraitRubricElement extends HTMLElement {
     const validatedModel = { ...m };
     const { scales, excludeZero } = validatedModel || {};
 
-    (scales || []).forEach((scale: Scale | null | undefined) => {
-      if (!scale) {
-        scale = { scorePointsLabels: [] as string[], traits: [] as Trait[] } as Scale;
+    // Pads with empty strings or cuts to `length`, in a new array.
+    const fitTo = (values: string[] | undefined, length: number) => {
+      const fitted = (values || []).slice(0, length);
+
+      while (fitted.length < length) {
+        fitted.push('');
       }
 
-      const { maxPoints } = scale || {};
+      return fitted;
+    };
 
-      scale.scorePointsLabels = [...(scale.scorePointsLabels || [])];
-      scale.traits = [...(scale.traits || [])];
-
-      const howManyScorePointLabelsShouldHave = excludeZero ? maxPoints : maxPoints + 1;
-      const howManyScorePointLabelsItHas = scale.scorePointsLabels.length;
-
-      if (howManyScorePointLabelsItHas !== howManyScorePointLabelsShouldHave) {
-        if (howManyScorePointLabelsItHas < howManyScorePointLabelsShouldHave) {
-          for (let i = 0; i < howManyScorePointLabelsShouldHave - howManyScorePointLabelsItHas; i++) {
-            scale.scorePointsLabels.push('');
-          }
-        } else {
-          scale.scorePointsLabels = scale.scorePointsLabels.slice(0, howManyScorePointLabelsShouldHave);
-        }
-      }
-
-      (scale.traits || []).forEach((trait: Trait | null | undefined) => {
-        if (!trait) {
-          trait = { scorePointsDescriptors: [] as string[] } as Trait;
+    // New scales and traits, not writes into the ones received: they can belong to a model the
+    // host set or was sent, and a host that compares the next model with it would see no change
+    // (PIE-1659).
+    if (scales) {
+      validatedModel.scales = scales.map((scale: Scale | null | undefined) => {
+        if (!scale) {
+          return scale;
         }
 
-        trait.scorePointsDescriptors = [...(trait.scorePointsDescriptors || [])];
+        const { maxPoints } = scale;
+        const howManyScorePointLabelsShouldHave = excludeZero ? maxPoints : maxPoints + 1;
 
-        const howManyScorePointDescriptorsItHas = trait.scorePointsDescriptors.length;
-
-        if (howManyScorePointDescriptorsItHas !== howManyScorePointLabelsShouldHave) {
-          if (howManyScorePointDescriptorsItHas < howManyScorePointLabelsShouldHave) {
-            for (let i = 0; i < howManyScorePointLabelsShouldHave - howManyScorePointDescriptorsItHas; i++) {
-              trait.scorePointsDescriptors.push('');
-            }
-          } else {
-            trait.scorePointsDescriptors = trait.scorePointsDescriptors.slice(0, howManyScorePointLabelsShouldHave);
-          }
-        }
-      });
-    });
+        return {
+          ...scale,
+          scorePointsLabels: fitTo(scale.scorePointsLabels, howManyScorePointLabelsShouldHave),
+          traits: (scale.traits || []).map((trait: Trait | null | undefined) =>
+            trait
+              ? { ...trait, scorePointsDescriptors: fitTo(trait.scorePointsDescriptors, howManyScorePointLabelsShouldHave) }
+              : trait,
+          ),
+        };
+      }) as Scale[];
+    }
 
     if (validatedModel.excludeZero) {
       // check if any scale has maxPoints set to 1
@@ -100,7 +91,7 @@ export default class MultiTraitRubricElement extends HTMLElement {
         // excludeZero should be false and disabled when maxPoints is 1
         validatedModel.excludeZero = false;
         // add column 0 for all scales
-        validatedModel.scales = addOrRemoveScaleColumn(scales, excludeZeroTypes.add0);
+        validatedModel.scales = addOrRemoveScaleColumn(validatedModel.scales, excludeZeroTypes.add0);
       }
     }
 

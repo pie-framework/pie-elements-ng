@@ -111,9 +111,10 @@ export class TraitsHeaderTile extends React.Component {
 
     if (value < 0 || value >= scorePointsLabels.length) return;
 
-    scorePointsLabels[value] = scorePointLabel;
-
-    onScaleChange({ scorePointsLabels });
+    // A new array: `scorePointsLabels` belongs to the model already sent to the host (PIE-1659).
+    onScaleChange({
+      scorePointsLabels: scorePointsLabels.map((label, index) => (index === value ? scorePointLabel : label)),
+    });
   };
 
   handleClick = (event) => this.setState({ anchorEl: event.currentTarget });
