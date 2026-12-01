@@ -51,6 +51,12 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+/** The region's name: the text of the node the host's `aria-labelledby` points at. */
+const regionName = (el: Element) => {
+  const id = el.getAttribute('aria-labelledby');
+  return id ? (el.querySelector(`[id="${id}"]`)?.textContent ?? null) : null;
+};
+
 describe('inline-dropdown interface locale', () => {
   it('renders the chrome in the player locale and keeps the content language', async () => {
     const { player } = mountPlayer('es');
@@ -59,7 +65,7 @@ describe('inline-dropdown interface locale', () => {
     await vi.waitFor(() => expect(el.textContent).toContain('Mostrar instrucciones para el maestro'));
     expect(el.textContent).toContain('Mostrar justificación de las opciones');
     expect(el.textContent).toContain('Consulta');
-    expect(el.getAttribute('aria-label')).toBe('Pregunta con menú desplegable');
+    expect(regionName(el)).toBe('Pregunta con menú desplegable');
     expect(el.getAttribute('lang')).toBe('en-US');
   });
 
@@ -71,7 +77,7 @@ describe('inline-dropdown interface locale', () => {
     publish('es');
 
     await vi.waitFor(() => expect(el.textContent).toContain('Mostrar instrucciones para el maestro'));
-    expect(el.getAttribute('aria-label')).toBe('Pregunta con menú desplegable');
+    expect(regionName(el)).toBe('Pregunta con menú desplegable');
   });
 
   it('stamps no lang on an item that declares none', async () => {
@@ -82,12 +88,29 @@ describe('inline-dropdown interface locale', () => {
     expect(el.getAttribute('lang')).toBeNull();
   });
 
+  // The host takes the content language the controller resolved (`env.locale` for an item declaring
+  // none); the chrome keeps its fallback, the declared language, so it renders as before.
+  it('stamps the resolved content language on the host and keeps the chrome as before', async () => {
+    const el = mount(document.body, { contentLanguage: 'ar' });
+
+    await vi.waitFor(() => expect(el.textContent).toContain('Show Teacher Instructions'));
+    expect(el.getAttribute('lang')).toBe('ar');
+    expect(el.getAttribute('dir')).toBe('rtl');
+    // So does the hidden heading, chrome too.
+    expect(el.querySelector('h2')?.getAttribute('lang')).toBe('en-US');
+    expect(el.querySelector('h2')?.getAttribute('dir')).toBe('ltr');
+    // The English region name keeps its own marking inside the Arabic content.
+    const label = el.querySelector(`[id="${el.getAttribute('aria-labelledby')}"]`);
+    expect(label?.getAttribute('lang')).toBe('en-US');
+    expect(label?.getAttribute('dir')).toBe('ltr');
+  });
+
   // Invariant: with no player answering, the chrome follows the language the item declares.
   it("renders a Spanish-declaring item's chrome in Spanish without a player", async () => {
     const el = mount(document.body, { language: 'es_ES' });
 
     await vi.waitFor(() => expect(el.textContent).toContain('Mostrar instrucciones para el maestro'));
-    expect(el.getAttribute('aria-label')).toBe('Pregunta con menú desplegable');
+    expect(regionName(el)).toBe('Pregunta con menú desplegable');
     expect(el.getAttribute('lang')).toBe('es-ES');
   });
 });

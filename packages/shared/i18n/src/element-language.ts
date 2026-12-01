@@ -30,16 +30,39 @@ export function elementLanguageAttributes(
 
 /**
  * `lang` and `dir` for a chrome root whose strings come from `i18n`: the locale they are served in,
- * which is English for a requested locale nothing ships. `undefined` when `requested` is not a
- * usable tag, so the root inherits.
+ * which is English for a requested locale nothing ships, and for no usable request at all.
+ *
+ * Always stamped, never left to inherit: the root sits inside a host carrying the content language
+ * (`model.language`, else the player's `env.locale`), so an unmarked English root inside Arabic
+ * content would be announced as Arabic. `requested` is kept for callers that pass it.
  */
 export function chromeLanguageAttributes(
   i18n: Pick<Translator, 'getLocale' | 'getDirection'>,
-  requested: string | null | undefined
-): LanguageAttributes | undefined {
-  if (!canonicalLanguageTag(requested)) return undefined;
+  _requested?: string | null
+): LanguageAttributes {
   const served = i18n.getLocale();
   return { lang: canonicalLanguageTag(served) ?? served, dir: i18n.getDirection() };
+}
+
+/**
+ * An id for a chrome label that no other node on the page holds. Random rather than counted: a page
+ * can load several bundled copies of one element (a standalone item beside an ebsr, or two
+ * versions), each with its own counter, and `aria-labelledby` resolves ids across the document.
+ */
+export function chromeLabelId(prefix: string): string {
+  const suffix = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
+  return `${prefix}-${suffix}`;
+}
+
+/**
+ * Names `host` by the chrome label rendered inside it with id `labelId`, in place of an `aria-label`.
+ * A host carries the content language, so an `aria-label` on it would be read in that language; the
+ * label it points at carries the chrome's `lang` and `dir` (`chromeLanguageAttributes`) and stays
+ * `hidden`, which `aria-labelledby` still reads.
+ */
+export function nameByChromeLabel(host: Element, labelId: string): void {
+  host.removeAttribute('aria-label');
+  host.setAttribute('aria-labelledby', labelId);
 }
 
 /** Stamp `lang` and `dir` for a declared language on the element's own host, and clear both otherwise. */

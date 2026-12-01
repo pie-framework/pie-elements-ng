@@ -38,7 +38,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 import { styled } from '@mui/material/styles';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
-import { authoredOrDefault } from '@pie-element/shared-i18n';
+import { authoredOrDefault, chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const MainContainer: any = styled(UiLayout)(({ alwaysShowCorrect }) => ({
@@ -156,7 +156,11 @@ export class Main extends React.Component {
 
     const { extraCSSRules } = model || {};
     const i18n = catalogs.forLocale(language);
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
     const displayNote = (showCorrectAnswer || (mode === 'view' && role === 'instructor')) && showNote;
+    const defaultNote = i18n.t('commonCorrectAnswerWithAlternates');
+    const shownNote = authoredOrDefault(note, (locale) => catalogs.forLocale(locale).t('commonCorrectAnswerWithAlternates'), language, contentLanguage);
 
     const teacherInstructionsDiv = (
       <PreviewPrompt defaultClassName="teacher-instructions" prompt={teacherInstructions} />
@@ -175,7 +179,7 @@ export class Main extends React.Component {
         style={{ display: `${displayType}` }}
       >
         {mode === 'gather' && (
-          <SrOnly>{i18n.t('fillInTheBlankQuestion')}</SrOnly>
+          <SrOnly {...chromeLanguage}>{i18n.t('fillInTheBlankQuestion')}</SrOnly>
         )}
 
         {showTeacherInstructions && (
@@ -217,9 +221,9 @@ export class Main extends React.Component {
 
         {displayNote && (
           <NoteContainer
-            dangerouslySetInnerHTML={{
-              __html: sanitizeModelHtml(authoredOrDefault(note, (locale) => catalogs.forLocale(locale).t('commonCorrectAnswerWithAlternates'), language, contentLanguage)),
-            }}
+            // The default note is chrome; an authored one is content and keeps the host's language.
+            {...(shownNote === defaultNote ? chromeLanguage : {})}
+            dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(shownNote) }}
           />
         )}
 

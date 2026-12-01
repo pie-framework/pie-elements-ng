@@ -45,7 +45,7 @@ import { isEmpty, isEqual } from '@pie-element/shared-lodash';
 import SimpleQuestionBlock from './simple-question-block.js';
 import { color, createUniqueId } from '@pie-lib/render-ui';
 import { isComposingKeyEvent, sanitizeModelHtml } from '@pie-element/shared-utils';
-import { authoredOrDefault } from '@pie-element/shared-i18n';
+import { authoredOrDefault, chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const NEWLINE_LATEX = /\\newline/g;
@@ -248,11 +248,14 @@ export class Main extends React.Component {
   // instructions, rendered next to it (see renderInstructions).
   instructionsId: any = () => `${this.instructionsIdPrefix}-advanced`;
 
-  renderInstructions: any = () => (
-    <span id={this.instructionsId()} className="sr-only">
-      {catalogs.forLocale(this.props.language).t('keypadInstructions')}
-    </span>
-  );
+  renderInstructions: any = () => {
+    const i18n = catalogs.forLocale(this.props.language);
+    return (
+      <span id={this.instructionsId()} className="sr-only" {...chromeLanguageAttributes(i18n, this.props.language)}>
+        {i18n.t('keypadInstructions')}
+      </span>
+    );
+  };
 
   focusFirstKeypadElement: any = () => {
     setTimeout(() => {
@@ -586,6 +589,8 @@ export class Main extends React.Component {
     } = config || {};
     const note = authoredOrDefault(storedNote, (locale) => catalogs.forLocale(locale).t('primaryCorrectWithAlternates'), language, model.language);
     const authoredNote = note === i18n.t('primaryCorrectWithAlternates') ? undefined : note;
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
     const displayNote = (showCorrect || (mode === 'view' && role === 'instructor')) && showNote;
     const emptyResponse = isEmpty(responses);
     const showCorrectAnswerToggle = !emptyResponse && correctness && correctness.correctness !== 'correct';
@@ -621,7 +626,7 @@ export class Main extends React.Component {
     const midContent = (
       <MainContent>
         {mode === 'gather' && (
-          <SrOnly>{i18n.t('mathEquationResponseQuestion')}</SrOnly>
+          <SrOnly {...chromeLanguage}>{i18n.t('mathEquationResponseQuestion')}</SrOnly>
         )}
 
         {viewMode &&
@@ -770,10 +775,12 @@ export class Main extends React.Component {
 
         {viewMode && displayNote && (
           <Note
+            // A default note is chrome throughout; an authored one is content behind a chrome label.
+            {...(authoredNote ? {} : chromeLanguage)}
             dangerouslySetInnerHTML={{
               // The default carries its own label.
               __html: authoredNote
-                ? `<strong>${i18n.t('noteLabel')}</strong> ${sanitizeModelHtml(authoredNote)}`
+                ? `<strong lang="${chromeLanguage.lang}" dir="${chromeLanguage.dir}">${i18n.t('noteLabel')}</strong> ${sanitizeModelHtml(authoredNote)}`
                 : sanitizeModelHtml(note),
             }}
           />

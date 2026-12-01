@@ -45,14 +45,16 @@ const EnableAudioAutoplayImage = unwrapReactInteropSymbol(EnableAudioAutoplayIma
 import { updateSessionValue } from './session-updater.js';
 import { exceedsMaxSelections } from './utils.js';
 import {
+  chromeLabelId,
   isLocaleReady,
   loadLocale,
+  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
-import { catalogs } from '../i18n/index.js';
 
 const log = debug('pie-ui:multiple-choice');
+
 
 /** Input types a choice shortcut leaves alone: the ones a learner types text into. */
 const NON_TEXT_INPUT_TYPES = new Set(['radio', 'checkbox', 'button', 'submit', 'reset', 'image', 'range', 'color', 'file']);
@@ -201,6 +203,8 @@ export default class MultipleChoice extends HTMLElement {
     // else `model.language`, else `en-US`; permanent, see the PRD's invariant).
     this._interfaceLocale = null;
     this._disconnectInterfaceLocale = null;
+    // The node naming this region, rendered by `Main` in the chrome language.
+    this._regionLabelId = chromeLabelId('mc-region-label');
 
     this._rerender = debounce(
       () => {
@@ -221,20 +225,16 @@ export default class MultipleChoice extends HTMLElement {
             onShowCorrectToggle: this.onShowCorrectToggle.bind(this),
             eliminatedChoices: [...this._eliminatedChoices],
             language: chromeLanguage,
+            regionLabelId: this._regionLabelId,
             ...resolveHeadingProps(this),
           });
 
-          //TODO: aria-label is set in the _rerender because we need to change it when the model.choiceMode is updated. Consider revisiting the placement of the aria-label setting in the _rerender
-          const i18n = catalogs.forLocale(chromeLanguage);
-          this.setAttribute(
-            'aria-label',
-            i18n.t(this._model.choiceMode === 'radio' ? 'multipleChoiceQuestion' : 'multipleCorrectAnswerQuestion'),
-          );
+          // The host carries the content language, so it takes its chrome name by reference: `Main`
+          // renders the label in the chrome language, where an `aria-label` here would be read as
+          // the content's.
+          nameByChromeLabel(this, this._regionLabelId);
           this.setAttribute('role', 'region');
-          // The host names the content language; the chrome roots (the
-          // correct-answer toggle) carry the chrome language from the
-          // `language` prop below.
-          stampElementLanguage(this, this._model.language);
+          stampElementLanguage(this, this._model.contentLanguage ?? this._model.language);
 
           this._initMathObserver();
 

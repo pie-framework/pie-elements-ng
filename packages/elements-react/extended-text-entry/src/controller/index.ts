@@ -1,4 +1,5 @@
 import debug from 'debug';
+import { contentLanguage } from '@pie-element/shared-controller-utils';
 import { getFeedback, type FeedbackConfig } from '@pie-element/shared-feedback';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
@@ -21,7 +22,10 @@ type ModelView = {
   disabled: boolean;
   feedback: string | undefined;
   teacherInstructions: string | null | undefined;
+  /** The chrome's fallback language: the item's declared one. */
   language: string | undefined;
+  /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
+  contentLanguage: string | undefined;
   mathInput: boolean | undefined;
   spanishInput: boolean | undefined;
   specialInput: boolean | undefined;
@@ -98,6 +102,7 @@ export async function model(
     feedback,
     teacherInstructions,
     language: normalizedQuestion.language,
+    contentLanguage: contentLanguage(normalizedQuestion, env),
     mathInput: normalizedQuestion.mathInput,
     spanishInput: normalizedQuestion.spanishInput,
     specialInput: normalizedQuestion.specialInput,

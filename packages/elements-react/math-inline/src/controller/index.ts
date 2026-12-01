@@ -15,7 +15,7 @@ import { ResponseTypes, acceptedAnswers, alternateLatex } from './utils.js';
 import defaults from './defaults.js';
 
 import * as mv from '@pie-framework/math-validation';
-import { mathContentLanguage, normalizeResponse } from '@pie-element/shared-controller-utils';
+import { contentLanguage, mathContentLanguage, normalizeResponse } from '@pie-element/shared-controller-utils';
 
 const log = debug('@pie-element:math-inline:controller');
 
@@ -53,7 +53,10 @@ type MathInlineViewModel = {
   correctResponse?: Record<string, never>;
   rationale?: string | null;
   teacherInstructions?: string | null;
+  /** The chrome's fallback language: the item's declared one. */
   language?: string;
+  /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
+  contentLanguage?: string;
 };
 
 type MathInlineOutcome = {
@@ -350,6 +353,7 @@ export const model = (question: MathInlineModel, session: MathInlineSession | un
     out.config.env = env;
     out.config.prompt = normalizedQuestion.promptEnabled ? normalizedQuestion.prompt : null;
     out.language = language;
+    out.contentLanguage = contentLanguage(normalizedQuestion, env);
 
     log('out: ', out);
     resolve(out);

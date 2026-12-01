@@ -41,6 +41,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 const Feedback = unwrapReactInteropSymbol(FeedbackImport, 'Feedback') || unwrapReactInteropSymbol(renderUi.Feedback, 'Feedback');
 import AnnotationEditor from './annotation/annotation-editor.js';
+import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const log = debug('@pie-ui:extended-text-entry');
@@ -108,6 +109,8 @@ export class Main extends React.Component {
     const { model, session, language, idleSaveDelay, onAnnotationsChange, onCommentChange, onValueChange } =
       this.props;
     const i18n = catalogs.forLocale(language);
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
     const {
       animationsDisabled,
       annotatorMode,
@@ -156,7 +159,7 @@ export class Main extends React.Component {
           this.containerRef = ref;
         }}
       >
-        <SrOnly>{i18n.t('constructedResponseQuestion')}</SrOnly>
+        <SrOnly {...chromeLanguage}>{i18n.t('constructedResponseQuestion')}</SrOnly>
 
         {teacherInstructions && (
           <TeacherInstructions>
@@ -191,7 +194,7 @@ export class Main extends React.Component {
             disabledMath={!mathInput}
             customKeys={customKeys}
             keypadMode={equationEditor}
-            language={model.language}
+            language={model.contentLanguage ?? model.language}
             chromeLanguage={language}
           />
         ) : (
@@ -241,7 +244,7 @@ export class Main extends React.Component {
             // The prompt names the response; the generic name covers no prompt, or one with no text.
             ariaLabelledBy={prompt ? this.promptId : undefined}
             ariaLabel={i18n.t('response')}
-            language={model.language}
+            language={model.contentLanguage ?? model.language}
           />
         )}
 

@@ -31,7 +31,9 @@ const renderUi =
     ? renderUiDefaultMaybe
     : renderUiNamespaceAny;
 const PreviewLayout = unwrapReactInteropSymbol(PreviewLayoutImport, 'PreviewLayout') || unwrapReactInteropSymbol(renderUi.PreviewLayout, 'PreviewLayout');
+import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import MultipleChoice from './multiple-choice.js';
+import { catalogs } from '../i18n/index.js';
 
 class Main extends React.Component {
   static propTypes = {
@@ -49,6 +51,8 @@ class Main extends React.Component {
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
     // The chrome language the element resolved: the interface locale, else the item's.
     language: PropTypes.string,
+    // The id the host's `aria-labelledby` points at: the region's name, rendered here in the chrome language.
+    regionLabelId: PropTypes.string,
   };
 
   static defaultProps = {
@@ -67,11 +71,24 @@ class Main extends React.Component {
       includeSrHeading,
       eliminatedChoices,
       language,
+      regionLabelId,
     } = this.props;
     const { extraCSSRules, fontSizeFactor } = model;
+    const chromeLanguage = language ?? model.language;
+
+    // The region's name is chrome: it carries the chrome language's `lang` and `dir`, while the host
+    // around it keeps the content language. Hidden, it still names the region through `aria-labelledby`.
+    const i18n = catalogs.forLocale(chromeLanguage);
+    const regionLabel = regionLabelId && (
+      <span id={regionLabelId} hidden {...chromeLanguageAttributes(i18n, chromeLanguage)}>
+        {i18n.t(model.choiceMode === 'radio' ? 'multipleChoiceQuestion' : 'multipleCorrectAnswerQuestion')}
+      </span>
+    );
 
     // model.partLabel is a property used for ebsr
     return (
+      <>
+      {regionLabel}
       <PreviewLayout extraCSSRules={extraCSSRules} fontSizeFactor={fontSizeFactor} classes={{}}>
         <MultipleChoice
           {...model}
@@ -82,9 +99,10 @@ class Main extends React.Component {
           baseHeadingLevel={baseHeadingLevel}
           includeSrHeading={includeSrHeading}
           eliminatedChoices={eliminatedChoices}
-          language={language ?? model.language}
+          language={chromeLanguage}
         />
       </PreviewLayout>
+      </>
     );
   }
 }

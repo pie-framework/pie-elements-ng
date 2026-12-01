@@ -1,16 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/delivery/main.js', () => ({ default: () => null }));
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
-vi.mock('@pie-lib/render-ui', () => ({
-  default: { EnableAudioAutoplayImage: () => null },
-  EnableAudioAutoplayImage: () => null,
-}));
-vi.mock('react-dom/client', () => ({
-  createRoot: () => ({ render: () => {}, unmount: () => {} }),
-}));
 
-const { default: MultipleChoice } = await import('../src/delivery/index.js');
+const { default: MultipleChoice } = await import('../index.js');
 
 const TAG = 'pie-multiple-choice-region-name-test';
 if (!customElements.get(TAG)) {
@@ -27,18 +19,17 @@ function mount(model: Record<string, unknown>) {
   document.body.appendChild(element);
   element.model = { prompt: 'p', choices, ...model };
   element.session = {};
-  // The element renders on a 50ms debounce.
-  vi.advanceTimersByTime(50);
   return element;
 }
 
-describe('multiple-choice region name', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
+/** The region's name: the text of the node the host's `aria-labelledby` points at. */
+const regionName = (element: HTMLElement) => {
+  const id = element.getAttribute('aria-labelledby');
+  return id ? (element.querySelector(`[id="${id}"]`)?.textContent ?? null) : null;
+};
 
+describe('multiple-choice region name', () => {
   afterEach(() => {
-    vi.useRealTimers();
     document.body.innerHTML = '';
   });
 
@@ -52,16 +43,19 @@ describe('multiple-choice region name', () => {
     const element = mount({ choiceMode, language });
 
     // A language not yet resident loads before the element renders.
-    await vi.waitFor(() => expect(element.getAttribute('aria-label')).toBe(name));
+    await vi.waitFor(() => expect(regionName(element)).toBe(name));
+    expect(element.getAttribute('role')).toBe('region');
+    // The host carries the content language, so it holds no chrome text of its own.
+    expect(element.hasAttribute('aria-label')).toBe(false);
   });
 
   it('follows a language change after the first render', async () => {
     const element = mount({ choiceMode: 'radio', language: 'en_US' });
+    await vi.waitFor(() => expect(regionName(element)).toBe('Multiple Choice Question'));
 
     element.model = { prompt: 'p', choices, choiceMode: 'radio', language: 'es_ES' };
-    vi.advanceTimersByTime(50);
 
-    await vi.waitFor(() => expect(element.getAttribute('aria-label')).toBe('Pregunta de opción múltiple'));
+    await vi.waitFor(() => expect(regionName(element)).toBe('Pregunta de opción múltiple'));
   });
 
   it.each([
@@ -73,7 +67,7 @@ describe('multiple-choice region name', () => {
     document.documentElement.setAttribute('lang', 'nl');
     const element = mount({ choiceMode: 'radio', language });
 
-    await vi.waitFor(() => expect(element.hasAttribute('aria-label')).toBe(true));
+    await vi.waitFor(() => expect(regionName(element)).not.toBeNull());
     expect(element.getAttribute('lang')).toBe(lang);
     expect(element.getAttribute('dir')).toBe(dir);
     expect(document.documentElement.getAttribute('lang')).toBe('nl');

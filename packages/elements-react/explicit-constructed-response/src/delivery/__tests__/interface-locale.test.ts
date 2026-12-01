@@ -46,13 +46,19 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+/** The region's name: the text of the node the host's `aria-labelledby` points at. */
+const regionName = (el: Element) => {
+  const id = el.getAttribute('aria-labelledby');
+  return id ? (el.querySelector(`[id="${id}"]`)?.textContent ?? null) : null;
+};
+
 describe('explicit-constructed-response interface locale', () => {
   it('renders the chrome in the player locale and keeps the content language', async () => {
     const { player } = mountPlayer('es');
     const el = mount(player, { language: 'en_US' });
 
     await vi.waitFor(() => expect(el.textContent).toContain('Mostrar instrucciones para el maestro'));
-    expect(el.getAttribute('aria-label')).toBe('Pregunta para completar espacios en blanco');
+    expect(regionName(el)).toBe('Pregunta para completar espacios en blanco');
     expect(el.querySelector('h2')?.textContent).toBe('Pregunta para completar espacios en blanco');
     expect(el.getAttribute('lang')).toBe('en-US');
   });
@@ -65,7 +71,7 @@ describe('explicit-constructed-response interface locale', () => {
     publish('es');
 
     await vi.waitFor(() => expect(el.textContent).toContain('Mostrar instrucciones para el maestro'));
-    expect(el.getAttribute('aria-label')).toBe('Pregunta para completar espacios en blanco');
+    expect(regionName(el)).toBe('Pregunta para completar espacios en blanco');
   });
 
   it('stamps no lang on an item that declares none', async () => {
@@ -76,13 +82,57 @@ describe('explicit-constructed-response interface locale', () => {
     expect(el.getAttribute('lang')).toBeNull();
   });
 
+  // The host takes the content language the controller resolved (`env.locale` for an item declaring
+  // none); the chrome keeps its fallback, the declared language, so it renders as before.
+  it('stamps the resolved content language on the host and keeps the chrome as before', async () => {
+    const el = mount(document.body, { contentLanguage: 'ar' });
+
+    await vi.waitFor(() => expect(el.textContent).toContain('Show Teacher Instructions'));
+    expect(el.getAttribute('lang')).toBe('ar');
+    expect(el.getAttribute('dir')).toBe('rtl');
+    // So does the hidden heading, chrome too.
+    expect(el.querySelector('h2')?.getAttribute('lang')).toBe('en-US');
+    expect(el.querySelector('h2')?.getAttribute('dir')).toBe('ltr');
+    // The English region name keeps its own marking inside the Arabic content.
+    const label = el.querySelector(`[id="${el.getAttribute('aria-labelledby')}"]`);
+    expect(label?.getAttribute('lang')).toBe('en-US');
+    expect(label?.getAttribute('dir')).toBe('ltr');
+  });
+
   // Invariant: with no player answering, the chrome follows the language the item declares.
   it("renders a Spanish-declaring item's chrome in Spanish without a player", async () => {
     const el = mount(document.body, { language: 'es_ES' });
 
     await vi.waitFor(() => expect(el.textContent).toContain('Mostrar instrucciones para el maestro'));
-    expect(el.getAttribute('aria-label')).toBe('Pregunta para completar espacios en blanco');
+    expect(regionName(el)).toBe('Pregunta para completar espacios en blanco');
     expect(el.getAttribute('lang')).toBe('es-ES');
+  });
+
+  // A stored default in the content language (`env.locale` here, the item declaring none) is read as
+  // the default once that language's catalog loads, so it renders in the chrome language, marked so.
+  it('reads a stored default in the env.locale content language as the default', async () => {
+    const storedFrenchDefault =
+      'Remarque : la réponse affichée ci-dessus est la réponse correcte la plus courante pour cette question. Une ou plusieurs autres réponses correctes sont également définies et seront aussi reconnues comme correctes.';
+    const { player } = mountPlayer('nl-NL');
+    const el = mount(player, {
+      contentLanguage: 'fr',
+      mode: 'evaluate',
+      choices: { 0: [{ label: 'Paris', value: '0' }, { label: 'Paree', value: '1' }] },
+      showNote: true,
+      note: storedFrenchDefault,
+      feedback: { 0: 'correct' },
+    });
+    await vi.waitFor(() => expect(el.textContent).toContain('Juist antwoord weergeven'));
+
+    const toggle = [...el.querySelectorAll('button, [role="button"]')].find((node) =>
+      node.textContent?.includes('Juist antwoord weergeven'),
+    ) as HTMLElement;
+    toggle.click();
+
+    await vi.waitFor(() => expect(el.textContent).toContain('Opmerking: het hierboven getoonde antwoord'));
+    expect(el.textContent).not.toContain('Remarque');
+    const note = [...el.querySelectorAll('[lang]')].find((node) => node.textContent?.startsWith('Opmerking'));
+    expect(note?.getAttribute('lang')).toBe('nl-NL');
   });
 
   it('renders the alternates default in the player locale', async () => {

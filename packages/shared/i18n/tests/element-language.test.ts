@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { elementLanguageAttributes, stampElementLanguage } from '../src/element-language.js';
+import {
+  chromeLabelId,
+  elementLanguageAttributes,
+  nameByChromeLabel,
+  stampElementLanguage,
+} from '../src/element-language.js';
 
 describe('elementLanguageAttributes', () => {
   it.each([
@@ -32,5 +37,25 @@ describe('stampElementLanguage', () => {
     expect(host.hasAttribute('dir')).toBe(false);
     expect(document.documentElement.getAttribute('lang')).toBe('nl');
     host.remove();
+  });
+});
+
+describe('chromeLabelId', () => {
+  it('gives every call its own id under the prefix', () => {
+    const ids = new Set(Array.from({ length: 50 }, () => chromeLabelId('region-label')));
+    expect(ids.size).toBe(50);
+    for (const id of ids) expect(id).toMatch(/^region-label-\S+$/);
+  });
+});
+
+describe('nameByChromeLabel', () => {
+  it('names the host by reference in place of an aria-label', () => {
+    const host = document.createElement('div');
+    host.setAttribute('aria-label', 'Passage');
+
+    nameByChromeLabel(host, 'region-label-1');
+
+    expect(host.hasAttribute('aria-label')).toBe(false);
+    expect(host.getAttribute('aria-labelledby')).toBe('region-label-1');
   });
 });

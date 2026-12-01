@@ -125,4 +125,24 @@ describe('mc-populated-blank interface locale', () => {
     expect(element.getAttribute('lang')).toBe('es-ES');
     expect(element.querySelector('.pie-toggle-correct-answer')?.getAttribute('lang')).toBe('nl-NL');
   });
+
+  // Direction travels with each language: the host's from the content, the chrome's from the interface.
+  it('stamps dir for a right-to-left interface over left-to-right content', async () => {
+    const { player } = mountPlayer('ar');
+    const element = await render({ ...QUESTION, language: 'es_ES' }, player);
+
+    await vi.waitFor(() => expect(toggleLabel(element)).toBe('عرض الإجابة الصحيحة'));
+    expect(element.getAttribute('dir')).toBe('ltr');
+    const toggle = element.querySelector('.pie-toggle-correct-answer');
+    expect(toggle?.getAttribute('lang')).toBe('ar');
+    expect(toggle?.getAttribute('dir')).toBe('rtl');
+  });
+
+  it('stamps dir for right-to-left content with no player', async () => {
+    const element = await render({ ...QUESTION, language: 'ar' });
+
+    await vi.waitFor(() => expect(toggleLabel(element)).toBe('عرض الإجابة الصحيحة'));
+    expect(element.getAttribute('lang')).toBe('ar');
+    expect(element.getAttribute('dir')).toBe('rtl');
+  });
 });

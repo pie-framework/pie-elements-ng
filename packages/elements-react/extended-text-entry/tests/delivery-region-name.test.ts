@@ -2,8 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/delivery/main.js', () => ({ default: () => null }));
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
+const roots = vi.hoisted(() => ({ last: null as any }));
 vi.mock('react-dom/client', () => ({
-  createRoot: () => ({ render: () => {}, unmount: () => {} }),
+  createRoot: () => ({
+    render: (element: unknown) => {
+      roots.last = element;
+    },
+    unmount: () => {},
+  }),
 }));
 
 const { default: RootExtendedTextEntry } = await import('../src/delivery/index.js');
@@ -12,6 +18,13 @@ const TAG = 'pie-extended-text-entry-region-name-test';
 if (!customElements.get(TAG)) {
   customElements.define(TAG, RootExtendedTextEntry as CustomElementConstructor);
 }
+
+/** The region's name: the label the last render drew under the id the host's `aria-labelledby` names. */
+const regionName = (element: HTMLElement) => {
+  const id = element.getAttribute('aria-labelledby');
+  const label = [roots.last?.props?.children].flat().find((child: any) => id && child?.props?.id === id);
+  return label?.props?.children ?? null;
+};
 
 function mount() {
   const element = document.createElement(TAG) as any;
@@ -24,8 +37,12 @@ describe('extended-text-entry region name', () => {
     document.body.innerHTML = '';
   });
 
-  it('is English before a model arrives', () => {
-    expect(mount().getAttribute('aria-label')).toBe('Written Response Question');
+  // The host carries the content language, so it holds no chrome text of its own. Before the first
+  // render it names nothing, rather than point at a label not yet drawn.
+  it('holds no aria-label, and no reference before it renders', () => {
+    const element = mount();
+    expect(element.hasAttribute('aria-label')).toBe(false);
+    expect(element.hasAttribute('aria-labelledby')).toBe(false);
   });
 
   it.each([
@@ -38,7 +55,7 @@ describe('extended-text-entry region name', () => {
     element.model = { prompt: 'p', language };
     element.session = {};
 
-    await vi.waitFor(() => expect(element.getAttribute('aria-label')).toBe(name));
+    await vi.waitFor(() => expect(regionName(element)).toBe(name));
   });
 
   it('follows a language change after the first render', async () => {
@@ -48,6 +65,6 @@ describe('extended-text-entry region name', () => {
 
     element.model = { prompt: 'p', language: 'es_ES' };
 
-    await vi.waitFor(() => expect(element.getAttribute('aria-label')).toBe('Pregunta de respuesta escrita'));
+    await vi.waitFor(() => expect(regionName(element)).toBe('Pregunta de respuesta escrita'));
   });
 });

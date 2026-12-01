@@ -163,8 +163,9 @@ export class CorrectAnswerToggle extends React.Component {
     const showMessage = this.props.showMessage ?? i18n.t('showCorrectAnswer');
     // The chrome root names the language its strings are served in, so a toggle
     // label inside content of another language is announced correctly, and an
-    // English fallback is announced as English. No language prop, no assertion:
-    // the root inherits.
+    // English fallback is announced as English. With no language prop the strings
+    // are served in `en-US`, and the root says so rather than inherit its host's
+    // content language.
     const languageAttributes = chromeLanguageAttributes(i18n, language);
 
     return (

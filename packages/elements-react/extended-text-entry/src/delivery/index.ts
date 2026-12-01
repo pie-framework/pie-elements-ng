@@ -7,8 +7,11 @@ import debug from 'debug';
 
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
+  chromeLabelId,
+  chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
+  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
@@ -67,6 +70,8 @@ export default class RootExtendedTextEntry extends HTMLElement {
     // chrome follows the item's declared language, else `en-US` (permanent, see the PRD's invariant).
     this._interfaceLocale = null;
     this._unsubscribeInterfaceLocale = null;
+    // The node naming this region, rendered in the chrome language.
+    this._regionLabelId = chromeLabelId('ete-region-label');
 
     // The session is written synchronously on commit; only the notification is
     // deferred, so a player reading `.session` always sees the committed
@@ -96,7 +101,7 @@ export default class RootExtendedTextEntry extends HTMLElement {
     // The element asserts the language the item declares, canonicalized, and
     // nothing when it declares none: an `en` default claimed undeclared
     // content — Spanish items included — for English.
-    stampElementLanguage(this, this._model?.language ?? null);
+    stampElementLanguage(this, this._model?.contentLanguage ?? this._model?.language ?? null);
   }
 
   /** The language of the chrome: the player's interface locale, else the item's declared language. */
@@ -104,9 +109,12 @@ export default class RootExtendedTextEntry extends HTMLElement {
     return this._interfaceLocale ?? this._model?.language;
   }
 
-  /** Names the region in the chrome language, which can change with any model set. */
+  /**
+   * Names the region by reference: the host carries the content language, so the name is the label
+   * `render` draws in the chrome language.
+   */
   setRegionLabel() {
-    this.setAttribute('aria-label', catalogs.forLocale(this.chromeLanguage()).t('writtenResponseQuestion'));
+    nameByChromeLabel(this, this._regionLabelId);
   }
 
   set model(m) {
@@ -150,7 +158,6 @@ export default class RootExtendedTextEntry extends HTMLElement {
   }
 
   connectedCallback() {
-    this.setRegionLabel();
     this.setAttribute('role', 'region');
 
     this._unsubscribeIdleSaveDelay?.();
@@ -203,10 +210,17 @@ export default class RootExtendedTextEntry extends HTMLElement {
       this.setLangAttribute();
       this.setRegionLabel();
 
+      const i18n = catalogs.forLocale(language);
+      const regionLabel = React.createElement(
+        'span',
+        { id: this._regionLabelId, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+        i18n.t('writtenResponseQuestion'),
+      );
+
       if (!this._root) {
         this._root = createRoot(this);
       }
-      this._root.render(elem);
+      this._root.render(React.createElement(React.Fragment, null, regionLabel, elem));
       queueMicrotask(() => {
         renderMath(this);
       });

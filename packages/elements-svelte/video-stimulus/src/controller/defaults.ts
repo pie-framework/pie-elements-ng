@@ -28,7 +28,6 @@ export const model = {
     label: '',
     lang: '',
   },
-  language: 'en',
   presentation,
   accessibilityProfile,
 } satisfies Omit<VideoStimulusModel, 'id'>;

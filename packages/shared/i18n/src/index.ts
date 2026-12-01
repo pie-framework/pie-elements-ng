@@ -9,9 +9,11 @@ export {
 } from './catalogs.js';
 export {
   canonicalLanguageTag,
+  chromeLabelId,
   chromeLanguageAttributes,
   elementLanguageAttributes,
   type LanguageAttributes,
+  nameByChromeLabel,
   stampElementLanguage,
 } from './element-language.js';
 export {

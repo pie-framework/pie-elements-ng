@@ -3,7 +3,7 @@ import { isEmpty } from '@pie-element/shared-lodash';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';
 import { isResponseCorrect } from './utils.js';
 import defaults from './defaults.js';
-import { lockChoices, partialScoring, getShuffledChoices } from '@pie-element/shared-controller-utils';
+import { contentLanguage, getShuffledChoices, lockChoices, partialScoring } from '@pie-element/shared-controller-utils';
 import type {
   Choice,
   MultipleChoiceConfiguration,
@@ -121,7 +121,10 @@ export async function model(
     keyMode: normalizedQuestion.choicePrefix,
     choices,
     responseCorrect: env.mode === 'evaluate' ? isResponseCorrect(normalizedQuestion, session) : undefined,
+    // The chrome's fallback language: the item's declared one.
     language: normalizedQuestion.language,
+    // The content's language, for the host's `lang` and `dir`: the item's declared one, else the player's `env.locale`.
+    contentLanguage: contentLanguage(normalizedQuestion, env),
     extraCSSRules: normalizedQuestion.extraCSSRules,
     fontSizeFactor: normalizedQuestion.fontSizeFactor,
     isSelectionButtonBelow: normalizedQuestion.isSelectionButtonBelow,
