@@ -1,5 +1,19 @@
 # @pie-lib/math-input-mathlive
 
+## 2.0.3
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#726](https://github.com/pie-framework/pie-elements-ng/pull/726) [`6251543`](https://github.com/pie-framework/pie-elements-ng/commit/62515439569d6deae0f6ddadab198d122281510f) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump mathlive from 0.110.0 to 0.111.4
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-lib/render-ui@8.0.10
+
 ## 2.0.2
 
 ### Patch Changes

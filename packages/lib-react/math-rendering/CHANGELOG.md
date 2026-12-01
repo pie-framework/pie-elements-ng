@@ -1,5 +1,12 @@
 # @pie-lib/math-rendering
 
+## 6.0.10
+
+### Patch Changes
+
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+
 ## 6.0.9
 
 ### Patch Changes

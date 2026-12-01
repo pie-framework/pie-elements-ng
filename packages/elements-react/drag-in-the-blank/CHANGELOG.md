@@ -1,5 +1,44 @@
 # @pie-element/drag-in-the-blank
 
+## 11.1.0
+
+### Minor Changes
+
+- [#715](https://github.com/pie-framework/pie-elements-ng/pull/715) [`5c94c97`](https://github.com/pie-framework/pie-elements-ng/commit/5c94c97c149550649413443fe97e8abbce41ea16) Thanks [@andreeimiron](https://github.com/andreeimiron)! - Screen reader announcements follow the PIE-1022 drag-in-the-blank spec. After the prompt, a hidden intro gives the number of blanks and answer choices, whether choices can be reused, the keys to use and how many blanks are filled; each blank is read as empty or as holding its answer choice, and the available answer choices are counted after the template. A focused answer choice is named for the choice, and for the blank it sits in, in place of dnd-kit's "draggable". While a choice is selected, each blank and the pool is announced with what ENTER will do there, and a drop, move, removal or cancel is announced with how many blanks are filled and how many answer choices remain. An answer choice with math is read as spoken math ("pi r squared") and an image by its alt text, in its name, in a blank and in every announcement.
+
+### Patch Changes
+
+- [#752](https://github.com/pie-framework/pie-elements-ng/pull/752) [`779a169`](https://github.com/pie-framework/pie-elements-ng/commit/779a169d5e24f7401bb421ad49754d0a2886405f) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - Response areas written with nothing between them, such as drop zones that spell a word one letter each, sit close together, as in Learnosity (PIE-1558). Every response area took a 0.75em spacer on each side, so two that touched in the markup stood 1.5em apart. They are now 0.25em apart, which keeps their borders distinct, and a run of them is still spaced from the text around it. Response areas the markup separates with a space keep their spacing.
+
+- [#749](https://github.com/pie-framework/pie-elements-ng/pull/749) [`bf6f9cf`](https://github.com/pie-framework/pie-elements-ng/commit/bf6f9cf1e51673a9ef0b9d95b8b13fcec9b61163) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - The answer choices come after the text in the DOM when they show below or right of it, and before it when they show above or left of it (PIE-1553). They showed below or right through a reversed flex direction, so they still came first in the DOM, and so first in the tab path, the reading order and text-to-speech, which read the choices before the sentence they complete. The flex direction is no longer reversed, and the layout on screen is unchanged.
+
+- [#745](https://github.com/pie-framework/pie-elements-ng/pull/745) [`439e2da`](https://github.com/pie-framework/pie-elements-ng/commit/439e2da5879a62c457a904dbc4eb4e33d6292934) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - A dragged answer choice keeps its size and its text stays on one line while it is dragged (PIE-1550). The preview under the pointer had 8px less room than the choice, so it wrapped onto two lines and stood taller than the choices left in the pool. The choice left in place could wrap too: the drag held it at its size rounded to the nearest pixel, which could round down, and selecting it thickened its border. A selected choice now keeps its 1px border and draws the second pixel of its ring as an outline inside it, so selecting it by click also no longer shifts the choices beside it.
+  
+  A response area shows a choice held over it in full and centred, where the choice lands once placed. It showed only the first 60px, about one word, at the area's left. A choice too long for the area ends in an ellipsis, since the area keeps its size until the choice is dropped.
+  
+  The model schema now declares `emptyResponseAreaWidth` and `emptyResponseAreaHeight`, which the element already reads to size its response areas, so content that sets them validates.
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+
+- [#742](https://github.com/pie-framework/pie-elements-ng/pull/742) [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb) Thanks [@chillenious](https://github.com/chillenious)! - Dragged choices drop without animating when the reader's system asks for reduced motion (PIE-1563): every drag overlay takes its drop animation from `motionSafeDropAnimation` in `@pie-lib/drag`. The graphing circle's drawing outline rests at its pulse's peak opacity when the pulse stops.
+- Updated dependencies [[`779a169`](https://github.com/pie-framework/pie-elements-ng/commit/779a169d5e24f7401bb421ad49754d0a2886405f), [`bf6f9cf`](https://github.com/pie-framework/pie-elements-ng/commit/bf6f9cf1e51673a9ef0b9d95b8b13fcec9b61163), [`439e2da`](https://github.com/pie-framework/pie-elements-ng/commit/439e2da5879a62c457a904dbc4eb4e33d6292934), [`5c94c97`](https://github.com/pie-framework/pie-elements-ng/commit/5c94c97c149550649413443fe97e8abbce41ea16), [`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b), [`bca8766`](https://github.com/pie-framework/pie-elements-ng/commit/bca8766bb7d3d64ea323b3d8a8dc4e643f8e723f), [`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`9d45dff`](https://github.com/pie-framework/pie-elements-ng/commit/9d45dff4b2af6b91295df3afa9f5d476701a4d50), [`c70c18f`](https://github.com/pie-framework/pie-elements-ng/commit/c70c18fbc6db7cbe47cf30b944cd27166fa0cad8), [`4cd6edd`](https://github.com/pie-framework/pie-elements-ng/commit/4cd6edd6c287992d1154d9247417e5498d2ea821), [`28d3d30`](https://github.com/pie-framework/pie-elements-ng/commit/28d3d3073a92041963b7b9a49574922c02f56bd8), [`a974a6f`](https://github.com/pie-framework/pie-elements-ng/commit/a974a6fb251d69dd309623cd5479b26669c411b0), [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb)]:
+  - @pie-lib/mask-markup@4.2.0
+  - @pie-element/shared-utils@0.1.9
+  - @pie-lib/drag@5.0.10
+  - @pie-element/shared-configure-events@0.1.5
+  - @pie-element/shared-controller-utils@0.1.7
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+  - @pie-element/shared-player-events@0.2.4
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/config-ui@14.0.10
+  - @pie-lib/correct-answer-toggle@5.0.10
+  - @pie-lib/editable-html-tip-tap@3.1.5
+  - @pie-lib/render-ui@8.0.10
+
 ## 11.0.9
 
 ### Patch Changes
