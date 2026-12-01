@@ -1,5 +1,13 @@
 # @pie-element/element-player
 
+## 0.1.12
+
+### Patch Changes
+
+- [#741](https://github.com/pie-framework/pie-elements-ng/pull/741) [`e92ca82`](https://github.com/pie-framework/pie-elements-ng/commit/e92ca82503be6062e4e5e2045206f78991db5c3c) Thanks [@chillenious](https://github.com/chillenious)! - The player's loading message and error box take their colours from the `--pie-*` theme in place of DaisyUI 4 variables that DaisyUI 5 no longer defines. With no theme the error box now draws an `#ffebee` fill, an `#a65f00` border and black text, where it drew none.
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+
 ## 0.1.11
 
 ### Patch Changes

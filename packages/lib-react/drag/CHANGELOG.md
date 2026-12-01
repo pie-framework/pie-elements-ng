@@ -1,5 +1,23 @@
 # @pie-lib/drag
 
+## 5.0.10
+
+### Patch Changes
+
+- [#723](https://github.com/pie-framework/pie-elements-ng/pull/723) [`e17ac76`](https://github.com/pie-framework/pie-elements-ng/commit/e17ac762c36499874f200be5b2316e59536c9227) Thanks [@andreeimiron](https://github.com/andreeimiron)! - fix(drag,mask-markup,placement-ordering,match-list,categorize,image-cloze-association): tidy screen reader announcements (PIE-1547)
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+
+- [#754](https://github.com/pie-framework/pie-elements-ng/pull/754) [`99c50b9`](https://github.com/pie-framework/pie-elements-ng/commit/99c50b9448cf314b8e3af0b597f1ef7c0df3ca8a) Thanks [@lakatosandrei](https://github.com/lakatosandrei)! - fix(categorize,drag): let a finger on the choices pool scroll and zoom the page [PIE-1423]
+
+- [#742](https://github.com/pie-framework/pie-elements-ng/pull/742) [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb) Thanks [@chillenious](https://github.com/chillenious)! - Dragged choices drop without animating when the reader's system asks for reduced motion (PIE-1563): every drag overlay takes its drop animation from `motionSafeDropAnimation` in `@pie-lib/drag`. The graphing circle's drawing outline rests at its pulse's peak opacity when the pulse stops.
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+  - @pie-lib/render-ui@8.0.10
+
 ## 5.0.9
 
 ### Patch Changes

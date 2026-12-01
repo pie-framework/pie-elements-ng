@@ -1,5 +1,12 @@
 # @pie-lib/tools
 
+## 3.0.5
+
+### Patch Changes
+
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-lodash@0.1.6
+
 ## 3.0.4
 
 ### Patch Changes

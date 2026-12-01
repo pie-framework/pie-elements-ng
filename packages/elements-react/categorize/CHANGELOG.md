@@ -1,5 +1,35 @@
 # @pie-element/categorize
 
+## 14.0.10
+
+### Patch Changes
+
+- [#723](https://github.com/pie-framework/pie-elements-ng/pull/723) [`e17ac76`](https://github.com/pie-framework/pie-elements-ng/commit/e17ac762c36499874f200be5b2316e59536c9227) Thanks [@andreeimiron](https://github.com/andreeimiron)! - fix(drag,mask-markup,placement-ordering,match-list,categorize,image-cloze-association): tidy screen reader announcements (PIE-1547)
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+
+- [#754](https://github.com/pie-framework/pie-elements-ng/pull/754) [`99c50b9`](https://github.com/pie-framework/pie-elements-ng/commit/99c50b9448cf314b8e3af0b597f1ef7c0df3ca8a) Thanks [@lakatosandrei](https://github.com/lakatosandrei)! - fix(categorize,drag): let a finger on the choices pool scroll and zoom the page [PIE-1423]
+
+- [#742](https://github.com/pie-framework/pie-elements-ng/pull/742) [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb) Thanks [@chillenious](https://github.com/chillenious)! - Dragged choices drop without animating when the reader's system asks for reduced motion (PIE-1563): every drag overlay takes its drop animation from `motionSafeDropAnimation` in `@pie-lib/drag`. The graphing circle's drawing outline rests at its pulse's peak opacity when the pulse stops.
+- Updated dependencies [[`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b), [`bca8766`](https://github.com/pie-framework/pie-elements-ng/commit/bca8766bb7d3d64ea323b3d8a8dc4e643f8e723f), [`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`9d45dff`](https://github.com/pie-framework/pie-elements-ng/commit/9d45dff4b2af6b91295df3afa9f5d476701a4d50), [`c70c18f`](https://github.com/pie-framework/pie-elements-ng/commit/c70c18fbc6db7cbe47cf30b944cd27166fa0cad8), [`4cd6edd`](https://github.com/pie-framework/pie-elements-ng/commit/4cd6edd6c287992d1154d9247417e5498d2ea821), [`28d3d30`](https://github.com/pie-framework/pie-elements-ng/commit/28d3d3073a92041963b7b9a49574922c02f56bd8), [`a974a6f`](https://github.com/pie-framework/pie-elements-ng/commit/a974a6fb251d69dd309623cd5479b26669c411b0), [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb)]:
+  - @pie-element/shared-utils@0.1.9
+  - @pie-lib/drag@5.0.10
+  - @pie-element/shared-configure-events@0.1.5
+  - @pie-element/shared-controller-utils@0.1.7
+  - @pie-element/shared-feedback@0.1.6
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+  - @pie-element/shared-player-events@0.2.4
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/config-ui@14.0.10
+  - @pie-lib/correct-answer-toggle@5.0.10
+  - @pie-lib/editable-html-tip-tap@3.1.5
+  - @pie-lib/render-ui@8.0.10
+  - @pie-lib/categorize@3.0.5
+
 ## 14.0.9
 
 ### Patch Changes
