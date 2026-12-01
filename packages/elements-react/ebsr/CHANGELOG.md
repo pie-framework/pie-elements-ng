@@ -1,5 +1,23 @@
 # @pie-element/ebsr
 
+## 15.0.10
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`c70c18f`](https://github.com/pie-framework/pie-elements-ng/commit/c70c18fbc6db7cbe47cf30b944cd27166fa0cad8), [`1f0ad73`](https://github.com/pie-framework/pie-elements-ng/commit/1f0ad736ce04a68bd08580a629c1f5df0f16941b)]:
+  - @pie-element/multiple-choice@14.0.10
+  - @pie-element/shared-configure-events@0.1.5
+  - @pie-element/shared-controller-utils@0.1.7
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-player-events@0.2.4
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/config-ui@14.0.10
+  - @pie-lib/render-ui@8.0.10
+
 ## 15.0.9
 
 ### Patch Changes

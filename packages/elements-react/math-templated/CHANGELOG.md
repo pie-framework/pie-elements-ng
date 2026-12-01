@@ -1,5 +1,32 @@
 # @pie-element/math-templated
 
+## 8.0.10
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#726](https://github.com/pie-framework/pie-elements-ng/pull/726) [`6251543`](https://github.com/pie-framework/pie-elements-ng/commit/62515439569d6deae0f6ddadab198d122281510f) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump mathlive from 0.110.0 to 0.111.4
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+- Updated dependencies [[`779a169`](https://github.com/pie-framework/pie-elements-ng/commit/779a169d5e24f7401bb421ad49754d0a2886405f), [`bf6f9cf`](https://github.com/pie-framework/pie-elements-ng/commit/bf6f9cf1e51673a9ef0b9d95b8b13fcec9b61163), [`439e2da`](https://github.com/pie-framework/pie-elements-ng/commit/439e2da5879a62c457a904dbc4eb4e33d6292934), [`5c94c97`](https://github.com/pie-framework/pie-elements-ng/commit/5c94c97c149550649413443fe97e8abbce41ea16), [`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b), [`bca8766`](https://github.com/pie-framework/pie-elements-ng/commit/bca8766bb7d3d64ea323b3d8a8dc4e643f8e723f), [`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`1e71f45`](https://github.com/pie-framework/pie-elements-ng/commit/1e71f45e16b2de4dd327910afbea325add4960fd), [`9d45dff`](https://github.com/pie-framework/pie-elements-ng/commit/9d45dff4b2af6b91295df3afa9f5d476701a4d50), [`c70c18f`](https://github.com/pie-framework/pie-elements-ng/commit/c70c18fbc6db7cbe47cf30b944cd27166fa0cad8), [`4cd6edd`](https://github.com/pie-framework/pie-elements-ng/commit/4cd6edd6c287992d1154d9247417e5498d2ea821), [`28d3d30`](https://github.com/pie-framework/pie-elements-ng/commit/28d3d3073a92041963b7b9a49574922c02f56bd8), [`8af641b`](https://github.com/pie-framework/pie-elements-ng/commit/8af641b172318e911622b70e77403d5546d23181), [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb)]:
+  - @pie-lib/mask-markup@4.2.0
+  - @pie-element/shared-utils@0.1.9
+  - @pie-element/shared-configure-events@0.1.5
+  - @pie-element/shared-controller-utils@0.1.7
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+  - @pie-element/shared-player-events@0.2.4
+  - @pie-element/shared-types@0.2.6
+  - @pie-framework/math-validation@2.0.2
+  - @pie-lib/config-ui@14.0.10
+  - @pie-lib/correct-answer-toggle@5.0.10
+  - @pie-lib/editable-html-tip-tap@3.1.5
+  - @pie-lib/math-input-mathlive@2.0.3
+  - @pie-lib/math-toolbar@4.0.10
+  - @pie-lib/render-ui@8.0.10
+
 ## 8.0.9
 
 ### Patch Changes

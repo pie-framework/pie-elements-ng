@@ -1,5 +1,13 @@
 # @pie-element/element-theme
 
+## 0.1.8
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-theming@0.2.7
+
 ## 0.1.7
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @pie-element/shared-test-utils
 
+## 0.1.9
+
+### Patch Changes
+
+- Updated dependencies [[`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b), [`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`4cd6edd`](https://github.com/pie-framework/pie-elements-ng/commit/4cd6edd6c287992d1154d9247417e5498d2ea821)]:
+  - @pie-element/shared-utils@0.1.9
+  - @pie-element/shared-types@0.2.6
+
 ## 0.1.8
 
 ### Patch Changes

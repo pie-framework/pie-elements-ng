@@ -1,5 +1,11 @@
 # @pie-element/shared-editor-runtime
 
+## 0.1.6
+
+### Patch Changes
+
+- [#728](https://github.com/pie-framework/pie-elements-ng/pull/728) [`d2f41c2`](https://github.com/pie-framework/pie-elements-ng/commit/d2f41c2c274da967ddb44f608d2acfdd8a17d102) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the tiptap group across 1 directory with 25 updates
+
 ## 0.1.5
 
 ### Patch Changes

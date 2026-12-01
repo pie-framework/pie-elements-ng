@@ -1,5 +1,13 @@
 # @pie-element/cli
 
+## 0.1.9
+
+### Patch Changes
+
+- [#729](https://github.com/pie-framework/pie-elements-ng/pull/729) [`4584d42`](https://github.com/pie-framework/pie-elements-ng/commit/4584d42b45eacd43a051aa93c92db96cce510419) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump bun-types from 1.4.4 to 1.4.5
+
+- [#730](https://github.com/pie-framework/pie-elements-ng/pull/730) [`431bfcc`](https://github.com/pie-framework/pie-elements-ng/commit/431bfcc34da622b93461173d2a8b11bba87485aa) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump es-module-lexer from 3.0.4 to 3.0.5
+
 ## 0.1.8
 
 ### Patch Changes

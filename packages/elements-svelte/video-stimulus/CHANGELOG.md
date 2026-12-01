@@ -1,5 +1,17 @@
 # @pie-element/video-stimulus
 
+## 0.1.9
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#740](https://github.com/pie-framework/pie-elements-ng/pull/740) [`daf353d`](https://github.com/pie-framework/pie-elements-ng/commit/daf353d82e61250ba66488f6cb297b1af96a7dd0) Thanks [@chillenious](https://github.com/chillenious)! - The video-stimulus author view's header, panels, buttons and text fields take `--pie-background` in place of `--pie-white`, so they turn dark under `pie-element-theme` dark instead of staying white under light text. Text fields are edged in `--pie-border-dark` so their borders hold 3:1 against the field, which renders them darker than before under light themes.
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/delivery-events-svelte@0.2.5
+
 ## 0.1.8
 
 ### Patch Changes
