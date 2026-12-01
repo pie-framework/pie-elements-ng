@@ -63,4 +63,19 @@ describe('complex-rubric configure', () => {
     expect(first.rubrics.simpleRubric).toEqual({ points: ['first'] });
     expect(second.rubrics.simpleRubric).toEqual({ points: ['second'] });
   });
+
+  // The host sets the model once, as PIEOneer does, so only the edit itself brings it up to date.
+  it('keeps a rubric edit when the author then switches rubric type', async () => {
+    const el = await configure();
+    const updated = vi.fn();
+    el.addEventListener(ModelUpdatedEvent.TYPE, updated);
+
+    el.querySelector('[data-rubric-type="simpleRubric"]')?.dispatchEvent(new ModelUpdatedEvent({ points: ['edited'] }));
+    el.querySelector<HTMLInputElement>('input[value="multiTraitRubric"]')?.click();
+
+    expect(updated).toHaveBeenCalledTimes(2);
+    const sent = updated.mock.calls[1][0].update;
+    expect(sent.rubricType).toBe('multiTraitRubric');
+    expect(sent.rubrics.simpleRubric.points).toEqual(['edited']);
+  });
 });
