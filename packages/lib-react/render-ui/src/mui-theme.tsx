@@ -11,6 +11,8 @@ export const MUI_ROOT_CLASS = 'pie-mui-root';
 // dark token reuses its main colour.
 const role = (main, light = main, dark = main) => ({ main, light, dark, contrastText: color.white() });
 
+const insetFocusRing = { '&.Mui-focusVisible': { outlineOffset: '-2px' } };
+
 /**
  * The one MUI theme of the React elements (PIE-1568), with a palette of `var(--pie-*)` chains.
  * `nativeColor` derives colours with `color-mix()`, since MUI's `alpha` and siblings throw on
@@ -80,6 +82,11 @@ export const pieMuiTheme = createTheme({
         },
       },
     },
+    // A switch, a tab strip and a menu clip their overflow, so their controls draw the ring inside.
+    MuiSwitch: { styleOverrides: { switchBase: insetFocusRing } },
+    MuiTab: { styleOverrides: { root: insetFocusRing } },
+    MuiMenuItem: { styleOverrides: { root: insetFocusRing } },
+    MuiListItemButton: { styleOverrides: { root: insetFocusRing } },
   },
 });
 

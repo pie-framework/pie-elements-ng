@@ -81,6 +81,15 @@ describe('MUI theme palette', () => {
       outlineOffset: '2px',
     });
   });
+
+  // Their parents clip overflow, which would cut off a ring drawn outside them.
+  it('draws the ring inside switches, tabs, menu items and list items', () => {
+    const { MuiSwitch, MuiTab, MuiMenuItem, MuiListItemButton } = theme.components;
+
+    for (const override of [MuiSwitch.styleOverrides.switchBase, MuiTab.styleOverrides.root, MuiMenuItem.styleOverrides.root, MuiListItemButton.styleOverrides.root]) {
+      expect(override['&.Mui-focusVisible'].outlineOffset).toBe('-2px');
+    }
+  });
 });
 
 describe('MUI theme variables', () => {

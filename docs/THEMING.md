@@ -129,8 +129,9 @@ The React elements render MUI inside one theme, `pieMuiTheme` in
   instead of `<body>`, so a self-scoped wrapper's tokens reach them. In a shadow
   root they fall back to `<body>`.
 - **Focus.** MUI's ButtonBase removes the outline, so the theme draws a 2px ring
-  offset 2px on `.Mui-focusVisible` from `color.keyboardFocusOutline()`. A
-  control that draws its own ring sets its own offset.
+  offset 2px on `.Mui-focusVisible` from `color.keyboardFocusOutline()`, inset
+  instead on switches, tabs, menu items and list items, whose parents clip their
+  overflow. A control that draws its own ring sets its own offset.
 
 ## Runtime Theme Changes
 
