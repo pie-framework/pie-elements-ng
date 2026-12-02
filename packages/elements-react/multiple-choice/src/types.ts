@@ -71,32 +71,39 @@ export interface MultipleChoiceModel extends PieModel {
    */
   toolbarEditorPosition?: 'bottom' | 'top';
   /**
-   * Indicates the background color for selected choices
+   * Indicates the background color for selected choices. When neither it nor
+   * selectedAnswerStrokeColor is set, a selected choice takes the theme's choice fill
+   * (`--pie-choice-selected-bg`); a colour scheme folds it into that fill.
    * @default "initial"
    */
   selectedAnswerBackgroundColor?: string;
   /**
-   * Indicates the border color for selected choices
+   * Indicates the border color for selected choices, in place of the theme's selected outline; a colour
+   * scheme folds it into that outline
    * @default "initial"
    */
   selectedAnswerStrokeColor?: string;
   /**
-   * Indicates the border width for selected choices if selectedAnswerBackgroundColor is set
+   * Indicates the stroke width for selected choices if selectedAnswerStrokeColor is set: a CSS length, a
+   * unit-less number of px, or thin/medium/thick; unset draws 2px
    * @default "initial"
    */
   selectedAnswerStrokeWidth?: string;
   /**
-   * Indicates the background color for choices on hover
+   * Indicates the background color for choices on hover. When neither it nor
+   * hoverAnswerStrokeColor is set, a hovered choice takes the theme's choice fill
+   * (`--pie-choice-hover-bg`); a colour scheme folds it into that fill.
    * @default "initial"
    */
   hoverAnswerBackgroundColor?: string;
   /**
-   * Indicates the border color for choices on hover
+   * Indicates the border color for choices on hover; a colour scheme folds it into its choice outline and fills the choice
    * @default "initial"
    */
   hoverAnswerStrokeColor?: string;
   /**
-   * Indicates the border width for choices on hover if hoverAnswerBackgroundColor is set
+   * Indicates the stroke width for choices on hover if hoverAnswerStrokeColor is set: a CSS length, a
+   * unit-less number of px, or thin/medium/thick; unset draws 2px
    * @default "initial"
    */
   hoverAnswerStrokeWidth?: string;

@@ -79,8 +79,9 @@ const StyledPromptContainer: any = styled('div')(({ theme, tagName }) => ({
     paddingLeft: theme.spacing(4),
     paddingBottom: theme.spacing(1),
   },
+  // A choice label sets the colour of the state it is in, and its text follows it.
   '&.prompt-label': {
-    color: `${color.text()} !important`,
+    color: 'inherit !important',
     display: 'flex',
     flexDirection: 'column',
     verticalAlign: 'middle',

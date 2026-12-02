@@ -18,6 +18,7 @@ import {
   deliveryContainer,
   getSessionState,
   openDeliverRoute,
+  switchRole,
   waitForMathRendering,
   mountedElement,
 } from './test-helpers';
@@ -460,6 +461,29 @@ test('selected answer is visible in blank slot in evaluate mode (wrong answer)',
   const blankValue = root.locator('.pie-blank-slot > .pie-blank-value');
   await expect(blankValue).toBeVisible();
   await expect(blankValue).not.toBeEmpty();
+});
+
+test('a scored horizontal tile keeps its correctness fill under the pointer', async ({ page }) => {
+  await openDeliverRoute(page, 'mc-populated-blank', 'variant-sel-r1-plusggg');
+  await waitForMathRendering(page);
+  const choices = deliveryContainer(page).locator('.pie-choice');
+  await choices.nth(1).locator('input[type="radio"]').check();
+  await switchRole(page, 'instructor');
+
+  const scored = choices.and(page.locator('.choice-correct, .choice-incorrect'));
+  await expect(scored).toHaveCount(2);
+  const settled = () =>
+    page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  for (const row of await scored.all()) {
+    const fill = () =>
+      row.locator('.pie-choice-tile').evaluate((tile) => getComputedStyle(tile).backgroundColor);
+    await page.mouse.move(0, 0);
+    await settled();
+    const atRest = await fill();
+    await row.hover();
+    await settled();
+    expect(await fill()).toBe(atRest);
+  }
 });
 
 // Note: the autoplay-blocked prompt (pie-audio-autoplay-enable) only renders in

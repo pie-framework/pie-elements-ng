@@ -75,10 +75,10 @@ describe('multiple-choice answer box click', () => {
     fireEvent.click(box);
 
     expect(onChoiceChanged).not.toHaveBeenCalled();
-    expect(box.style.cursor).toBe('');
+    expect(getComputedStyle(box).cursor).not.toBe('pointer');
   });
 
   it('shows the pointer over an enabled box', () => {
-    expect(renderChoice().box.style.cursor).toBe('pointer');
+    expect(getComputedStyle(renderChoice().box).cursor).toBe('pointer');
   });
 });

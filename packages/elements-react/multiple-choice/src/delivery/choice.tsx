@@ -6,7 +6,7 @@ import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import { color } from '@pie-lib/render-ui';
 
-import ChoiceInput from './choice-input.js';
+import ChoiceInput, { STATE_COLOR } from './choice-input.js';
 
 const ChoiceContainer: any = styled(Box, {
   shouldForwardProp: (prop) => prop !== 'noBorder' && prop !== 'horizontalLayout',
@@ -31,41 +31,269 @@ const ChoiceContainer: any = styled(Box, {
 }));
 
 /*
- * The selected and hover colours are authored, so they are fixed hues the palette does not own.
- * --pie-fixed-hue-collapse is 0% under a Base Theme, which renders them exactly, and 100% under
- * every colour scheme, which folds a fill into the scheme's recessed surface and a stroke into its
- * ink: an authored fill would otherwise sit under the scheme's text colour. The radio or checkbox
- * still carries the state.
+ * Each state's fill, text colour and outline are the theme's choice tokens, which hosts and colour
+ * schemes set. An authored colour is a fixed hue the palette does not own: --pie-fixed-hue-collapse
+ * is 0% under a Base Theme, which renders it exactly, and 100% under every colour scheme, which
+ * folds an authored fill into the scheme's fill and an authored stroke into its outline, as each
+ * would otherwise sit under the scheme's text colour.
  */
-const collapseFill = (authored) =>
-  `color-mix(in srgb, ${color.backgroundDark()} var(--pie-fixed-hue-collapse, 0%), ${authored})`;
-const collapseStroke = (authored) =>
-  `color-mix(in srgb, ${color.text()} var(--pie-fixed-hue-collapse, 0%), ${authored})`;
+const collapse = (scheme, authored) =>
+  `color-mix(in srgb, ${scheme} var(--pie-fixed-hue-collapse, 0%), ${authored})`;
+
+/*
+ * A stroke is an inset box-shadow, so no stroke width moves the content. An item that authors a
+ * stroke and no fill for a state shows no fill under a Base Theme, and the scheme's fill under a
+ * colour scheme.
+ */
+const stroke = (width, ink, scheme = 'transparent') => ({
+  boxShadow: `inset 0 0 0 ${width} ${collapse(scheme, ink)}`,
+});
+
+/*
+ * The theme's selected outline, which an authored selected stroke replaces under a Base Theme. The
+ * outline also sits under the stroke, transparent under a Base Theme, so a scheme draws it at least
+ * 2px wide whatever width the item authors.
+ */
+const selectedOutline = (hasStroke) => {
+  const outline = `inset 0 0 0 2px ${color.choiceSelectedOutline()}`;
+  if (!hasStroke) return { boxShadow: outline };
+  const authoredStroke = stroke(authored('selectedStrokeWidth'), authored('selectedStroke'), color.choiceSelectedOutline());
+  return {
+    boxShadow: `${authoredStroke.boxShadow}, inset 0 0 0 2px ${collapse(color.choiceSelectedOutline(), 'transparent')}`,
+  };
+};
+
+// The theme's hover outline, dashed as under forced colours. An authored hover stroke replaces it
+// under a Base Theme.
+const hoverOutline = (hasStroke) => ({
+  outline: `2px dashed ${hasStroke ? collapse(color.choiceHoverOutline(), 'transparent') : color.choiceHoverOutline()}`,
+  outlineOffset: '-2px',
+});
+
+/*
+ * The state's text colour, which the label reads through STATE_COLOR and the rest of the answer
+ * inherits. It pairs with the fill, and a colour scheme folds it into its own text colour as it
+ * folds the fill: over an authored fill it is the black or white measured against that fill, and
+ * over an authored stroke alone, on the page, the page ink.
+ */
+const stateColor = (token, ink, hasFill, hasStroke) => {
+  const own = hasFill ? `var(${AUTHORED[ink]}, ${pageInk})` : pageInk;
+  const value = hasFill || hasStroke ? collapse(token, own) : token;
+  return { color: value, [STATE_COLOR]: value };
+};
+
+/*
+ * Black or white, whichever has more contrast with an authored fill, so the answer holds on it
+ * whatever the page. The browser's canvas parses the colour. The page ink stands without a canvas,
+ * for a fill the canvas leaves as a function rather than a hex value, whose look may depend on what
+ * lies behind it, and for one that resolves against the element rather than a detached canvas.
+ */
+const ELEMENT_RELATIVE =
+  /\b(currentcolor|light-dark|canvas|canvastext|linktext|visitedtext|activetext|buttonface|buttontext|buttonborder|field|fieldtext|highlight|highlighttext|selecteditem|selecteditemtext|mark|marktext|graytext|accentcolor|accentcolortext|activeborder|activecaption|appworkspace|background|buttonhighlight|buttonshadow|captiontext|inactiveborder|inactivecaption|inactivecaptiontext|infobackground|infotext|menu|menutext|scrollbar|threeddarkshadow|threedface|threedhighlight|threedlightshadow|threedshadow|window|windowframe|windowtext)\b/i;
+let canvas;
+const parsed = (context, fill, sentinel) => {
+  context.fillStyle = sentinel;
+  context.fillStyle = fill;
+  return context.fillStyle;
+};
+const inkOn = (fill) => {
+  if (ELEMENT_RELATIVE.test(fill)) return undefined;
+  let context = null;
+  try {
+    canvas ??= typeof document === 'undefined' ? null : document.createElement('canvas');
+    context = canvas?.getContext('2d') ?? null;
+  } catch {
+    context = null;
+  }
+  if (!context) return undefined;
+  // A value the canvas cannot parse leaves the sentinel, so two that differ expose it.
+  const value = parsed(context, fill, '#000');
+  if (value !== parsed(context, fill, '#fff')) return undefined;
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
+  if (!hex) return undefined;
+  const [r, g, b] = hex.slice(1).map((channel) => {
+    const c = parseInt(channel, 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  // At this luminance black and white have the same contrast.
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff';
+};
+
+const stateFill = (token, fill, hasFill, hasStroke, unfilled = 'transparent') => {
+  if (hasFill) return collapse(token, fill);
+  return hasStroke ? collapse(token, unfilled) : token;
+};
+
+/*
+ * Content in a state reads the state's colours as its own: its ink tokens, emphasis and annotation
+ * underline follow the state's text colour and its page tokens the state's fill, as pie-players
+ * inverts content inside an authored shade, so a rule or a page-coloured box inside the answer
+ * holds on an inverted fill. Images,
+ * tables and inline drawings carry colours no token reaches, so each keeps the page's surface and
+ * ink, and an image the backing it takes on a dark page. The page is captured on the box, outside
+ * the content, so the swap reads it without a cycle. MathJax output follows the text colour.
+ */
+const PAGE = '--mc-page';
+const PAGE_INK = '--mc-page-ink';
+const STATE_FILL = '--mc-state-fill';
+const page = `var(${PAGE})`;
+const pageInk = `var(${PAGE_INK})`;
+
+const stateContent = (state) => ({
+  [`${state} :is(.prompt-label, .rationale)`]: {
+    '--pie-text': 'currentColor',
+    '--pie-black': 'currentColor',
+    '--pie-border': 'currentColor',
+    '--pie-content-emphasis': 'currentColor',
+    '--pie-annotation-underline': 'currentColor',
+    '--pie-annotation-underline-dark': 'currentColor',
+    '--pie-annotation-highlight-color': pageInk,
+    '--pie-background': `var(${STATE_FILL})`,
+    '--pie-white': `var(${STATE_FILL})`,
+    '& :is(table, svg:not(mjx-container svg))': {
+      backgroundColor: page,
+      color: pageInk,
+      '--pie-background': page,
+      '--pie-white': page,
+    },
+    '& img': {
+      backgroundColor: `light-dark(${page}, #fff)`,
+      color: `light-dark(${pageInk}, Canvas)`,
+    },
+    // Under a scheme pie-theme drops or inverts an image's authored fill with !important, for the
+    // page around it. In a state the page is the state's fill, so the image keeps the page's backing.
+    '[data-color-scheme] & img[data-pie-authored-fill]': {
+      backgroundColor: `light-dark(${page}, #fff) !important`,
+      color: `light-dark(${pageInk}, Canvas) !important`,
+    },
+  },
+});
+
+const authoredText = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
+
+/*
+ * A colour the browser cannot parse counts as unset, so the unauthored look applies in its place.
+ * CSS-wide keywords and substitution functions are refused too: on a custom property they would
+ * pull in a value from the page around the element. So is any escape, which spells either one past
+ * the check and no colour needs.
+ */
+const CSS_WIDE_KEYWORDS = new Set(['initial', 'inherit', 'unset', 'revert', 'revert-layer']);
+
+const isAuthoredColor = (value) => {
+  const text = authoredText(value);
+
+  if (text === '' || text.includes('\\') || CSS_WIDE_KEYWORDS.has(text.toLowerCase()) || /\b(var|attr|env)\(/i.test(text)) {
+    return false;
+  }
+  return typeof CSS === 'undefined' || typeof CSS.supports !== 'function' || CSS.supports('color', text);
+};
+
+// Box-shadow takes lengths only, so the border-width keywords map to Chromium's widths.
+const STROKE_KEYWORDS = { thin: '1px', medium: '3px', thick: '5px' };
+const NUMBER = /^(\d+(\.\d+)?|\.\d+)$/;
+const LENGTH = /^(\d+(\.\d+)?|\.\d+)(px|em|rem|ex|ch|pt|pc|cm|mm|q|in|vw|vh|vmin|vmax)$/i;
+
+// A single length only: the width sits at the top level of box-shadow, where a list adds shadows.
+const normalizeStrokeWidth = (width) => {
+  const text = authoredText(width);
+  const keyword = STROKE_KEYWORDS[text.toLowerCase()];
+
+  if (keyword) return keyword;
+  if (NUMBER.test(text)) return `${text}px`;
+  return LENGTH.test(text) ? text : '2px';
+};
+
+/*
+ * The authored values reach the box as custom properties on its inline style, and the stylesheet
+ * reads them through var(): emotion interpolates a value into the rule unescaped, so an authored
+ * string there could close the rule and add rules of its own to the page.
+ */
+const AUTHORED = {
+  selectedFill: '--mc-selected-fill',
+  selectedStroke: '--mc-selected-stroke',
+  selectedStrokeWidth: '--mc-selected-stroke-width',
+  hoverFill: '--mc-hover-fill',
+  hoverStroke: '--mc-hover-stroke',
+  hoverStrokeWidth: '--mc-hover-stroke-width',
+  selectedInk: '--mc-selected-ink',
+  hoverInk: '--mc-hover-ink',
+};
+const authored = (name) => `var(${AUTHORED[name]})`;
+
+const STATE_PROPS = new Set(['checked', 'disabled', 'selectedFill', 'selectedStroke', 'hoverFill', 'hoverStroke']);
+
+// A control of the box's own does its own job, so hovering it does not light up the answer. The
+// exclusion is a rule of its own after the hover, so a browser without :has() still shows the hover.
+const OWN_CONTROLS = 'button, a, select, textarea, audio, video, [role="button"]';
+const HOVER = '&:hover';
+const OWN_CONTROL_HOVER = `&:hover:has(:is(${OWN_CONTROLS}):hover)`;
+const ANSWER_HOVER = `&:hover:not(:has(:is(${OWN_CONTROLS}):hover))`;
+
+/*
+ * The answer box. Hover is CSS, under (hover: hover), so a tap on a touch screen leaves no hover
+ * behind, and it shows on every enabled answer that is not selected. Each state paints its fill,
+ * text colour and outline; the radio button or checkbox keeps a page-coloured surface of its own,
+ * so it holds its contrast on any fill. Forced colours repaint the fills and drop the strokes, so
+ * the box restates both states as outlines in system colours. Corners are rounded only under an
+ * authored stroke, as the dividers between answers run square.
+ */
+// The flags say which looks the item authors; the values themselves come from AUTHORED.
+export const choiceBoxStyles = ({ checked, disabled, selectedFill, selectedStroke, hoverFill, hoverStroke }) => ({
+  [PAGE]: color.background(),
+  [PAGE_INK]: color.text(),
+  ...((selectedStroke || hoverStroke) && { borderRadius: '8px' }),
+  ...(!disabled && { cursor: 'pointer' }),
+  ...(checked && {
+    backgroundColor: stateFill(color.choiceSelectedBg(), authored('selectedFill'), selectedFill, selectedStroke),
+    [STATE_FILL]: stateFill(color.choiceSelectedBg(), authored('selectedFill'), selectedFill, selectedStroke, page),
+    ...stateColor(color.choiceSelectedColor(), 'selectedInk', selectedFill, selectedStroke),
+    ...selectedOutline(selectedStroke),
+    ...stateContent('&'),
+  }),
+  ...(!checked &&
+    !disabled && {
+      '@media (hover: hover)': {
+        [HOVER]: {
+          backgroundColor: stateFill(color.choiceHoverBg(), authored('hoverFill'), hoverFill, hoverStroke),
+          [STATE_FILL]: stateFill(color.choiceHoverBg(), authored('hoverFill'), hoverFill, hoverStroke, page),
+          ...stateColor(color.choiceHoverColor(), 'hoverInk', hoverFill, hoverStroke),
+          ...hoverOutline(hoverStroke),
+          ...(hoverStroke && stroke(authored('hoverStrokeWidth'), authored('hoverStroke'))),
+        },
+        ...stateContent(ANSWER_HOVER),
+        [OWN_CONTROL_HOVER]: {
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+          outline: 'none',
+          color: 'inherit',
+          [STATE_COLOR]: 'initial',
+        },
+      },
+    }),
+  '@media (forced-colors: active)': {
+    ...(checked && { outline: '3px solid Highlight', outlineOffset: '-3px' }),
+  },
+  ...(!checked &&
+    !disabled && {
+      '@media (hover: hover) and (forced-colors: active)': {
+        [HOVER]: { outline: '2px dashed CanvasText', outlineOffset: '-2px' },
+        [OWN_CONTROL_HOVER]: { outline: 'none' },
+      },
+    }),
+});
+
+const ChoiceBox: any = styled('div', {
+  shouldForwardProp: (prop) => !STATE_PROPS.has(prop),
+})(choiceBoxStyles);
 
 /*
  * What a click in the answer box leaves to itself: the label and the input pick the choice on
  * their own, and a control in the box, such as the answer eliminator's toggle, does its own job.
  */
-const OWN_CLICK_TARGETS = 'label, input, button, a, select, textarea, audio, video, [role="button"]';
+const OWN_CLICK_TARGETS = `label, input, ${OWN_CONTROLS}`;
 
 export class Choice extends React.Component {
   static propTypes = {};
-
-  state = {
-    isHovered: false,
-  };
-
-  handleMouseEnter: any = () => {
-    const { disabled, checked } = this.props;
-
-    if (!disabled && !checked) {
-      this.setState({ isHovered: true });
-    }
-  };
-
-  handleMouseLeave: any = () => {
-    this.setState({ isHovered: false });
-  };
 
   onChange: any = (choice) => {
     const { disabled, onChoiceChanged } = this.props;
@@ -115,9 +343,8 @@ export class Choice extends React.Component {
       pickTheAnswerBelow,
       choiceName,
     } = this.props;
-    
-    const { isHovered } = this.state;
-    const choiceClass = 'choice' + (index === choicesLength - 1 ? ' last' : '');
+
+    const choiceClass = index === choicesLength - 1 ? 'choice last' : 'choice';
 
     const feedback = !isEvaluateMode || showCorrect ? '' : choice.feedback;
 
@@ -135,78 +362,54 @@ export class Choice extends React.Component {
       onChange: this.onChange,
       isEvaluateMode,
       isSelectionButtonBelow,
-      selectedAnswerStrokeColor,
-      selectedAnswerStrokeWidth,
       tagName,
       pickTheAnswerBelow,
       choiceName,
     };
 
-    const normalizeStrokeWidth = (width) => {
-      if (!width) return '2px'; // default
-      const trimmed = String(width).trim();
-    
-      // add 'px' if the value is a number
-      if (/^\d+(\.\d+)?$/.test(trimmed)) {
-        return `${trimmed}px`;
-      }
-
-      return trimmed;
-    };
-
-    const hasSelectedStroke = selectedAnswerStrokeColor && selectedAnswerStrokeColor !== 'initial';
-    const hasHoverStroke = hoverAnswerStrokeColor && hoverAnswerStrokeColor !== 'initial';
-    
-    let currentStrokeColor = 'transparent';
-    let currentStrokeWidth = '2px';
-    let currentBackgroundColor = 'initial';
-    
-    if ((hasSelectedStroke || hasHoverStroke)) {
-      if (checked && hasSelectedStroke) {
-        // selected state takes priority when selected stroke is configured
-        currentStrokeColor = collapseStroke(selectedAnswerStrokeColor);
-        currentStrokeWidth = selectedAnswerStrokeWidth;
-      } else if (isHovered && !disabled && hasHoverStroke) {
-        // hover state when not selected and not disabled, and hover stroke is configured
-        currentStrokeColor = collapseStroke(hoverAnswerStrokeColor);
-        currentStrokeWidth = hoverAnswerStrokeWidth;
-      }
-    }
-
-    if (checked && selectedAnswerBackgroundColor && selectedAnswerBackgroundColor !== 'initial') {
-      currentBackgroundColor = collapseFill(selectedAnswerBackgroundColor);
-    } else if (isHovered && !disabled && hoverAnswerBackgroundColor && hoverAnswerBackgroundColor !== 'initial') {
-      currentBackgroundColor = collapseFill(hoverAnswerBackgroundColor);
-    }
-
+    const hasSelectedFill = isAuthoredColor(selectedAnswerBackgroundColor);
+    const hasSelectedStroke = isAuthoredColor(selectedAnswerStrokeColor);
+    const hasHoverFill = isAuthoredColor(hoverAnswerBackgroundColor);
+    const hasHoverStroke = isAuthoredColor(hoverAnswerStrokeColor);
     const hasStroke = hasSelectedStroke || hasHoverStroke;
-    const strokeStyle = hasStroke ? {
-      border: `${normalizeStrokeWidth(currentStrokeWidth)} solid ${currentStrokeColor}`,
-      borderRadius: '8px',
-    } : {};
+
+    const selectedInk = hasSelectedFill && inkOn(authoredText(selectedAnswerBackgroundColor));
+    const hoverInk = hasHoverFill && inkOn(authoredText(hoverAnswerBackgroundColor));
+    const authoredStyle = {
+      ...(hasSelectedFill && { [AUTHORED.selectedFill]: authoredText(selectedAnswerBackgroundColor) }),
+      ...(selectedInk && { [AUTHORED.selectedInk]: selectedInk }),
+      ...(hasSelectedStroke && {
+        [AUTHORED.selectedStroke]: authoredText(selectedAnswerStrokeColor),
+        [AUTHORED.selectedStrokeWidth]: normalizeStrokeWidth(selectedAnswerStrokeWidth),
+      }),
+      ...(hasHoverFill && { [AUTHORED.hoverFill]: authoredText(hoverAnswerBackgroundColor) }),
+      ...(hoverInk && { [AUTHORED.hoverInk]: hoverInk }),
+      ...(hasHoverStroke && {
+        [AUTHORED.hoverStroke]: authoredText(hoverAnswerStrokeColor),
+        [AUTHORED.hoverStrokeWidth]: normalizeStrokeWidth(hoverAnswerStrokeWidth),
+      }),
+    };
 
     const noBorder = index === choicesLength - 1 || choicesLayout !== 'vertical' || hasStroke;
     const horizontalLayout = choicesLayout === 'horizontal';
 
-    const choiceBackground = currentBackgroundColor !== 'initial' ? currentBackgroundColor : 'initial';
-
     return (
-      <div 
-        className={choiceClass} 
-        key={index} 
-        style={{ backgroundColor: choiceBackground, ...strokeStyle, ...(!disabled && { cursor: 'pointer' }) }}
-        onMouseEnter={this.handleMouseEnter}
-        onMouseLeave={this.handleMouseLeave}
+      <ChoiceBox
+        className={choiceClass}
+        key={index}
+        checked={checked}
+        disabled={disabled}
+        selectedFill={hasSelectedFill}
+        selectedStroke={hasSelectedStroke}
+        hoverFill={hasHoverFill}
+        hoverStroke={hasHoverStroke}
+        style={authoredStyle}
         onClick={this.handleBoxClick}
       >
-        <ChoiceContainer 
-          component="div"
-          noBorder={noBorder}
-          horizontalLayout={horizontalLayout}
-        >
+        <ChoiceContainer component="div" noBorder={noBorder} horizontalLayout={horizontalLayout}>
           <ChoiceInput {...choiceProps} />
         </ChoiceContainer>
-      </div>
+      </ChoiceBox>
     );
   }
 }

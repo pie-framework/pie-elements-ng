@@ -14,6 +14,11 @@
   --mpb-stimulus-choices-margin-top: 0.85rem;
   --mpb-audio-blank-template-margin-bottom: 0.9rem;
   --mpb-blank-wide-width: 6.8rem;
+  /* A fixed light surface takes fixed dark text: the scheme text colour is near-white in dark schemes. */
+  --mpb-choice-hover-bg: #e2e2e2;
+  --mpb-choice-hover-color: #000;
+  --mpb-choice-selected-bg: #fcfcd3;
+  --mpb-choice-selected-color: #000;
 }
 
 /* sel_r1-s3_plusggg/question.css does not set font-weight on distractors or
@@ -90,19 +95,6 @@
 .mc-populated-blank-root.variant-sel-r1-s3 .pie-sentence-line img {
   max-width: 100%;
   height: auto;
-}
-
-.mc-populated-blank-root.variant-sel-r1-s3 .pie-choice-horizontal:hover .pie-choice-tile {
-  background: #e2e2e2;
-  color: #000;
-}
-
-.mc-populated-blank-root.variant-sel-r1-s3 .pie-choice-horizontal.is-selected .pie-choice-tile,
-.mc-populated-blank-root.variant-sel-r1-s3
-  .pie-choice-horizontal.is-selected:hover
-  .pie-choice-tile {
-  background: #fcfcd3;
-  color: #000;
 }
 
 /* question.css: below 850px .rli-s3-container is a one-column grid in DOM order

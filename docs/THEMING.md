@@ -75,15 +75,24 @@ who owns each name. An element must not invent a `--pie-*` name: an unregistered
 one is invisible to that registry's gate, so no color scheme overrides it and no
 contrast rule covers it. It renders its hardcoded fallback in every scheme.
 
-Elements read canonical tokens and declare none. Where an element needs a local
-hook — sizing, a CQT variant override, a per-instance handoff — it uses
-its own prefix (`--mpb-*` for `mc-populated-blank`), which is element-private and
-outside the host contract. A per-component `--pie-*` hook is possible but is a
-`component-public` registry entry owned by the defining package, so it needs a
-registry change in `pie-players` first.
+Elements read canonical tokens and declare none, with one exception: content in
+a hovered or selected answer re-points `--pie-text`, `--pie-black`,
+`--pie-border`, `--pie-content-emphasis` and the assessment toolkit's
+`--pie-annotation-underline` and `--pie-annotation-underline-dark` at
+`currentColor`, `--pie-background` and `--pie-white` at an element-private
+state fill or page, and the toolkit's `--pie-annotation-highlight-color` at the
+element-private page ink, so content painted from those tokens takes the
+state's colours and a highlight keeps the page's ink its fill is chosen against.
+pie-players' shade fill re-points the same nine. Where an
+element needs a local hook — sizing, a CQT variant override, a per-instance
+handoff — it uses its own prefix (`--mpb-*` for `mc-populated-blank`), which is
+element-private and outside the host contract. A per-component `--pie-*` hook is
+possible but is a `component-public` registry entry owned by the defining
+package, so it needs a registry change in `pie-players` first.
 
 `tests/pie-token-contract.test.ts` pins this for the Svelte element packages: it
-fails on any unregistered `--pie-*` read and on any `--pie-*` declaration.
+fails on any unregistered `--pie-*` read and on any `--pie-*` declaration
+besides those re-points.
 
 Focus outlines chain through registered focus tokens rather than a literal
 color:
