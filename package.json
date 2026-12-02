@@ -91,7 +91,7 @@
     "verify:dependency-integrity": "bun run cli verify:dependency-integrity"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.8",
     "@changesets/changelog-github": "^1.0.1",
     "@changesets/cli": "^3.0.3",
@@ -120,7 +120,7 @@
     "turbo": "^2.11.13",
     "typescript": "^5.9.3",
     "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "packageManager": "bun@1.3.11",
   "engines": {
