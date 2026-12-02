@@ -14,4 +14,5 @@ export default {
     green: 'Verde',
     pink: 'Roz',
   },
+  submittedFeedback: 'Răspunsul tău a fost trimis',
 } satisfies MessageCatalog;

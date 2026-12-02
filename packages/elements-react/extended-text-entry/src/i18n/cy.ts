@@ -14,4 +14,5 @@ export default {
     green: 'Gwyrdd',
     pink: 'Pinc',
   },
+  submittedFeedback: 'Mae eich ateb wedi cael ei gyflwyno',
 } satisfies MessageCatalog;

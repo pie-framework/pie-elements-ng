@@ -5,8 +5,12 @@ vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () =>
 const roots = vi.hoisted(() => ({ last: null as any }));
 vi.mock('react-dom/client', () => ({
   createRoot: () => ({
-    render: (element: unknown) => {
+    render: (element: any) => {
       roots.last = element;
+      // Commit, as React does: a mounted node's ref is called with it, which is when the label names the host.
+      for (const child of [element?.props?.children].flat()) {
+        if (typeof child?.ref === 'function') child.ref(document.createElement('span'));
+      }
     },
     unmount: () => {},
   }),

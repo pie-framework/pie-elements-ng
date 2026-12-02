@@ -8,4 +8,8 @@ export default {
   showNote: 'عرض الملاحظة',
   hideNote: 'إخفاء الملاحظة',
   noteLabel: 'ملاحظة:',
+  correctFeedback: 'صحيح',
+  incorrectFeedback: 'غير صحيح',
+  partialFeedback: 'قريب من الصواب',
+  unansweredFeedback: 'لم تُدخل أي إجابة',
 } satisfies MessageCatalog;

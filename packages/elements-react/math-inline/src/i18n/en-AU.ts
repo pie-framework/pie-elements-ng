@@ -8,4 +8,8 @@ export default {
   showNote: 'Show Note',
   hideNote: 'Hide Note',
   noteLabel: 'Note:',
+  correctFeedback: 'Correct',
+  incorrectFeedback: 'Incorrect',
+  partialFeedback: 'Nearly',
+  unansweredFeedback: 'You have not entered a response',
 } satisfies MessageCatalog;

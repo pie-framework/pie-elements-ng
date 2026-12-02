@@ -31,7 +31,7 @@ const renderUi =
     ? renderUiDefaultMaybe
     : renderUiNamespaceAny;
 const PreviewLayout = unwrapReactInteropSymbol(PreviewLayoutImport, 'PreviewLayout') || unwrapReactInteropSymbol(renderUi.PreviewLayout, 'PreviewLayout');
-import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
+import { chromeLanguageAttributes, controllerMessage } from '@pie-element/shared-i18n';
 import MultipleChoice from './multiple-choice.js';
 import { catalogs } from '../i18n/index.js';
 
@@ -53,6 +53,8 @@ class Main extends React.Component {
     language: PropTypes.string,
     // The id the host's `aria-labelledby` points at: the region's name, rendered here in the chrome language.
     regionLabelId: PropTypes.string,
+    // Names the host by the label once it is drawn (`chromeLabelRef`).
+    regionLabelRef: PropTypes.func,
   };
 
   static defaultProps = {
@@ -72,6 +74,7 @@ class Main extends React.Component {
       eliminatedChoices,
       language,
       regionLabelId,
+      regionLabelRef,
     } = this.props;
     const { extraCSSRules, fontSizeFactor } = model;
     const chromeLanguage = language ?? model.language;
@@ -80,10 +83,19 @@ class Main extends React.Component {
     // around it keeps the content language. Hidden, it still names the region through `aria-labelledby`.
     const i18n = catalogs.forLocale(chromeLanguage);
     const regionLabel = regionLabelId && (
-      <span id={regionLabelId} hidden {...chromeLanguageAttributes(i18n, chromeLanguage)}>
+      <span id={regionLabelId} ref={regionLabelRef} hidden {...chromeLanguageAttributes(i18n, chromeLanguage)}>
         {i18n.t(model.choiceMode === 'radio' ? 'multipleChoiceQuestion' : 'multipleCorrectAnswerQuestion')}
       </span>
     );
+
+    // A choice's default feedback comes as a key and renders in the chrome language, marked as
+    // chrome; authored feedback is content and renders as sent.
+    const choices = model.choices?.map((choice) => {
+      const message = controllerMessage(i18n, choice.feedbackKey, choice.feedback);
+      return message.chrome
+        ? { ...choice, feedback: message.text, feedbackLanguage: chromeLanguageAttributes(i18n, chromeLanguage) }
+        : choice;
+    });
 
     // model.partLabel is a property used for ebsr
     return (
@@ -92,6 +104,7 @@ class Main extends React.Component {
       <PreviewLayout extraCSSRules={extraCSSRules} fontSizeFactor={fontSizeFactor} classes={{}}>
         <MultipleChoice
           {...model}
+          choices={choices}
           options={options}
           session={session}
           onChoiceChanged={onChoiceChanged}

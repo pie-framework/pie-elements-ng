@@ -4,7 +4,15 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { cloneDeep, debounce } from '@pie-element/shared-lodash';
 import Main from '../delivery/main.js';
-import { isLocaleReady, loadLocale } from '@pie-element/shared-i18n';
+import { contentLanguage } from '@pie-element/shared-controller-utils';
+import {
+  chromeLabelId,
+  chromeLabelRef,
+  isLocaleReady,
+  loadLocale,
+  stampOwnLanguage,
+  subscribeInterfaceLocale,
+} from '@pie-element/shared-i18n';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import debug from 'debug';
 
@@ -18,7 +26,9 @@ const log = debug('pie-element:multiple-choice:print');
  * - get configure/controller building
  */
 
-const preparePrintModel = (model, opts) => {
+// Prepared on a copy: the host's model must keep what one role hides, for a later render in another.
+const preparePrintModel = (source, opts) => {
+  const model = cloneDeep(source);
   const instr = opts.role === 'instructor';
 
   model.prompt = model.promptEnabled !== false ? model.prompt : undefined;
@@ -54,13 +64,24 @@ export default class MultipleChoicePrint extends HTMLElement {
     this._model = null;
     this._session = [];
     this._root = null;
+    // The locale a player publishes, once one answers; until then the chrome follows the item's
+    // declared language, as in delivery.
+    this._interfaceLocale = null;
+    this._disconnectInterfaceLocale = null;
+    // The node naming this region, rendered by `Main` in the chrome language.
+    this._regionLabelId = chromeLabelId('mc-print-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
     this._rerender = debounce(
       () => {
-        if (this._model && this._session) {
-          if (!isLocaleReady(this._model.language)) {
-            void loadLocale(this._model.language).then(() => this._rerender());
+        // `pie-print` sets `options` first; a host that sets the model first renders once they arrive.
+        if (this._model && this._session && this._options) {
+          const chromeLanguage = this._interfaceLocale ?? this._model.language;
+          if (!isLocaleReady(chromeLanguage)) {
+            void loadLocale(chromeLanguage).then(() => this._rerender());
             return;
           }
+          // The host carries the content language: the declared one, else the host's `env.locale`.
+          stampOwnLanguage(this, contentLanguage(this._model, this._options?.env));
           const printModel = preparePrintModel(this._model, this._options);
 
           const element =
@@ -69,8 +90,16 @@ export default class MultipleChoicePrint extends HTMLElement {
               model: printModel,
               session: {},
               options: this._options,
+              language: chromeLanguage,
+              regionLabelId: this._regionLabelId,
+              regionLabelRef: this._regionLabelRef,
             });
 
+          if (element) {
+            // Named by reference, once `Main` draws the label: an `aria-label` on the host would be
+            // read in the content language.
+            this.setAttribute('role', 'region');
+          }
           if (!this._root) {
             this._root = createRoot(this);
           }
@@ -92,6 +121,7 @@ export default class MultipleChoicePrint extends HTMLElement {
   }
   set options(o) {
     this._options = o;
+    this._rerender();
   }
 
   set model(s) {
@@ -100,11 +130,23 @@ export default class MultipleChoicePrint extends HTMLElement {
   }
 
   connectedCallback() {
+    this._disconnectInterfaceLocale ??= subscribeInterfaceLocale(this, (value) => {
+      // A cleared locale falls back to the declared language.
+      const locale = value?.locale || null;
+      if (locale !== this._interfaceLocale) {
+        this._interfaceLocale = locale;
+        this._rerender();
+      }
+    });
     // Disconnecting unmounts the React root, so a reinserted element renders again.
     this._rerender();
   }
 
   disconnectedCallback() {
+    this._disconnectInterfaceLocale?.();
+    this._disconnectInterfaceLocale = null;
+    // Gives the host back the `lang` and `dir` the page put on it, so a reused element carries none of this item's.
+    stampOwnLanguage(this, null);
     this._rerender.cancel();
     if (this._root) {
       this._root.unmount();

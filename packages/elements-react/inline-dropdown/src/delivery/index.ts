@@ -6,10 +6,10 @@ import { ModelSetEvent, SessionChangedEvent } from '@pie-element/shared-player-e
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
   chromeLabelId,
+  chromeLabelRef,
   chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
-  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
@@ -28,6 +28,7 @@ export default class RootInlineDropdown extends HTMLElement {
     this._unsubscribeInterfaceLocale = null;
     // The node naming this region, rendered in the chrome language.
     this._regionLabelId = chromeLabelId('inline-dropdown-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
   }
   set model(m) {
     this._model = m;
@@ -50,14 +51,6 @@ export default class RootInlineDropdown extends HTMLElement {
   /** The language of the chrome: the player's interface locale, else the item's declared language. */
   chromeLanguage() {
     return this._interfaceLocale ?? this._model?.language;
-  }
-
-  /**
-   * Names the region by reference: the host carries the content language, so the name is the label
-   * `_render` draws in the chrome language.
-   */
-  setRegionLabel() {
-    nameByChromeLabel(this, this._regionLabelId);
   }
 
   setLangAttribute() {
@@ -94,12 +87,11 @@ export default class RootInlineDropdown extends HTMLElement {
       });
 
       this.setLangAttribute();
-      this.setRegionLabel();
 
       const i18n = catalogs.forLocale(language);
       const regionLabel = React.createElement(
         'span',
-        { id: this._regionLabelId, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+        { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
         i18n.t('inlineDropdownQuestion'),
       );
 

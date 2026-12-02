@@ -8,4 +8,8 @@ export default {
   showNote: 'แสดงหมายเหตุ',
   hideNote: 'ซ่อนหมายเหตุ',
   noteLabel: 'หมายเหตุ:',
+  correctFeedback: 'ถูกต้อง',
+  incorrectFeedback: 'ไม่ถูกต้อง',
+  partialFeedback: 'เกือบถูก',
+  unansweredFeedback: 'คุณยังไม่ได้ป้อนคำตอบ',
 } satisfies MessageCatalog;

@@ -46,15 +46,14 @@ import { updateSessionValue } from './session-updater.js';
 import { exceedsMaxSelections } from './utils.js';
 import {
   chromeLabelId,
+  chromeLabelRef,
   isLocaleReady,
   loadLocale,
-  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 
 const log = debug('pie-ui:multiple-choice');
-
 
 /** Input types a choice shortcut leaves alone: the ones a learner types text into. */
 const NON_TEXT_INPUT_TYPES = new Set(['radio', 'checkbox', 'button', 'submit', 'reset', 'image', 'range', 'color', 'file']);
@@ -205,6 +204,7 @@ export default class MultipleChoice extends HTMLElement {
     this._disconnectInterfaceLocale = null;
     // The node naming this region, rendered by `Main` in the chrome language.
     this._regionLabelId = chromeLabelId('mc-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
 
     this._rerender = debounce(
       () => {
@@ -226,13 +226,10 @@ export default class MultipleChoice extends HTMLElement {
             eliminatedChoices: [...this._eliminatedChoices],
             language: chromeLanguage,
             regionLabelId: this._regionLabelId,
+            regionLabelRef: this._regionLabelRef,
             ...resolveHeadingProps(this),
           });
 
-          // The host carries the content language, so it takes its chrome name by reference: `Main`
-          // renders the label in the chrome language, where an `aria-label` here would be read as
-          // the content's.
-          nameByChromeLabel(this, this._regionLabelId);
           this.setAttribute('role', 'region');
           stampElementLanguage(this, this._model.contentLanguage ?? this._model.language);
 

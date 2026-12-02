@@ -14,4 +14,5 @@ export default {
     green: '초록색',
     pink: '분홍색',
   },
+  submittedFeedback: '답이 제출되었습니다',
 } satisfies MessageCatalog;
