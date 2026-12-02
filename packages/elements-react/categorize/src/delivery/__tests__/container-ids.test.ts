@@ -88,6 +88,8 @@ describe('categorize container ids', () => {
 
   it('keep their ids when the item renders again', async () => {
     const el = await mount();
+    // dnd-kit adds its live region a render after the item, so read the ids once it is there.
+    await vi.waitFor(() => expect(el.querySelector('[id^="DndLiveRegion"]')).not.toBeNull());
     const before = ids(el);
 
     el.model = await viewModel({ prompt: '<p>Sort them now.</p>' });
