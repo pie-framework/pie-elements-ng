@@ -162,11 +162,13 @@ const i18n = $derived(catalogs.forLocale(language));
 
   /* Every background painted here carries its own text colour: a variant that
      pins a light surface (the CQT sheets' #fcfcd3) would otherwise sit under
-     the scheme's text colour, which is near-white in a dark scheme. The
-     --mpb-choice-* hooks are fixed hues, so a colour scheme folds them into the
-     choice fills and --pie-text through --pie-fixed-hue-collapse. With
-     --pie-text undefined the mix falls back to the inherited colour, so a
-     variant's own colour still applies.
+     the scheme's text colour, which is near-white in a dark scheme. A choice
+     token a host or a colour scheme sets wins over the --mpb-choice-* hooks a
+     variant sets, and those over the element's own. A variant's text colour
+     pairs with its fill, so it applies only while no theme sets the fill:
+     --mpb-hover-fill-set and --mpb-selected-fill-set hold the page ink while
+     the fill token is set and are unset otherwise, since a var() with no
+     fallback leaves a custom property unset when its token is.
      Each state paints the theme's fill, text colour and outline for it: hover
      dashed, selected solid, as under forced colours. Hover is for a hovering
      pointer only, so a tap leaves none behind, and skips a choice that cannot be
@@ -177,15 +179,17 @@ const i18n = $derived(catalogs.forLocale(language));
   .pie-choice {
     --mpb-page: var(--pie-background, transparent);
     --mpb-page-ink: var(--pie-text, currentColor);
+    --mpb-hover-fill-set: color-mix(in srgb, var(--mpb-page-ink) 100%, var(--pie-choice-hover-bg));
+    --mpb-selected-fill-set: color-mix(in srgb, var(--mpb-page-ink) 100%, var(--pie-choice-selected-bg));
   }
 
   @media (hover: hover) {
     .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .choice-tile {
-      --mpb-choice-state-fill: color-mix(in srgb, var(--pie-choice-hover-bg, var(--pie-background-dark, #ecedf1)) var(--pie-fixed-hue-collapse, 0%), var(--mpb-choice-hover-bg, var(--pie-choice-hover-bg, var(--pie-background-dark, #ecedf1))));
+      --mpb-choice-state-fill: var(--pie-choice-hover-bg, var(--mpb-choice-hover-bg, var(--pie-background-dark, #ecedf1)));
       --mpb-choice-radio-surface: var(--mpb-page);
       --mpb-choice-focus-band: currentColor;
       background: var(--mpb-choice-state-fill);
-      color: color-mix(in srgb, var(--pie-choice-hover-color, var(--pie-text, currentColor)) var(--pie-fixed-hue-collapse, 0%), var(--mpb-choice-hover-color, var(--pie-choice-hover-color, var(--pie-text, currentColor))));
+      color: var(--pie-choice-hover-color, var(--mpb-hover-fill-set, var(--mpb-choice-hover-color, var(--pie-text, currentColor))));
       outline: 2px dashed var(--pie-choice-hover-outline, transparent);
       outline-offset: -2px;
     }
@@ -224,11 +228,11 @@ const i18n = $derived(catalogs.forLocale(language));
 
   /* A scored selected tile takes its correctness fill from the later rules. */
   .choice-row-horizontal.is-selected .choice-tile {
-    --mpb-choice-state-fill: color-mix(in srgb, var(--pie-choice-selected-bg, color-mix(in srgb, var(--pie-text, #000) 12%, var(--pie-background, #fff))) var(--pie-fixed-hue-collapse, 0%), var(--mpb-choice-selected-bg, var(--pie-choice-selected-bg, color-mix(in srgb, var(--pie-text, #000) 12%, var(--pie-background, #fff)))));
+    --mpb-choice-state-fill: var(--pie-choice-selected-bg, var(--mpb-choice-selected-bg, color-mix(in srgb, var(--pie-text, #000) 12%, var(--pie-background, #fff))));
     --mpb-choice-radio-surface: var(--mpb-page);
     --mpb-choice-focus-band: currentColor;
     background: var(--mpb-choice-state-fill);
-    color: color-mix(in srgb, var(--pie-choice-selected-color, var(--pie-text, currentColor)) var(--pie-fixed-hue-collapse, 0%), var(--mpb-choice-selected-color, var(--pie-choice-selected-color, var(--pie-text, currentColor))));
+    color: var(--pie-choice-selected-color, var(--mpb-selected-fill-set, var(--mpb-choice-selected-color, var(--pie-text, currentColor))));
     box-shadow: inset 0 0 0 2px var(--pie-choice-selected-outline, transparent);
   }
 

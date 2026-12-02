@@ -31,54 +31,63 @@ const ChoiceContainer: any = styled(Box, {
 }));
 
 /*
- * Each state's fill, text colour and outline are the theme's choice tokens, which hosts and colour
- * schemes set. An authored colour is a fixed hue the palette does not own: --pie-fixed-hue-collapse
- * is 0% under a Base Theme, which renders it exactly, and 100% under every colour scheme, which
- * folds an authored fill into the scheme's fill and an authored stroke into its outline, as each
- * would otherwise sit under the scheme's text colour.
+ * Each state's fill, text colour and outline are the theme's choice tokens. A token a host or a
+ * colour scheme sets wins; where none is set the item's authored look applies, and then the
+ * element's own. The light Base Theme sets none, so an authored look shows on a light page until
+ * the host sets its own, and every colour scheme replaces it with the scheme's states.
  */
-const collapse = (scheme, authored) =>
-  `color-mix(in srgb, ${scheme} var(--pie-fixed-hue-collapse, 0%), ${authored})`;
 
 /*
- * A stroke is an inset box-shadow, so no stroke width moves the content. An item that authors a
- * stroke and no fill for a state shows no fill under a Base Theme, and the scheme's fill under a
- * colour scheme.
+ * A value only while `token` is set: on a custom property, a var() with no fallback leaves the
+ * property unset when its token is, so a var() reading the property takes its own fallback.
  */
-const stroke = (width, ink, scheme = 'transparent') => ({
-  boxShadow: `inset 0 0 0 ${width} ${collapse(scheme, ink)}`,
+const whileSet = (token, value) => `color-mix(in srgb, ${value} 100%, var(${token}))`;
+const WHILE_SET = {
+  selectedFill: '--mc-selected-fill-set',
+  hoverFill: '--mc-hover-fill-set',
+  hoverOutline: '--mc-hover-outline-set',
+};
+const whileSetProperties = () => ({
+  [WHILE_SET.selectedFill]: whileSet('--pie-choice-selected-bg', pageInk),
+  [WHILE_SET.hoverFill]: whileSet('--pie-choice-hover-bg', pageInk),
+  [WHILE_SET.hoverOutline]: whileSet('--pie-choice-hover-outline', 'transparent'),
 });
 
 /*
- * The theme's selected outline, which an authored selected stroke replaces under a Base Theme. The
- * outline also sits under the stroke, transparent under a Base Theme, so a scheme draws it at least
- * 2px wide whatever width the item authors.
+ * A stroke is an inset box-shadow, so no stroke width moves the content. An item that authors a
+ * stroke and no fill for a state shows no fill unless the theme sets one.
+ */
+const stroke = (width, ink) => ({ boxShadow: `inset 0 0 0 ${width} ${ink}` });
+
+/*
+ * The selected outline, which takes the place of an authored selected stroke's colour where the
+ * theme sets one. It also sits under the stroke, so the theme's outline is at least 2px wide
+ * whatever width the item authors.
  */
 const selectedOutline = (hasStroke) => {
   const outline = `inset 0 0 0 2px ${color.choiceSelectedOutline()}`;
   if (!hasStroke) return { boxShadow: outline };
-  const authoredStroke = stroke(authored('selectedStrokeWidth'), authored('selectedStroke'), color.choiceSelectedOutline());
-  return {
-    boxShadow: `${authoredStroke.boxShadow}, inset 0 0 0 2px ${collapse(color.choiceSelectedOutline(), 'transparent')}`,
-  };
+  const authoredStroke = stroke(authored('selectedStrokeWidth'), color.choiceSelectedOutline(authored('selectedStroke')));
+  return { boxShadow: `${authoredStroke.boxShadow}, ${outline}` };
 };
 
-// The theme's hover outline, dashed as under forced colours. An authored hover stroke replaces it
-// under a Base Theme.
+// The hover outline, dashed as under forced colours. Where the theme sets one, it replaces an
+// authored hover stroke.
 const hoverOutline = (hasStroke) => ({
-  outline: `2px dashed ${hasStroke ? collapse(color.choiceHoverOutline(), 'transparent') : color.choiceHoverOutline()}`,
+  outline: `2px dashed ${color.choiceHoverOutline()}`,
   outlineOffset: '-2px',
+  ...(hasStroke &&
+    stroke(authored('hoverStrokeWidth'), `var(${WHILE_SET.hoverOutline}, ${authored('hoverStroke')})`)),
 });
 
 /*
  * The state's text colour, which the label reads through STATE_COLOR and the rest of the answer
- * inherits. It pairs with the fill, and a colour scheme folds it into its own text colour as it
- * folds the fill: over an authored fill it is the black or white measured against that fill, and
- * over an authored stroke alone, on the page, the page ink.
+ * inherits. It pairs with the fill: over an authored fill it is the black or white measured against
+ * that fill, and otherwise, a fill the theme sets included, the page ink unless the theme sets the
+ * text too.
  */
-const stateColor = (token, ink, hasFill, hasStroke) => {
-  const own = hasFill ? `var(${AUTHORED[ink]}, ${pageInk})` : pageInk;
-  const value = hasFill || hasStroke ? collapse(token, own) : token;
+const stateColor = (token, ink, hasFill) => {
+  const value = token(hasFill ? `var(${WHILE_SET[`${ink}Fill`]}, var(${AUTHORED[`${ink}Ink`]}, ${pageInk}))` : undefined);
   return { color: value, [STATE_COLOR]: value };
 };
 
@@ -120,8 +129,8 @@ const inkOn = (fill) => {
 };
 
 const stateFill = (token, fill, hasFill, hasStroke, unfilled = 'transparent') => {
-  if (hasFill) return collapse(token, fill);
-  return hasStroke ? collapse(token, unfilled) : token;
+  if (hasFill) return token(fill);
+  return hasStroke ? token(unfilled) : token();
 };
 
 /*
@@ -241,12 +250,13 @@ const ANSWER_HOVER = `&:hover:not(:has(:is(${OWN_CONTROLS}):hover))`;
 export const choiceBoxStyles = ({ checked, disabled, selectedFill, selectedStroke, hoverFill, hoverStroke }) => ({
   [PAGE]: color.background(),
   [PAGE_INK]: color.text(),
+  ...whileSetProperties(),
   ...((selectedStroke || hoverStroke) && { borderRadius: '8px' }),
   ...(!disabled && { cursor: 'pointer' }),
   ...(checked && {
-    backgroundColor: stateFill(color.choiceSelectedBg(), authored('selectedFill'), selectedFill, selectedStroke),
-    [STATE_FILL]: stateFill(color.choiceSelectedBg(), authored('selectedFill'), selectedFill, selectedStroke, page),
-    ...stateColor(color.choiceSelectedColor(), 'selectedInk', selectedFill, selectedStroke),
+    backgroundColor: stateFill(color.choiceSelectedBg, authored('selectedFill'), selectedFill, selectedStroke),
+    [STATE_FILL]: stateFill(color.choiceSelectedBg, authored('selectedFill'), selectedFill, selectedStroke, page),
+    ...stateColor(color.choiceSelectedColor, 'selected', selectedFill),
     ...selectedOutline(selectedStroke),
     ...stateContent('&'),
   }),
@@ -254,11 +264,10 @@ export const choiceBoxStyles = ({ checked, disabled, selectedFill, selectedStrok
     !disabled && {
       '@media (hover: hover)': {
         [HOVER]: {
-          backgroundColor: stateFill(color.choiceHoverBg(), authored('hoverFill'), hoverFill, hoverStroke),
-          [STATE_FILL]: stateFill(color.choiceHoverBg(), authored('hoverFill'), hoverFill, hoverStroke, page),
-          ...stateColor(color.choiceHoverColor(), 'hoverInk', hoverFill, hoverStroke),
+          backgroundColor: stateFill(color.choiceHoverBg, authored('hoverFill'), hoverFill, hoverStroke),
+          [STATE_FILL]: stateFill(color.choiceHoverBg, authored('hoverFill'), hoverFill, hoverStroke, page),
+          ...stateColor(color.choiceHoverColor, 'hover', hoverFill),
           ...hoverOutline(hoverStroke),
-          ...(hoverStroke && stroke(authored('hoverStrokeWidth'), authored('hoverStroke'))),
         },
         ...stateContent(ANSWER_HOVER),
         [OWN_CONTROL_HOVER]: {

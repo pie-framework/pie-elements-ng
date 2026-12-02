@@ -43,8 +43,8 @@ const SELECTED_FILL = color.choiceSelectedBg();
 const HOVER_FILL = color.choiceHoverBg();
 const SELECTED_OUTLINE = `inset 0 0 0 2px ${color.choiceSelectedOutline()}`;
 const HOVER_OUTLINE = color.choiceHoverOutline();
-const collapse = (token: string, authoredValue: string) =>
-  `color-mix(in srgb, ${token} var(--pie-fixed-hue-collapse, 0%), ${authoredValue})`;
+// A value the box carries only while the theme sets the token it names.
+const whileSet = (token: string, value: string) => `color-mix(in srgb, ${value} 100%, var(${token}))`;
 
 // The CSS emotion emitted for the elements' own classes.
 const emittedRules = (el: Element) => {
@@ -77,25 +77,24 @@ describe('multiple-choice choice state colours', () => {
     }
   });
 
-  it('fill a selected choice with the authored colour, folded into the choice fill by a colour scheme', () => {
+  it('fill a selected choice with the authored colour where no theme sets the choice fill', () => {
     const props = { checked: true, selectedAnswerBackgroundColor: 'rgb(182,210,232)' };
 
-    expect(styles(props).backgroundColor).toBe(collapse(SELECTED_FILL, 'var(--mc-selected-fill)'));
+    expect(styles(props).backgroundColor).toBe('var(--pie-choice-selected-bg, var(--mc-selected-fill))');
     expect(authored(props)['--mc-selected-fill']).toBe('rgb(182,210,232)');
   });
 
-  it('fill a hovered choice with the authored hover colour, folded into the choice fill by a colour scheme', () => {
+  it('fill a hovered choice with the authored hover colour where no theme sets the choice fill', () => {
     expect(hover({ hoverAnswerBackgroundColor: '#ffff00' }).backgroundColor).toBe(
-      collapse(HOVER_FILL, 'var(--mc-hover-fill)'),
+      'var(--pie-choice-hover-bg, var(--mc-hover-fill))',
     );
     expect(authored({ hoverAnswerBackgroundColor: '#ffff00' })['--mc-hover-fill']).toBe('#ffff00');
   });
 
-  // The stroke is the authored look; a colour scheme drops it and needs a fill in its place.
-  it('keep a state with an authored stroke and no fill unfilled, until a colour scheme fills it', () => {
-    expect(hover({ hoverAnswerStrokeColor: 'red' }).backgroundColor).toBe(collapse(HOVER_FILL, 'transparent'));
+  it('keep a state with an authored stroke and no fill unfilled, unless the theme sets a fill', () => {
+    expect(hover({ hoverAnswerStrokeColor: 'red' }).backgroundColor).toBe('var(--pie-choice-hover-bg, transparent)');
     expect(styles({ checked: true, selectedAnswerStrokeColor: 'red' }).backgroundColor).toBe(
-      collapse(SELECTED_FILL, 'transparent'),
+      'var(--pie-choice-selected-bg, transparent)',
     );
   });
 
@@ -140,9 +139,14 @@ describe('multiple-choice choice state colours', () => {
     }
   });
 
-  // Under a Base Theme the authored stroke is the hover's outline; a colour scheme drops the stroke.
-  it('replace the hover outline with an authored hover stroke until a colour scheme drops the stroke', () => {
-    expect(hover({ hoverAnswerStrokeColor: 'red' }).outline).toBe(`2px dashed ${collapse(HOVER_OUTLINE, 'transparent')}`);
+  // A hover outline the theme sets hides the authored stroke; with none, the stroke is the outline.
+  it('draw the authored hover stroke unless the theme sets a hover outline', () => {
+    const state = hover({ hoverAnswerStrokeColor: 'red' });
+    expect(state.outline).toBe(`2px dashed ${HOVER_OUTLINE}`);
+    expect(state.boxShadow).toBe(
+      'inset 0 0 0 var(--mc-hover-stroke-width) var(--mc-hover-outline-set, var(--mc-hover-stroke))',
+    );
+    expect(styles()['--mc-hover-outline-set']).toBe(whileSet('--pie-choice-hover-outline', 'transparent'));
   });
 
   it("paint each state's text in the theme's colour for it, which the label reads", () => {
@@ -165,19 +169,24 @@ describe('multiple-choice choice state colours', () => {
   });
 
   // An inverted state's text is the page colour, which would vanish on an authored fill or on the page.
-  it("paint the authored fill's ink, or the page ink over a stroke alone, folded into the state's text by a colour scheme", () => {
-    const text = (token: string, own: string) => ({ color: collapse(token, own), '--mc-state-color': collapse(token, own) });
+  // The authored ink is measured against the authored fill, so a fill the theme sets drops it.
+  it("paint the authored fill's ink unless the theme sets the fill, and the theme's text over all", () => {
+    const text = (value: string) => ({ color: value, '--mc-state-color': value });
 
     expect(styles({ checked: true, selectedAnswerBackgroundColor: 'rgb(182,210,232)' })).toMatchObject(
-      text(color.choiceSelectedColor(), 'var(--mc-selected-ink, var(--mc-page-ink))'),
+      text(
+        'var(--pie-choice-selected-color, var(--mc-selected-fill-set, var(--mc-selected-ink, var(--mc-page-ink))))',
+      ),
     );
-    expect(styles({ checked: true, selectedAnswerStrokeColor: 'red' })).toMatchObject(
-      text(color.choiceSelectedColor(), 'var(--mc-page-ink)'),
-    );
+    expect(styles({ checked: true, selectedAnswerStrokeColor: 'red' })).toMatchObject(text(color.choiceSelectedColor()));
     expect(hover({ hoverAnswerBackgroundColor: '#ffff00' })).toMatchObject(
-      text(color.choiceHoverColor(), 'var(--mc-hover-ink, var(--mc-page-ink))'),
+      text('var(--pie-choice-hover-color, var(--mc-hover-fill-set, var(--mc-hover-ink, var(--mc-page-ink))))'),
     );
-    expect(hover({ hoverAnswerStrokeColor: 'blue' })).toMatchObject(text(color.choiceHoverColor(), 'var(--mc-page-ink)'));
+    expect(hover({ hoverAnswerStrokeColor: 'blue' })).toMatchObject(text(color.choiceHoverColor()));
+    expect(styles()).toMatchObject({
+      '--mc-selected-fill-set': whileSet('--pie-choice-selected-bg', 'var(--mc-page-ink)'),
+      '--mc-hover-fill-set': whileSet('--pie-choice-hover-bg', 'var(--mc-page-ink)'),
+    });
   });
 
   // The browser parses the colour; without a canvas the page ink stands.
@@ -231,9 +240,9 @@ describe('multiple-choice choice state colours', () => {
     const answerHover = OWN_CONTROL_HOVER.replace(':has(', ':not(:has(').concat(')');
     expect(content(styles()['@media (hover: hover)'], answerHover)).toMatchObject(swap);
     expect(content(styles(), '&')).toBeUndefined();
-    // An unfilled state under a Base Theme sits on the page, so its content keeps the page.
+    // An unfilled state sits on the page, so its content keeps the page.
     expect(styles({ checked: true, selectedAnswerStrokeColor: 'red' })['--mc-state-fill']).toBe(
-      collapse(SELECTED_FILL, 'var(--mc-page)'),
+      'var(--pie-choice-selected-bg, var(--mc-page))',
     );
   });
 
@@ -266,9 +275,7 @@ describe('multiple-choice choice state colours', () => {
     }
   });
 
-  it('draw an authored stroke as an inset shadow, so no width moves the content, folded into the scheme outline', () => {
-    const ink = (c: string, scheme = 'transparent') =>
-      `color-mix(in srgb, ${scheme} var(--pie-fixed-hue-collapse, 0%), ${c})`;
+  it("draw an authored stroke as an inset shadow, so no width moves the content, in the theme's outline where set", () => {
     const props = {
       selectedAnswerStrokeColor: 'red',
       selectedAnswerStrokeWidth: '3',
@@ -277,9 +284,11 @@ describe('multiple-choice choice state colours', () => {
     };
 
     expect(styles({ ...props, checked: true }).boxShadow).toBe(
-      `inset 0 0 0 var(--mc-selected-stroke-width) ${ink('var(--mc-selected-stroke)', color.choiceSelectedOutline())}, inset 0 0 0 2px ${ink('transparent', color.choiceSelectedOutline())}`,
+      `inset 0 0 0 var(--mc-selected-stroke-width) var(--pie-choice-selected-outline, var(--mc-selected-stroke)), ${SELECTED_OUTLINE}`,
     );
-    expect(hover(props).boxShadow).toBe(`inset 0 0 0 var(--mc-hover-stroke-width) ${ink('var(--mc-hover-stroke)')}`);
+    expect(hover(props).boxShadow).toBe(
+      'inset 0 0 0 var(--mc-hover-stroke-width) var(--mc-hover-outline-set, var(--mc-hover-stroke))',
+    );
     expect(authored(props)).toEqual({
       '--mc-selected-stroke': 'red',
       '--mc-selected-stroke-width': '3px',

@@ -167,24 +167,66 @@ test("gives a selected answer's content the state's colours, and its tables and 
   expect(await css('zz-marked', 'background-color')).toBe(PAGE);
 });
 
-// An inverted state's text is the page colour, so over an authored look the answer takes the
-// page ink on a stroke alone and the black or white that reads on an authored fill.
-for (const [look, authoredLook, ink] of [
-  ['only a stroke', { selectedAnswerStrokeColor: 'red' }, [41, 42, 43]],
-  ['a pale fill', { selectedAnswerBackgroundColor: '#fcfcd3' }, [0, 0, 0]],
-  ['a dark fill', { selectedAnswerBackgroundColor: '#1a237e' }, [255, 255, 255]],
-] as const) {
-  test(`keeps a selected answer that authors ${look} legible under inverted states`, async ({
+// Host beats item: a choice token the theme sets wins over the item's authored look, and with none
+// set the authored look shows, its text the black or white that reads on an authored fill. The
+// authored ink is chosen against the authored fill, so a fill token alone takes the page ink.
+const PRECEDENCE: ReadonlyArray<
+  readonly [string, Record<string, string>, readonly string[], string, readonly number[]]
+> = [
+  [
+    'no choice token',
+    { selectedAnswerBackgroundColor: '#1a237e' },
+    [],
+    'rgb(26, 35, 126)',
+    [255, 255, 255],
+  ],
+  [
+    'no choice token',
+    { selectedAnswerBackgroundColor: '#fcfcd3' },
+    [],
+    'rgb(252, 252, 211)',
+    [0, 0, 0],
+  ],
+  ['no choice token', { selectedAnswerStrokeColor: 'red' }, [], 'rgba(0, 0, 0, 0)', [41, 42, 43]],
+  [
+    'a fill token only',
+    { selectedAnswerBackgroundColor: '#1a237e' },
+    ['--pie-choice-selected-bg'],
+    SELECTED_FILL,
+    [41, 42, 43],
+  ],
+  [
+    'every choice token',
+    { selectedAnswerBackgroundColor: '#1a237e' },
+    ['--pie-choice-selected-bg', '--pie-choice-selected-color'],
+    SELECTED_FILL,
+    [14, 15, 16],
+  ],
+];
+
+for (const [given, authoredLook, tokens, expectedFill, ink] of PRECEDENCE) {
+  test(`paints a selected answer authoring ${Object.keys(authoredLook)[0]} ${Object.values(authoredLook)[0]} under ${given}`, async ({
     page,
   }) => {
     const boxes = await open(page);
-    await page.locator('multiple-choice-element').evaluate(async (el, model) => {
-      (el as HTMLElement).style.setProperty('--pie-fixed-hue-collapse', '0%');
-      const player = document.querySelector('pie-element-player') as unknown as {
-        model: Record<string, unknown>;
-      };
-      player.model = { ...player.model, ...model };
-    }, authoredLook);
+    await page.locator('multiple-choice-element').evaluate(
+      async (el, { model, keep }) => {
+        for (const token of [
+          '--pie-choice-hover-bg',
+          '--pie-choice-selected-bg',
+          '--pie-choice-hover-color',
+          '--pie-choice-selected-color',
+          '--pie-choice-hover-outline',
+        ]) {
+          if (!keep.includes(token)) (el as HTMLElement).style.removeProperty(token);
+        }
+        const player = document.querySelector('pie-element-player') as unknown as {
+          model: Record<string, unknown>;
+        };
+        player.model = { ...player.model, ...model };
+      },
+      { model: authoredLook, keep: [...tokens] }
+    );
     await expect
       .poll(() => boxes.nth(1).evaluate((el) => el.getAttribute('style') ?? ''))
       .toMatch(/--mc-selected-(stroke|fill)/);
@@ -197,6 +239,7 @@ for (const [look, authoredLook, ink] of [
       value.startsWith('color(srgb')
         ? (value.match(/[\d.]+/g) ?? []).slice(0, 3).map((c) => Math.round(Number(c) * 255))
         : (value.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+    await expect.poll(() => fill(boxes.nth(1))).toBe(expectedFill);
     await expect.poll(async () => bytes(await textColor(boxes.nth(1)))).toEqual([...ink]);
   });
 }

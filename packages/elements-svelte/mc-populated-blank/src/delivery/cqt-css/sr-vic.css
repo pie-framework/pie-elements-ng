@@ -44,24 +44,17 @@
 
 /* vic.scss: .rli-vic-selected { background-color: #fcfcd3 } applied to the
    whole distractor row (radio + label), not just the label wrapper.
-   The row colours are fixed hues, so a colour scheme folds them into the
-   theme's choice states through --pie-fixed-hue-collapse. The radio sits on
+   A choice token a host or a colour scheme sets wins over the row colours,
+   and the row's text colour applies only while no theme sets the fill, as in
+   ChoiceRow. The radio sits on
    the row's fill, so a state sets ChoiceRow's ring hooks, and the label's
    content reads the row's fill. */
 .mc-populated-blank-root.variant-sr-vic .pie-choice.is-selected {
-  --mpb-choice-state-fill: color-mix(
-    in srgb,
-    var(--pie-choice-selected-bg, #fcfcd3) var(--pie-fixed-hue-collapse, 0%),
-    #fcfcd3
-  );
+  --mpb-choice-state-fill: var(--pie-choice-selected-bg, #fcfcd3);
   --mpb-choice-radio-surface: var(--mpb-page);
   --mpb-choice-focus-band: currentColor;
   background-color: var(--mpb-choice-state-fill);
-  color: color-mix(
-    in srgb,
-    var(--pie-choice-selected-color, #000) var(--pie-fixed-hue-collapse, 0%),
-    #000
-  );
+  color: var(--pie-choice-selected-color, var(--mpb-selected-fill-set, #000));
   border-radius: 6px;
 }
 
@@ -100,19 +93,11 @@
    Hover is for a hovering pointer only, and skips a row that cannot be picked. */
 @media (hover: hover) {
   .mc-populated-blank-root.variant-sr-vic .pie-choice:not(.pie-choice-horizontal):hover {
-    --mpb-choice-state-fill: color-mix(
-      in srgb,
-      var(--pie-choice-hover-bg, #f2f2f2) var(--pie-fixed-hue-collapse, 0%),
-      #f2f2f2
-    );
+    --mpb-choice-state-fill: var(--pie-choice-hover-bg, #f2f2f2);
     --mpb-choice-radio-surface: var(--mpb-page);
     --mpb-choice-focus-band: currentColor;
     background-color: var(--mpb-choice-state-fill);
-    color: color-mix(
-      in srgb,
-      var(--pie-choice-hover-color, #000) var(--pie-fixed-hue-collapse, 0%),
-      #000
-    );
+    color: var(--pie-choice-hover-color, var(--mpb-hover-fill-set, #000));
     border-radius: 6px;
   }
 
@@ -135,17 +120,9 @@
 
 /* Selected state must win over hover — yellow persists when hovering a chosen row. */
 .mc-populated-blank-root.variant-sr-vic .pie-choice:not(.pie-choice-horizontal).is-selected:hover {
-  --mpb-choice-state-fill: color-mix(
-    in srgb,
-    var(--pie-choice-selected-bg, #fcfcd3) var(--pie-fixed-hue-collapse, 0%),
-    #fcfcd3
-  );
+  --mpb-choice-state-fill: var(--pie-choice-selected-bg, #fcfcd3);
   --mpb-choice-radio-surface: var(--mpb-page);
   --mpb-choice-focus-band: currentColor;
   background-color: var(--mpb-choice-state-fill);
-  color: color-mix(
-    in srgb,
-    var(--pie-choice-selected-color, #000) var(--pie-fixed-hue-collapse, 0%),
-    #000
-  );
+  color: var(--pie-choice-selected-color, var(--mpb-selected-fill-set, #000));
 }

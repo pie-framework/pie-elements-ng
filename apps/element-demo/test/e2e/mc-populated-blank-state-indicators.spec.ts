@@ -3,8 +3,8 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { deliveryContainer, openDeliverRoute, waitForMathRendering } from './test-helpers';
 
 // PIE-1664: each choice state paints the theme's fill, text colour and outline for it. The tokens are
-// set on the delivery container to stand in for a theme, with the fixed-hue collapse at 100% as under
-// a colour scheme, so the variant sheets' own row colours fold into them.
+// set on the delivery container to stand in for a theme, and win over the variant sheets' own row
+// colours, which apply where no theme sets them.
 const TILE_DEMO = 'variant-sel-r1-plusggg';
 const ROW_DEMO = 'variant-sr-vic';
 const TOKENS = {
@@ -16,7 +16,6 @@ const TOKENS = {
   '--pie-background': 'rgb(31, 32, 33)',
   '--pie-text': 'rgb(41, 42, 43)',
   '--pie-focus-keyboard-outline': 'rgb(51, 52, 53)',
-  '--pie-fixed-hue-collapse': '100%',
 };
 
 async function open(page: Page, demo: string) {
@@ -142,9 +141,7 @@ test("a selected answer's content takes the state's colours, and its tables and 
   expect(await style(probe('zz-marked'), 'background-color')).toBe(hex(TOKENS['--pie-background']));
 });
 
-test("a variant's fixed row colours fold into the theme's states under a colour scheme", async ({
-  page,
-}) => {
+test("a variant's fixed row colours give way to the theme's states", async ({ page }) => {
   const choices = await open(page, ROW_DEMO);
   const row = choices.nth(1);
   const label = row.locator('.pie-choice-label-wrap');
@@ -165,3 +162,50 @@ test("a variant's fixed row colours fold into the theme's states under a colour 
     .toBe(hex(TOKENS['--pie-choice-selected-bg']));
   expect(await style(label, 'color')).toBe(hex(TOKENS['--pie-choice-selected-color']));
 });
+
+// Host beats variant: with no choice token set a variant's colours show, and a fill token alone takes
+// the page ink, as the variant's text colour is chosen against its own fill.
+for (const [demo, given, keep, fill, ink] of [
+  [ROW_DEMO, 'no choice token', [], '#fcfcd3', '#000000'],
+  [
+    ROW_DEMO,
+    'a fill token only',
+    ['--pie-choice-selected-bg'],
+    hex(TOKENS['--pie-choice-selected-bg']),
+    hex(TOKENS['--pie-text']),
+  ],
+  [TILE_DEMO, 'no choice token', [], '#fcfcd3', '#000000'],
+  [
+    TILE_DEMO,
+    'a fill token only',
+    ['--pie-choice-selected-bg'],
+    hex(TOKENS['--pie-choice-selected-bg']),
+    hex(TOKENS['--pie-text']),
+  ],
+] as const) {
+  test(`${demo} paints a selected answer under ${given}`, async ({ page }) => {
+    const choices = await open(page, demo);
+    await deliveryContainer(page).evaluate(
+      (el, kept) => {
+        for (const token of [
+          '--pie-choice-hover-bg',
+          '--pie-choice-selected-bg',
+          '--pie-choice-hover-color',
+          '--pie-choice-selected-color',
+          '--pie-choice-hover-outline',
+        ]) {
+          if (!kept.includes(token)) (el as HTMLElement).style.removeProperty(token);
+        }
+      },
+      [...keep]
+    );
+    const row = choices.nth(1);
+    const painted = demo === TILE_DEMO ? row.locator('.choice-tile') : row;
+    const text = demo === TILE_DEMO ? painted : row.locator('.pie-choice-label-wrap');
+
+    await row.locator('input[type="radio"]').check();
+    await page.mouse.move(0, 0);
+    await expect.poll(() => style(painted, 'background-color')).toBe(fill);
+    expect(await style(text, 'color')).toBe(ink);
+  });
+}

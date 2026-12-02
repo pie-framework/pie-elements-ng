@@ -71,15 +71,14 @@ export interface MultipleChoiceModel extends PieModel {
    */
   toolbarEditorPosition?: 'bottom' | 'top';
   /**
-   * Indicates the background color for selected choices. When neither it nor
-   * selectedAnswerStrokeColor is set, a selected choice takes the theme's choice fill
-   * (`--pie-choice-selected-bg`); a colour scheme folds it into that fill.
+   * Indicates the background color for selected choices, where the theme sets no choice fill
+   * (`--pie-choice-selected-bg`): a host's fill and every colour scheme's replace it.
    * @default "initial"
    */
   selectedAnswerBackgroundColor?: string;
   /**
-   * Indicates the border color for selected choices, in place of the theme's selected outline; a colour
-   * scheme folds it into that outline
+   * Indicates the border color for selected choices, where the theme sets no selected outline
+   * (`--pie-choice-selected-outline`), which otherwise colours it
    * @default "initial"
    */
   selectedAnswerStrokeColor?: string;
@@ -90,14 +89,14 @@ export interface MultipleChoiceModel extends PieModel {
    */
   selectedAnswerStrokeWidth?: string;
   /**
-   * Indicates the background color for choices on hover. When neither it nor
-   * hoverAnswerStrokeColor is set, a hovered choice takes the theme's choice fill
-   * (`--pie-choice-hover-bg`); a colour scheme folds it into that fill.
+   * Indicates the background color for choices on hover, where the theme sets no choice fill
+   * (`--pie-choice-hover-bg`): a host's fill and every colour scheme's replace it.
    * @default "initial"
    */
   hoverAnswerBackgroundColor?: string;
   /**
-   * Indicates the border color for choices on hover; a colour scheme folds it into its choice outline and fills the choice
+   * Indicates the border color for choices on hover, where the theme sets no hover outline
+   * (`--pie-choice-hover-outline`), which otherwise replaces it
    * @default "initial"
    */
   hoverAnswerStrokeColor?: string;
