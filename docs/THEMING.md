@@ -103,6 +103,35 @@ A control drawn on its own fill rather than the page, such as a keypad key, read
 every `pie-players` scheme sets it to hold 3:1 against the page and that fill,
 where the button focus outline can fall under it.
 
+## MUI Theme (React Elements)
+
+The React elements render MUI inside one theme, `pieMuiTheme` in
+`@pie-lib/render-ui` (`packages/lib-react/render-ui/src/mui-theme.tsx`).
+`UiLayout`, `PreviewLayout` and config-ui's `ConfigLayout` provide it through
+`PieMuiProvider`, and `@pie-lib/test-utils` renders tests with it.
+
+- **Palette.** Every role reads a `color` helper: primary and secondary with
+  their light and dark tokens, error `--pie-incorrect-icon`, warning
+  `--pie-missing`, success `--pie-correct`, info `--pie-tertiary`, text
+  `--pie-text`, paper `--pie-background` (white with no theme), divider
+  `--pie-border-light`. The contained button reads `--pie-button-*`. Author views
+  use `--pie-primary` as their one accent, including controls styled outside the
+  palette, such as config-ui's checkboxes.
+- **Colour maths.** The theme uses MUI's `cssVariables.nativeColor`, which derives
+  colours with `color-mix()` and relative colour. MUI's `alpha`, `lighten`,
+  `darken` and `emphasize` exports throw on a `var()` value: adjust a palette
+  colour with `theme.alpha` and its siblings.
+- **Variables.** MUI declares its own variables as `--mui-pie-*`, outside the
+  `--pie-*` namespace, on each layout root (`.pie-mui-root`), where `--pie-*`
+  resolves against a self-scoped wrapper, and on `:root` for anything portalled to
+  `<body>`. It leaves `color-scheme` to the theme wrapper.
+- **Portals.** Menus, popovers, dialogs and tooltips render into the layout root
+  instead of `<body>`, so a self-scoped wrapper's tokens reach them. In a shadow
+  root they fall back to `<body>`.
+- **Focus.** MUI's ButtonBase removes the outline, so the theme draws a 2px ring
+  offset 2px on `.Mui-focusVisible` from `color.keyboardFocusOutline()`. A
+  control that draws its own ring sets its own offset.
+
 ## Runtime Theme Changes
 
 Theme changes apply immediately because elements consume CSS variables at render time.  

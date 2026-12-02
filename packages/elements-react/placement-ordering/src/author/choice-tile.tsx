@@ -53,7 +53,7 @@ const StyledRemoveCircle: any = styled(RemoveCircle)(({ theme }) => ({
 }));
 
 const StyledIconButton: any = styled(IconButton)({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 });
 
 export const ChoiceTile = (props) => {

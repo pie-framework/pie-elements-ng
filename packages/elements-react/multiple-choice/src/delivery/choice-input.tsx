@@ -148,12 +148,15 @@ const getInputStyles = (correctness) => {
       cursor: 'not-allowed !important',
       pointerEvents: 'initial !important',
     },
+    // The offset is set so the MUI theme's ButtonBase ring, offset 2px, does not move this one.
     focusVisibleUnchecked: {
       outline: `2px solid ${color.focusOutline()}`,
+      outlineOffset: 0,
       backgroundColor: 'transparent',
     },
     focusVisibleChecked: {
       outline: `2px solid ${color.focusOutline()}`,
+      outlineOffset: 0,
       backgroundColor: 'transparent',
     },
   };

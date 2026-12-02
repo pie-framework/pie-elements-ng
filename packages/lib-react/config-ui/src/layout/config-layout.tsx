@@ -2,30 +2,10 @@
 
 import React from 'react';
 import Measure, { withContentRect } from 'react-measure';
-import { createTheme, StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
 import PropTypes from 'prop-types';
-import { createUniqueId } from '@pie-lib/render-ui';
+import { createUniqueId, MUI_ROOT_CLASS, PieMuiProvider } from '@pie-lib/render-ui';
 import LayoutContents from './layout-contents.js';
 import SettingsBox from './settings-box.js';
-
-const theme = createTheme({
-  typography: {
-    fontFamily: 'inherit',
-  },
-  components: {
-    MuiButton: {
-      styleOverrides: {
-        contained: {
-          backgroundColor: '#e0e0e0',
-          color: '#000000',
-          '&:hover': {
-            backgroundColor: '#bdbdbd',
-          },
-        },
-      },
-    },
-  },
-});
 
 class MeasuredConfigLayout extends React.Component {
   static propTypes = {
@@ -58,10 +38,14 @@ class MeasuredConfigLayout extends React.Component {
   // Scoped as in `UiLayout`: the rules nest under a class only this layout carries.
   scopeClass = createUniqueId('extra-css-rules');
 
+  // The root, which the MUI theme's portals render into.
+  rootRef = React.createRef();
+
   // Stable, so React does not detach and reattach the refs on every render.
   setContainer: any = (node) => {
     const { containerRef } = this.props;
 
+    this.rootRef.current = node;
     this.measureRef?.(node);
 
     if (typeof containerRef === 'function') {
@@ -87,36 +71,32 @@ class MeasuredConfigLayout extends React.Component {
 
   render() {
     return (
-      // TODO: REVIEW MuiThemeProvider usage - is this still needed after mui update?
-      // Different theme object identities will force theme consumers to re-render.
-      <StyledEngineProvider injectFirst>
-        <ThemeProvider theme={theme}>
-          <Measure bounds onResize={this.onResize}>
-            {({ measureRef }) => {
-              this.measureRef = measureRef;
-              const { children, settings, hideSettings, dimensions, extraCSSRules } = this.props;
-              const { layoutMode } = this.state;
+      <PieMuiProvider containerRef={this.rootRef} containerClass={this.scopeClass}>
+        <Measure bounds onResize={this.onResize}>
+          {({ measureRef }) => {
+            this.measureRef = measureRef;
+            const { children, settings, hideSettings, dimensions, extraCSSRules } = this.props;
+            const { layoutMode } = this.state;
 
-              const settingsPanel =
-                layoutMode === 'inline' ? <SettingsBox className="settings-box">{settings}</SettingsBox> : settings;
-              const secondaryContent = hideSettings ? null : settingsPanel;
-              const finalClass = `main-container extraCSSRules ${this.scopeClass}`;
+            const settingsPanel =
+              layoutMode === 'inline' ? <SettingsBox className="settings-box">{settings}</SettingsBox> : settings;
+            const secondaryContent = hideSettings ? null : settingsPanel;
+            const finalClass = `main-container extraCSSRules ${this.scopeClass} ${MUI_ROOT_CLASS}`;
 
-              return (
-                <div ref={this.setContainer} className={finalClass}>
-                  {extraCSSRules?.rules ? (
-                    <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
-                  ) : null}
+            return (
+              <div ref={this.setContainer} className={finalClass}>
+                {extraCSSRules?.rules ? (
+                  <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
+                ) : null}
 
-                  <LayoutContents mode={layoutMode} secondary={secondaryContent} dimensions={dimensions}>
-                    {children}
-                  </LayoutContents>
-                </div>
-              );
-            }}
-          </Measure>
-        </ThemeProvider>
-      </StyledEngineProvider>
+                <LayoutContents mode={layoutMode} secondary={secondaryContent} dimensions={dimensions}>
+                  {children}
+                </LayoutContents>
+              </div>
+            );
+          }}
+        </Measure>
+      </PieMuiProvider>
     );
   }
 }

@@ -2,12 +2,13 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 import { catalogs } from '../../i18n/index.js';
 import AnswerArea from '../answer-area';
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 const model = {
   mode: 'gather',

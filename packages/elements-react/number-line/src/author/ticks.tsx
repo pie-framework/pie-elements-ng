@@ -44,7 +44,7 @@ const LabelWidth: any = styled('td')({
 });
 
 const CustomColorRadio: any = styled(Radio)({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 });
 
 const StyledNumberTextFieldCustom: any = styled(NumberTextFieldCustom)({

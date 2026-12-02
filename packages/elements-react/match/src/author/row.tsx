@@ -42,7 +42,7 @@ const RadioButtonStyled: any = styled(Radio)(({ theme, error }) => ({
     width: '100% !important',
   },
   '&.MuiRadio-root': {
-    color: `${error ? theme.palette.error.main : color.tertiary()} !important`,
+    color: `${error ? theme.palette.error.main : color.primary()} !important`,
   },
 }));
 

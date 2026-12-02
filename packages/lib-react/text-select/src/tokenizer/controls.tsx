@@ -6,7 +6,6 @@ import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
 import Switch from '@mui/material/Switch';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import { color } from '@pie-lib/render-ui';
 
 const StyledControls: any = styled('div')(() => ({
   display: 'flex',
@@ -16,19 +15,6 @@ const StyledControls: any = styled('div')(() => ({
 
 const StyledButton: any = styled(Button)(({ theme }) => ({
   marginRight: theme.spacing(1),
-}));
-
-const StyledSwitch: any = styled(Switch)(() => ({
-  '& .MuiSwitch-thumb': {
-    '&.Mui-checked': {
-      color: `${color.tertiary()} !important`,
-    },
-  },
-  '& .MuiSwitch-track': {
-    '&.Mui-checked': {
-      backgroundColor: `${color.tertiaryLight()} !important`,
-    },
-  },
 }));
 
 export class Controls extends React.Component {
@@ -63,7 +49,7 @@ export class Controls extends React.Component {
           </StyledButton>
         </div>
         <FormControlLabel
-          control={<StyledSwitch checked={setCorrectMode} onChange={onToggleCorrectMode} />}
+          control={<Switch checked={setCorrectMode} onChange={onToggleCorrectMode} />}
           label="Set correct answers"
         />
       </StyledControls>

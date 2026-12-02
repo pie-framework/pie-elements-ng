@@ -3,11 +3,12 @@ import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { loadLocale } from '@pie-element/shared-i18n';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 import PossibleResponses from '../possible-responses';
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 // The components read their catalogs synchronously; the Spanish case needs them resident.
 beforeAll(() => loadLocale('es_ES'));

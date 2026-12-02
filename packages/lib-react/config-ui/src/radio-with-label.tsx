@@ -15,7 +15,7 @@ const StyledFormControlLabel: any = styled(FormControlLabel)(() => ({
 }));
 
 const StyledRadio: any = styled(Radio)(() => ({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 }));
 
 const RadioWithLabel = ({ label, value, checked, onChange }) => (

@@ -38,4 +38,5 @@ export {
   transformDataHeadings,
 };
 export { InlineMenu } from './inline-menu.js';
+export { MUI_ROOT_CLASS, PieMuiProvider, pieMuiTheme } from './mui-theme.js';
 export { createUniqueId, useUniqueId } from './unique-id.js';
