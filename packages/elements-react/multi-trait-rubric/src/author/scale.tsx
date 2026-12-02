@@ -186,14 +186,18 @@ export class Scale extends React.Component<ScaleProps> {
       return false;
     }
 
-    traits.push({
-      name: '',
-      description: '',
-      standards: [],
-      scorePointsDescriptors: Array.from({ length: scorePointsLabels.length }, () => ''),
+    // New arrays, not writes into `scale`: it belongs to the model already sent to the host (PIE-1659).
+    onScaleChanged(scaleIndex, {
+      traits: [
+        ...traits,
+        {
+          name: '',
+          description: '',
+          standards: [],
+          scorePointsDescriptors: Array.from({ length: scorePointsLabels.length }, () => ''),
+        },
+      ],
     });
-
-    onScaleChanged(scaleIndex, { traits });
   };
 
   onTraitChanged: any = (traitIndex, trait) => {
@@ -201,9 +205,7 @@ export class Scale extends React.Component<ScaleProps> {
     const { traits } = scale || {};
 
     if (traitIndex >= 0 && traitIndex < traits.length) {
-      traits[traitIndex] = trait;
-
-      onScaleChanged(scaleIndex, { traits });
+      onScaleChanged(scaleIndex, { traits: traits.map((current, index) => (index === traitIndex ? trait : current)) });
     }
   };
 

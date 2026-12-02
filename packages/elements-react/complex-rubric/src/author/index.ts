@@ -148,7 +148,12 @@ export default class ComplexRubricConfigureElement extends HTMLElement {
 
     if (rubricType) {
       if ((e as ModelUpdatedEvent).update) {
-        this._model.rubrics[rubricType as RubricType] = (e as ModelUpdatedEvent).update;
+        // A new model, not a write into the one already sent: a host that keeps that model and
+        // compares it with this one would otherwise see no change and drop the edit (PIE-1659).
+        this._model = {
+          ...this._model,
+          rubrics: { ...this._model.rubrics, [rubricType as RubricType]: (e as ModelUpdatedEvent).update },
+        };
       }
 
       this.dispatchEvent(new ModelUpdatedEvent(this._model));
