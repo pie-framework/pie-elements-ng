@@ -42,6 +42,16 @@ describe('EditableHtml toolbar', () => {
     await waitFor(() => expect(toolbar()).toHaveAttribute('aria-label', 'Herramientas de edición'));
   });
 
+  it('names itself in the chrome language when given one, not the content language', async () => {
+    render(editor({ language: 'es_ES', chromeLanguage: 'en-US', activePlugins: ['bold'] }));
+    const box = await textbox();
+
+    expect(box).toHaveAttribute('lang', 'es-ES');
+    await waitFor(() => expect(toolbar()).toHaveAttribute('aria-label', 'Editing tools'));
+    const labels = [...toolbar().querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
+    expect(labels).toEqual(['Bold', 'Done']);
+  });
+
   it.each([
     ['en_US', ['Bold', 'Italic', 'Bulleted list', 'Undo', 'Redo'], 'Done'],
     ['es_ES', ['Negrita', 'Cursiva', 'Lista con viñetas', 'Deshacer', 'Rehacer'], 'Listo'],
