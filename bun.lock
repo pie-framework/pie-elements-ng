@@ -54,7 +54,7 @@
         "@sveltejs/vite-plugin-svelte": "^7.3.1",
         "@tailwindcss/vite": "^4.3.5",
         "@vitejs/plugin-react": "^6.3.0",
-        "daisyui": "^5.8.1",
+        "daisyui": "^5.8.3",
         "svelte": "^5.57.3",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
@@ -87,7 +87,7 @@
         "@sveltejs/vite-plugin-svelte": "^7.3.1",
         "@tailwindcss/vite": "^4.3.5",
         "@vitejs/plugin-react": "^6.3.0",
-        "daisyui": "^5.8.1",
+        "daisyui": "^5.8.3",
         "svelte": "^5.57.3",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
@@ -103,7 +103,7 @@
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^7.3.1",
         "@tailwindcss/vite": "^4.3.5",
-        "daisyui": "^5.8.1",
+        "daisyui": "^5.8.3",
         "svelte": "^5.57.3",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3",
@@ -3308,7 +3308,7 @@
 
     "d3-timer": ["d3-timer@3.0.1", "", {}, "sha512-ndfJ/JxxMd3nw31uyKoY2naivF+r29V+Lc0svZxe1JvvIRmi8hUsrMvdOwgS1o6uBHmiz91geQ0ylPP0aj1VUA=="],
 
-    "daisyui": ["daisyui@5.8.2", "", {}, "sha512-InScsDXX0pbfgvWyPQ8iTHV4rNMZdfbMo85KqlQUn62/PCIjwczViw5lbotzoXy/nPrn4qjDMmx/fspuUnjBtA=="],
+    "daisyui": ["daisyui@5.8.3", "", {}, "sha512-BCMsfKOgxxYWt4tYezGkn9VR/4IUqtnPFRSBvBjavI3n8sfk2t0CE1oGk4yQJSsd5x6beT1oGZt/WUvVeEP40g=="],
 
     "data-urls": ["data-urls@8.0.0", "", { "dependencies": { "whatwg-mimetype": "^5.0.0", "whatwg-url": "^17.1.2" } }, "sha512-JQUCCK+/CAGbGGx618PlFZMXH81Jtj7t73CHv9dd/zVWvxgGT2zLFRjnKb+Ng46GIwcy+f7f88qd4duqllK+WQ=="],
 
