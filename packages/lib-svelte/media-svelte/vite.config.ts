@@ -21,7 +21,11 @@ export default defineConfig({
       output: {
         preserveModules: true,
         preserveModulesRoot: 'src',
-        entryFileNames: '[name].js',
+        // A component compiled from Transcript.svelte must not land at Transcript.svelte.js: the
+        // Svelte plugin of any package that imports this dist treats `*.svelte.js` as a module
+        // still to be compiled and rejects the already-compiled `import * as $` ($ is reserved).
+        // Vite 8.4 stopped deduplicating that name away, so it is renamed explicitly.
+        entryFileNames: (chunk) => `${chunk.name.replace(/\.svelte$/, '-svelte')}.js`,
         chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: 'assets/[name][extname]',
       },
