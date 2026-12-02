@@ -79,12 +79,6 @@ const JIRA = 'https://illuminate.atlassian.net/browse/';
  * which needs `pan-y pinch-zoom`.
  */
 const BLOCKS = {
-  plot: {
-    cause:
-      "`@pie-lib/plot`'s root (lib-react/plot/src/root.tsx) sets `touch-action: none` on the whole " +
-      'graph, so a touch anywhere on it neither scrolls nor zooms the page, not only on a handle.',
-    ticket: 'PIE-1420',
-  },
   dragBoard: {
     cause:
       "`@pie-lib/drag`'s choices board (lib-react/drag/src/placeholder.tsx, its `board` " +
@@ -155,19 +149,46 @@ const CASES: GestureCase[] = [
   {
     element: 'charting',
     handles: GRAPH_HANDLES,
-    surfaces: [graphSurface({ scrollBlock: BLOCKS.plot, zoomBlock: BLOCKS.plot })],
+    surfaces: [graphSurface()],
     handleDrag: graphHandleDrag({}),
   },
   {
     element: 'graphing',
     handles: GRAPH_HANDLES,
-    surfaces: [graphSurface({ scrollBlock: BLOCKS.plot, zoomBlock: BLOCKS.plot })],
+    surfaces: [graphSurface()],
     handleDrag: graphHandleDrag({ selectTool: true, seedTaps: CENTER }),
   },
   {
     element: 'graphing-solution-set',
     handles: GRAPH_HANDLES,
-    surfaces: [graphSurface({ scrollBlock: BLOCKS.plot, zoomBlock: BLOCKS.plot })],
+    surfaces: [
+      graphSurface(),
+      // Once the item's lines are drawn and the solution-set tool picked, the graph is tiled with
+      // the sections a learner taps to shade. Each is a mark, but one that cannot be dragged, so a
+      // swipe or a pinch on it is still the page's.
+      {
+        name: 'solution-set sections',
+        locate: async (root) => {
+          const page = root.page();
+          await selectFirstTool(root);
+          await tapGraph(page, root, TWO_POINTS);
+          // The demo item asks for two lines; this one crosses the first at the centre.
+          await root.getByRole('radio', { name: 'Line B' }).check();
+          await tapGraph(page, root, [
+            { fx: 0.35, fy: 0.6 },
+            { fx: 0.65, fy: 0.4 },
+          ]);
+          await root.getByRole('radio', { name: 'Solution Set' }).check();
+          const svg = await graphSvg(root);
+          await expect
+            .poll(() => svg.locator('polygon').count(), { timeout: 10_000 })
+            .toBeGreaterThan(0);
+          return svg;
+        },
+        // Well above where the two lines cross.
+        prefer: { fx: 0.5, fy: 0.15 },
+      },
+    ],
     handleDrag: graphHandleDrag({ selectTool: true, seedTaps: TWO_POINTS }),
   },
   {

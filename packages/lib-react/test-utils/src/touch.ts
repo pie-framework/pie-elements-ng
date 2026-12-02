@@ -61,6 +61,14 @@ export interface TouchEventOptions {
   identifier?: number;
 }
 
+export interface TouchStartOptions extends TouchEventOptions {
+  /**
+   * Whether a listener may cancel the touch. Defaults to true; a browser sends an
+   * uncancelable `touchstart` while a scroll it started is still coasting.
+   */
+  cancelable?: boolean;
+}
+
 type TouchLists = {
   touches: Touch[];
   targetTouches: Touch[];
@@ -117,8 +125,13 @@ function assignTouchLists(event: Event, lists: TouchLists): Event {
  * `act()`, while the event itself stays a genuine DOM event that native,
  * non-passive listeners receive - React synthetic events would bypass them.
  */
-export function dispatchTouchEvent(target: EventTarget, type: string, lists: TouchLists): Event {
-  const init = { bubbles: true, cancelable: true, composed: true, ...lists };
+export function dispatchTouchEvent(
+  target: EventTarget,
+  type: string,
+  lists: TouchLists,
+  { cancelable = true }: { cancelable?: boolean } = {}
+): Event {
+  const init = { bubbles: true, cancelable, composed: true, ...lists };
 
   const TouchEventCtor = (globalThis as { TouchEvent?: typeof TouchEvent }).TouchEvent;
   let event: Event | undefined;
@@ -141,14 +154,19 @@ export function dispatchTouchEvent(target: EventTarget, type: string, lists: Tou
 export function touchStart(
   target: EventTarget,
   point: TouchPointInit,
-  { identifier = DEFAULT_IDENTIFIER }: TouchEventOptions = {}
+  { identifier = DEFAULT_IDENTIFIER, cancelable = true }: TouchStartOptions = {}
 ): Event {
   const touch = createTouch(target, point, identifier);
-  return dispatchTouchEvent(target, 'touchstart', {
-    touches: [touch],
-    targetTouches: [touch],
-    changedTouches: [touch],
-  });
+  return dispatchTouchEvent(
+    target,
+    'touchstart',
+    {
+      touches: [touch],
+      targetTouches: [touch],
+      changedTouches: [touch],
+    },
+    { cancelable }
+  );
 }
 
 /**
@@ -186,6 +204,23 @@ export function touchEnd(
 ): Event {
   const touch = createTouch(target, point, identifier);
   return dispatchTouchEvent(target, 'touchend', {
+    touches: [],
+    targetTouches: [],
+    changedTouches: [touch],
+  });
+}
+
+/**
+ * The system takes the touch over at `point` (an edge swipe, a palm): the
+ * finger is reported in `changedTouches`, as on a lift, but no `touchend` comes.
+ */
+export function touchCancel(
+  target: EventTarget,
+  point: TouchPointInit,
+  { identifier = DEFAULT_IDENTIFIER }: TouchEventOptions = {}
+): Event {
+  const touch = createTouch(target, point, identifier);
+  return dispatchTouchEvent(target, 'touchcancel', {
     touches: [],
     targetTouches: [],
     changedTouches: [touch],
