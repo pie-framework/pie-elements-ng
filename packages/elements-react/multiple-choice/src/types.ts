@@ -71,32 +71,38 @@ export interface MultipleChoiceModel extends PieModel {
    */
   toolbarEditorPosition?: 'bottom' | 'top';
   /**
-   * Indicates the background color for selected choices
+   * Indicates the background color for selected choices, where the theme sets no choice fill
+   * (`--pie-choice-selected-bg`): a host's fill and every colour scheme's replace it.
    * @default "initial"
    */
   selectedAnswerBackgroundColor?: string;
   /**
-   * Indicates the border color for selected choices
+   * Indicates the border color for selected choices, where the theme sets no selected outline
+   * (`--pie-choice-selected-outline`), which otherwise colours it
    * @default "initial"
    */
   selectedAnswerStrokeColor?: string;
   /**
-   * Indicates the border width for selected choices if selectedAnswerBackgroundColor is set
+   * Indicates the stroke width for selected choices if selectedAnswerStrokeColor is set: a CSS length, a
+   * unit-less number of px, or thin/medium/thick; unset draws 2px
    * @default "initial"
    */
   selectedAnswerStrokeWidth?: string;
   /**
-   * Indicates the background color for choices on hover
+   * Indicates the background color for choices on hover, where the theme sets no choice fill
+   * (`--pie-choice-hover-bg`): a host's fill and every colour scheme's replace it.
    * @default "initial"
    */
   hoverAnswerBackgroundColor?: string;
   /**
-   * Indicates the border color for choices on hover
+   * Indicates the border color for choices on hover, where the theme sets no hover outline
+   * (`--pie-choice-hover-outline`), which otherwise replaces it
    * @default "initial"
    */
   hoverAnswerStrokeColor?: string;
   /**
-   * Indicates the border width for choices on hover if hoverAnswerBackgroundColor is set
+   * Indicates the stroke width for choices on hover if hoverAnswerStrokeColor is set: a CSS length, a
+   * unit-less number of px, or thin/medium/thick; unset draws 2px
    * @default "initial"
    */
   hoverAnswerStrokeWidth?: string;

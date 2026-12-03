@@ -128,6 +128,21 @@ export const borderGray = () => pv('border-gray', defaults.BORDER_GRAY);
 export const tableGrid = () => pv('table-grid', 'text', defaults.TABLE_GRID);
 export const tableGridLight = () => pv('table-grid-light', 'border-light', defaults.TABLE_GRID_LIGHT);
 export const tableStripe = () => pv('table-stripe', 'background-dark', defaults.TABLE_STRIPE);
+// The fill, text and outline of an answer choice under the pointer and once selected, set by the theme.
+// An element passes the item's authored colour as `fallback`, which applies where no theme sets the
+// token. Without either the selected fill mixes the text into the page, a step off it in either polarity.
+export const choiceHoverBg = (fallback?: string) =>
+  pv('choice-hover-bg', fallback ?? pv('background-dark', defaults.BACKGROUND_DARK));
+export const choiceHoverColor = (fallback?: string) => pv('choice-hover-color', fallback ?? text());
+export const choiceHoverOutline = (fallback?: string) => pv('choice-hover-outline', fallback ?? defaults.TRANSPARENT);
+export const choiceSelectedBg = (fallback?: string) =>
+  pv(
+    'choice-selected-bg',
+    fallback ?? `color-mix(in srgb, ${text()} 12%, var(--pie-background, ${defaults.WHITE}))`,
+  );
+export const choiceSelectedColor = (fallback?: string) => pv('choice-selected-color', fallback ?? text());
+export const choiceSelectedOutline = (fallback?: string) =>
+  pv('choice-selected-outline', fallback ?? defaults.TRANSPARENT);
 
 export const black = () => pv('black', defaults.BLACK);
 export const white = () => pv('white', defaults.WHITE);
