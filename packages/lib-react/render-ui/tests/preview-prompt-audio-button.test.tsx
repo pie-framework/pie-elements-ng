@@ -63,6 +63,13 @@ function render(autoplayAudioEnabled?: boolean, language?: string) {
   return host.querySelector('.play-audio-button') as HTMLElement;
 }
 
+// The artwork's label and outlines are fixed colours, so the page's colour scheme must not show
+// through the button. An inline value would beat the class's :hover plate.
+function expectWhitePlate(button: HTMLElement) {
+  expect(button.style.backgroundColor).toBe('');
+  expect(getComputedStyle(button).backgroundColor).toMatch(/^(#ffffff|rgb\(255, 255, 255\))$/i);
+}
+
 beforeEach(() => {
   document.body.innerHTML = '';
   paused = true;
@@ -104,6 +111,7 @@ describe('preview prompt custom audio button', () => {
 
     expect(button.style.backgroundImage).toContain(PAUSE_IMAGE);
     expect(play).toHaveBeenCalledTimes(1);
+    expectWhitePlate(button);
   });
 
   it('ignores a click while the audio is already playing', () => {
@@ -115,12 +123,38 @@ describe('preview prompt custom audio button', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
-  // The artwork's label and outlines are fixed colours, so the page's colour scheme must not show
-  // through the button.
-  it('sits on a white plate', () => {
+  it('sits on a white plate in every playback state', () => {
+    const button = render(false);
+    const audio = document.querySelector('audio')!;
+
+    expectWhitePlate(button);
+
+    audio.dispatchEvent(new Event('play'));
+    expect(button.style.backgroundImage).toContain(PAUSE_IMAGE);
+    expectWhitePlate(button);
+
+    audio.dispatchEvent(new Event('pause'));
+    expect(button.style.backgroundImage).toContain(PLAY_IMAGE);
+    expectWhitePlate(button);
+
+    audio.dispatchEvent(new Event('play'));
+    audio.dispatchEvent(new Event('ended'));
+    expect(button.style.backgroundImage).toContain(PLAY_IMAGE);
+    expectWhitePlate(button);
+  });
+
+  // happy-dom cannot hover, so the hover plate is read from the emitted rule.
+  it('tints the plate light blue on hover', () => {
     const button = render(false);
 
-    expect(getComputedStyle(button).backgroundColor).toMatch(/^(#ffffff|rgb\(255, 255, 255\))$/i);
+    const hover = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .find((rule): rule is CSSStyleRule =>
+        /\.play-audio-button:hover$/.test((rule as CSSStyleRule).selectorText ?? ''),
+      );
+
+    expect(hover?.style.backgroundColor).toMatch(/^(#e2f1fe|rgb\(226, 241, 254\))$/i);
+    expect(button.matches(hover!.selectorText.replace(/:hover$/, ''))).toBe(true);
   });
 
   it('is a named button in the tab order', async () => {
@@ -166,6 +200,7 @@ describe('preview prompt custom audio button', () => {
     await act(async () => {});
 
     expect(button.style.backgroundImage).toContain(PLAY_IMAGE);
+    expectWhitePlate(button);
 
     button.dispatchEvent(new Event('click'));
 
