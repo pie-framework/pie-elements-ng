@@ -146,6 +146,12 @@ Copy the case IDs below into your own sheet.
 
 **Hear:** the warning dialog: "Warning … You've reached the limit of 2 responses per area. To add another response, one must first be removed." Press **Cancel**. Nothing was placed; C is still in the pool.
 
+### PL-5 Drop a choice back on its own cell (row 15) — Matrix
+1. Place "soft to loud" in Range / Volume (PL-2). **Tab** to it, press **Enter**, then **Enter** again without moving.
+
+**Hear:** "Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice." "soft to loud" is still in Range / Volume, and focus is still on it.
+2. In browse mode: select "soft to loud" in Range / Volume with **Enter**, press **Shift+Tab** to its cell, press **Enter**. **Hear** the same, after a short pause. "soft to loud" is still in Range / Volume.
+
 ### MV-1 Move to another category (rows 13, 6) — List
 1. Continue from PL-1 (A in Category 1). **Tab** to A in Category 1.
 
@@ -240,7 +246,7 @@ After any placement above, check that nothing says things like "2 of 6 categorie
 2. Click a category. The choice is placed; the placement sentence is read after a short pause.
 
 ### NO-3 Focus is not lost
-After every keyboard drop above (PL-1, PL-2, PL-3, MV-1, MV-2, RM-1, RM-2) check that **focus is on a choice**, never on the page body (Tab afterwards continues from the choice, not from the top of the page). After a browse-mode drop (BR-3), focus stays on the category or pool you pressed **Enter** on.
+After every keyboard drop above (PL-1, PL-2, PL-3, PL-5, MV-1, MV-2, RM-1, RM-2) check that **focus is on a choice**, never on the page body (Tab afterwards continues from the choice, not from the top of the page). After a browse-mode drop (BR-3, PL-5 step 2), focus stays on the category or pool you pressed **Enter** on.
 
 ### NO-4 A result is said once
 1. Do PL-1, then wait 10 seconds without pressing anything. Nothing more is read.

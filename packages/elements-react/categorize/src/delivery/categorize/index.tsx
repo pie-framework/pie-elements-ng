@@ -168,8 +168,16 @@ export class Categorize extends React.Component {
 
     const answer = answers.find((answer) => answer.category === categoryId);
 
-    // treat special case to replace the existing choice with the new one when maxChoicesPerCategory = 1
-    if (draggedChoice && maxChoicesPerCategory === 1 && answer && answer.choices && answer.choices.length === 1) {
+    // treat special case to replace the existing choice with the new one when maxChoicesPerCategory = 1.
+    // A choice dropped back on the category it sits in is that existing choice, so it stays where it is.
+    if (
+      draggedChoice &&
+      draggedChoice.categoryId !== categoryId &&
+      maxChoicesPerCategory === 1 &&
+      answer &&
+      answer.choices &&
+      answer.choices.length === 1
+    ) {
       // First, move the dragged choice to the target category (this will also remove it from source if allowMultiplePlacements is disabled)
       newAnswers = moveChoiceToCategory(
         draggedChoice.id,

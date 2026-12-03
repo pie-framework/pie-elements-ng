@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { restrictToWindowEdges } from '@dnd-kit/modifiers';
@@ -8,7 +8,7 @@ import { Categorize } from '../index';
 import CategorizeProvider from '../index';
 import { closestDroppableKeyboardCoordinates } from '../keyboard-coordinates';
 import { categoriesFirst } from '../collision-detection';
-import { moveChoiceToCategory } from '@pie-lib/categorize';
+import { moveChoiceToCategory, removeChoiceFromCategory } from '@pie-lib/categorize';
 
 let capturedDragProviderProps: any;
 
@@ -713,6 +713,55 @@ describe('categorize', () => {
 
       expect(categorize.dropChoice('cat-1', { id: 'c1', categoryId: 'cat-1', choiceIndex: 0 })).toBe('unchanged');
       expect(categorize.state.showMaxChoiceAlert).toBeUndefined();
+    });
+  });
+
+  describe('dropChoice on a one-choice category that holds a choice', () => {
+    const answers = [{ category: 'cat-1', choices: ['c1'] }];
+
+    const makeCategorize = () => {
+      const instance: any = new (Categorize as any)({
+        ...defaultProps,
+        model: { ...defaultProps.model, maxChoicesPerCategory: 1 },
+        session: { answers },
+        onAnswersChange: vi.fn(),
+      });
+
+      instance.state = {};
+      instance.setState = (s: any) => Object.assign(instance.state, s);
+
+      return instance;
+    };
+
+    beforeEach(() => {
+      vi.mocked(moveChoiceToCategory).mockImplementation((_id, from, to, _index, current) =>
+        from === to ? current : [{ category: 'cat-1', choices: ['c1', 'c2'] }],
+      );
+      vi.mocked(removeChoiceFromCategory).mockClear();
+      vi.mocked(removeChoiceFromCategory).mockImplementation(() => [{ category: 'cat-1', choices: ['c2'] }]);
+    });
+
+    afterEach(() => {
+      vi.mocked(removeChoiceFromCategory).mockImplementation(() => []);
+    });
+
+    // The choice it holds is the one dropped, so replacing it would send it to the pool.
+    it('keeps its own choice as a drop that moved nothing', () => {
+      const categorize = makeCategorize();
+
+      expect(categorize.dropChoice('cat-1', { id: 'c1', categoryId: 'cat-1', choiceIndex: 0 })).toBe('unchanged');
+      expect(removeChoiceFromCategory).not.toHaveBeenCalled();
+      expect(categorize.props.onAnswersChange).toHaveBeenCalledWith(answers);
+      expect(categorize.state.showMaxChoiceAlert).toBeUndefined();
+    });
+
+    it('gives up its choice to one dropped from elsewhere', () => {
+      const categorize = makeCategorize();
+
+      expect(categorize.dropChoice('cat-1', { id: 'c2', categoryId: undefined })).toBe('placed');
+      expect(removeChoiceFromCategory).toHaveBeenCalledWith('c1', 'cat-1', 0, [
+        { category: 'cat-1', choices: ['c1', 'c2'] },
+      ]);
     });
   });
 

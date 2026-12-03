@@ -347,6 +347,53 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
         /Placed answer choice low to high in drop area for category in row Range and column Volume\. To make room for it, answer choice soft to loud was removed\./
       );
   });
+
+  // The choice a one-choice cell holds is the one dropped, so the cell has nothing to give up for it.
+  test('row 15: a choice dropped back on its own cell stays there, and so does focus', async ({
+    page,
+  }) => {
+    await choice(page, 'soft to loud').focus();
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(async () => Object.keys(await placed(page)).length).toBe(1);
+    const before = await placed(page);
+
+    // The drag starts over the cell the choice sits in, so ENTER at once drops it there.
+    await choice(page, 'soft to loud').focus();
+    await pressInTurn(page, ['Enter', 'Enter']);
+    await expect(resultRegion(page)).toHaveText(
+      'Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice.'
+    );
+    expect(await placed(page)).toEqual(before);
+    await expect
+      .poll(() => focusedName(page))
+      .toBe('Answer choice: soft to loud in category in row Range and column Volume');
+  });
+
+  test('row 15 on the click path: a choice dropped back on its own cell stays there', async ({
+    page,
+  }) => {
+    await choice(page, 'soft to loud').focus();
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(async () => Object.keys(await placed(page)).length).toBe(1);
+    const before = await placed(page);
+
+    await choice(page, 'soft to loud').click();
+    await expect(resultRegion(page)).toHaveText(
+      'Selected answer choice soft to loud. Use TAB to move to a drop area.'
+    );
+    // The cell comes before the tile it holds in the tab order.
+    await page.keyboard.press('Shift+Tab');
+    await expect
+      .poll(() => focusedName(page))
+      .toBe(
+        'Selected drop area for category in row Range and column Volume. Press ENTER to move selected answer choice soft to loud here or TAB to move to a different drop area.'
+      );
+    await page.keyboard.press('Enter');
+    await expect(resultRegion(page)).toHaveText(
+      'Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice.'
+    );
+    expect(await placed(page)).toEqual(before);
+  });
 });
 
 // A reusable choice stays in the pool when it is placed, so the tile the drag started from is still there.
