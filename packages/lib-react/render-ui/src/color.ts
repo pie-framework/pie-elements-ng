@@ -193,7 +193,9 @@ export const keypadInk = () =>
 export const editorToolbar = () => overBackground(defaults.EDITOR_TOOLBAR, 0.125);
 export const buttonBorder = () => pv('button-border', defaults.BUTTON_BORDER);
 export const buttonHoverBg = () => pv('button-hover-bg', defaults.BUTTON_HOVER_BG);
-// The MUI theme's contained button, keeping its former greys with no theme.
+// The MUI theme's contained button, keeping its former greys with no theme. Its hover reads the same
+// token as buttonHoverBg, the registry's opaque button hover fill. Only the fallbacks differ: graphing's
+// outlined buttons tint their transparent fill, while a contained button replaces its grey one.
 export const buttonBackground = () => pv('button-bg', defaults.BUTTON_FILL);
 export const buttonText = () => pv('button-color', defaults.BUTTON_TEXT);
 export const buttonHoverBackground = () => pv('button-hover-bg', defaults.BUTTON_HOVER_FILL);
