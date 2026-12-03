@@ -115,6 +115,14 @@ describe('preview prompt custom audio button', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
+  // The artwork's label and outlines are fixed colours, so the page's colour scheme must not show
+  // through the button.
+  it('sits on a white plate', () => {
+    const button = render(false);
+
+    expect(getComputedStyle(button).backgroundColor).toMatch(/^(#ffffff|rgb\(255, 255, 255\))$/i);
+  });
+
   it('is a named button in the tab order', async () => {
     const button = render(false);
 
