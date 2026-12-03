@@ -3,7 +3,7 @@
 import React from 'react';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
-import { MUI_ROOT_CLASS, PieMuiProvider } from './mui-theme.js';
+import { MUI_ROOT_CLASS, PieMuiPortalHost, PieMuiProvider } from './mui-theme.js';
 import { createUniqueId } from './unique-id.js';
 
 const StyledContainer: any = styled('div')({
@@ -38,22 +38,6 @@ class UiLayout extends React.Component {
   // hook for authored CSS.
   scopeClass = createUniqueId('extra-css-rules');
 
-  // The root, which the MUI theme's portals render into.
-  rootRef = React.createRef();
-
-  // Stable, so React does not detach and reattach the refs on every render.
-  setContainer: any = (node) => {
-    const { containerRef } = this.props;
-
-    this.rootRef.current = node;
-
-    if (typeof containerRef === 'function') {
-      containerRef(node);
-    } else if (containerRef) {
-      containerRef.current = node;
-    }
-  };
-
   computeStyle(fontSizeFactor) {
     const getFontSize = (element) => parseFloat(getComputedStyle(element).fontSize);
 
@@ -74,13 +58,14 @@ class UiLayout extends React.Component {
     const classes = [className, 'extraCSSRules', this.scopeClass, MUI_ROOT_CLASS].filter(Boolean).join(' ');
 
     return (
-      <PieMuiProvider containerRef={this.rootRef} containerClass={this.scopeClass}>
+      <PieMuiProvider>
         {extraCSSRules?.rules ? (
           <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
         ) : null}
 
-        <StyledContainer ref={this.setContainer} className={classes} {...restProps} {...(style && { style })}>
+        <StyledContainer ref={containerRef} className={classes} {...restProps} {...(style && { style })}>
           {children}
+          <PieMuiPortalHost />
         </StyledContainer>
       </PieMuiProvider>
     );

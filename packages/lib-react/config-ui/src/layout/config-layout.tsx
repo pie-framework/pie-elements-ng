@@ -3,7 +3,7 @@
 import React from 'react';
 import Measure, { withContentRect } from 'react-measure';
 import PropTypes from 'prop-types';
-import { createUniqueId, MUI_ROOT_CLASS, PieMuiProvider } from '@pie-lib/render-ui';
+import { createUniqueId, MUI_ROOT_CLASS, PieMuiPortalHost, PieMuiProvider } from '@pie-lib/render-ui';
 import LayoutContents from './layout-contents.js';
 import SettingsBox from './settings-box.js';
 
@@ -38,14 +38,10 @@ class MeasuredConfigLayout extends React.Component {
   // Scoped as in `UiLayout`: the rules nest under a class only this layout carries.
   scopeClass = createUniqueId('extra-css-rules');
 
-  // The root, which the MUI theme's portals render into.
-  rootRef = React.createRef();
-
   // Stable, so React does not detach and reattach the refs on every render.
   setContainer: any = (node) => {
     const { containerRef } = this.props;
 
-    this.rootRef.current = node;
     this.measureRef?.(node);
 
     if (typeof containerRef === 'function') {
@@ -71,7 +67,7 @@ class MeasuredConfigLayout extends React.Component {
 
   render() {
     return (
-      <PieMuiProvider containerRef={this.rootRef} containerClass={this.scopeClass}>
+      <PieMuiProvider>
         <Measure bounds onResize={this.onResize}>
           {({ measureRef }) => {
             this.measureRef = measureRef;
@@ -92,6 +88,7 @@ class MeasuredConfigLayout extends React.Component {
                 <LayoutContents mode={layoutMode} secondary={secondaryContent} dimensions={dimensions}>
                   {children}
                 </LayoutContents>
+                <PieMuiPortalHost />
               </div>
             );
           }}

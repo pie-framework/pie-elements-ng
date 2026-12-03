@@ -1,10 +1,11 @@
 /**
- * The authoring layout takes the shared MUI theme (PIE-1568): its menus render inside the layout
- * root, where the theme's variables and a self-scoped <pie-theme> reach them.
+ * The authoring layout takes the shared MUI theme (PIE-1568): its menus render into a portal host
+ * inside the layout root, where the theme's variables and a self-scoped <pie-theme> reach them, and
+ * lock the page as they would under <body>.
  */
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { MUI_ROOT_CLASS } from '@pie-lib/render-ui';
@@ -38,6 +39,39 @@ describe('config layout MUI theme', () => {
 
     render(<MenuInLayout />);
 
-    expect(document.querySelector('.main-container .MuiMenu-paper')).not.toBeNull();
+    const host = document.querySelector('.main-container')?.lastElementChild;
+    expect(host?.hasAttribute('data-pie-mui-portals')).toBe(true);
+    expect(host?.querySelector('.MuiMenu-paper')).not.toBeNull();
+  });
+
+  it('locks the page while its menu is open', async () => {
+    let setOpen: (open: boolean) => void = () => {};
+    const MenuInLayout = () => {
+      const [open, setIsOpen] = React.useState(false);
+      const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
+      setOpen = setIsOpen;
+      return (
+        <Layout>
+          <button ref={setAnchor}>Open</button>
+          <Menu open={open && Boolean(anchor)} anchorEl={anchor} transitionDuration={0}>
+            <MenuItem>Option</MenuItem>
+          </Menu>
+        </Layout>
+      );
+    };
+    const flush = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    render(<MenuInLayout />);
+    await flush();
+
+    act(() => setOpen(true));
+    await flush();
+    expect(document.body.style.overflowY).toBe('hidden');
+    expect(document.querySelector('button')?.closest('[aria-hidden="true"]')).not.toBeNull();
+
+    act(() => setOpen(false));
+    await flush();
+    expect(document.body.style.overflowY).toBe('');
+    expect(document.querySelector('[aria-hidden="true"]:not(.MuiModal-root)')).toBeNull();
   });
 });

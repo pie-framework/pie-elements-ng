@@ -114,7 +114,8 @@ The React elements render MUI inside one theme, `pieMuiTheme` in
   their light and dark tokens, error `--pie-incorrect-icon`, warning
   `--pie-missing`, success `--pie-correct`, info `--pie-tertiary`, text
   `--pie-text`, paper `--pie-background` (white with no theme), divider
-  `--pie-border-light`. The contained button reads `--pie-button-*`. Author views
+  `--pie-border-light`. The contained button reads `--pie-button-*`, and a tooltip
+  draws `--pie-background` text on `--pie-text`. Author views
   use `--pie-primary` as their one accent, including controls styled outside the
   palette, such as config-ui's checkboxes.
 - **Colour maths.** The theme uses MUI's `cssVariables.nativeColor`, which derives
@@ -125,13 +126,28 @@ The React elements render MUI inside one theme, `pieMuiTheme` in
   `--pie-*` namespace, on each layout root (`.pie-mui-root`), where `--pie-*`
   resolves against a self-scoped wrapper, and on `:root` for anything portalled to
   `<body>`. It leaves `color-scheme` to the theme wrapper.
-- **Portals.** Menus, popovers, dialogs and tooltips render into the layout root
-  instead of `<body>`, so a self-scoped wrapper's tokens reach them. In a shadow
-  root they fall back to `<body>`.
+- **Portals.** Menus, popovers, dialogs and tooltips render into a portal host,
+  the last child of the layout root, so a self-scoped wrapper's tokens, the
+  item's `extraCSSRules` and the player's reduce-motion rule reach them. A modal
+  there locks the page as MUI does under `<body>`: the document stops scrolling
+  unless the modal sets `disableScrollLock`, and the page outside the newest
+  modal's host is hidden from assistive technology, through shadow roots and
+  slots, until MUI releases the modal, which a menu or popover does as it starts
+  closing and a dialog after its exit transition. Text directly inside an ancestor
+  of the host stays exposed, since `aria-hidden` cannot mark a text node. A portal
+  mounted on the layout's first render inside a shadow root, such as
+  inline-dropdown's kept-mounted menu, renders into `<body>` while it stays
+  mounted, and opening it locks scrolling without hiding the page. Chrome in a
+  closed shadow root that the layout is slotted into stays exposed, since a
+  closed root's slots cannot be read from outside it.
 - **Focus.** MUI's ButtonBase removes the outline, so the theme draws a 2px ring
   offset 2px on `.Mui-focusVisible` from `color.keyboardFocusOutline()`, inset
   instead on switches, tabs, menu items and list items, whose parents clip their
-  overflow. A control that draws its own ring sets its own offset.
+  overflow. A control that draws its own ring sets its own offset. Text fields
+  and selects take the same ring while their input matches `:focus-visible`,
+  which a text input does on any focus and a select on keyboard focus. An
+  outlined field draws its border in the ring's colour instead, since a ring
+  would cross its floating label, and keeps its error colour.
 
 ## Runtime Theme Changes
 

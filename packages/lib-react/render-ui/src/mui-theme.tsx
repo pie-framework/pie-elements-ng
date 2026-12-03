@@ -3,6 +3,8 @@
 import React from 'react';
 import { createTheme, StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
 import * as color from './color.js';
+import { watchPortalHost } from './page-lock.js';
+import { createUniqueId } from './unique-id.js';
 
 /** The class on a layout root that MUI declares the theme's CSS variables on. */
 export const MUI_ROOT_CLASS = 'pie-mui-root';
@@ -12,6 +14,11 @@ export const MUI_ROOT_CLASS = 'pie-mui-root';
 const role = (main, light = main, dark = main) => ({ main, light, dark, contrastText: color.white() });
 
 const insetFocusRing = { '&.Mui-focusVisible': { outlineOffset: '-2px' } };
+
+const focusRing = { outline: `2px solid ${color.keyboardFocusOutline()}`, outlineOffset: '2px' };
+
+// A text input matches `:focus-visible` on any focus, and a select's combobox on keyboard focus.
+const FOCUSED_INPUT = '&:has(> .MuiInputBase-input:focus-visible)';
 
 /**
  * The one MUI theme of the React elements (PIE-1568), with a palette of `var(--pie-*)` chains.
@@ -74,12 +81,34 @@ export const pieMuiTheme = createTheme({
     // ButtonBase sets `outline: 0`, leaving keyboard focus to the ripple alone.
     MuiButtonBase: {
       styleOverrides: {
+        root: { '&.Mui-focusVisible': focusRing },
+      },
+    },
+    // A text field or select marks focus with its underline or border alone.
+    MuiInputBase: {
+      styleOverrides: {
+        root: { [FOCUSED_INPUT]: focusRing },
+      },
+    },
+    // The ring would cross an outlined field's floating label, so its border takes the ring's colour,
+    // and an error border keeps its own.
+    MuiOutlinedInput: {
+      styleOverrides: {
         root: {
-          '&.Mui-focusVisible': {
-            outline: `2px solid ${color.keyboardFocusOutline()}`,
-            outlineOffset: '2px',
+          [FOCUSED_INPUT]: {
+            outline: 'none',
+            '&:not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
+              borderColor: color.keyboardFocusOutline(),
+              borderWidth: '2px',
+            },
           },
         },
+      },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: { backgroundColor: color.text(), color: color.paper() },
+        arrow: { color: color.text() },
       },
     },
     // A switch, a tab strip and a menu clip their overflow, so their controls draw the ring inside.
@@ -90,16 +119,26 @@ export const pieMuiTheme = createTheme({
   },
 });
 
+const PORTAL_HOST_ATTRIBUTE = 'data-pie-mui-portals';
+
+type PortalHost = { id: string; node: HTMLElement | null };
+
+const PortalHostContext = React.createContext<PortalHost | null>(null);
+
 /**
- * The theme, with the layout root as every portal's container, so menus, dialogs and tooltips sit
- * inside the theme scope. Popover sets its own `<body>` default, so it needs the container too. A
- * portal mounted on the first render (inline-dropdown's kept-mounted menu) mounts before the ref is
- * set, so the root is found by `containerClass`; outside the document it falls back to `<body>`.
+ * The theme, with a `PieMuiPortalHost` as the container of every menu, popover, dialog and tooltip
+ * inside it, so they sit inside the theme scope. Popover sets its own `<body>` default, so it needs
+ * the container too. A portal mounted on the first render (inline-dropdown's kept-mounted menu)
+ * mounts before the host's ref is set, so the host is found by its id, which a shadow root hides:
+ * there such a portal stays in `<body>` while it is mounted. With no host, as in `@pie-lib/test-utils`,
+ * portals render into `<body>`.
  */
-export const PieMuiProvider = ({ containerRef, containerClass, children }) => {
+export const PieMuiProvider = ({ children }) => {
+  const [host] = React.useState<PortalHost>(() => ({ id: createUniqueId('pie-mui-portals'), node: null }));
+
   const scopedTheme = React.useMemo(() => {
     const container = () =>
-      containerRef?.current ?? (containerClass && document.querySelector(`.${containerClass}`)) ?? undefined;
+      host.node ?? document.querySelector(`[${PORTAL_HOST_ATTRIBUTE}="${host.id}"]`) ?? undefined;
     const withContainer = (name, outer) => ({
       ...outer.components?.[name],
       defaultProps: { ...outer.components?.[name]?.defaultProps, container },
@@ -114,13 +153,38 @@ export const PieMuiProvider = ({ containerRef, containerClass, children }) => {
         MuiPopper: withContainer('MuiPopper', outer),
       },
     });
-  }, [containerRef, containerClass]);
+  }, [host]);
 
   return (
     <StyledEngineProvider injectFirst>
       <ThemeProvider theme={pieMuiTheme}>
-        <ThemeProvider theme={scopedTheme}>{children}</ThemeProvider>
+        <ThemeProvider theme={scopedTheme}>
+          <PortalHostContext.Provider value={host}>{children}</PortalHostContext.Provider>
+        </ThemeProvider>
       </ThemeProvider>
     </StyledEngineProvider>
   );
+};
+
+/**
+ * Where a `PieMuiProvider`'s portals render: the last child of the layout root, so the theme's
+ * variables, the `--pie-*` tokens and the authored `extraCSSRules` reach them. Its own box is
+ * `display: contents`, so it takes no space and MUI's scroll lock on it changes nothing; the page
+ * lock and `aria-hidden` MUI would apply under `<body>` are applied by `watchPortalHost`.
+ */
+export const PieMuiPortalHost = () => {
+  const host = React.useContext(PortalHostContext);
+
+  const setNode = React.useCallback(
+    (node: HTMLElement | null) => {
+      if (host) host.node = node;
+    },
+    [host],
+  );
+
+  React.useEffect(() => (host?.node ? watchPortalHost(host.node) : undefined), [host]);
+
+  if (!host) return null;
+
+  return <div ref={setNode} {...{ [PORTAL_HOST_ATTRIBUTE]: host.id }} style={{ display: 'contents' }} />;
 };
