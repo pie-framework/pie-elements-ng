@@ -1,8 +1,8 @@
 # Theme gap inventory
 
-Every colour, border, focus ring, shadow and surface in `pie-elements-ng` and `pie-players` that the `--pie-*` theme does not control, with the token each should take ([PIE-1195](https://illuminate.atlassian.net/browse/PIE-1195)). 470 entries: 433 across 61 pie-elements-ng packages and 37 across 36 pie-players packages.
+Every colour, border, focus ring, shadow and surface in `pie-elements-ng` and `pie-players` that the `--pie-*` theme does not control, with the token each should take ([PIE-1195](https://illuminate.atlassian.net/browse/PIE-1195)). 471 entries: 434 across 61 pie-elements-ng packages and 37 across 36 pie-players packages.
 
-Audited read-only at pie-elements-ng `f059cd93` and pie-players [`1bfe4103`](https://github.com/pie-framework/pie-players/tree/1bfe4103) (`develop`, 2026-10-03), and re-verified at pie-elements-ng `c70c18fb` and pie-players [`d38b00fc`](https://github.com/pie-framework/pie-players/tree/d38b00fc) (`develop`, 2026-11-23). Line numbers refer to the re-verified commits. The re-verification dropped 43 entries that were fixed or went with their package, merged the five audio-autoplay overlay entries into one for the shared prompt-audio toast, and swept the packages added since; of those, only `lib-react/math-input-mathlive` has gaps, its answer-block frames. The audit's total of 576 counted one `literal-border` entry too many. The fixes merged on 2026-11-23, through pie-elements-ng `23f2c388` and pie-players [`cb11d0f9`](https://github.com/pie-framework/pie-players/tree/cb11d0f9), closed a further 56 entries, 33 and 23; line numbers in the remaining entries stay those of the re-verified commits. The shared MUI theme ([PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568)) closed four more: ConfigLayout's palette, both layouts' contained buttons and UiLayout's disabled colour. It left the UiLayout palette entry only its elevation shadows, a `shadow` entry now. The per-component `mui-palette` entries still record MUI's default palette; those that read a role colour now follow its token through the theme, and are re-verified with [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569). Paths prefixed `pie-players:` are in pie-players; the rest are in this repository.
+Audited read-only at pie-elements-ng `f059cd93` and pie-players [`1bfe4103`](https://github.com/pie-framework/pie-players/tree/1bfe4103) (`develop`, 2026-10-03), and re-verified at pie-elements-ng `c70c18fb` and pie-players [`d38b00fc`](https://github.com/pie-framework/pie-players/tree/d38b00fc) (`develop`, 2026-11-23). Line numbers refer to the re-verified commits. The re-verification dropped 43 entries that were fixed or went with their package, merged the five audio-autoplay overlay entries into one for the shared prompt-audio toast, and swept the packages added since; of those, only `lib-react/math-input-mathlive` has gaps, its answer-block frames. The audit's total of 576 counted one `literal-border` entry too many. The fixes merged on 2026-11-23, through pie-elements-ng `23f2c388` and pie-players [`cb11d0f9`](https://github.com/pie-framework/pie-players/tree/cb11d0f9), closed a further 56 entries, 33 and 23; line numbers in the remaining entries stay those of the re-verified commits. The shared MUI theme ([PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568)) closed four more: ConfigLayout's palette, both layouts' contained buttons and UiLayout's disabled colour. It left the UiLayout palette entry only its elevation shadows, a `shadow` entry now. The per-component `mui-palette` entries still record MUI's default palette; those that read a role colour now follow its token through the theme, and are re-verified with [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569). Entries added or rewritten since, by PIE-1664 and PIE-1694, cite the lines of the commit that changed them; PIE-1694 added one `intentional` entry. Paths prefixed `pie-players:` are in pie-players; the rest are in this repository.
 
 ## Scope
 
@@ -57,7 +57,7 @@ One per cluster, in the recommended order. Follow-ups 1 and 2 are preset changes
 | 12 | Theme pie-players controls left on user-agent and DaisyUI defaults | `ua-default` (0), `native-control-default` (0), `daisyui-classes` (0) | pie-players | [PIE-1578](https://illuminate.atlassian.net/browse/PIE-1578) | Done: pie-players [#1042](https://github.com/pie-framework/pie-players/pull/1042) puts the assessment-player navigation buttons and the debug panel toggles on the button tokens and the tool-graph range input on `--pie-primary`, and inlines the ruler and protractor SVGs. |
 | 13 | Retire the assessment-toolkit `ThemeProvider` | `legacy-theme-writer` (0) | pie-players | | Done: pie-players [`d7c46ac9`](https://github.com/pie-framework/pie-players/commit/d7c46ac9b) removed it. |
 
-`intentional` (31) and `authored` (5) take no follow-up.
+`intentional` (32) and `authored` (5) take no follow-up.
 
 ## Student-facing tickets
 
@@ -71,6 +71,7 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | [PIE-1202](https://illuminate.atlassian.net/browse/PIE-1202) | Fixed delivery panels, borders and inputs in drawing-response, fraction-model, image-cloze-association, extended-text-entry, passage, math-inline and drag-in-the-blank |
 | [PIE-1203](https://illuminate.atlassian.net/browse/PIE-1203) | mc-populated-blank's listen button, shipped with the simple-cloze and venn-classification delivery rows in [#341](https://github.com/pie-framework/pie-elements-ng/pull/341) |
 | [PIE-1204](https://illuminate.atlassian.net/browse/PIE-1204) | Keyboard operation of the custom audio play button and the charting Actions trigger, found in passing by the audit |
+| [PIE-1694](https://illuminate.atlassian.net/browse/PIE-1694) | The custom audio play button's plate in render-ui's `PreviewPrompt`, the React twin of PIE-1203's |
 
 ## New tokens
 
@@ -90,7 +91,7 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | `mui-palette` | 201 | 0 | 201 |
 | `svg-marks` | 56 | 0 | 56 |
 | `shadow` | 24 | 9 | 33 |
-| `intentional` | 22 | 9 | 31 |
+| `intentional` | 23 | 9 | 32 |
 | `literal-surface` | 29 | 0 | 29 |
 | `absolute-white-black` | 9 | 18 | 27 |
 | `status-colours` | 27 | 0 | 27 |
@@ -102,7 +103,7 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | `focus-ring` | 3 | 0 | 3 |
 | `preset-coverage` | 2 | 0 | 2 |
 | `unregistered-token` | 1 | 0 | 1 |
-| **Total** | **433** | **37** | **470** |
+| **Total** | **434** | **37** | **471** |
 
 ## pie-elements-ng inventory
 
@@ -425,7 +426,7 @@ Print renders `../delivery/main.js`, so the delivery rows also apply to print. T
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| selected/hover answer stroke and fill | delivery | `packages/elements-react/multiple-choice/src/delivery/choice.tsx:107-191` | border-color, background | model fields `selectedAnswerStrokeColor` and related (default `initial`) | — | authored |
+| selected/hover answer stroke and fill | delivery | `packages/elements-react/multiple-choice/src/delivery/choice.tsx:231-273` | box-shadow, outline, background, color | `--pie-choice-{hover,selected}-{bg,color,outline}`, ahead of model fields `selectedAnswerStrokeColor` and related | — | authored |
 | error text | author | `packages/elements-react/multiple-choice/src/author/main.tsx:123` | color | `palette.error.main` | `--pie-incorrect-icon` | mui-palette |
 | Info icon | author | `packages/elements-react/multiple-choice/src/author/main.tsx:315` | color | `color="primary"` | `--pie-primary` | mui-palette |
 | Tooltips | author | `packages/elements-react/multiple-choice/src/author/main.tsx:107-113,309,378` | background, color | MUI defaults | `--pie-text` bg, `--pie-background` text | mui-palette |
@@ -502,7 +503,7 @@ Print renders `McPopulatedBlank.svelte`, so the delivery rows also apply to prin
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| listen button hover | delivery | `packages/elements-svelte/mc-populated-blank/src/delivery/AudioPlayer.svelte:239` | background-color | `#e2f1fe` | — ("Fixed light plates, at rest and on hover: the artwork's outlines and baked \"Listen\" label are dark literals an <img> cannot theme") | intentional |
+| listen button plate | delivery | `packages/elements-svelte/mc-populated-blank/src/delivery/AudioPlayer.svelte:233,239` | background-color | `#ffffff`, `#e2f1fe` on hover | — ("Fixed light plates, at rest and on hover: the artwork's outlines and baked \"Listen\" label are dark literals an <img> cannot theme") | intentional |
 | sel-vic blank answer | delivery | `packages/elements-svelte/mc-populated-blank/src/delivery/cqt-css/sel-vic.css:83-84` | color, background-color | `#cc3333` on `#fff` | — ("red holds AA only on the CQT's white page") | intentional |
 | sel-vic choice selected/hover | delivery | `packages/elements-svelte/mc-populated-blank/src/delivery/cqt-css/sel-vic.css:120-121,132-133,138-139` | background-color, color | `#fcfcd3`, `#f2f2f2`, `#000` | — (CQT `vic.scss` parity) | intentional |
 | sr-vic blank answer | delivery | `packages/elements-svelte/mc-populated-blank/src/delivery/cqt-css/sr-vic.css:41-42` | color, background-color | `#cc3333` on `#fff` | — ("red holds AA only on the CQT's white page") | intentional |
@@ -795,6 +796,7 @@ No gaps. It re-exports `@pie-element/shared-math-rendering-mathjax`.
 | math keypad empty-slot placeholder on keys: math-inline, math-templated, editable-html-tip-tap math | shared | `packages/lib-react/render-ui/src/color.ts:66,176`; used at `packages/lib-react/math-input-mathlive/src/keypad/index.tsx:91` | background | `--pie-keypad-empty-placeholder` (unregistered) → `rgba(245, 0, 87, 0.4)` | `overBackground(KEYPAD_EMPTY_PLACEHOLDER, …)` color-mix over `--pie-background`, as its keypad siblings do; that themes the slot and leaves it at about 1.75:1 in every context | unregistered-token |
 | chart and graph marks (`visualElementsColors`): charting axes, grid, dot, line, plot, bars; graphing shape tools (`lib-react/graphing/src/tools/shared/styles.ts:5`) | shared | `packages/lib-react/render-ui/src/color.ts:191-197` | SVG stroke, fill | `AXIS_LINE_COLOR #5A53C9`, `ROLLOVER_FILL_BAR_COLOR #050F2D`, `GRIDLINES_COLOR #8E88EA`, `PLOT_FILL_COLOR #1463B3`, `SHAPES_FILL_COLOR #7986cb` | axis `--pie-tertiary`, gridlines `--pie-tertiary-light`, rollover bar `--pie-text`, plot fill `--pie-tertiary`, shapes fill `--pie-tertiary-light` | svg-marks |
 | prompt custom audio play button: categorize, drag-in-the-blank, hotspot, image-cloze-association, multiple-choice | delivery | `packages/lib-react/render-ui/src/preview-prompt.tsx:193,257,264` | border (`element.style`) | `1px solid #326295` idle and paused, `1px solid #ccc` playing | `--pie-primary`; `--pie-border-light` | literal-border |
+| prompt custom audio play button plate: categorize, drag-in-the-blank, hotspot, image-cloze-association, multiple-choice | delivery | `packages/lib-react/render-ui/src/preview-prompt.tsx:35-40` | background-color | `#ffffff`, `#e2f1fe` on hover | — ("Fixed light plates, at rest and on hover, as mc-populated-blank's listen button has: the artwork's outlines and baked label are literals a background image cannot theme") | intentional |
 | undo/reset icon (withUndoReset: no element consumer in src) | shared | `packages/lib-react/render-ui/src/withUndoReset.tsx:24` | color | `gray` | `--pie-disabled-text` | literal-text |
 | undo/reset buttons (no element consumer in src) | shared | `packages/lib-react/render-ui/src/withUndoReset.tsx:94,100` | Button colour | `color="primary"` (`palette.primary.main`) | `--pie-primary` | mui-palette |
 | InlineMenu paper: matrix and multi-trait-rubric authoring, config-ui feedback menu, rubric point menu; mask-markup dropdown overrides only the background | shared | `packages/lib-react/render-ui/src/inline-menu.tsx:34-57` | background, color, box-shadow | MUI Menu paper defaults: `background.paper #fff`, `text.primary`, elevation-8 shadow | `--pie-dropdown-background`, `--pie-text`; shadow: new token needed: `--pie-shadow` — elevation shadow colour | mui-palette |
@@ -889,7 +891,7 @@ No gaps. Transcript.svelte reads only registered tokens. Its focus chain (:100-1
 **Emitted vs registry check.** `generateCssVariables` (css-variables.ts:19) emits every entry of `DEFAULT_CSS_MAPPINGS` (constants.ts:81-393, 57 variables). An absent theme key falls back to `PIE_COLOR_DEFAULTS`. So the light preset, the dark preset and the DaisyUI mapping all emit the same 57 names.
 - Emitted, unregistered: `--pie-primary-text` (constants.ts:389). Its readers, render-ui `primaryText()` and likert `delivery/likert.tsx:58`, both chain to `--pie-text`. Register it, or drop the mapping.
 - Emitted, not `--pie-*`: the 12 private colour hooks in the last row, plus the non-colour `--before-right`, `--before-top` and `--before-border-width`.
-- Registered required, not emitted (14): `--pie-button-active-bg`, `--pie-button-bg`, `--pie-button-border`, `--pie-button-color`, `--pie-button-focus-outline`, `--pie-button-hover-bg`, `--pie-button-hover-border`, `--pie-button-hover-color`, `--pie-content-emphasis`, `--pie-fixed-hue-collapse`, `--pie-annotation-underline`, `--pie-annotation-underline-dark`, `--pie-tool-annotation-toolbar-border`, `--pie-focus-keyboard-outline`. In elements-ng src `button-focus-outline`, `button-border` and `button-hover-bg` have readers (row above), as do `fixed-hue-collapse` (multiple-choice `delivery/choice.tsx:41,43`, fallback `0%`) and `focus-keyboard-outline` (render-ui `keyboardFocusOutline()`, which falls back through the focus chain to the emitted `--pie-focus-checked-border`). The other nine have none.
+- Registered required, not emitted (20): `--pie-button-active-bg`, `--pie-button-bg`, `--pie-button-border`, `--pie-button-color`, `--pie-button-focus-outline`, `--pie-button-hover-bg`, `--pie-button-hover-border`, `--pie-button-hover-color`, `--pie-choice-hover-bg`, `--pie-choice-hover-color`, `--pie-choice-hover-outline`, `--pie-choice-selected-bg`, `--pie-choice-selected-color`, `--pie-choice-selected-outline`, `--pie-content-emphasis`, `--pie-fixed-hue-collapse`, `--pie-annotation-underline`, `--pie-annotation-underline-dark`, `--pie-tool-annotation-toolbar-border`, `--pie-focus-keyboard-outline`. In elements-ng src `button-focus-outline`, `button-border` and `button-hover-bg` have readers (row above), the six choice-state tokens (render-ui `choiceHoverBg()`, `choiceSelectedBg()`, `choiceHoverColor()`, `choiceSelectedColor()`, `choiceHoverOutline()`, `choiceSelectedOutline()`, each taking an element's authored value as its fallback; `ChoiceRow.svelte`, whose hover fill falls back to a variant's `--mpb-choice-*` hooks and then the emitted `--pie-background-dark`, selected fill to them and then the emitted `--pie-text` mixed into `--pie-background`, texts to `--pie-text` and outlines to `transparent`; and the two Vic sheets for the fills and text colours, which fall back to their own fixed hues) and `focus-keyboard-outline` (render-ui `keyboardFocusOutline()`, which falls back through the focus chain to the emitted `--pie-focus-checked-border`). The other ten, `fixed-hue-collapse` among them, have none; multiple-choice and mc-populated-blank re-point three of them, `content-emphasis` and the two annotation underlines, to the state's text colour inside a hovered or selected answer.
 - Registered optional, not emitted (18), all pie-players component tokens: `--pie-answer-eliminator-strike-color`, `--pie-calculator-series-1`…`6`, `--pie-passage-header-background`, `--pie-section-player-card-border`, `--pie-section-player-card-header-background(-dark)`, `--pie-section-player-tab-{active-background,active-color,background,color}`, `--pie-tool-trigger-active-{background,border-color,color}`.
 - Emitted and `excluded` or `planned`: none. `--pie-focus-outline` is not emitted, which matches the registry.
 

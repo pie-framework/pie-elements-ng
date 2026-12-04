@@ -23,7 +23,10 @@ const FeedbackTickContainer: any = styled(Box)({
 });
 
 // The marks take the status colours: the --feedback-*-bg-color hooks hold the pale panel fills.
+// They sit on a page-coloured disc, so they keep their contrast on the selected answer's fill.
 const StyledSVG: any = styled('svg')({
+  backgroundColor: color.background(),
+  borderRadius: '50%',
   '& .incorrect-fill': {
     fill: color.incorrect(),
   },
