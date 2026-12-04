@@ -38,4 +38,20 @@ describe('image-cloze-association possible response', () => {
     expect(tile.backgroundColor).toBe('#ffffff');
     expect(tile.color).toBe('black');
   });
+
+  // The choices pool leaves `touch-action` alone so the page scrolls and zooms over it
+  // (@pie-lib/drag's placeholder.test.tsx); only a tile a finger can drag claims the touch.
+  it.each([
+    [true, 'none'],
+    [false, 'auto'],
+  ])('with canDrag=%s sets touch-action %s', (canDrag, expected) => {
+    render(
+      <DndContext>
+        <PossibleResponse canDrag={canDrag} data={{ id: 'a1', value: 'Mercury' }} onDragBegin={() => {}} />
+      </DndContext>,
+    );
+    const tile = screen.getByText('Mercury').closest('.textAnswerChoiceStyle') as HTMLElement;
+
+    expect(getComputedStyle(tile).touchAction).toBe(expected);
+  });
 });

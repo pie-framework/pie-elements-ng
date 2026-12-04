@@ -59,7 +59,9 @@ const AnswerContentContainer: any = styled('div')(({ isDragging, isSelected, isO
   transition: 'opacity 200ms linear',
   wordBreak: 'break-word',
   opacity: (isDragging || isSelected) && !disabled ? 0.5 : isOver && !disabled ? 0.2 : 1,
-  touchAction: 'none',
+  // A finger on an answer drags it; a disabled answer cannot be dragged, so it leaves the touch to
+  // the page, as the pool around it does.
+  touchAction: disabled ? 'auto' : 'none',
 }));
 
 const AnswerContent = (props) => {
