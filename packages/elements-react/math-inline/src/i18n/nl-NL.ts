@@ -8,4 +8,8 @@ export default {
   showNote: 'Opmerking weergeven',
   hideNote: 'Opmerking verbergen',
   noteLabel: 'Opmerking:',
+  correctFeedback: 'Juist',
+  incorrectFeedback: 'Onjuist',
+  partialFeedback: 'Bijna',
+  unansweredFeedback: 'Je hebt geen antwoord ingevoerd',
 } satisfies MessageCatalog;

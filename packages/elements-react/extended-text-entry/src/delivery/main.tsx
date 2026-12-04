@@ -41,7 +41,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 const Feedback = unwrapReactInteropSymbol(FeedbackImport, 'Feedback') || unwrapReactInteropSymbol(renderUi.Feedback, 'Feedback');
 import AnnotationEditor from './annotation/annotation-editor.js';
-import { chromeLanguageAttributes, DEFAULT_LOCALE } from '@pie-element/shared-i18n';
+import { chromeLanguageAttributes, controllerMessage, DEFAULT_LOCALE } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const log = debug('@pie-ui:extended-text-entry');
@@ -134,6 +134,8 @@ export class Main extends React.Component {
       spellCheckEnabled,
       teacherInstructions,
     } = model;
+    // Default feedback comes as a key and renders in the chrome language; authored feedback is content.
+    const feedbackMessage = controllerMessage(i18n, model.feedbackKey, feedback);
     const { annotations, comment, value } = session;
     const { width, height } = dimensions || {};
     const maxHeight = '40vh';
@@ -252,7 +254,13 @@ export class Main extends React.Component {
           />
         )}
 
-        {feedback && <Feedback correctness="correct" feedback={feedback} />}
+        {feedbackMessage.text && (
+          <Feedback
+            correctness="correct"
+            feedback={feedbackMessage.text}
+            {...(feedbackMessage.chrome ? chromeLanguage : {})}
+          />
+        )}
       </MainContainer>
     );
   }

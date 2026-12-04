@@ -65,6 +65,47 @@ export function nameByChromeLabel(host: Element, labelId: string): void {
   host.setAttribute('aria-labelledby', labelId);
 }
 
+/**
+ * A ref callback for the chrome label with id `labelId`: names `host` by it once the label is in
+ * the document, and drops the reference when the label leaves, so `aria-labelledby` never points
+ * at a missing node. A React root commits after `render` returns, so naming the host beside the
+ * `render` call would point at a label not drawn yet. Keep one per host, so React calls it only on
+ * mount and unmount.
+ */
+export function chromeLabelRef(host: Element, labelId: string): (node: Element | null) => void {
+  return (node) => {
+    if (node) nameByChromeLabel(host, labelId);
+    else if (host.getAttribute('aria-labelledby') === labelId)
+      host.removeAttribute('aria-labelledby');
+  };
+}
+
+/** The `lang` and `dir` a host carried before `stampOwnLanguage` first stamped it. */
+const ownedHosts = new WeakMap<Element, { lang: string | null; dir: string | null }>();
+
+/**
+ * As `stampElementLanguage`, for a host the page may mark itself: a print page can set `lang` on the
+ * element. A language stamps over the page's, and with none the host gets back what the page put
+ * there, so an item that declares nothing never strips the page's marking.
+ */
+export function stampOwnLanguage(host: Element, language: string | null | undefined): void {
+  if (elementLanguageAttributes(language)) {
+    if (!ownedHosts.has(host)) {
+      ownedHosts.set(host, { lang: host.getAttribute('lang'), dir: host.getAttribute('dir') });
+    }
+    stampElementLanguage(host, language);
+    return;
+  }
+  const original = ownedHosts.get(host);
+  if (!original) return;
+  ownedHosts.delete(host);
+  for (const name of ['lang', 'dir'] as const) {
+    const value = original[name];
+    if (value === null) host.removeAttribute(name);
+    else host.setAttribute(name, value);
+  }
+}
+
 /** Stamp `lang` and `dir` for a declared language on the element's own host, and clear both otherwise. */
 export function stampElementLanguage(host: Element, language: string | null | undefined): void {
   const attributes = elementLanguageAttributes(language);

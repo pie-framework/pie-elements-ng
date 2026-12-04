@@ -112,9 +112,23 @@ categorize and placement-ordering rewrote `model.note` in `UNSAFE_componentWillR
 
 - The controller leaves `note` as authored.
 - Delivery renders `model.note`, or the alternates default in the chrome language when the note is absent.
-- A stored note equal to the shipped default in `en-US`, the chrome language or the declared language counts as absent. `authoredOrDefault` in `@pie-element/shared-i18n` compares them ignoring markup, whitespace including `&nbsp;`, and a leading label such as `Note:`, which the historical English form omits.
+- A stored note equal to the shipped default in `en-US`, the chrome language or the content language (the declared language, else `env.locale`) counts as absent. `authoredOrDefault` in `@pie-element/shared-i18n` compares them ignoring markup, whitespace including `&nbsp;`, and a leading label such as `Note:`, which the historical English form omits.
 
 The third rule carries the risk. On production, 25–37% of sampled Spanish ECR models, and about half of the Spanish placement-ordering sample, store the English default sentence, which under `note || t()` renders English on Spanish items. No categorize model stores a note, so its swap guards nothing in the data.
+
+### Controller messages
+
+A controller that sends chrome text sends its catalog key next to the English, never in its place: multiple-choice's per-choice `feedbackKey` (`correctFeedback`, `incorrectFeedback`), and ebsr's in each part, which multiple-choice's delivery renders; math-inline's `feedbackKey` (`correctFeedback`, `incorrectFeedback`, `partialFeedback`, `unansweredFeedback`) and extended-text-entry's (`submittedFeedback`), each beside the `feedback` it has always sent.
+
+- The key comes only with the shipped default: the default feedback type (a missing type reads as it) whose text is the English default, as models store it (`messageKey` in `@pie-element/shared-controller-utils`, ignoring markup and spacing). Custom feedback, and an edited default, is content: it comes without a key and renders as sent, in the content language.
+- Delivery renders a key its catalog holds in the chrome language, marked with that language's `lang` and `dir`, else the text (`controllerMessage` in `@pie-element/shared-i18n`). A delivery older than the key renders the English as before; a controller older than the key sends none, and delivery renders its English.
+- explicit-constructed-response's controller still sends its per-choice default `feedback` in English alone: its delivery renders no per-choice feedback, so a key would change its output for nothing.
+
+Keys replacing the English is the alternative; a delivery older than the controller, such as a builder-served controller beside an element on a CDN, would render the raw key.
+
+### Print
+
+A print element stamps what delivery stamps. Its host takes `lang` and `dir` from the content language: the declared language, else `options.env.locale`. With neither, it leaves whatever `lang` and `dir` the page put on the host (`stampOwnLanguage`): a print page may mark the element itself. Its chrome nodes take the chrome language's (`chromeLanguageAttributes`), and it names its region through a chrome-marked label (`chromeLabelId`, `nameByChromeLabel`). The chrome language is the interface locale, else the declared language, as in delivery. pie-players' `<pie-print>` passes `options` through from its host config and answers no `interfaceLocaleContext`, so under it an undeclared item's host stays unmarked and the chrome follows the declared language until a host sets either.
 
 ### Releases
 
@@ -127,6 +141,8 @@ Each package releases its catalogs with a changeset; a new locale or key is a pa
 - **Element host**: `lang` and `dir` only for a declared language.
 - **Host API**: `registerMessages` and `loadLocale` from `@pie-element/shared-i18n`.
 - **Element model**: unchanged; `note` stays as authored.
+- **Controller output**: `feedbackKey` added next to the English `feedback` it names ([Controller messages](#controller-messages)).
+- **Print options**: an optional `env.locale`, the content language of an item that declares none ([Print](#print)).
 
 ### Migration story
 
@@ -158,3 +174,4 @@ With no publisher, the toggle follows `es_ES` and reads "Mostrar respuesta corre
 - The declared-language fallback is permanent, and pie-players answers `interfaceLocaleContext` only once a host chooses a locale (2026-11-09).
 - Phases 2 and 3 done: every delivery element follows the interface locale (#629–#635, 2026-11-09). Phase 4, deprecating `@pie-lib/translator` 5.x, is maintainer-run.
 - Categorize's authoring alert reads its catalog, and `@pie-lib/translator` left this repository (2026-11-10). Its npm deprecation is still maintainer-run.
+- Controllers send message keys next to their English, and print elements stamp the host and chrome languages delivery stamps (PIE-1662).

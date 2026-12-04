@@ -4,10 +4,10 @@ import { ModelSetEvent } from '@pie-element/shared-player-events';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
   chromeLabelId,
+  chromeLabelRef,
   chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
-  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
@@ -59,6 +59,7 @@ export default class PiePassage extends HTMLElement {
     this._disconnectInterfaceLocale = null;
     // The node naming this region, rendered in the chrome language.
     this._regionLabelId = chromeLabelId('passage-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
   }
 
   setLangAttribute() {
@@ -136,10 +137,9 @@ export default class PiePassage extends HTMLElement {
     // The host carries the content language, so it names its region by reference, from a label
     // marked with the chrome language.
     const i18n = catalogs.forLocale(language);
-    nameByChromeLabel(this, this._regionLabelId);
     const regionLabel = React.createElement(
       'span',
-      { id: this._regionLabelId, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+      { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
       i18n.t('passageRegion'),
     );
 

@@ -2,10 +2,10 @@
 
 import {
   chromeLabelId,
+  chromeLabelRef,
   chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
-  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
@@ -68,6 +68,7 @@ export default class MathInline extends HTMLElement {
     this._unsubscribeInterfaceLocale = null;
     // The node naming this region, rendered in the chrome language.
     this._regionLabelId = chromeLabelId('math-inline-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
     // Session state is already written synchronously in `sessionChanged`; only
     // this dispatch is coalesced, and `disconnectedCallback` flushes it.
     this._sessionNotifier = createSessionNotifier(
@@ -199,14 +200,6 @@ export default class MathInline extends HTMLElement {
     return this._interfaceLocale ?? this._model?.language;
   }
 
-  /**
-   * Names the region by reference: the host carries the content language, so the name is the label
-   * `_render` draws in the chrome language.
-   */
-  setRegionLabel() {
-    nameByChromeLabel(this, this._regionLabelId);
-  }
-
   set model(m) {
     this._model = m;
     this.dispatchEvent(new ModelSetEvent(this._model, true, !!this._model));
@@ -259,10 +252,11 @@ export default class MathInline extends HTMLElement {
     }
 
     // Rendered once every catalog on the render path holds the chrome language, so no English
-    // frame precedes it, and the declared one, against which a stored default note is compared.
+    // frame precedes it, and the content language, against which a stored default note is compared.
     const language = this.chromeLanguage();
-    if (!isLocaleReady(language) || !isLocaleReady(this._model.language)) {
-      void Promise.all([loadLocale(language), loadLocale(this._model.language)]).then(() => this._render());
+    const itemLanguage = this._model.contentLanguage ?? this._model.language;
+    if (!isLocaleReady(language) || !isLocaleReady(itemLanguage)) {
+      void Promise.all([loadLocale(language), loadLocale(itemLanguage)]).then(() => this._render());
       return;
     }
 
@@ -282,12 +276,10 @@ export default class MathInline extends HTMLElement {
     const i18n = catalogs.forLocale(language);
     const regionLabel = React.createElement(
       'span',
-      { id: this._regionLabelId, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+      { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
       i18n.t('mathResponseQuestion'),
     );
 
-    // Named in the render that draws the label, so the reference never points at a missing node.
-    this.setRegionLabel();
     if (!this._root) {
       this._root = createRoot(this);
     }

@@ -14,4 +14,5 @@ export default {
     green: '緑',
     pink: 'ピンク',
   },
+  submittedFeedback: 'あなたの答えは送信されました',
 } satisfies MessageCatalog;

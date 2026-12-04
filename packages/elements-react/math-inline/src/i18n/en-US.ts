@@ -15,4 +15,12 @@ export default {
   hideNote: 'Hide Note',
   /** The label before the note where it renders inline. */
   noteLabel: 'Note:',
+  /** Default feedback on a correct response, sent by the controller as a key. */
+  correctFeedback: 'Correct',
+  /** Default feedback on an incorrect response. */
+  incorrectFeedback: 'Incorrect',
+  /** Default feedback on a partially correct response. */
+  partialFeedback: 'Nearly',
+  /** Default feedback when no response was entered. */
+  unansweredFeedback: 'You have not entered a response',
 };

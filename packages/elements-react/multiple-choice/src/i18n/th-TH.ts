@@ -14,4 +14,6 @@ export default {
   partAnswerChoicesA11y: '{partLabel}, ตัวเลือกคำตอบ',
   pickTheAnswerBelowA11y: 'เลือกคำตอบด้านล่าง',
   choiceNameA11y: 'ตัวเลือก {key}',
+  correctFeedback: 'ถูกต้อง',
+  incorrectFeedback: 'ไม่ถูกต้อง',
 } satisfies MessageCatalog;

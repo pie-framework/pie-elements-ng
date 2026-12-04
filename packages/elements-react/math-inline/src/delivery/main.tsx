@@ -45,7 +45,7 @@ import { isEmpty, isEqual } from '@pie-element/shared-lodash';
 import SimpleQuestionBlock from './simple-question-block.js';
 import { color, createUniqueId } from '@pie-lib/render-ui';
 import { isComposingKeyEvent, sanitizeModelHtml } from '@pie-element/shared-utils';
-import { authoredOrDefault, chromeLanguageAttributes } from '@pie-element/shared-i18n';
+import { authoredOrDefault, chromeLanguageAttributes, controllerMessage } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const NEWLINE_LATEX = /\\newline/g;
@@ -587,10 +587,12 @@ export class Main extends React.Component {
       customKeys,
       env: { mode, role } = {},
     } = config || {};
-    const note = authoredOrDefault(storedNote, (locale) => catalogs.forLocale(locale).t('primaryCorrectWithAlternates'), language, model.language);
+    const note = authoredOrDefault(storedNote, (locale) => catalogs.forLocale(locale).t('primaryCorrectWithAlternates'), language, model.contentLanguage ?? model.language);
     const authoredNote = note === i18n.t('primaryCorrectWithAlternates') ? undefined : note;
     // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
     const chromeLanguage = chromeLanguageAttributes(i18n, language);
+    // Default feedback comes as a key and renders in the chrome language; authored feedback is content.
+    const feedbackMessage = controllerMessage(i18n, model?.feedbackKey, feedback);
     const displayNote = (showCorrect || (mode === 'view' && role === 'instructor')) && showNote;
     const emptyResponse = isEmpty(responses);
     const showCorrectAnswerToggle = !emptyResponse && correctness && correctness.correctness !== 'correct';
@@ -885,7 +887,13 @@ export class Main extends React.Component {
                   </StyledCollapsible>
                 )}
 
-                {feedback && <Feedback correctness={correctness.correctness} feedback={feedback} />}
+                {feedbackMessage.text && (
+                  <Feedback
+                    correctness={correctness.correctness}
+                    feedback={feedbackMessage.text}
+                    {...(feedbackMessage.chrome ? chromeLanguage : {})}
+                  />
+                )}
               </div>
             }
           >

@@ -13,10 +13,10 @@ import {
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
   chromeLabelId,
+  chromeLabelRef,
   chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
-  nameByChromeLabel,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
@@ -52,6 +52,7 @@ export default class InlineDropdown extends HTMLElement {
     this._unsubscribeInterfaceLocale = null;
     // The node naming this region, rendered in the chrome language.
     this._regionLabelId = chromeLabelId('ecr-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
 
     // The session is written synchronously on commit; the dispatch and the
     // re-render are what get coalesced, which keeps the render cadence the
@@ -77,14 +78,6 @@ export default class InlineDropdown extends HTMLElement {
   /** The language of the chrome: the player's interface locale, else the item's declared language. */
   chromeLanguage() {
     return this._interfaceLocale ?? this._model?.language;
-  }
-
-  /**
-   * Names the region by reference: the host carries the content language, so the name is the label
-   * `_render` draws in the chrome language.
-   */
-  setRegionLabel() {
-    nameByChromeLabel(this, this._regionLabelId);
   }
 
   set model(m) {
@@ -121,7 +114,6 @@ export default class InlineDropdown extends HTMLElement {
         void Promise.all([loadLocale(language), loadLocale(itemLanguage)]).then(() => this._render());
         return;
       }
-      this.setRegionLabel();
 
       let elem = React.createElement(Main, {
         choices: this._model.choices,
@@ -151,7 +143,7 @@ export default class InlineDropdown extends HTMLElement {
       const i18n = catalogs.forLocale(language);
       const regionLabel = React.createElement(
         'span',
-        { id: this._regionLabelId, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+        { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
         i18n.t('fillInTheBlankQuestion'),
       );
 
