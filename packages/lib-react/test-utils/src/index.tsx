@@ -148,6 +148,7 @@ export {
  */
 export {
   dispatchTouchEvent,
+  touchCancel,
   touchDrag,
   touchEnd,
   touchMove,
@@ -156,6 +157,7 @@ export {
   type TouchDragOptions,
   type TouchEventOptions,
   type TouchPointInit,
+  type TouchStartOptions,
 } from './touch.js';
 
 /**

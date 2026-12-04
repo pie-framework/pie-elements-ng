@@ -53,7 +53,11 @@ const StyledRoot: any = styled('div')(({ theme }) => ({
   border: `solid 1px ${color.primaryLight()}`,
   color: color.defaults.TEXT,
   backgroundColor: theme.palette.common.white,
-  touchAction: 'none',
+  // Off its handles the graph leaves a touch to the page: a swipe scrolls it, a pinch zooms it.
+  // Each handle claims its own touch, since react-draggable cancels the touchstart on it (see
+  // gridDraggable); touch-action could not, as Chrome ignores it inside an svg (PIE-1104).
+  // `manipulation` only drops double-tap zoom, so two quick taps place two marks instead.
+  touchAction: 'manipulation',
   position: 'relative',
   boxSizing: 'unset', // to override the default border-box in IBX that breaks the component width layout
 }));
