@@ -1,5 +1,39 @@
 # @pie-lib/render-ui
 
+## 8.1.0
+
+### Minor Changes
+
+- [#781](https://github.com/pie-framework/pie-elements-ng/pull/781) [`ef6b26b`](https://github.com/pie-framework/pie-elements-ng/commit/ef6b26bb83e82546b681c726d13dcb5f17a9684f) Thanks [@arimieandreea](https://github.com/arimieandreea)! - Default feedback follows the interface language, and print views mark languages as delivery does.
+  
+  Controllers send the default feedback's catalog key in a new `feedbackKey` field, next to the English `feedback` they have always sent. Multiple choice sends it per choice, ebsr per choice in each part, and math inline and extended text entry send it on the view model. Delivery renders the key in the chrome language: the interface locale, else the item's declared language. The rendered text is marked with that language's `lang` and `dir`. Custom feedback, and default text an author wrote (the `defaultFeedback` of multiple choice or an ebsr part, or an edited default), comes without a key and renders as sent, even when it reads "Correct". A delivery older than this release still renders the English `feedback`, and a controller older than it sends no key, so delivery renders its English.
+  
+  An item that declares a language, such as `es_ES`, now shows its default feedback in that language ("Correcto") under a host that sets no interface locale. Before, it showed "Correct".
+  
+  `@pie-element/shared-controller-utils` adds `messageKey`, and `@pie-element/shared-i18n` adds `controllerMessage`, `stampOwnLanguage` and `chromeLabelRef`. `@pie-lib/render-ui`'s `Feedback` takes optional `lang` and `dir` props.
+  
+  The print views of multiple choice, math inline, explicit constructed response, extended text entry, passage and mc-populated-blank now mark their host's `lang` and `dir` with the content language: the declared language, else a new optional `options.env.locale`. Their chrome follows the interface locale when a player publishes one, else the declared language, and is marked with its `lang` and `dir`. The React print views also name their region as delivery does, with `role="region"` and an `aria-labelledby` pointing at a hidden label. When nothing names a language, print leaves any `lang` and `dir` the page put on the element. Before, print hosts carried no `lang`, `dir`, role or name. Print views also render when a host sets the model before `options`, where they threw before.
+  
+  Multiple choice, math inline, explicit constructed response, extended text entry, inline dropdown and passage set the host's `aria-labelledby` when their region label is drawn, through a ref (`chromeLabelRef`). Before, they set it before React committed the label, so the reference briefly pointed at a node that was not there yet. Math inline also compares a stored default note against the content language, as explicit constructed response does, so the default stored by an item whose language comes only from `env.locale` renders in the chrome language.
+  
+  Print views fall back to the declared language when a player clears its interface locale. Multiple choice, math inline and explicit constructed response print now prepare a copy of the host's model, so switching the role from student to instructor prints the teacher instructions and rationale again.
+
+### Patch Changes
+
+- [#777](https://github.com/pie-framework/pie-elements-ng/pull/777) [`56f39bd`](https://github.com/pie-framework/pie-elements-ng/commit/56f39bd47f69727607b3a5325118d3a2400d0f9e) Thanks [@chillenious](https://github.com/chillenious)! - Multiple choice, ebsr through it, and mc-populated-blank paint a hovered and a selected answer from pie-theme's choice-state tokens, `--pie-choice-hover-bg`, `-color` and `-outline` and the same under `--pie-choice-selected-`: a fill, a text colour and a 2px outline, dashed for hover and solid for selected (PIE-1664). Without them the hover fills with `--pie-background-dark` and the selected answer with `--pie-text` mixed into `--pie-background`, the texts take `--pie-text` and no outline is drawn. Multiple choice now shows a selected fill in every theme, and hover shows only on an enabled, unselected answer under a hovering pointer. Content in a state takes the state's text colour and fill as its ink and page, emphasis and the annotation underline included, while images, tables and inline drawings keep the page's, and annotation highlight text there takes the page's ink. A choice token a host or a colour scheme sets wins over an item's authored hover and selected colours and over mc-populated-blank's variant colours, which apply where no theme sets the token: an authored fill with the black or white text measured against it, and an authored stroke in place of the outline. An authored or variant text colour applies only while no theme sets the fill, so a host fill alone takes the page's text colour; an authored value that is not a literal colour, a `var()` reference included, counts as unset. An authored stroke draws inside the answer box, so it no longer shifts the content. The keyboard focus ring reads `--pie-focus-keyboard-outline` first, keeps a band in the state's text colour inside it, and mc-populated-blank's radios now draw it. A scored mc-populated-blank tile keeps its correctness fill under the pointer, and in horizontal and grid layouts a click near an answer's right edge picks that answer. render-ui adds `color.choiceHoverBg()`, `choiceHoverColor()`, `choiceHoverOutline()`, `choiceSelectedBg()`, `choiceSelectedColor()` and `choiceSelectedOutline()`, each taking an optional fallback for an element's authored value.
+
+- [#783](https://github.com/pie-framework/pie-elements-ng/pull/783) [`56c963d`](https://github.com/pie-framework/pie-elements-ng/commit/56c963d145d353528852cb819c21ede17b7f9842) Thanks [@chillenious](https://github.com/chillenious)! - The custom audio play button (`customAudioButton`) in multiple-choice, categorize, drag-in-the-blank, hotspot and image-cloze-association, and in ebsr through multiple-choice, sits on a fixed white plate with a `#e2f1fe` hover, as mc-populated-blank's Listen button does, so its artwork stays legible under dark colour schemes (PIE-1694).
+
+- [#768](https://github.com/pie-framework/pie-elements-ng/pull/768) [`4b4f178`](https://github.com/pie-framework/pie-elements-ng/commit/4b4f178222f9a5084a730a0eb3e62d0ca0ed7ede) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.3.8 to 8.4.0
+
+- [#780](https://github.com/pie-framework/pie-elements-ng/pull/780) [`d347446`](https://github.com/pie-framework/pie-elements-ng/commit/d347446c5984af96a3007bacdef66adca7c72ffb) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - feat(render-ui,config-ui): give the React elements one MUI theme driven by the --pie-* tokens (PIE-1568)
+- Updated dependencies [[`ef6b26b`](https://github.com/pie-framework/pie-elements-ng/commit/ef6b26bb83e82546b681c726d13dcb5f17a9684f), [`9b2d275`](https://github.com/pie-framework/pie-elements-ng/commit/9b2d2750878d15c9b019e2fc910930a2556455b9), [`51dba27`](https://github.com/pie-framework/pie-elements-ng/commit/51dba27ebfde842d63f1260117f95676c3e94bbe), [`a864e68`](https://github.com/pie-framework/pie-elements-ng/commit/a864e68b6dc6f247e8f467058332b90d07dedddf)]:
+  - @pie-element/shared-i18n@0.2.0
+  - @pie-element/shared-lodash@0.1.7
+  - @pie-element/shared-math-rendering-mathjax@0.1.12
+  - @pie-element/shared-utils@0.1.10
+  - @pie-lib/icons@5.0.6
+
 ## 8.0.10
 
 ### Patch Changes

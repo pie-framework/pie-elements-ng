@@ -1,5 +1,19 @@
 # @pie-lib/math-input-mathlive
 
+## 2.0.4
+
+### Patch Changes
+
+- [#782](https://github.com/pie-framework/pie-elements-ng/pull/782) [`4f47d41`](https://github.com/pie-framework/pie-elements-ng/commit/4f47d416440b2927892663b19ac49fa1ca2f1b2a) Thanks [@lakatosandrei](https://github.com/lakatosandrei)! - ArrowUp and ArrowDown move the caret between the numerator and the denominator of a fraction typed in an answer block, as they did in MathQuill and do in the authoring editor. That includes an empty numerator or denominator, as typing `/` or the keypad's fraction key leaves it, and a caret in a root or in the limits of a sum or integral inside the fraction. MathLive only moves vertically to another answer block in a read-only field, so in gather mode ArrowUp did nothing there and ArrowDown left the fraction. A matrix typed in an answer block gets ArrowUp and ArrowDown between its rows the same way. In math-inline, ArrowDown no longer moves into the keypad on every press: it moves into the keypad from the bottom of the field, as the keypad instructions now say in every locale, and it still opens the keypad again after Escape. Shift+ArrowDown at the bottom of the field leaves focus there.
+
+- [#760](https://github.com/pie-framework/pie-elements-ng/pull/760) [`c216707`](https://github.com/pie-framework/pie-elements-ng/commit/c216707c763cffb637f925e9e6f2d8477b41da26) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump the test-dependencies group across 1 directory with 2 updates
+
+- [#768](https://github.com/pie-framework/pie-elements-ng/pull/768) [`4b4f178`](https://github.com/pie-framework/pie-elements-ng/commit/4b4f178222f9a5084a730a0eb3e62d0ca0ed7ede) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.3.8 to 8.4.0
+- Updated dependencies [[`ef6b26b`](https://github.com/pie-framework/pie-elements-ng/commit/ef6b26bb83e82546b681c726d13dcb5f17a9684f), [`9b2d275`](https://github.com/pie-framework/pie-elements-ng/commit/9b2d2750878d15c9b019e2fc910930a2556455b9), [`56f39bd`](https://github.com/pie-framework/pie-elements-ng/commit/56f39bd47f69727607b3a5325118d3a2400d0f9e), [`56c963d`](https://github.com/pie-framework/pie-elements-ng/commit/56c963d145d353528852cb819c21ede17b7f9842), [`51dba27`](https://github.com/pie-framework/pie-elements-ng/commit/51dba27ebfde842d63f1260117f95676c3e94bbe), [`a864e68`](https://github.com/pie-framework/pie-elements-ng/commit/a864e68b6dc6f247e8f467058332b90d07dedddf), [`b10f82c`](https://github.com/pie-framework/pie-elements-ng/commit/b10f82c621fcef62c3c141178d5d3b5ff53c6c55)]:
+  - @pie-element/shared-i18n@0.2.0
+  - @pie-lib/render-ui@8.1.0
+  - @pie-element/shared-lodash@0.1.7
+
 ## 2.0.3
 
 ### Patch Changes

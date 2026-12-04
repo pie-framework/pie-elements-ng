@@ -1,5 +1,11 @@
 # @pie-element/element-bundler
 
+## 0.1.7
+
+### Patch Changes
+
+- [#765](https://github.com/pie-framework/pie-elements-ng/pull/765) [`37a1736`](https://github.com/pie-framework/pie-elements-ng/commit/37a17363283f50838912b8188b188b7d07b4d727) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump webpack from 5.112.2 to 5.113.0
+
 ## 0.1.6
 
 ### Patch Changes
