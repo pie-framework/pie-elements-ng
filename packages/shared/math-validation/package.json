@@ -24,11 +24,10 @@
     "clean": "rm -rf dist demo/dist"
   },
   "dependencies": {
-    "debug": "^4.4.3",
-    "mathjs": "^9.4.2"
+    "mathjs": "^9.4.2",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "devDependencies": {
-    "@types/debug": "^4.1.12",
     "typescript": "^5.9.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

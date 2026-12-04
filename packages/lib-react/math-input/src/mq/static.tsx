@@ -2,7 +2,7 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { styled } from '@mui/material/styles';
 import { updateSpans } from '../updateSpans.js';
 import { labelFieldTextareas } from './field-label.js';

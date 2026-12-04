@@ -8,7 +8,7 @@ import { styled } from '@mui/material/styles';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('pie-elements:config-ui:langs');
 

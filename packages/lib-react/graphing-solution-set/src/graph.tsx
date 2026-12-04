@@ -6,7 +6,7 @@ import { cloneDeep, isEqual } from '@pie-element/shared-lodash';
 import { createGraphProps, Root, types, utils as plotUtils } from '@pie-lib/plot';
 import { createUniqueId } from '@pie-lib/render-ui';
 import { dynamicMessageKey } from '@pie-element/shared-i18n';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 import { Axes, AxisPropTypes } from './axis/index.js';
 import Grid from './grid.js';

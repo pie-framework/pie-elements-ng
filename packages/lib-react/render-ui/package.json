@@ -15,12 +15,12 @@
     "@mui/material": "^7.3.4",
     "@pie-lib/icons": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
-    "debug": "^4.1.1",
     "prop-types": "^15.7.2",
     "react-transition-group": "^4.4.5",
     "@pie-element/shared-math-rendering-mathjax": "workspace:*",
     "@pie-element/shared-lodash": "workspace:*",
-    "@pie-element/shared-utils": "workspace:*"
+    "@pie-element/shared-utils": "workspace:*",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

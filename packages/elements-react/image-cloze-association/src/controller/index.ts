@@ -1,6 +1,5 @@
-import debug from 'debug';
-import humps from 'humps';
-const { camelizeKeys } = humps;
+import { debug } from '@pie-element/shared-vendor';
+import { camelizeKeys } from '../camelize-keys.js';
 import { getShuffledChoices, lockChoices, partialScoring } from '@pie-element/shared-controller-utils';
 import { cloneDeep, isEmpty } from '@pie-element/shared-lodash';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';

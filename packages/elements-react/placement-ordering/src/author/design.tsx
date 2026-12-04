@@ -1,9 +1,7 @@
 import React from 'react';
-import debug from 'debug';
 import type { DragEndEvent } from '@dnd-kit/core';
-import { cloneDeep, isEmpty } from '@pie-element/shared-lodash';
-import { get, set } from 'nested-property';
-import pluralize from 'pluralize';
+import { cloneDeep, get, isEmpty, set } from '@pie-element/shared-lodash';
+import { debug, pluralize } from '@pie-element/shared-vendor';
 import { styled } from '@mui/material/styles';
 import Info from '@mui/icons-material/Info';
 import Tooltip from '@mui/material/Tooltip';

@@ -1,8 +1,6 @@
 // @ts-nocheck
 
-import { trigCalculator } from 'trigonometry-calculator';
-import Point from '@mapbox/point-geometry';
-import debug from 'debug';
+import { debug, Point } from '@pie-element/shared-vendor';
 import { parse as parseOrigin } from './transform-origin.js';
 
 const log = debug('@pie-lib:tools:anchor-utils');
@@ -96,12 +94,8 @@ const getPosition = (side, rect, point, angle, calcAngle) => {
     return hypotenuse;
   }
 
-  const t = {
-    angles: { 0: ra, 1: 90 },
-    sides: { 1: hypotenuse },
-  };
-  const out = trigCalculator(t);
-  return out.sides[2];
+  // The side adjacent to the angle ra in the right triangle with this hypotenuse.
+  return hypotenuse * Math.cos(toRadians(ra));
 };
 
 export const getTop = (rect, point, angle) => {

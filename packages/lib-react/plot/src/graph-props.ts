@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import invariant from 'invariant';
+import { invariant } from '@pie-element/shared-vendor';
 import { snapTo } from './utils.js';
 import { scaleLinear } from 'd3-scale';
 

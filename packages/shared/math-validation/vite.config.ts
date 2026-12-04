@@ -25,7 +25,8 @@ export default defineConfig({
       fileName: 'index',
     },
     rolldownOptions: {
-      external: (id) => id === 'debug' || id === 'mathjs' || id.startsWith('mathjs/'),
+      external: (id) =>
+        id === '@pie-element/shared-vendor' || id === 'mathjs' || id.startsWith('mathjs/'),
     },
   },
   test: {

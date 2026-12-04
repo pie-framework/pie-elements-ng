@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import { assign, cloneDeep, isEmpty, map } from '@pie-element/shared-lodash';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('pie-elements:placement-ordering:ordering');
 

@@ -9,7 +9,7 @@ import Radio from '@mui/material/Radio';
 import IconButton from '@mui/material/IconButton';
 import Delete from '@mui/icons-material/Delete';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import EditableHtml, { DEFAULT_PLUGINS } from '@pie-lib/editable-html-tip-tap';
 import { color } from '@pie-lib/render-ui';
 

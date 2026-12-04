@@ -40,7 +40,7 @@ import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { styled } from '@mui/material/styles';
 import generateModel from './utils.js';
 
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('@pie-ui:select-text');
 

@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import styled from '@emotion/styled';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { InlineMenu as MenuImport } from '@pie-lib/render-ui';
 

@@ -6,7 +6,7 @@ import { Tokenizer } from '@pie-lib/text-select';
 import { InputContainer, NumberTextField, FeedbackConfig, settings, layout } from '@pie-lib/config-ui';
 import Chip from '@mui/material/Chip';
 import Info from '@mui/icons-material/Info';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import EditableHtml from '@pie-lib/editable-html-tip-tap';
 import Tooltip from '@mui/material/Tooltip';
 import type { ConfigureLanguageOptions } from '@pie-element/shared-types';

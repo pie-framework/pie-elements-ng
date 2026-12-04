@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import React from 'react';
-import styled from 'styled-components';
+import styled from '@emotion/styled';
 
 import MatrixLabelEditableButton, { ACTION_TYPE } from './MatrixLabelEditableButton.js';
 import isNumeric from './isNumeric.js';

@@ -1,11 +1,11 @@
 // @ts-nocheck
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { arctangent, distanceBetween, getAnchor as calcAnchor } from './anchor-utils.js';
-import { Portal } from 'react-portal';
-import Point from '@mapbox/point-geometry';
+import { Point } from '@pie-element/shared-vendor';
 import { parse as parseOrigin } from './transform-origin.js';
 
 const AnchorSvg: any = styled('svg')({
@@ -15,11 +15,14 @@ const AnchorSvg: any = styled('svg')({
   height: '80px',
 });
 
+/** Renders `children` at the end of the document body, or nothing without a DOM. */
+const BodyPortal = ({ children }) => (typeof document === 'undefined' ? null : createPortal(children, document.body));
+
 const Anchor = ({ left, top, color, fill }) => {
   color = color || 'green';
   fill = fill || 'white';
   return (
-    <Portal>
+    <BodyPortal>
       <AnchorSvg
         style={{
           left: left - 10,
@@ -28,7 +31,7 @@ const Anchor = ({ left, top, color, fill }) => {
       >
         <circle cx={10} cy={10} r={8} strokeWidth={1} stroke={color} fill={fill} />
       </AnchorSvg>
-    </Portal>
+    </BodyPortal>
   );
 };
 

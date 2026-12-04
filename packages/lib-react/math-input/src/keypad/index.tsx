@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import { styled } from '@mui/material/styles';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { flatten } from '@pie-element/shared-lodash';
 import { color } from '@pie-lib/render-ui';
 

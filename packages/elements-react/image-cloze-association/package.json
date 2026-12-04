@@ -18,11 +18,9 @@
     "@pie-lib/drag": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
-    "humps": "^2.0.1",
     "prop-types": "^15.8.1",
     "react-transition-group": "^4.4.5",
     "@pie-element/shared-configure-events": "workspace:*",
-    "debug": "^4.4.3",
     "@pie-lib/config-ui": "workspace:*",
     "@pie-lib/editable-html-tip-tap": "workspace:*",
     "@pie-element/shared-controller-utils": "workspace:*",
@@ -32,7 +30,8 @@
     "@pie-element/shared-player-events": "workspace:*",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@pie-element/shared-types": "workspace:*"
+    "@pie-element/shared-types": "workspace:*",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "exports": {
     ".": {
@@ -101,8 +100,6 @@
     "@testing-library/react": "^16.3.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/dom": "^10.4.2",
-    "@types/debug": "^4.1.12",
-    "@types/humps": "^2.0.6",
     "@pie-lib/test-utils": "workspace:*"
   },
   "scripts": {

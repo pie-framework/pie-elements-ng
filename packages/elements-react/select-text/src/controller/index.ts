@@ -1,4 +1,4 @@
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { isEmpty } from '@pie-element/shared-lodash';
 import { getFeedbackForCorrectness, type Correctness, type Feedback } from '@pie-element/shared-feedback';
 import { partialScoring } from '@pie-element/shared-controller-utils';

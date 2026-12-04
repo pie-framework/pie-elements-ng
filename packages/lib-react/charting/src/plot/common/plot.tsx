@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import Check from '@mui/icons-material/Check';
 import { styled } from '@mui/material/styles';
 import { Group } from '@visx/group';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 import { types } from '@pie-lib/plot';
 import DraggableHandle, { DragHandle } from '../../common/drag-handle.js';
