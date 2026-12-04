@@ -90,6 +90,8 @@ const MaskedInput = (props) => (node, data) => {
           total: ids.length,
         })}
         language={props.contentLanguage}
+        // The toolbar's chrome follows the interface language, not the content's.
+        chromeLanguage={props.language}
       />
     );
   }

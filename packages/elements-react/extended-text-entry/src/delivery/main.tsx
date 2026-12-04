@@ -41,7 +41,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 const Feedback = unwrapReactInteropSymbol(FeedbackImport, 'Feedback') || unwrapReactInteropSymbol(renderUi.Feedback, 'Feedback');
 import AnnotationEditor from './annotation/annotation-editor.js';
-import { chromeLanguageAttributes, controllerMessage } from '@pie-element/shared-i18n';
+import { chromeLanguageAttributes, controllerMessage, DEFAULT_LOCALE } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const log = debug('@pie-ui:extended-text-entry');
@@ -111,6 +111,9 @@ export class Main extends React.Component {
     const i18n = catalogs.forLocale(language);
     // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
     const chromeLanguage = chromeLanguageAttributes(i18n, language);
+    // The editors' toolbars name the chrome language, never the content one (`env.locale` among
+    // them): with neither an interface locale nor a declared language, that is `en-US`.
+    const editorChromeLanguage = language ?? DEFAULT_LOCALE;
     const {
       animationsDisabled,
       annotatorMode,
@@ -197,7 +200,7 @@ export class Main extends React.Component {
             customKeys={customKeys}
             keypadMode={equationEditor}
             language={model.contentLanguage ?? model.language}
-            chromeLanguage={language}
+            chromeLanguage={editorChromeLanguage}
           />
         ) : (
           <Editor
@@ -247,6 +250,7 @@ export class Main extends React.Component {
             ariaLabelledBy={prompt ? this.promptId : undefined}
             ariaLabel={i18n.t('response')}
             language={model.contentLanguage ?? model.language}
+            chromeLanguage={editorChromeLanguage}
           />
         )}
 

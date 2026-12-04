@@ -614,6 +614,7 @@ class AnnotationEditor extends React.Component {
             disabled={disabled}
             ariaLabel={commentLabel}
             language={language}
+            chromeLanguage={chromeLanguage}
             pluginProps={{
               math: {
                 disabled: disabledMath,

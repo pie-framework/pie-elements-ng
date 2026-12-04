@@ -48,6 +48,17 @@ describe('ConstructedResponse', () => {
     expect(screen.getAllByRole('textbox').map((box) => box.getAttribute('lang'))).toEqual(Array(3).fill('fr'));
   });
 
+  it('names each response toolbar in the interface language, not the content language', async () => {
+    renderResponses('<p>{{0}}, {{1}} y {{2}}</p>', 'en-US', 'es_ES');
+    await names();
+
+    await waitFor(() => {
+      const toolbars = [...document.querySelectorAll('[role="toolbar"]')];
+      expect(toolbars.map((bar) => bar.getAttribute('aria-label'))).toEqual(Array(3).fill('Editing tools'));
+    });
+    expect(screen.getAllByRole('textbox').map((box) => box.getAttribute('lang'))).toEqual(Array(3).fill('es-ES'));
+  });
+
   it('names each response toolbar in the content language without an interface locale', async () => {
     renderResponses('<p>{{0}}, {{1}} y {{2}}</p>', undefined, 'es_ES');
     await names();

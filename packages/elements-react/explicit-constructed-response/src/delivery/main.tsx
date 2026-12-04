@@ -38,7 +38,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 import { styled } from '@mui/material/styles';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
-import { authoredOrDefault, chromeLanguageAttributes } from '@pie-element/shared-i18n';
+import { authoredOrDefault, chromeLanguageAttributes, DEFAULT_LOCALE } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const MainContainer: any = styled(UiLayout)(({ alwaysShowCorrect }) => ({
@@ -215,7 +215,9 @@ export class Main extends React.Component {
           adjustedLimit={maxLengthPerChoiceEnabled}
           spellCheck={playerSpellCheckEnabled}
           pluginProps={responseAreaInputConfiguration}
-          language={language}
+          // The blanks' names and toolbars are chrome, never in the content language (`env.locale`
+          // among them): with neither an interface locale nor a declared language, that is `en-US`.
+          language={language ?? DEFAULT_LOCALE}
           contentLanguage={contentLanguage}
         />
 

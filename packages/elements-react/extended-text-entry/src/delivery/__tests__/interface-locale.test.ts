@@ -94,6 +94,22 @@ describe('extended-text-entry interface locale', () => {
     expect(label?.getAttribute('dir')).toBe('ltr');
   });
 
+  // `env.locale` sets only the content's `lang` and `dir`: the response editor's toolbar is chrome,
+  // so for an item declaring no language it stays English, as on develop.
+  it('keeps the response toolbar out of the env.locale content language', async () => {
+    const el = mount(document.body, { contentLanguage: 'es-ES' });
+
+    const toolbar = () => el.querySelector('[role="toolbar"]');
+    await vi.waitFor(() => expect(toolbar()?.getAttribute('aria-label')).toBe('Editing tools'));
+    // Give a Spanish catalog the chance to land and relabel it, as it did before the fix.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(toolbar()?.getAttribute('aria-label')).toBe('Editing tools');
+    const labels = [...toolbar()!.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
+    expect(labels).toContain('Done');
+    expect(labels).not.toContain('Listo');
+    expect(el.querySelector('[role="textbox"]')?.getAttribute('lang')).toBe('es-ES');
+  });
+
   // Invariant: with no player answering, the chrome follows the language the item declares.
   it("renders a Spanish-declaring item's chrome in Spanish without a player", async () => {
     const el = mount(document.body, { language: 'es_ES' });
