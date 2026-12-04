@@ -1,8 +1,10 @@
 // Markup and spacing (`&nbsp;` included) do not tell authored text from a shipped default: a
-// rich-text field can store the English default wrapped in a paragraph.
+// rich-text field can store the English default wrapped in a paragraph. A tag's body excludes `<`
+// as well as `>`, so a run of `<` with no `>` fails at each `<` at once rather than rescanning to
+// the end of the text from every one of them.
 const comparable = (text: string) =>
   text
-    .replace(/<[^>]*>/g, ' ')
+    .replace(/<[^<>]*>/g, ' ')
     .replace(/&nbsp;|&#160;|&#xa0;/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
