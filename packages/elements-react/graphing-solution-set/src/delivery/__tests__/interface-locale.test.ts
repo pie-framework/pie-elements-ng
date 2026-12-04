@@ -54,7 +54,7 @@ async function resetDialog(el: HTMLElement, reset: string) {
   if (!button) throw new Error(`no ${reset} button`);
   button.click();
   return vi.waitFor(() => {
-    const dialog = document.querySelector('[role="dialog"]');
+    const dialog = document.querySelector('[role="alertdialog"]');
     if (!dialog) throw new Error('dialog not open');
     return {
       title: dialog.querySelector('h2')?.textContent,
