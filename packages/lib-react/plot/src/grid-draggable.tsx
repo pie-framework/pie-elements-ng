@@ -4,10 +4,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { GraphPropsType } from './types.js';
 import { DraggableCore } from './draggable.js';
-import debug from 'debug';
 import * as utils from './utils.js';
 import { isFunction } from '@pie-element/shared-lodash';
-import invariant from 'invariant';
+import { debug, invariant } from '@pie-element/shared-vendor';
 import { pointer } from 'd3-selection';
 
 const log = debug('pie-lib:plot:grid-draggable');

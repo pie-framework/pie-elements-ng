@@ -3,7 +3,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { debounce } from '@pie-element/shared-lodash';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { contentLanguage } from '@pie-element/shared-controller-utils';
 import {
   chromeLabelId,

@@ -22,8 +22,7 @@
   },
   "dependencies": {
     "@pie-element/element-theme-daisyui": "workspace:*",
-    "@pie-element/element-player": "workspace:*",
-    "debug": "^4.4.3"
+    "@pie-element/element-player": "workspace:*"
   },
   "devDependencies": {
     "@pie-element/cli": "workspace:*",

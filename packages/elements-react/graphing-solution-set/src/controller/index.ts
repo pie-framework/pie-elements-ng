@@ -1,4 +1,4 @@
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { cloneDeep, isEmpty, uniqWith } from '@pie-element/shared-lodash';
 import type { PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';

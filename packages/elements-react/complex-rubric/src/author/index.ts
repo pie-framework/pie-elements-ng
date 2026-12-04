@@ -3,7 +3,7 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import RubricConfigure from '@pie-element/rubric/author';
 import MultiTraitRubricConfigure from '@pie-element/multi-trait-rubric/author';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { defaults } from '@pie-element/shared-lodash';
 import Main, { type AuthorConfiguration, type AuthorModel } from './main.js';
 import sensibleDefaults from './defaults.js';
@@ -12,6 +12,8 @@ import {
   COMPLEX_RUBRIC_SIMPLE_CONFIGURE_TAG,
 } from '../private-tags.js';
 import type { ComplexRubricConfiguration, ComplexRubricModel, RubricModels, RubricType } from '../types.js';
+
+const log = debug('pie-elements:complex-rubric:configure');
 
 /** What the author accepts: it fills in the rest of the model, and of each rubric, from the defaults. */
 type ModelInput = Omit<Partial<ComplexRubricModel>, 'rubrics'> & {
@@ -90,7 +92,7 @@ export default class ComplexRubricConfigureElement extends HTMLElement {
     this._root = null;
     this.canUpdateModel = false;
 
-    debug.log('constructor called');
+    log('constructor called');
 
     this._model = ComplexRubricConfigureElement.createDefaultModel();
     this._configuration = sensibleDefaults.configuration;

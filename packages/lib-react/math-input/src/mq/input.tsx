@@ -3,7 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { labelFieldTextareas } from './field-label.js';
 import { MQ } from './mathquill-instance.js';
 import { mqInkStyles } from './common-mq-styles.js';

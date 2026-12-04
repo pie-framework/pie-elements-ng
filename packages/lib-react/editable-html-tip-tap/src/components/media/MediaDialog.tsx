@@ -1,8 +1,8 @@
 // @ts-nocheck
 
 import React from 'react';
+import { debug } from '@pie-element/shared-vendor';
 import PropTypes from 'prop-types';
-import debug from 'debug';
 import { styled } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';

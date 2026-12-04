@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { Group } from '@visx/group';
 import { Bar as VisxBar } from '@visx/shape';
 import { styled } from '@mui/material/styles';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 import { color } from '@pie-lib/render-ui';
 import { types } from '@pie-lib/plot';

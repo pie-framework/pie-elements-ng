@@ -18,10 +18,10 @@
     "@pie-framework/parse-english": "^1.0.0",
     "@pie-lib/render-ui": "workspace:*",
     "@pie-lib/style-utils": "workspace:*",
-    "debug": "^4.1.1",
     "prop-types": "^15.6.2",
     "@pie-element/shared-lodash": "workspace:*",
-    "clsx": "^2.1.1"
+    "clsx": "^2.1.1",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

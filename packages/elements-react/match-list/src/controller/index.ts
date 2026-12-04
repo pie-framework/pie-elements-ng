@@ -2,7 +2,7 @@ import { isEmpty } from '@pie-element/shared-lodash';
 import { getFeedbackForCorrectness, type Correctness, type Feedback } from '@pie-element/shared-feedback';
 import { lockChoices, getShuffledChoices, partialScoring } from '@pie-element/shared-controller-utils';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('@pie-element:match-list:controller');
 

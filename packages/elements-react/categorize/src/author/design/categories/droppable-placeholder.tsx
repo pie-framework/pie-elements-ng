@@ -6,7 +6,7 @@ import { styled } from '@mui/material/styles';
 import ChoicePreview from './choice-preview.js';
 import { useDroppable } from '@dnd-kit/core';
 import { uid, PlaceHolder } from '@pie-lib/drag';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('@pie-element:categorize:configure');
 

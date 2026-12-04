@@ -1,9 +1,11 @@
 import { differenceWith, isEqual, uniq } from '@pie-element/shared-lodash';
-import { Combination } from 'js-combinatorics';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import type { CorrectResponse, PlacementOrderingModel, PlacementOrderingSession } from '../types.js';
 
 const log = debug('pie-elements:placement-ordering:controller');
+
+/** Every unordered pair of `items`, in the order js-combinatorics' `Combination(items, 2)` gives. */
+const pairs = <T>(items: T[]): T[][] => items.flatMap((a, i) => items.slice(i + 1).map((b) => [a, b]));
 
 type ScoringOptions = { allowDuplicates?: boolean; orderMustBeComplete?: boolean };
 
@@ -49,8 +51,8 @@ export const pairwiseCombinationScore = (correct: unknown[], answer: unknown[], 
     return 0;
   }
 
-  const correctCombo = new Combination(correct, 2).toArray();
-  const answerCombo = new Combination(answer, 2).toArray();
+  const correctCombo = pairs(correct);
+  const answerCombo = pairs(answer);
 
   const diff = differenceWith(answerCombo, correctCombo, isEqual);
 

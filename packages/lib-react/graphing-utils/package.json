@@ -9,9 +9,8 @@
     "directory": "packages/lib-react/graphing-utils"
   },
   "dependencies": {
-    "@mapbox/point-geometry": "^1.1.0",
-    "debug": "^4.1.1",
-    "@pie-element/shared-lodash": "workspace:*"
+    "@pie-element/shared-lodash": "workspace:*",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

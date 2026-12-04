@@ -145,21 +145,7 @@ export default defineConfig({
           /^@mdi\/js\//.test(id) ||
           id === 'recharts' ||
           /^recharts\//.test(id) ||
-          [
-            'prop-types',
-            'classnames',
-            'debug',
-            'i18next',
-            'humps',
-            'mathjs',
-            'react-jss',
-            'js-combinatorics',
-            '@mapbox/point-geometry',
-            'react-transition-group',
-            'nested-property',
-            'pluralize',
-            'decimal.js',
-          ].includes(id)
+          ['prop-types', 'classnames', 'i18next', 'mathjs', 'react-transition-group'].includes(id)
         );
       },
     },

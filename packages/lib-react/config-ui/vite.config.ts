@@ -40,7 +40,7 @@ export default defineConfig({
           /^@hello-pangea\//.test(id) ||
           /^react-redux($|\/)/.test(id) ||
           /^use-sync-external-store($|\/)/.test(id) ||
-          ['prop-types','debug','i18next','humps','react-jss','js-combinatorics','@mapbox/point-geometry','react-transition-group','nested-property','pluralize','decimal.js'].includes(id)
+          ['prop-types','i18next','react-transition-group'].includes(id)
         );
       },
       output: {

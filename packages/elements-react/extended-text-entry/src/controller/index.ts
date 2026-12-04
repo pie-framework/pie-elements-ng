@@ -1,4 +1,4 @@
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { contentLanguage, messageKey } from '@pie-element/shared-controller-utils';
 import { getFeedback, type FeedbackConfig } from '@pie-element/shared-feedback';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';

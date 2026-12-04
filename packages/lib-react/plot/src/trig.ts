@@ -1,8 +1,7 @@
 // @ts-nocheck
 
 import { xy } from './utils.js';
-import Point from '@mapbox/point-geometry';
-import debug from 'debug';
+import { debug, Point } from '@pie-element/shared-vendor';
 
 const log = debug('pie-lib:plot:trig');
 

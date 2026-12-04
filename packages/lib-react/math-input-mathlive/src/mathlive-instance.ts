@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { NEWLINE_EMBED, toAccessibleLatex, toMathLive, withVisibleEmptySlots } from './latex-bridge.js';
 import { ROOT_INDEX_CSS, PARALLEL_CSS } from './mf/common-styles.js';
 import { fixLongDivisionWhenReady } from './longdiv.js';

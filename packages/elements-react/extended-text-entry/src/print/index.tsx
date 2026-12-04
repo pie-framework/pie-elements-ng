@@ -17,7 +17,7 @@ import {
 } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('pie-element:extended-text-entry:print');
 

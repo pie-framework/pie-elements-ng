@@ -1,8 +1,7 @@
 // @ts-nocheck
 
-import debug from 'debug';
 import { concat, range, rangeRight } from '@pie-element/shared-lodash';
-import Point from '@mapbox/point-geometry';
+import { debug, Point } from '@pie-element/shared-vendor';
 
 const log = debug('pie-lib:graphing:tools:utils');
 

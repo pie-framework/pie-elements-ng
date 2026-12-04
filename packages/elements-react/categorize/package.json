@@ -21,7 +21,6 @@
     "@pie-lib/drag": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
-    "debug": "^4.1.1",
     "prop-types": "^15.8.1",
     "@pie-element/shared-lodash": "workspace:*",
     "@pie-lib/editable-html-tip-tap": "workspace:*",
@@ -32,7 +31,8 @@
     "@pie-element/shared-player-events": "workspace:*",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@pie-element/shared-types": "workspace:*"
+    "@pie-element/shared-types": "workspace:*",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "exports": {
     ".": {

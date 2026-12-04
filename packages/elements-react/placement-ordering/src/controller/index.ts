@@ -5,7 +5,7 @@ import { getFeedbackForCorrectness } from '@pie-element/shared-feedback';
 import type { Feedback } from '@pie-element/shared-feedback';
 import { partialScoring } from '@pie-element/shared-controller-utils';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 import defaults from './defaults.js';
 import type {

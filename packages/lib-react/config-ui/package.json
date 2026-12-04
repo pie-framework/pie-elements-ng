@@ -16,11 +16,9 @@
     "@pie-lib/editable-html-tip-tap": "workspace:*",
     "@pie-lib/icons": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
-    "assert": "^2.1.0",
-    "debug": "^4.1.1",
     "prop-types": "^15.6.2",
-    "react-measure": "^2.2.2",
-    "@pie-element/shared-lodash": "workspace:*"
+    "@pie-element/shared-lodash": "workspace:*",
+    "@pie-element/shared-vendor": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

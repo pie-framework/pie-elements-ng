@@ -1,8 +1,8 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
+import { debug } from '@pie-element/shared-vendor';
 import PropTypes from 'prop-types';
-import debug from 'debug';
 import { useTheme } from '@mui/material/styles';
 import { useDroppable } from '@dnd-kit/core';
 import { PlaceHolder } from '@pie-lib/drag';

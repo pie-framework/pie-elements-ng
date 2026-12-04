@@ -1,8 +1,8 @@
 // @ts-nocheck
 
 import React from 'react';
+import styled from '@emotion/styled';
 import PropTypes from 'prop-types';
-import styled from 'styled-components';
 
 import ChoiceInput from './ChoiceInput.js';
 import { color, Collapsible as CollapsibleImport, PreviewPrompt as PreviewPromptImport, useUniqueId } from '@pie-lib/render-ui';

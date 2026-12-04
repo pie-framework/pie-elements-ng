@@ -1,8 +1,8 @@
 // @ts-nocheck
 
 import React from 'react';
+import { debug } from '@pie-element/shared-vendor';
 import PropTypes from 'prop-types';
-import debug from 'debug';
 import { difference, isEqual } from '@pie-element/shared-lodash';
 import { styled } from '@mui/material/styles';
 import { DragOverlay } from '@dnd-kit/core';

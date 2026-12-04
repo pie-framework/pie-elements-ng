@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import Exponential from './component.js';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import { equalPoints, sameAxes } from '../../utils.js';
 
 const log = debug('pie-lib:graphing:exponential');

@@ -11,7 +11,7 @@ import {
   type ImageHandler,
   type SoundHandler,
 } from '@pie-element/shared-configure-events';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 import defaultValues from './defaults.js';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { cloneDeep } from '@pie-element/shared-lodash';

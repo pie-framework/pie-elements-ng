@@ -66,7 +66,7 @@ export default defineConfig(({ mode, command }) => {
           // `There is already a conversion from "string" to "Node"` and the whole bundle fails
           // to load. A bundled copy brings its own typed-function. Do not add it back here, nor
           // decimal.js, which only mathjs imports and which this package does not declare.
-          ['prop-types','debug','i18next','humps','react-jss','js-combinatorics','@mapbox/point-geometry','react-transition-group','nested-property','pluralize'].includes(id)
+          ['prop-types','i18next','react-transition-group'].includes(id)
         );
       },
       output: {

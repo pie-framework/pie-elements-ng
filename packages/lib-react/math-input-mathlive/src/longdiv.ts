@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import debug from 'debug';
+import { debug } from '@pie-element/shared-vendor';
 
 const log = debug('pie-lib:math-input-mathlive:longdiv');
 
