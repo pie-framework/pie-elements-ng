@@ -14,4 +14,5 @@ export default {
     green: 'أخضر',
     pink: 'وردي',
   },
+  submittedFeedback: 'تم إرسال إجابتك',
 } satisfies MessageCatalog;

@@ -8,4 +8,8 @@ export default {
   showNote: 'Visa anteckning',
   hideNote: 'Dölj anteckning',
   noteLabel: 'Obs!',
+  correctFeedback: 'Rätt',
+  incorrectFeedback: 'Fel',
+  partialFeedback: 'Nästan',
+  unansweredFeedback: 'Du har inte angett något svar',
 } satisfies MessageCatalog;

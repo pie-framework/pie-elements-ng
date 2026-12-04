@@ -8,4 +8,8 @@ export default {
   showNote: 'Dangos y nodyn',
   hideNote: "Cuddio'r nodyn",
   noteLabel: 'Nodyn:',
+  correctFeedback: 'Cywir',
+  incorrectFeedback: 'Anghywir',
+  partialFeedback: 'Bron',
+  unansweredFeedback: 'Nid ydych wedi rhoi ateb',
 } satisfies MessageCatalog;

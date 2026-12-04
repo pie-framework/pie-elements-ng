@@ -10,105 +10,113 @@
         "primaryCorrectWithAlternates": "Note: The answer shown above is the primary correct answer specified by the author for this item, but other answers may also be recognized as correct.",
         "showNote": "Show Note",
         "hideNote": "Hide Note",
-        "noteLabel": "Note:"
+        "noteLabel": "Note:",
+        "correctFeedback": "Correct",
+        "incorrectFeedback": "Incorrect",
+        "partialFeedback": "Nearly",
+        "unansweredFeedback": "You have not entered a response"
       },
       "reviewedAt": "2026-12-03",
       "awaitingReview": {
         "keys": [
           "noteLabel",
-          "keypadInstructions"
+          "keypadInstructions",
+          "correctFeedback",
+          "incorrectFeedback",
+          "partialFeedback",
+          "unansweredFeedback"
         ],
-        "note": "noteLabel translated on 2026-11-09 and keypadInstructions re-translated on 2026-11-19 and 2026-12-03 by Claude (Anthropic); anchored so the gate passes, not yet reviewed by a person"
+        "note": "noteLabel translated on 2026-11-09 and keypadInstructions re-translated on 2026-11-19 and 2026-12-03 by Claude (Anthropic); anchored so the gate passes, not yet reviewed by a person; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations"
       }
     },
     "th-TH": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/th-TH.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/th-TH.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "en-GB": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; delta locale per pie-players' packages/pie-i18n-generated/briefs/en-GB.md: British spelling ('recognised') and 'Maths'",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; delta locale per pie-players' packages/pie-i18n-generated/briefs/en-GB.md: British spelling ('recognised') and 'Maths'; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "en-AU": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; shares en-GB's values; Australian English uses the same spelling and 'Maths' for these keys",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; shares en-GB's values; Australian English uses the same spelling and 'Maths' for these keys; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "fr": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/fr.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/fr.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ar": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ar.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ar.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "pt": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/pt.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/pt.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ko": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ko.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ko.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ja": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ja.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ja.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "zh": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/zh.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/zh.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "cy": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/cy.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/cy.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "sv": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/sv.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/sv.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "nl-NL": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/nl-NL.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/nl-NL.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ro": {
       "status": "generated",
-      "sourceHash": "677bbc0efb154440133d96f78d147420b3a129220b224692c0021dd6a855213f",
-      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ro.md",
+      "sourceHash": "3be759eec532fdc40f51ec4d06195787e926d15177b301138d2f78a4d520b4dd",
+      "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ro.md; correctFeedback, incorrectFeedback, partialFeedback, unansweredFeedback added on 2026-12-02 by Claude (Anthropic) for PIE-1662, unreviewed; Correct and Incorrect reuse @pie-element/simple-cloze's translations",
       "generatedAt": "2026-12-03",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     }

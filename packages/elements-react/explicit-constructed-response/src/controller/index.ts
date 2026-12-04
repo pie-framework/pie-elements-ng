@@ -195,7 +195,10 @@ export async function model(
     mode: env.mode,
     role: env.role,
     feedback,
+    // The chrome's fallback language: the item's declared one.
     language: normalizedQuestion.language,
+    // The content's language, for the host's `lang` and `dir`: the item's declared one, else the player's `env.locale`.
+    contentLanguage: contentLanguage(normalizedQuestion, env),
     markup: normalizedQuestion.markup,
     maxLengthPerChoice: includeAnswers || maxLengthPerChoiceEnabled ? maxLengthPerChoice : [],
     maxLengthPerChoiceEnabled,

@@ -14,4 +14,6 @@ export default {
   partAnswerChoicesA11y: '{partLabel}、解答の選択肢',
   pickTheAnswerBelowA11y: '下の答えを選択してください',
   choiceNameA11y: '選択肢 {key}',
+  correctFeedback: '正解',
+  incorrectFeedback: '不正解',
 } satisfies MessageCatalog;

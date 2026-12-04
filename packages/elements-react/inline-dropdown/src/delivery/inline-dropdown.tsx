@@ -39,6 +39,7 @@ const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') |
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { styled } from '@mui/material/styles';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
+import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const StyledUiLayout: any = styled(UiLayout)({
@@ -134,6 +135,8 @@ export class InlineDropdown extends React.Component {
     const { prompt, mode, model, rationale, teacherInstructions, choices, displayType, language } = this.props;
     const { extraCSSRules } = model || {};
     const i18n = catalogs.forLocale(language);
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
     const showCorrectAnswerToggle = mode === 'evaluate';
     let choiceRationalesHaveText = false;
     const showRationale = rationale && (hasText(rationale) || hasMedia(rationale));
@@ -155,7 +158,7 @@ export class InlineDropdown extends React.Component {
     return (
       <StyledUiLayout extraCSSRules={extraCSSRules} containerRef={this.containerRef} style={{ display: `${displayType}` }}>
         {mode === 'gather' && (
-          <SrOnly>{i18n.t('inlineDropdownQuestion')}</SrOnly>
+          <SrOnly {...chromeLanguage}>{i18n.t('inlineDropdownQuestion')}</SrOnly>
         )}
 
         {showTeacherInstructions && (

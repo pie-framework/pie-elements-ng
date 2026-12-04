@@ -8,4 +8,8 @@ export default {
   showNote: '注を表示',
   hideNote: '注を非表示',
   noteLabel: '注：',
+  correctFeedback: '正解',
+  incorrectFeedback: '不正解',
+  partialFeedback: 'もう少し',
+  unansweredFeedback: '回答が入力されていません',
 } satisfies MessageCatalog;

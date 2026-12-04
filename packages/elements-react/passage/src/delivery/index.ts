@@ -3,6 +3,9 @@
 import { ModelSetEvent } from '@pie-element/shared-player-events';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
+  chromeLabelId,
+  chromeLabelRef,
+  chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
   stampElementLanguage,
@@ -54,13 +57,16 @@ export default class PiePassage extends HTMLElement {
     // follows the item's declared language, else `en-US`.
     this._interfaceLocale = null;
     this._disconnectInterfaceLocale = null;
+    // The node naming this region, rendered in the chrome language.
+    this._regionLabelId = chromeLabelId('passage-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
   }
 
   setLangAttribute() {
     // The element asserts the language the item declares, canonicalized, and
     // nothing when it declares none: an `en` default claimed undeclared
     // content — Spanish items included — for English.
-    stampElementLanguage(this, this._model?.language ?? null);
+    stampElementLanguage(this, this._model?.contentLanguage ?? this._model?.language ?? null);
   }
 
   _scheduleMathRender: any = () => {
@@ -128,26 +134,31 @@ export default class PiePassage extends HTMLElement {
       void loadLocale(language).then(() => this._render());
       return;
     }
-    this.setAttribute('aria-label', catalogs.forLocale(language).t('passageRegion'));
+    // The host carries the content language, so it names its region by reference, from a label
+    // marked with the chrome language.
+    const i18n = catalogs.forLocale(language);
+    const regionLabel = React.createElement(
+      'span',
+      { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+      i18n.t('passageRegion'),
+    );
 
-    if (passages.length > 0) {
-      const passagesTabs = passages.map((passage, index) => ({
-        id: index,
-        ...passage,
-      }));
+    const tabs =
+      passages.length > 0
+        ? React.createElement(StimulusTabs, {
+            tabs: passages.map((passage, index) => ({ id: index, ...passage })),
+            model: this._model,
+            language,
+            baseHeadingLevel: getBaseHeadingLevel(this),
+          })
+        : null;
 
-      const elem = React.createElement(StimulusTabs, {
-        tabs: passagesTabs,
-        model: this._model,
-        language,
-        baseHeadingLevel: getBaseHeadingLevel(this),
-      });
+    if (!this._root) {
+      this._root = createRoot(this);
+    }
+    this._root.render(React.createElement(React.Fragment, null, regionLabel, tabs));
 
-      if (!this._root) {
-        this._root = createRoot(this);
-      }
-      this._root.render(elem);
-
+    if (tabs) {
       this._initMathObserver();
     }
   }

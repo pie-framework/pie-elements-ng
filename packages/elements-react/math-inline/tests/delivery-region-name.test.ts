@@ -1,8 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/delivery/main.js', () => ({ default: () => null }));
+const roots = vi.hoisted(() => ({ last: null as any }));
 vi.mock('react-dom/client', () => ({
-  createRoot: () => ({ render: () => {}, unmount: () => {} }),
+  createRoot: () => ({
+    render: (element: any) => {
+      roots.last = element;
+      // Commit, as React does: a mounted node's ref is called with it, which is when the label names the host.
+      for (const child of [element?.props?.children].flat()) {
+        if (typeof child?.ref === 'function') child.ref(document.createElement('span'));
+      }
+    },
+    unmount: () => {},
+  }),
 }));
 
 const { default: MathInline } = await import('../src/delivery/index.js');
@@ -11,6 +21,13 @@ const TAG = 'pie-math-inline-region-name-test';
 if (!customElements.get(TAG)) {
   customElements.define(TAG, MathInline as CustomElementConstructor);
 }
+
+/** The region's name: the label the last render drew under the id the host's `aria-labelledby` names. */
+const regionName = (element: HTMLElement) => {
+  const id = element.getAttribute('aria-labelledby');
+  const label = [roots.last?.props?.children].flat().find((child: any) => id && child?.props?.id === id);
+  return label?.props?.children ?? null;
+};
 
 function mount() {
   const element = document.createElement(TAG) as any;
@@ -23,8 +40,12 @@ describe('math-inline region name', () => {
     document.body.innerHTML = '';
   });
 
-  it('is English before a model arrives', () => {
-    expect(mount().getAttribute('aria-label')).toBe('Math Response Question');
+  // The host carries the content language, so it holds no chrome text of its own. Before the first
+  // render it names nothing, rather than point at a label not yet drawn.
+  it('holds no aria-label, and no reference before it renders', () => {
+    const element = mount();
+    expect(element.hasAttribute('aria-label')).toBe(false);
+    expect(element.hasAttribute('aria-labelledby')).toBe(false);
   });
 
   it.each([
@@ -35,8 +56,9 @@ describe('math-inline region name', () => {
     const element = mount();
 
     element.model = { language };
+    element.session = {};
 
-    await vi.waitFor(() => expect(element.getAttribute('aria-label')).toBe(name));
+    await vi.waitFor(() => expect(regionName(element)).toBe(name));
   });
 
   it('follows a language change after the first render', async () => {
@@ -46,6 +68,6 @@ describe('math-inline region name', () => {
 
     element.model = { language: 'es_ES' };
 
-    await vi.waitFor(() => expect(element.getAttribute('aria-label')).toBe('Pregunta de respuesta matemática'));
+    await vi.waitFor(() => expect(regionName(element)).toBe('Pregunta de respuesta matemática'));
   });
 });

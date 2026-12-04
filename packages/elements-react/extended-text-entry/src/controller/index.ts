@@ -1,4 +1,5 @@
 import debug from 'debug';
+import { contentLanguage, messageKey } from '@pie-element/shared-controller-utils';
 import { getFeedback, type FeedbackConfig } from '@pie-element/shared-feedback';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
@@ -12,6 +13,9 @@ import type {
 
 const log = debug('@pie-element:extended-text-entry:controller');
 
+/** The shipped default feedback, in English; delivery renders it from its catalog key. */
+const SUBMITTED_FEEDBACK = 'Your answer has been submitted';
+
 /** The model the delivery renders. */
 type ModelView = {
   prompt: string | null | undefined;
@@ -20,8 +24,16 @@ type ModelView = {
   id: string;
   disabled: boolean;
   feedback: string | undefined;
+  /**
+   * The catalog key of `feedback` when it is the shipped default; delivery renders it in the chrome
+   * locale. `feedback` keeps the English for deliveries older than the key.
+   */
+  feedbackKey?: 'submittedFeedback';
   teacherInstructions: string | null | undefined;
+  /** The chrome's fallback language: the item's declared one. */
   language: string | undefined;
+  /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
+  contentLanguage: string | undefined;
   mathInput: boolean | undefined;
   spanishInput: boolean | undefined;
   specialInput: boolean | undefined;
@@ -58,7 +70,7 @@ export async function model(
 
   const fb =
     env.mode === 'evaluate' && normalizedQuestion.feedbackEnabled
-      ? getFeedback(normalizedQuestion.feedback as FeedbackConfig, 'Your answer has been submitted')
+      ? getFeedback(normalizedQuestion.feedback as FeedbackConfig, SUBMITTED_FEEDBACK)
       : Promise.resolve(undefined);
 
   let teacherInstructions: string | null | undefined = null;
@@ -89,6 +101,13 @@ export async function model(
 
   const annotatorMode = normalizedQuestion.annotationsEnabled && (env.role === 'instructor' || env.mode === 'evaluate');
 
+  // Custom text is content, whatever it says. The shipped default is what the default type (a missing
+  // type reads as it) shows, or what any type falls back to when its own text is empty.
+  const feedbackConfig = normalizedQuestion.feedback as FeedbackConfig | undefined;
+  const feedbackType = feedbackConfig?.type ?? 'default';
+  const showsShippedText =
+    feedbackType === 'default' || !feedbackConfig?.[feedbackType as keyof FeedbackConfig];
+
   return fb.then((feedback): ModelView => ({
     prompt: normalizedQuestion.promptEnabled ? normalizedQuestion.prompt : null,
     dimensions: normalizedQuestion.dimensions,
@@ -96,8 +115,12 @@ export async function model(
     id: normalizedQuestion.id,
     disabled: env.mode !== 'gather',
     feedback,
+    ...(showsShippedText && messageKey(feedback, SUBMITTED_FEEDBACK, 'submittedFeedback')
+      ? { feedbackKey: 'submittedFeedback' as const }
+      : {}),
     teacherInstructions,
     language: normalizedQuestion.language,
+    contentLanguage: contentLanguage(normalizedQuestion, env),
     mathInput: normalizedQuestion.mathInput,
     spanishInput: normalizedQuestion.spanishInput,
     specialInput: normalizedQuestion.specialInput,

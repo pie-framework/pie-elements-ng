@@ -8,4 +8,8 @@ export default {
   showNote: '참고 표시',
   hideNote: '참고 숨기기',
   noteLabel: '참고:',
+  correctFeedback: '정답',
+  incorrectFeedback: '오답',
+  partialFeedback: '거의 맞음',
+  unansweredFeedback: '응답을 입력하지 않았습니다',
 } satisfies MessageCatalog;

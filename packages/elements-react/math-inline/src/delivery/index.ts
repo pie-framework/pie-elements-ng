@@ -1,6 +1,9 @@
 // @ts-nocheck
 
 import {
+  chromeLabelId,
+  chromeLabelRef,
+  chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
   stampElementLanguage,
@@ -63,6 +66,9 @@ export default class MathInline extends HTMLElement {
     // chrome follows the item's declared language, else `en-US` (permanent, see the PRD's invariant).
     this._interfaceLocale = null;
     this._unsubscribeInterfaceLocale = null;
+    // The node naming this region, rendered in the chrome language.
+    this._regionLabelId = chromeLabelId('math-inline-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
     // Session state is already written synchronously in `sessionChanged`; only
     // this dispatch is coalesced, and `disconnectedCallback` flushes it.
     this._sessionNotifier = createSessionNotifier(
@@ -177,14 +183,15 @@ export default class MathInline extends HTMLElement {
     // The element asserts the language the item declares, canonicalized, and
     // nothing when it declares none: an `en` default claimed undeclared
     // content — Spanish items included — for English.
-    const language = this._model?.language ?? null;
-    stampElementLanguage(this, language);
+    stampElementLanguage(this, this._model?.contentLanguage ?? this._model?.language ?? null);
 
-    // set the lang attribute for the nearest parent div with class 'player-container' for MPI items as per PD-2483,
-    // under the same declared-only rule: the container may hold several items.
-    const playerContainer = this.closest('.player-container');
-    if (playerContainer) {
-      stampElementLanguage(playerContainer, language);
+    // Legacy players only (PD-2483): their multi-part items sit in a `.player-container` that
+    // nothing else marks, so the element marks it with the item's declared language, as it always
+    // has. The pie-players item player has no such container; it marks its own content root from
+    // `env.locale`, so this never touches an ancestor it owns.
+    const legacyPlayerContainer = this.closest('.player-container');
+    if (legacyPlayerContainer) {
+      stampElementLanguage(legacyPlayerContainer, this._model?.language ?? null);
     }
   }
 
@@ -193,18 +200,10 @@ export default class MathInline extends HTMLElement {
     return this._interfaceLocale ?? this._model?.language;
   }
 
-  /** Names the region in the chrome language, which can change with any model set. */
-  setRegionLabel() {
-    // Relabels once the locale lands, for a model set before any session renders.
-    const i18n = catalogs.forLocale(this.chromeLanguage(), () => this.setRegionLabel());
-    this.setAttribute('aria-label', i18n.t('mathResponseQuestion'));
-  }
-
   set model(m) {
     this._model = m;
     this.dispatchEvent(new ModelSetEvent(this._model, true, !!this._model));
     this.setLangAttribute();
-    this.setRegionLabel();
     this._render();
   }
 
@@ -232,7 +231,6 @@ export default class MathInline extends HTMLElement {
   }
 
   connectedCallback() {
-    this.setRegionLabel();
     this.setAttribute('role', 'region');
 
     this._unsubscribeInterfaceLocale?.();
@@ -242,7 +240,6 @@ export default class MathInline extends HTMLElement {
       }
 
       this._interfaceLocale = locale;
-      this.setRegionLabel();
       this._render();
     });
 
@@ -255,10 +252,11 @@ export default class MathInline extends HTMLElement {
     }
 
     // Rendered once every catalog on the render path holds the chrome language, so no English
-    // frame precedes it, and the declared one, against which a stored default note is compared.
+    // frame precedes it, and the content language, against which a stored default note is compared.
     const language = this.chromeLanguage();
-    if (!isLocaleReady(language) || !isLocaleReady(this._model.language)) {
-      void Promise.all([loadLocale(language), loadLocale(this._model.language)]).then(() => this._render());
+    const itemLanguage = this._model.contentLanguage ?? this._model.language;
+    if (!isLocaleReady(language) || !isLocaleReady(itemLanguage)) {
+      void Promise.all([loadLocale(language), loadLocale(itemLanguage)]).then(() => this._render());
       return;
     }
 
@@ -275,10 +273,17 @@ export default class MathInline extends HTMLElement {
       }),
     );
 
+    const i18n = catalogs.forLocale(language);
+    const regionLabel = React.createElement(
+      'span',
+      { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+      i18n.t('mathResponseQuestion'),
+    );
+
     if (!this._root) {
       this._root = createRoot(this);
     }
-    this._root.render(el);
+    this._root.render(React.createElement(React.Fragment, null, regionLabel, el));
   }
 
   disconnectedCallback() {

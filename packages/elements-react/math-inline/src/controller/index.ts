@@ -1,6 +1,6 @@
 import debug from 'debug';
 import { isEmpty } from '@pie-element/shared-lodash';
-import { getActualFeedbackForCorrectness } from '@pie-element/shared-feedback';
+import { defaultFeedback, getActualFeedbackForCorrectness, normalizeCorrectness } from '@pie-element/shared-feedback';
 import type { Correctness, Feedback } from '@pie-element/shared-feedback';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';
 import type {
@@ -15,7 +15,7 @@ import { ResponseTypes, acceptedAnswers, alternateLatex } from './utils.js';
 import defaults from './defaults.js';
 
 import * as mv from '@pie-framework/math-validation';
-import { mathContentLanguage, normalizeResponse } from '@pie-element/shared-controller-utils';
+import { contentLanguage, mathContentLanguage, messageKey, normalizeResponse } from '@pie-element/shared-controller-utils';
 
 const log = debug('@pie-element:math-inline:controller');
 
@@ -48,12 +48,20 @@ type MathInlineViewModel = {
   config: MathInlineViewConfig;
   correctness?: MathInlineCorrectness;
   feedback?: string;
+  /**
+   * The catalog key of `feedback` when it is the shipped default; delivery renders it in the chrome
+   * locale. `feedback` keeps the English for deliveries older than the key.
+   */
+  feedbackKey?: (typeof FEEDBACK_KEYS)[keyof typeof FEEDBACK_KEYS];
   disabled: boolean;
   view: boolean;
   correctResponse?: Record<string, never>;
   rationale?: string | null;
   teacherInstructions?: string | null;
+  /** The chrome's fallback language: the item's declared one. */
   language?: string;
+  /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
+  contentLanguage?: string;
 };
 
 type MathInlineOutcome = {
@@ -278,6 +286,34 @@ export const outcome = (question: MathInlineModel, session: MathInlineSession | 
   });
 };
 
+/** The catalog key each correctness level's shipped default feedback renders from. */
+const FEEDBACK_KEYS = {
+  correct: 'correctFeedback',
+  incorrect: 'incorrectFeedback',
+  partial: 'partialFeedback',
+  unanswered: 'unansweredFeedback',
+} as const;
+
+/**
+ * The key of `message`, the feedback shown for `correctness`, when it is the shipped default: the
+ * English default that the default type (a missing type reads as it) shows as models store it, or
+ * that any type falls back to when its own text is empty. Custom text is content, even "Correct".
+ */
+const defaultFeedbackKey = (
+  correctness: Correctness,
+  feedback: Partial<Feedback> | undefined,
+  message: string | undefined,
+): MathInlineViewModel['feedbackKey'] => {
+  const level = normalizeCorrectness(correctness) as keyof typeof FEEDBACK_KEYS;
+  const shipped = defaultFeedback[level];
+  if (!shipped || !FEEDBACK_KEYS[level]) return undefined;
+  const config = { ...defaultFeedback, ...feedback }[level] || shipped;
+  const type = config.type || 'default';
+  const fellBack = !config[type as keyof typeof config];
+  if (type !== 'default' && !fellBack) return undefined;
+  return messageKey(message, shipped.default, FEEDBACK_KEYS[level]);
+};
+
 export const normalize = (question: MathInlineModel) => {
   // making sure that defaults are set
   if (!isEmpty(question.responses)) {
@@ -309,11 +345,21 @@ export const model = (question: MathInlineModel, session: MathInlineSession | un
           )
         : undefined;
 
+    const feedbackKey =
+      feedback === undefined
+        ? undefined
+        : defaultFeedbackKey(
+            correctness?.correctness as Correctness,
+            normalizedQuestion.feedback as Partial<Feedback>,
+            feedback,
+          );
+
     const out: MathInlineViewModel = {
       extraCSSRules,
       config,
       correctness,
       feedback,
+      ...(feedbackKey ? { feedbackKey } : {}),
       disabled: env.mode !== 'gather',
       view: env.mode === 'view',
     };
@@ -350,6 +396,7 @@ export const model = (question: MathInlineModel, session: MathInlineSession | un
     out.config.env = env;
     out.config.prompt = normalizedQuestion.promptEnabled ? normalizedQuestion.prompt : null;
     out.language = language;
+    out.contentLanguage = contentLanguage(normalizedQuestion, env);
 
     log('out: ', out);
     resolve(out);

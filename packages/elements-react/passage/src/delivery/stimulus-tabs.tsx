@@ -29,6 +29,7 @@ function unwrapReactInteropSymbol(maybeSymbol: any, namedExport?: string) {
 }
 import * as RenderUiNamespace from '@pie-lib/render-ui';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
+import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 const renderUiNamespaceAny = RenderUiNamespace as any;
 const renderUiDefaultMaybe = renderUiNamespaceAny['default'];
@@ -480,7 +481,9 @@ class StimulusTabs extends React.Component {
                       <>
                         <Purpose purpose="passage-label">
                           {useNumericLabels || !tab.label ? (
-                            <span className="passage-label">{this.i18n().t('passageNumber', { number: index + 1 })}</span>
+                            <span className="passage-label" {...chromeLanguageAttributes(this.i18n(), this.language())}>
+                              {this.i18n().t('passageNumber', { number: index + 1 })}
+                            </span>
                           ) : (
                             <span
                               className="passage-label"

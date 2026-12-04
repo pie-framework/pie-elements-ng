@@ -624,8 +624,9 @@ export const EditableHtml = (props) => {
         ...props,
         activePlugins: activePluginsToUse,
         toolbarOpts: toolbarOptsToUse,
-        // The toolbar's chrome follows the interface locale, else the content language.
-        language: interfaceLocale ?? props.language,
+        // The toolbar's chrome follows the interface locale, else the host's chrome language (an
+        // element passes its item's declared one), else the content language.
+        language: interfaceLocale ?? props.chromeLanguage ?? props.language,
       }}
       editorState={editorState}
       editor={editor}

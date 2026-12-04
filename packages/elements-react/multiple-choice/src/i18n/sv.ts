@@ -15,4 +15,6 @@ export default {
   partAnswerChoicesA11y: '{partLabel}, svarsalternativ',
   pickTheAnswerBelowA11y: 'Välj svaret nedan',
   choiceNameA11y: 'Alternativ {key}',
+  correctFeedback: 'Rätt',
+  incorrectFeedback: 'Fel',
 } satisfies MessageCatalog;

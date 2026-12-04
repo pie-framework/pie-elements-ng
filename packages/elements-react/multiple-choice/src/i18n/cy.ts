@@ -19,4 +19,6 @@ export default {
   partAnswerChoicesA11y: '{partLabel}, dewisiadau ateb',
   pickTheAnswerBelowA11y: 'Dewiswch yr ateb isod',
   choiceNameA11y: 'Dewis {key}',
+  correctFeedback: 'Cywir',
+  incorrectFeedback: 'Anghywir',
 } satisfies MessageCatalog;

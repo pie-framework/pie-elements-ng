@@ -21,4 +21,6 @@ export default {
     /** Switches a free-text annotation to the pink colour. */
     pink: 'Pink',
   },
+  /** Default feedback after a response is submitted, sent by the controller as a key. */
+  submittedFeedback: 'Your answer has been submitted',
 };

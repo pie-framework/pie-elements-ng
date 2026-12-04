@@ -8,4 +8,8 @@ export default {
   showNote: '显示注释',
   hideNote: '隐藏注释',
   noteLabel: '注：',
+  correctFeedback: '正确',
+  incorrectFeedback: '错误',
+  partialFeedback: '接近正确',
+  unansweredFeedback: '你尚未输入答案',
 } satisfies MessageCatalog;

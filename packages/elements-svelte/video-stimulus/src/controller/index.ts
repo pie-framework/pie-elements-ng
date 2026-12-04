@@ -1,3 +1,4 @@
+import { contentLanguage } from '@pie-element/shared-controller-utils';
 import type { MediaSource, TextTrackRef, TranscriptRef } from '@pie-element/shared-types';
 import { VIDEO_STIMULUS_UI_TEXT_KEYS, videoStimulusUiTextOverrides } from '../ui-text.js';
 import {
@@ -717,6 +718,8 @@ export function model(
 ): VideoStimulusViewModel {
   const root = isRecord(question) ? question : {};
   const language = isValidLanguageTag(root.language) ? root.language.trim() : undefined;
+  // Read as every element reads it: the declared tag canonicalized (`es_ES` → `es-ES`), else `env.locale`.
+  const contentLanguageTag = contentLanguage(root, environment);
   const uiText = videoStimulusUiTextOverrides(root.uiText);
   const rawPresentation = isRecord(root.presentation) ? root.presentation : {};
   const presentation: Required<VideoStimulusPresentation> = {
@@ -739,6 +742,7 @@ export function model(
     element: trimmed(root.element) ?? 'video-stimulus',
     media: normalizeMedia(root.media),
     ...(language ? { language } : {}),
+    ...(contentLanguageTag ? { contentLanguage: contentLanguageTag } : {}),
     presentation,
     ...(uiText ? { uiText } : {}),
     mode: typeof environment.mode === 'string' ? environment.mode : undefined,

@@ -1,3 +1,4 @@
+import { contentLanguage } from '@pie-element/shared-controller-utils';
 import { isEmpty } from '@pie-element/shared-lodash';
 import type { PieEnvironment } from '@pie-element/shared-types';
 
@@ -14,7 +15,11 @@ export interface PassageView {
   text: string;
 }
 
-export type ModelView = Omit<PassageModel, 'passages'> & { passages: PassageView[] };
+export type ModelView = Omit<PassageModel, 'passages'> & {
+  passages: PassageView[];
+  /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
+  contentLanguage?: string;
+};
 
 type PassageField = 'teacherInstructions' | 'title' | 'subtitle' | 'author' | 'text';
 
@@ -71,6 +76,7 @@ export async function model(
   return {
     ...normalizedQuestion,
     passages: normalizedPassages,
+    contentLanguage: contentLanguage(normalizedQuestion, env),
   };
 }
 

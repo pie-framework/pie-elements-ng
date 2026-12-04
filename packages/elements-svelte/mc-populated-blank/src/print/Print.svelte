@@ -9,6 +9,12 @@
 />
 
 <script lang="ts">
+import { contentLanguage } from '@pie-element/shared-controller-utils';
+import {
+  chromeLanguageAttributes as servedLanguageAttributes,
+  stampOwnLanguage,
+  subscribeInterfaceLocale,
+} from '@pie-element/shared-i18n';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import McPopulatedBlank from '../delivery/McPopulatedBlank.svelte';
 import { catalogs } from '../i18n/index.js';
@@ -35,11 +41,32 @@ $effect(() => {
   };
 });
 
-// Print follows the item's declared language, and renders once its catalogs are resident.
+// The locale a player publishes, once one answers; until then the chrome follows the item's
+// declared language, as in delivery.
+let interfaceLocale = $state<string | undefined>(undefined);
+$effect(() =>
+  subscribeInterfaceLocale($host(), (value) => {
+    // A cleared locale falls back to the declared language.
+    interfaceLocale = value?.locale || undefined;
+  })
+);
+
+// The host carries the content language: the declared one (`language`, else the `locale` the
+// controller folds into it), else the host's `env.locale`.
+$effect(() => {
+  const host = $host();
+  const declared = model ? { language: model.language || model.locale } : null;
+  stampOwnLanguage(host, declared ? contentLanguage(declared, options?.env) : undefined);
+  // Gives the host back the page's `lang` and `dir` before the next item's, and when it leaves.
+  return () => stampOwnLanguage(host, null);
+});
+
+// The chrome renders once its catalogs are resident.
 const language = residentLanguage(() =>
-  view ? (view.model.language as string | undefined) || undefined : null
+  view ? interfaceLocale || (view.model.language as string | undefined) || undefined : null
 );
 const i18n = $derived(catalogs.forLocale(language.current));
+const chromeLanguageAttributes = $derived(servedLanguageAttributes(i18n, language.current));
 const t = (key: 'printAudio' | 'printTranscript') => i18n.t(key);
 </script>
 
@@ -52,15 +79,15 @@ const t = (key: 'printAudio' | 'printTranscript') => i18n.t(key);
     {#if view.audioUrl || view.audioTranscript}
       <div class="mpb-print-block mpb-print-audio">
         {#if view.audioUrl}
-          <div><strong>{t('printAudio')}</strong> {view.audioUrl}</div>
+          <div><strong {...chromeLanguageAttributes}>{t('printAudio')}</strong> {view.audioUrl}</div>
         {/if}
         {#if view.audioTranscript}
-          <div><strong>{t('printTranscript')}</strong> {view.audioTranscript}</div>
+          <div><strong {...chromeLanguageAttributes}>{t('printTranscript')}</strong> {view.audioTranscript}</div>
         {/if}
       </div>
     {/if}
 
-    <McPopulatedBlank model={view.model} session={view.session} />
+    <McPopulatedBlank model={view.model} session={view.session} {interfaceLocale} />
   </div>
 {/if}
 

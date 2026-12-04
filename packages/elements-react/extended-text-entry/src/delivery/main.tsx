@@ -41,6 +41,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 const Feedback = unwrapReactInteropSymbol(FeedbackImport, 'Feedback') || unwrapReactInteropSymbol(renderUi.Feedback, 'Feedback');
 import AnnotationEditor from './annotation/annotation-editor.js';
+import { chromeLanguageAttributes, controllerMessage, DEFAULT_LOCALE } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const log = debug('@pie-ui:extended-text-entry');
@@ -108,6 +109,11 @@ export class Main extends React.Component {
     const { model, session, language, idleSaveDelay, onAnnotationsChange, onCommentChange, onValueChange } =
       this.props;
     const i18n = catalogs.forLocale(language);
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
+    // The editors' toolbars name the chrome language, never the content one (`env.locale` among
+    // them): with neither an interface locale nor a declared language, that is `en-US`.
+    const editorChromeLanguage = language ?? DEFAULT_LOCALE;
     const {
       animationsDisabled,
       annotatorMode,
@@ -128,6 +134,8 @@ export class Main extends React.Component {
       spellCheckEnabled,
       teacherInstructions,
     } = model;
+    // Default feedback comes as a key and renders in the chrome language; authored feedback is content.
+    const feedbackMessage = controllerMessage(i18n, model.feedbackKey, feedback);
     const { annotations, comment, value } = session;
     const { width, height } = dimensions || {};
     const maxHeight = '40vh';
@@ -156,7 +164,7 @@ export class Main extends React.Component {
           this.containerRef = ref;
         }}
       >
-        <SrOnly>{i18n.t('constructedResponseQuestion')}</SrOnly>
+        <SrOnly {...chromeLanguage}>{i18n.t('constructedResponseQuestion')}</SrOnly>
 
         {teacherInstructions && (
           <TeacherInstructions>
@@ -191,8 +199,8 @@ export class Main extends React.Component {
             disabledMath={!mathInput}
             customKeys={customKeys}
             keypadMode={equationEditor}
-            language={model.language}
-            chromeLanguage={language}
+            language={model.contentLanguage ?? model.language}
+            chromeLanguage={editorChromeLanguage}
           />
         ) : (
           <Editor
@@ -241,11 +249,18 @@ export class Main extends React.Component {
             // The prompt names the response; the generic name covers no prompt, or one with no text.
             ariaLabelledBy={prompt ? this.promptId : undefined}
             ariaLabel={i18n.t('response')}
-            language={model.language}
+            language={model.contentLanguage ?? model.language}
+            chromeLanguage={editorChromeLanguage}
           />
         )}
 
-        {feedback && <Feedback correctness="correct" feedback={feedback} />}
+        {feedbackMessage.text && (
+          <Feedback
+            correctness="correct"
+            feedback={feedbackMessage.text}
+            {...(feedbackMessage.chrome ? chromeLanguage : {})}
+          />
+        )}
       </MainContainer>
     );
   }

@@ -274,6 +274,8 @@ export class ChoiceInput extends React.Component {
     correctness: PropTypes.string,
     disabled: PropTypes.bool.isRequired,
     feedback: PropTypes.string,
+    // `lang` and `dir` of a default feedback rendered in the chrome language.
+    feedbackLanguage: PropTypes.shape({ lang: PropTypes.string, dir: PropTypes.string }),
     label: PropTypes.string.isRequired,
     rationale: PropTypes.string,
     onChange: PropTypes.func.isRequired,
@@ -360,6 +362,7 @@ export class ChoiceInput extends React.Component {
       disabled,
       displayKey,
       feedback,
+      feedbackLanguage,
       label,
       correctness,
       className,
@@ -499,7 +502,7 @@ export class ChoiceInput extends React.Component {
           </CheckboxHolder>
         </Row>
         {rationale && <PreviewPrompt className="rationale" defaultClassName="rationale" prompt={rationale} />}
-        <Feedback feedback={feedback} correctness={correctness} />
+        <Feedback feedback={feedback} correctness={correctness} {...feedbackLanguage} />
       </div>
     );
   }

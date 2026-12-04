@@ -116,4 +116,59 @@ describe('video-stimulus interface locale', () => {
     );
     expect(toggleLabel(element)).toBe('Read along');
   });
+
+  it('stamps dir beside lang on the stimulus root and an authored caption', async () => {
+    const element = render({
+      ...QUESTION,
+      language: 'ar',
+      media: { ...QUESTION.media, label: 'عرض السلامة', lang: 'ar' },
+    });
+
+    await vi.waitFor(() => expect(element.querySelector('.video-caption')).not.toBeNull());
+    const root = element.querySelector('.video-stimulus');
+    expect(root?.getAttribute('lang')).toBe('ar');
+    expect(root?.getAttribute('dir')).toBe('rtl');
+    const caption = element.querySelector('.video-caption');
+    expect(caption?.getAttribute('lang')).toBe('ar');
+    expect(caption?.getAttribute('dir')).toBe('rtl');
+  });
+
+  // The fallback caption is chrome: it takes the interface locale, while the content keeps its own.
+  it('marks the fallback caption in the interface locale, direction included', async () => {
+    const { player } = mountPlayer('es');
+    const element = render(
+      { ...QUESTION, language: 'en', media: { ...QUESTION.media, label: '' } },
+      player
+    );
+
+    await vi.waitFor(() => expect(toggleLabel(element)).toBe('Mostrar transcripción'));
+    const caption = element.querySelector('.video-caption');
+    expect(caption?.getAttribute('lang')).toBe('es');
+    expect(caption?.getAttribute('dir')).toBe('ltr');
+    expect(element.getAttribute('lang')).toBe('en');
+  });
+});
+
+describe('video-stimulus content language from env.locale', () => {
+  // An item declaring no language takes the player's content language on its host and root; the
+  // chrome keeps its fallback, English, as it rendered before.
+  it('stamps env.locale on the host and root, and leaves the chrome as before', async () => {
+    const element = document.createElement(TAG) as HTMLElement & { model: unknown };
+    document.body.appendChild(element);
+    element.model = buildViewModel(QUESTION, undefined, { mode: 'gather', locale: 'ar' });
+
+    await vi.waitFor(() => expect(toggleLabel(element)).toBe('Show transcript'));
+    expect(element.getAttribute('lang')).toBe('ar');
+    expect(element.getAttribute('dir')).toBe('rtl');
+    expect(element.querySelector('.video-stimulus')?.getAttribute('dir')).toBe('rtl');
+  });
+});
+
+describe('video-stimulus default model', () => {
+  // A new item declares no language, so its host asserts none over the content until an author picks one.
+  it('declares no language', async () => {
+    const { createDefaultModel } = await import('../src/controller/index.js');
+    const draft = await createDefaultModel({});
+    expect(draft).not.toHaveProperty('language');
+  });
 });

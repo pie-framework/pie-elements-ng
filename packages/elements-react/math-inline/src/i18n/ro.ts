@@ -8,4 +8,8 @@ export default {
   showNote: 'Afișează nota',
   hideNote: 'Ascunde nota',
   noteLabel: 'Notă:',
+  correctFeedback: 'Corect',
+  incorrectFeedback: 'Greșit',
+  partialFeedback: 'Aproape',
+  unansweredFeedback: 'Nu ai introdus niciun răspuns',
 } satisfies MessageCatalog;

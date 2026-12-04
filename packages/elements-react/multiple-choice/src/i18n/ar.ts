@@ -19,4 +19,6 @@ export default {
   partAnswerChoicesA11y: '{partLabel}، خيارات الإجابة',
   pickTheAnswerBelowA11y: 'اختر الإجابة أدناه',
   choiceNameA11y: 'الخيار {key}',
+  correctFeedback: 'صحيح',
+  incorrectFeedback: 'غير صحيح',
 } satisfies MessageCatalog;

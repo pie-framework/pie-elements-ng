@@ -166,19 +166,20 @@ let instanceNumber = 0;
 </script>
 
 {#if language.current !== null}
-<section class="video-stimulus" aria-labelledby={labelId} lang={elementLanguageAttributes(model?.language)?.lang}>
+<section class="video-stimulus" aria-labelledby={labelId} {...elementLanguageAttributes(model?.contentLanguage ?? model?.language)}>
   <figure class="video-figure">
+    <!-- An authored label is content, in the media's language; the fallback label is chrome. -->
     <figcaption
       id={labelId}
       class:visually-hidden={!showLabel}
       class="video-caption"
-      lang={media?.label ? media.lang : chromeLanguageAttributes?.lang}
+      {...(media?.label ? elementLanguageAttributes(media.lang) : chromeLanguageAttributes)}
     >
       {label}
     </figcaption>
 
     {#if descriptionVisible}
-      <p id={descriptionId} class="video-description" lang={media?.lang}>{description}</p>
+      <p id={descriptionId} class="video-description" {...elementLanguageAttributes(media?.lang)}>{description}</p>
     {/if}
 
     {#if hasTranscript && transcript && model}
