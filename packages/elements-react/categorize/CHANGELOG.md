@@ -1,5 +1,37 @@
 # @pie-element/categorize
 
+## 14.1.0
+
+### Minor Changes
+
+- [#757](https://github.com/pie-framework/pie-elements-ng/pull/757) [`fb71f44`](https://github.com/pie-framework/pie-elements-ng/commit/fb71f4467b65b4eab04ebc8197a16b8748ed614b) Thanks [@arimieandreea](https://github.com/arimieandreea)! - Screen reader announcements follow the categorize spec, for categories in a list and in a matrix. After the prompt, a hidden intro describes the categories (or the matrix and its row and column labels), how many answer choices each holds, whether choices can be reused, the keys to use, what each category contains and which answer choices are still available. A focused answer choice is named "Answer choice: …", with its category, in place of dnd-kit's "draggable". While a choice is selected, each category and the pool is announced with what ENTER will do there, and a selection, placement, move, removal or cancel is announced as it happens. After a keyboard drop the choice that landed takes focus, so the learner keeps their place, also when a reusable choice leaves a copy in the pool; what the drop did is read in that choice's name until focus leaves it. Everything is announced through one live region, as in match-list, so announcements no longer compete in JAWS. The same words reach NVDA and JAWS in browse mode, where ENTER is a click: while a choice is click-selected, a category or the pool that takes focus is named by what ENTER does there, and ESC ends the selection. A choice that displaces another reads "To make room for it, answer choice … was removed." in a list as well as in a matrix. A choice dropped back on the category it sits in stays there and is announced as no longer selected: a category that holds one choice no longer sends it back to the pool, and a full category no longer shows its limit warning.
+
+### Patch Changes
+
+- [#783](https://github.com/pie-framework/pie-elements-ng/pull/783) [`56c963d`](https://github.com/pie-framework/pie-elements-ng/commit/56c963d145d353528852cb819c21ede17b7f9842) Thanks [@chillenious](https://github.com/chillenious)! - The custom audio play button (`customAudioButton`) in multiple-choice, categorize, drag-in-the-blank, hotspot and image-cloze-association, and in ebsr through multiple-choice, sits on a fixed white plate with a `#e2f1fe` hover, as mc-populated-blank's Listen button does, so its artwork stays legible under dark colour schemes (PIE-1694).
+
+- [#760](https://github.com/pie-framework/pie-elements-ng/pull/760) [`c216707`](https://github.com/pie-framework/pie-elements-ng/commit/c216707c763cffb637f925e9e6f2d8477b41da26) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump the test-dependencies group across 1 directory with 2 updates
+
+- [#768](https://github.com/pie-framework/pie-elements-ng/pull/768) [`4b4f178`](https://github.com/pie-framework/pie-elements-ng/commit/4b4f178222f9a5084a730a0eb3e62d0ca0ed7ede) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.3.8 to 8.4.0
+
+- [#780](https://github.com/pie-framework/pie-elements-ng/pull/780) [`d347446`](https://github.com/pie-framework/pie-elements-ng/commit/d347446c5984af96a3007bacdef66adca7c72ffb) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - feat(render-ui,config-ui): give the React elements one MUI theme driven by the --pie-* tokens (PIE-1568)
+- Updated dependencies [[`c0d1d9a`](https://github.com/pie-framework/pie-elements-ng/commit/c0d1d9aee02fb8c01d4e748b2b272c1f7a47fe1a), [`ef6b26b`](https://github.com/pie-framework/pie-elements-ng/commit/ef6b26bb83e82546b681c726d13dcb5f17a9684f), [`9b2d275`](https://github.com/pie-framework/pie-elements-ng/commit/9b2d2750878d15c9b019e2fc910930a2556455b9), [`56f39bd`](https://github.com/pie-framework/pie-elements-ng/commit/56f39bd47f69727607b3a5325118d3a2400d0f9e), [`56c963d`](https://github.com/pie-framework/pie-elements-ng/commit/56c963d145d353528852cb819c21ede17b7f9842), [`51dba27`](https://github.com/pie-framework/pie-elements-ng/commit/51dba27ebfde842d63f1260117f95676c3e94bbe), [`73e9b1f`](https://github.com/pie-framework/pie-elements-ng/commit/73e9b1fead4bbec7281e974347ce48ff2eab54c2), [`a864e68`](https://github.com/pie-framework/pie-elements-ng/commit/a864e68b6dc6f247e8f467058332b90d07dedddf), [`545cc1e`](https://github.com/pie-framework/pie-elements-ng/commit/545cc1e8e706ff7cc5ae02dbf0d3a7702c833bee), [`b10f82c`](https://github.com/pie-framework/pie-elements-ng/commit/b10f82c621fcef62c3c141178d5d3b5ff53c6c55)]:
+  - @pie-lib/config-ui@14.0.11
+  - @pie-element/shared-controller-utils@0.2.0
+  - @pie-element/shared-i18n@0.2.0
+  - @pie-lib/render-ui@8.1.0
+  - @pie-lib/editable-html-tip-tap@3.2.0
+  - @pie-element/shared-configure-events@0.1.6
+  - @pie-element/shared-feedback@0.1.7
+  - @pie-element/shared-lodash@0.1.7
+  - @pie-element/shared-math-rendering-mathjax@0.1.12
+  - @pie-element/shared-player-events@0.2.5
+  - @pie-element/shared-types@0.2.7
+  - @pie-element/shared-utils@0.1.10
+  - @pie-lib/drag@5.0.11
+  - @pie-lib/categorize@3.0.6
+  - @pie-lib/correct-answer-toggle@5.0.11
+
 ## 14.0.10
 
 ### Patch Changes

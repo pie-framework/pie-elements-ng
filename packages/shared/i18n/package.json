@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/shared-i18n",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Interface-string i18n engine for PIE elements: typed per-package catalogs, lazy locales, RFC 4647 resolution",
   "type": "module",
   "main": "./dist/index.js",

@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/drag-in-the-blank",
-  "version": "11.1.0",
+  "version": "11.1.1",
   "description": "",
   "license": "MIT",
   "repository": {
@@ -116,7 +116,7 @@
     },
     "browserEditorRuntime": {
       "name": "@pie-element/shared-editor-runtime",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "views": {
         "delivery": "editor-runtime/delivery",
         "author": "editor-runtime/author",

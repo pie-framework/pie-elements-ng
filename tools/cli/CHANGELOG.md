@@ -1,5 +1,15 @@
 # @pie-element/cli
 
+## 0.1.10
+
+### Patch Changes
+
+- [#765](https://github.com/pie-framework/pie-elements-ng/pull/765) [`37a1736`](https://github.com/pie-framework/pie-elements-ng/commit/37a17363283f50838912b8188b188b7d07b4d727) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump webpack from 5.112.2 to 5.113.0
+
+- [#767](https://github.com/pie-framework/pie-elements-ng/pull/767) [`c044c92`](https://github.com/pie-framework/pie-elements-ng/commit/c044c9241b459ef4b24f456bbce0a4ae5707aa38) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump ts-json-schema-generator from 2.9.0 to 2.10.0
+- Updated dependencies [[`51dba27`](https://github.com/pie-framework/pie-elements-ng/commit/51dba27ebfde842d63f1260117f95676c3e94bbe)]:
+  - @pie-element/element-bundler@0.1.7
+
 ## 0.1.9
 
 ### Patch Changes
