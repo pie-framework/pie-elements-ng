@@ -55,15 +55,19 @@ describe('PlaceHolder', () => {
     expect(source.backgroundColor).not.toBe(renderSlot({}, { type: 'choice' }).backgroundColor);
   });
 
-  // categorize's choices set their own `touch-action: none`, so on its pool a swipe must scroll
-  // the page and a pinch zoom it.
-  it("leaves touch gestures on categorize's choices board to the page", () => {
+  // The choices in a pool claim a touch themselves, so on the pool a swipe must scroll the page and
+  // a pinch zoom it: categorize's board, and match-list's, drag-in-the-blank's and
+  // image-cloze-association's.
+  it.each([
+    ['categorize', 'categorizeBoard', { isCategorize: true }],
+    ['match-list, drag-in-the-blank and image-cloze-association', 'board', {}],
+  ])('leaves touch gestures on the choices board of %s to the page', (_name, className, props) => {
     const { container } = render(
-      <PlaceHolder choiceBoard isCategorize>
+      <PlaceHolder choiceBoard {...props}>
         <span>1</span>
       </PlaceHolder>,
     );
-    const board = container.querySelector('.categorizeBoard') as HTMLElement;
+    const board = container.querySelector(`.${className}`) as HTMLElement;
 
     expect(board).not.toBeNull();
     expect(getComputedStyle(board).touchAction).not.toBe('none');
