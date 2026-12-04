@@ -3,7 +3,13 @@ import { isEmpty } from '@pie-element/shared-lodash';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';
 import { isResponseCorrect } from './utils.js';
 import defaults from './defaults.js';
-import { lockChoices, partialScoring, getShuffledChoices } from '@pie-element/shared-controller-utils';
+import {
+  contentLanguage,
+  getShuffledChoices,
+  lockChoices,
+  messageKey,
+  partialScoring,
+} from '@pie-element/shared-controller-utils';
 import type {
   Choice,
   MultipleChoiceConfiguration,
@@ -13,6 +19,12 @@ import type {
 
 type DefaultFeedback = { correct: string; incorrect: string };
 
+/** The shipped default feedback, in English, and the catalog key delivery renders it from. */
+const DEFAULT_FEEDBACK = {
+  correct: { english: 'Correct', key: 'correctFeedback' },
+  incorrect: { english: 'Incorrect', key: 'incorrectFeedback' },
+} as const;
+
 /** A choice as the delivery view receives it. */
 type ChoiceView = {
   label: string;
@@ -20,6 +32,11 @@ type ChoiceView = {
   rationale?: string | null;
   correct?: boolean;
   feedback?: string;
+  /**
+   * The catalog key of `feedback` when it is the shipped default; delivery renders it in the chrome
+   * locale. `feedback` keeps the English for deliveries older than the key.
+   */
+  feedbackKey?: (typeof DEFAULT_FEEDBACK)[keyof typeof DEFAULT_FEEDBACK]['key'];
 };
 
 /** Errors `validate()` reports, keyed by field; `choices` and `rationale` are keyed by choice value. */
@@ -55,7 +72,13 @@ const prepareChoice =
       const feedbackType = (choice.feedback && choice.feedback.type) || 'none';
 
       if (feedbackType === 'default') {
-        out.feedback = defaultFeedback[choice.correct ? 'correct' : 'incorrect'];
+        const side = choice.correct ? 'correct' : 'incorrect';
+        out.feedback = defaultFeedback[side];
+        // An authored `defaultFeedback` is content, and keeps no key, even when it reads "Correct".
+        const key = model.defaultFeedback?.[side]
+          ? undefined
+          : messageKey(out.feedback, DEFAULT_FEEDBACK[side].english, DEFAULT_FEEDBACK[side].key);
+        if (key) out.feedbackKey = key;
       } else if (feedbackType === 'custom') {
         out.feedback = choice.feedback?.value;
       }
@@ -97,7 +120,7 @@ export async function model(
   const normalizedQuestion = normalize(question);
 
   const defaultFeedback = Object.assign(
-    { correct: 'Correct', incorrect: 'Incorrect' },
+    { correct: DEFAULT_FEEDBACK.correct.english, incorrect: DEFAULT_FEEDBACK.incorrect.english },
     normalizedQuestion.defaultFeedback,
   );
 
@@ -121,7 +144,10 @@ export async function model(
     keyMode: normalizedQuestion.choicePrefix,
     choices,
     responseCorrect: env.mode === 'evaluate' ? isResponseCorrect(normalizedQuestion, session) : undefined,
+    // The chrome's fallback language: the item's declared one.
     language: normalizedQuestion.language,
+    // The content's language, for the host's `lang` and `dir`: the item's declared one, else the player's `env.locale`.
+    contentLanguage: contentLanguage(normalizedQuestion, env),
     extraCSSRules: normalizedQuestion.extraCSSRules,
     fontSizeFactor: normalizedQuestion.fontSizeFactor,
     isSelectionButtonBelow: normalizedQuestion.isSelectionButtonBelow,

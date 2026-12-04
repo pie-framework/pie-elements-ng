@@ -51,6 +51,18 @@ import { closestDroppableKeyboardCoordinates } from './keyboard-coordinates.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import { authoredOrDefault } from '@pie-element/shared-i18n';
 import { catalogs } from '../../i18n/index.js';
+import {
+  buildConfig,
+  describeChoiceTile,
+  describeDeselection,
+  describeFocusTarget,
+  describeIntro,
+  describePlacementResult,
+  describeSelection,
+  choiceText,
+  hasRichContent,
+} from './announcements.js';
+import { visuallyHidden } from './visually-hidden.js';
 
 const log = debug('@pie-ui:categorize');
 
@@ -59,6 +71,12 @@ const log = debug('@pie-ui:categorize');
 // by the click-to-select/click-to-place handlers below, or it would immediately reopen or
 // re-trigger a selection for a drag that just completed.
 const CLICK_AFTER_DRAG_GUARD_MS = 250;
+
+// How long a drop's result waits for the screen reader to finish reading what takes focus.
+const RESULT_DELAY_MS = 700;
+
+// What a drop came to: it took effect, nothing moved, or a full category refused it.
+const Placement = { PLACED: 'placed', UNCHANGED: 'unchanged', AREA_FULL: 'area-full' } as const;
 
 class DragPreviewWrapper extends React.Component {
   static propTypes = {
@@ -96,6 +114,15 @@ export class Categorize extends React.Component {
     selectedItem: PropTypes.object,
     onSelectClick: PropTypes.func,
     onPlacementClick: PropTypes.func,
+    /** Names a choice tile for a screen reader. */
+    getChoiceLabel: PropTypes.func,
+    /** Names a category or the pool for a screen reader while a choice is selected. */
+    getTargetLabel: PropTypes.func,
+    shouldFocus: PropTypes.func,
+    /** Told when a tile loses focus, from `{ id, categoryId }`. */
+    onChoiceBlur: PropTypes.func,
+    /** Keys pressed inside the interactive region: ESC ends a click selection. */
+    onRegionKeyDown: PropTypes.func,
     /** The locale the chrome follows; the item's declared language when omitted. */
     language: PropTypes.string,
   };
@@ -121,13 +148,18 @@ export class Categorize extends React.Component {
     const { onAnswersChange, session } = this.props;
     const answers = removeChoiceFromCategory(c.id, c.categoryId, c.choiceIndex, session.answers);
     onAnswersChange(answers);
+
+    return Placement.PLACED;
   };
 
   dropChoice: any = (categoryId, draggedChoice) => {
     const { session, onAnswersChange, model } = this.props;
     const { maxChoicesPerCategory = 0 } = model || {};
     const { answers = [] } = session || {};
+    // The answers are changed in place by some of the moves below, so the comparison needs a copy.
+    const before = JSON.stringify(answers);
     let newAnswers;
+    let full = false;
     if (draggedChoice) {
       log('[dropChoice] category: ', draggedChoice.categoryId, 'choice: ', draggedChoice);
     } else {
@@ -136,8 +168,16 @@ export class Categorize extends React.Component {
 
     const answer = answers.find((answer) => answer.category === categoryId);
 
-    // treat special case to replace the existing choice with the new one when maxChoicesPerCategory = 1
-    if (draggedChoice && maxChoicesPerCategory === 1 && answer && answer.choices && answer.choices.length === 1) {
+    // treat special case to replace the existing choice with the new one when maxChoicesPerCategory = 1.
+    // A choice dropped back on the category it sits in is that existing choice, so it stays where it is.
+    if (
+      draggedChoice &&
+      draggedChoice.categoryId !== categoryId &&
+      maxChoicesPerCategory === 1 &&
+      answer &&
+      answer.choices &&
+      answer.choices.length === 1
+    ) {
       // First, move the dragged choice to the target category (this will also remove it from source if allowMultiplePlacements is disabled)
       newAnswers = moveChoiceToCategory(
         draggedChoice.id,
@@ -153,6 +193,7 @@ export class Categorize extends React.Component {
     // treat special case when there are as many choices as maxChoicesPerCategory is
     else if (
       draggedChoice &&
+      draggedChoice.categoryId !== categoryId &&
       maxChoicesPerCategory > 1 &&
       answer &&
       answer.choices &&
@@ -168,12 +209,20 @@ export class Categorize extends React.Component {
           )
         : removeChoiceFromCategory(draggedChoice.id, draggedChoice.categoryId, draggedChoice.choiceIndex, answers);
       this.setState({ showMaxChoiceAlert: true });
+      full = true;
     }
 
     // treat special case when there are more choices that maxChoicesPerCategory is (testing purpose in pits)
-    else if (maxChoicesPerCategory !== 0 && answer && answer.choices && answer.choices.length > maxChoicesPerCategory) {
+    else if (
+      draggedChoice?.categoryId !== categoryId &&
+      maxChoicesPerCategory !== 0 &&
+      answer &&
+      answer.choices &&
+      answer.choices.length > maxChoicesPerCategory
+    ) {
       newAnswers = answers;
       this.setState({ showMaxChoiceAlert: true });
+      full = true;
     } else {
       newAnswers = draggedChoice
         ? moveChoiceToCategory(
@@ -189,6 +238,14 @@ export class Categorize extends React.Component {
     if (draggedChoice) {
       onAnswersChange(newAnswers);
     }
+
+    // A full category shows its warning, unless the choice came from it; any other drop that left the
+    // answers as they were moved nothing.
+    if (full) {
+      return Placement.AREA_FULL;
+    }
+
+    return JSON.stringify(newAnswers) === before ? Placement.UNCHANGED : Placement.PLACED;
   };
 
   UNSAFE_componentWillReceiveProps() {
@@ -212,7 +269,18 @@ export class Categorize extends React.Component {
     correctResponse?.some((correctRes) => correctRes.alternateResponses?.length > 0);
 
   render() {
-    const { model, session, selectedItem, onSelectClick, onPlacementClick } = this.props;
+    const {
+      model,
+      session,
+      selectedItem,
+      onSelectClick,
+      onPlacementClick,
+      getChoiceLabel,
+      getTargetLabel,
+      shouldFocus,
+      onChoiceBlur,
+      onRegionKeyDown,
+    } = this.props;
     const { showCorrect, showMaxChoiceAlert } = this.state;
     const {
       choicesPosition,
@@ -269,6 +337,10 @@ export class Categorize extends React.Component {
           selectedItem={selectedItem}
           onSelectClick={onSelectClick}
           onPlacementClick={onPlacementClick}
+          getChoiceLabel={getChoiceLabel}
+          getTargetLabel={getTargetLabel}
+          shouldFocus={shouldFocus}
+          onChoiceBlur={onChoiceBlur}
         />
       </div>
     );
@@ -285,8 +357,22 @@ export class Categorize extends React.Component {
         selectedItem={selectedItem}
         onSelectClick={onSelectClick}
         onPlacementClick={onPlacementClick}
+        getChoiceLabel={getChoiceLabel}
+        getTargetLabel={getTargetLabel}
+        shouldFocus={shouldFocus}
+        onChoiceBlur={onChoiceBlur}
       />
     );
+
+    // After the prompt a screen reader is told how the item is laid out and what each category holds.
+    const introParagraphs = model.disabled
+      ? []
+      : describeIntro(
+          i18n,
+          buildConfig(model),
+          session?.answers ?? [],
+          (choices ?? []).filter((c) => !c.empty),
+        );
 
     return (
       <StyledUiLayout extraCSSRules={extraCSSRules} id={this.mainContainerId} className="main-container" fontSizeFactor={fontSizeFactor}>
@@ -308,6 +394,12 @@ export class Categorize extends React.Component {
           />
         )}
 
+        {introParagraphs.map((text, i) => (
+          <div key={i} style={visuallyHidden} data-categorize-intro="">
+            {text}
+          </div>
+        ))}
+
         <CorrectAnswerToggle
           show={showCorrect || correct === false}
           toggled={showCorrect}
@@ -315,7 +407,7 @@ export class Categorize extends React.Component {
           language={language}
         />
 
-        <StyledCategorize>
+        <StyledCategorize onKeyDown={onRegionKeyDown}>
           <StyledCategorizeContent style={style}>
             {this.choicesComeFirst(choicePosition) ? [choicesView, categoriesView] : [categoriesView, choicesView]}
           </StyledCategorizeContent>
@@ -375,9 +467,22 @@ class CategorizeProvider extends React.Component {
       activeDragItem: null,
       isValidDrop: false,
       selectedItem: null,
+      // Everything announced while selecting and placing. It is the only live region the element fills
+      // (dnd-kit's own is left empty): two regions compete in JAWS and cut each other off.
+      resultMessage: '',
+      // What the tile a keyboard drop lands on says in its name, until focus leaves it.
+      resultNote: null,
     };
     this.lastDragEndAt = 0;
     this.isInternalDragCancel = false;
+    // Whether the drag in progress was started from the keyboard, which is the one announced in words for it.
+    this.keyboardDrag = false;
+    // Whether a dnd-kit drag is live, whose announcements say the selection themselves.
+    this.dragLive = false;
+    this.awaitingFirstOver = false;
+    this.endingDragForPlacement = false;
+    this.announceTimer = undefined;
+    this.announcementContext = undefined;
     // The modifier holds the dragged choice inside the window, so it can be carried past the edges of the
     // region, which scrolls. Only the parts of the categories inside the region take a drop, so a choice
     // released outside the region finds no category.
@@ -387,9 +492,171 @@ class CategorizeProvider extends React.Component {
     });
   }
 
+  componentWillUnmount() {
+    clearTimeout(this.announceTimer);
+  }
+
+  // The i18n view and the model's slice the announcements are built from.
+  getAnnouncementContext: any = () => {
+    const { model, language } = this.props;
+    const cached = this.announcementContext;
+
+    // Every tile asks for it on every render, so it is built once for as long as the model and language stand.
+    if (cached && cached.model === model && cached.language === language) {
+      return cached.value;
+    }
+
+    const value = { i18n: catalogs.forLocale(language ?? model.language), config: buildConfig(model) };
+
+    this.announcementContext = { model, language, value };
+
+    return value;
+  };
+
+  // A live region only announces a change, so the same message twice in a row differs by a trailing space.
+  announce: any = (message, delay = 0) => {
+    clearTimeout(this.announceTimer);
+
+    const show = () =>
+      this.setState((state) => ({
+        resultMessage: state.resultMessage === message ? `${message}\u00a0` : message,
+      }));
+
+    if (delay) {
+      this.announceTimer = setTimeout(show, delay);
+    } else {
+      show();
+    }
+  };
+
+  // The result of a keyboard drop is read as part of the name of the tile that takes focus: a screen reader
+  // reads a newly focused element for sure, but drops a live region that updates while it does. It leaves
+  // the name when focus leaves the tile (`onChoiceBlur`), not on a timer: a timer would rename the focused
+  // tile under the learner, which a screen reader may read out again unasked, and coming back to the tile
+  // later would repeat a result that is no longer news.
+  setResultNote: any = (note) => {
+    this.setState({ resultNote: note });
+  };
+
+  // Whether a tile is the one the result note is about. A reusable choice can sit in one category more than
+  // once, so the tile is told apart by its position there too.
+  isNoteTile: any = (note, { id, categoryId, choiceIndex }) =>
+    !!note && note.id === id && note.categoryId === categoryId && note.choiceIndex === choiceIndex;
+
+  onChoiceBlur: any = (tile) => {
+    if (this.isNoteTile(this.state.resultNote, tile)) {
+      this.setResultNote(null);
+    }
+  };
+
+  // Where in the target category a dropped choice lands: at the end, or in place of the one it displaces in a
+  // one-choice category. Undefined for the pool, whose tiles have no position.
+  landingIndex: any = (target, answers) => {
+    if (target === undefined) {
+      return undefined;
+    }
+
+    const inTarget = answers.find((a) => a.category === target)?.choices ?? [];
+    const { maxChoicesPerCategory } = this.getAnnouncementContext().config;
+
+    return maxChoicesPerCategory === 1 && inTarget.length === 1 ? 0 : inTarget.length;
+  };
+
+  // Applies the drop and announces what it did. The wording is read against the answers as they are
+  // before the drop; `apply` says whether the drop took effect, so a refusal is never announced as a
+  // placement. `viaTile` is for a keyboard drop, which hands focus to a tile.
+  announceResult: any = (selected, targetId, apply, viaTile = false) => {
+    const { i18n, config } = this.getAnnouncementContext();
+    const target = targetId === CHOICES_BOARD_ID ? undefined : targetId;
+    const answers = this.props.session?.answers ?? [];
+    const message = describePlacementResult(i18n, config, answers, selected, target);
+    const choiceIndex = this.landingIndex(target, answers);
+    const result = apply();
+
+    // A full category opens its warning dialog, which is described by its message, so it is read as it opens.
+    if (result === Placement.AREA_FULL) {
+      return;
+    }
+
+    // Any other drop that did not take effect changes nothing and reads as the end of the selection.
+    if (result !== Placement.PLACED) {
+      // The choice stays in the tile that has focus, so no new focus would read a note in its name.
+      this.announce(describeDeselection(i18n, config, selected), viaTile ? 0 : RESULT_DELAY_MS);
+
+      return;
+    }
+
+    if (viaTile) {
+      this.setResultNote({ id: selected.id, categoryId: target, choiceIndex, message });
+
+      return;
+    }
+
+    // After a drop focus goes back to a tile, which a screen reader then reads; said at once, the result
+    // would be talked over, so it follows that.
+    this.announce(message, RESULT_DELAY_MS);
+  };
+
+  getTileName: any = (choice) => {
+    const { i18n, config } = this.getAnnouncementContext();
+
+    // Math and the like are named by their own content: stripped to text they would be read wrongly.
+    return hasRichContent(choice.value) ? undefined : describeChoiceTile(i18n, config, choice);
+  };
+
+  // Names a tile for a screen reader, and carries the result of the drop that just landed on it.
+  getChoiceLabel: any = (choice) => {
+    const label = this.getTileName(choice);
+    const note = this.state.resultNote;
+
+    if (this.isNoteTile(note, choice)) {
+      const { i18n, config } = this.getAnnouncementContext();
+
+      return `${note.message} ${label ?? describeChoiceTile(i18n, config, choice)}`;
+    }
+
+    return label;
+  };
+
+  // The tile a keyboard drop just landed on takes focus, so the learner keeps their place and hears its name.
+  shouldFocus: any = (tile) => this.isNoteTile(this.state.resultNote, tile);
+
+  // Rows 9 to 11 for a target that takes real focus while a choice is click-selected: what ENTER does there.
+  getTargetLabel: any = (selected, targetId) => {
+    if (!selected) {
+      return undefined;
+    }
+
+    const { i18n, config } = this.getAnnouncementContext();
+
+    return describeFocusTarget(i18n, config, selected, targetId === CHOICES_BOARD_ID ? undefined : targetId);
+  };
+
+  // ESC ends a click selection (rows 8 and 15). dnd-kit cancels a live drag on ESC itself, and its
+  // document listener runs after this one, so a live drag is left to it.
+  onRegionKeyDown: any = (event) => {
+    const { selectedItem } = this.state;
+
+    if (event.key !== 'Escape' || this.dragLive || !selectedItem) {
+      return;
+    }
+
+    // The ESC is spent ending the selection, so a host's own ESC handler (closing a dialog) does not see it.
+    event.preventDefault();
+    event.stopPropagation();
+    this.toggleItemSelection(selectedItem);
+  };
+
   onDragStart: any = (event) => {
     const { active } = event;
     const { pauseMathObserver } = this.props;
+
+    // dnd-kit announces a drag to every sensor, in words for a keyboard: a pointer or touch drag is not spoken to.
+    this.keyboardDrag = event?.activatorEvent?.type === 'keydown';
+    this.dragLive = !!active?.data?.current;
+    // dnd-kit reports where the drag starts as the first "over"; that is not a move the learner made.
+    this.awaitingFirstOver = true;
+    this.setResultNote(null);
 
     if (pauseMathObserver) {
       pauseMathObserver();
@@ -411,23 +678,29 @@ class CategorizeProvider extends React.Component {
   // anything else is a category drop, which goes through dropChoice — and therefore
   // inherits all of its maxChoicesPerCategory handling unchanged.
   commitPlacement: any = (choiceData, targetId) => {
-    if (!this.categorizeRef) return;
+    if (!this.categorizeRef) return Placement.UNCHANGED;
 
     if (targetId === undefined || targetId === CHOICES_BOARD_ID) {
       if (choiceData.categoryId && this.categorizeRef.removeChoice) {
-        this.categorizeRef.removeChoice(choiceData);
+        return this.categorizeRef.removeChoice(choiceData);
       }
-      return;
+      return Placement.UNCHANGED;
     }
 
     if (this.categorizeRef.dropChoice) {
-      this.categorizeRef.dropChoice(targetId, choiceData);
+      return this.categorizeRef.dropChoice(targetId, choiceData);
     }
+
+    return Placement.UNCHANGED;
   };
 
   onDragEnd: any = (event) => {
     const { active, over } = event;
     const { resumeMathObserver } = this.props;
+
+    this.dragLive = false;
+
+    const viaTile = this.keyboardDrag;
 
     // Check if drop is valid
     const draggedItem = active?.data?.current;
@@ -459,11 +732,15 @@ class CategorizeProvider extends React.Component {
       itemType: draggedItem.itemType,
     };
 
-    this.commitPlacement(choiceData, over ? over.id : undefined);
+    const targetId = over ? over.id : undefined;
+
+    this.announceResult(choiceData, targetId, () => this.commitPlacement(choiceData, targetId), viaTile);
   };
 
   onDragCancel: any = () => {
     const { resumeMathObserver } = this.props;
+
+    this.dragLive = false;
 
     this.setState({ activeDragItem: null, isValidDrop: false, selectedItem: null });
 
@@ -491,6 +768,16 @@ class CategorizeProvider extends React.Component {
   // Click-to-select semantics: selecting the currently-selected choice again clears the
   // selection instead of re-selecting it.
   toggleItemSelection: any = (data) => {
+    const { i18n, config } = this.getAnnouncementContext();
+    const deselecting = this.isSameItem(this.state.selectedItem, data);
+
+    this.setResultNote(null);
+
+    // A keyboard drag announces its own selection; saying it here too would read it twice.
+    if (!this.dragLive) {
+      this.announce(deselecting ? describeDeselection(i18n, config, data) : describeSelection(i18n, config, data));
+    }
+
     this.setState((state) => ({
       selectedItem: this.isSameItem(state.selectedItem, data) ? null : data,
     }));
@@ -520,7 +807,13 @@ class CategorizeProvider extends React.Component {
     // click guard: no browser-generated synthetic click follows this dispatch the way one
     // follows a genuine Space/Enter drop or mouse drag-end, so there is nothing to guard against.
     this.isInternalDragCancel = true;
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    // dnd-kit runs its cancel announcement synchronously, so the flag is still up when it reads it.
+    this.endingDragForPlacement = true;
+    try {
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    } finally {
+      this.endingDragForPlacement = false;
+    }
     // dnd-kit handles Escape synchronously, so onDragCancel (which resets this flag) has
     // already run by this point under normal operation — this reset is defensive, in case
     // that assumption ever stops holding, so a stuck flag can't suppress a later genuine cancel.
@@ -532,7 +825,7 @@ class CategorizeProvider extends React.Component {
 
     if (!selectedItem) return;
 
-    this.commitPlacement(selectedItem, targetId);
+    this.announceResult(selectedItem, targetId, () => this.commitPlacement(selectedItem, targetId), this.dragLive);
     this.cancelSelection();
     this.endAnyLiveKeyboardDrag();
   };
@@ -577,8 +870,73 @@ class CategorizeProvider extends React.Component {
     // Keep default animation for invalid drops to show visual feedback
     const dropAnimation = motionSafeDropAnimation(isValidDrop ? null : undefined);
 
+    const { i18n, config } = this.getAnnouncementContext();
+    const dragData = (event) => event?.data?.current;
+    const element = this;
+    // Every announcement goes through `element.announce` into the element's one live region, and dnd-kit's
+    // own region gets nothing, as in match-list. What a drop did is announced from `announceResult`, which
+    // knows the answers before the drop.
+    const announcements = {
+      onDragStart({ active }) {
+        if (element.keyboardDrag && dragData(active)) {
+          element.announce(describeSelection(i18n, config, dragData(active)));
+        }
+
+        return undefined;
+      },
+
+      onDragOver({ active, over }) {
+        // The "press ENTER / TAB" wording is for the keyboard; a pointer drag has no use for it.
+        if (!element.keyboardDrag || !dragData(active)) {
+          return undefined;
+        }
+
+        const first = element.awaitingFirstOver;
+
+        element.awaitingFirstOver = false;
+
+        if (!over) {
+          element.announce(i18n.t('notOverDropAreaA11y', { choice: choiceText(i18n, config, dragData(active)) }));
+
+          return undefined;
+        }
+
+        const target = over.id === CHOICES_BOARD_ID ? undefined : over.id;
+
+        // Where the choice already is, reported as the drag begins: the selection was just announced, and
+        // saying where the choice sits would only talk over it. Moving there later is announced.
+        if (first && target === dragData(active).categoryId) {
+          return undefined;
+        }
+
+        element.announce(describeFocusTarget(i18n, config, dragData(active), target));
+
+        return undefined;
+      },
+
+      onDragEnd() {
+        return undefined;
+      },
+
+      onDragCancel({ active }) {
+        if (!element.endingDragForPlacement && dragData(active)) {
+          element.announce(describeDeselection(i18n, config, dragData(active)));
+        }
+
+        return undefined;
+      },
+    };
+
     return (
       <DragProvider
+        accessibility={{
+          announcements,
+          screenReaderInstructions: { draggable: i18n.t('dragInstructionsA11y') },
+          // After a keyboard drop focus goes to the tile that landed (`shouldFocus`). dnd-kit would put it back
+          // on the tile the drag started from, which a reusable choice leaves in the pool, so the learner
+          // heard that tile and never the result.
+          restoreFocus: false,
+        }}
         onDragStart={this.onDragStart}
         onDragEnd={this.onDragEnd}
         onDragCancel={this.onDragCancel}
@@ -594,7 +952,15 @@ class CategorizeProvider extends React.Component {
             selectedItem={selectedItem}
             onSelectClick={this.onItemClick}
             onPlacementClick={this.onPlacementClick}
+            getChoiceLabel={this.getChoiceLabel}
+            getTargetLabel={this.getTargetLabel}
+            shouldFocus={this.shouldFocus}
+            onChoiceBlur={this.onChoiceBlur}
+            onRegionKeyDown={this.onRegionKeyDown}
           />
+          <div style={visuallyHidden} role="status" aria-live="assertive" aria-atomic="true">
+            {this.state.resultMessage}
+          </div>
           <DragOverlay dropAnimation={dropAnimation}>
             <DragPreviewWrapper>{this.renderDragOverlay()}</DragPreviewWrapper>
           </DragOverlay>

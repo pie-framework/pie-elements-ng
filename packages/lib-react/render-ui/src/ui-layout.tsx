@@ -1,38 +1,10 @@
 // @ts-nocheck
 
 import React from 'react';
-import { createTheme, styled, StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
+import { MUI_ROOT_CLASS, PieMuiPortalHost, PieMuiProvider } from './mui-theme.js';
 import { createUniqueId } from './unique-id.js';
-
-const theme = createTheme({
-  typography: {
-    fontFamily: 'inherit',
-  },
-  palette: {
-    action: {
-      disabled: 'rgba(0, 0, 0, 0.54);',
-    },
-  },
-  components: {
-    MuiTypography: {
-      styleOverrides: {
-        root: { fontFamily: 'inherit' },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        contained: {
-          backgroundColor: '#e0e0e0',
-          color: '#000000',
-          '&:hover': {
-            backgroundColor: '#bdbdbd',
-          },
-        },
-      },
-    },
-  },
-});
 
 const StyledContainer: any = styled('div')({
   // need this because some browsers set their own style on table
@@ -61,11 +33,6 @@ class UiLayout extends React.Component {
     fontSizeFactor: 1,
   };
 
-  constructor(props) {
-    super(props);
-    this.classesSheet = document.createElement('style');
-  }
-
   // Every layout carries `extraCSSRules`, so the authored rules nest under a class only this layout
   // carries; one class keeps the specificity `.extraCSSRules` gave them. `extraCSSRules` stays as a
   // hook for authored CSS.
@@ -88,24 +55,19 @@ class UiLayout extends React.Component {
 
     const { extraCSSRules, ...restProps } = rest;
     const style = this.computeStyle(fontSizeFactor);
+    const classes = [className, 'extraCSSRules', this.scopeClass, MUI_ROOT_CLASS].filter(Boolean).join(' ');
 
     return (
-      <StyledEngineProvider injectFirst>
-        <ThemeProvider theme={theme}>
-          {extraCSSRules?.rules ? (
-            <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
-          ) : null}
+      <PieMuiProvider>
+        {extraCSSRules?.rules ? (
+          <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
+        ) : null}
 
-          <StyledContainer
-            ref={containerRef}
-            className={`${className} extraCSSRules ${this.scopeClass}`}
-            {...restProps}
-            {...(style && { style })}
-          >
-            {children}
-          </StyledContainer>
-        </ThemeProvider>
-      </StyledEngineProvider>
+        <StyledContainer ref={containerRef} className={classes} {...restProps} {...(style && { style })}>
+          {children}
+          <PieMuiPortalHost />
+        </StyledContainer>
+      </PieMuiProvider>
     );
   }
 }

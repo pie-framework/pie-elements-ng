@@ -36,6 +36,7 @@ const renderUi =
     : renderUiNamespaceAny;
 const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewPrompt') || unwrapReactInteropSymbol(renderUi.PreviewPrompt, 'PreviewPrompt');
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
+import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 import Choice from './choice.js';
@@ -321,11 +322,11 @@ export class MultipleChoice extends React.Component {
 
     const clampedLevel = baseHeadingLevel ? Math.min(6, baseHeadingLevel) : 2;
     const HeadingTag = SrOnly.withComponent(`h${clampedLevel}`);
-    const label = catalogs
-      .forLocale(language, this.relabel)
-      .t(choiceMode === 'radio' ? 'multipleChoiceQuestion' : 'multipleSelectQuestion');
+    const i18n = catalogs.forLocale(language, this.relabel);
+    const label = i18n.t(choiceMode === 'radio' ? 'multipleChoiceQuestion' : 'multipleSelectQuestion');
 
-    return <HeadingTag>{label}</HeadingTag>;
+    // Chrome inside a host that carries the content language: marked with its own.
+    return <HeadingTag {...chromeLanguageAttributes(i18n, language)}>{label}</HeadingTag>;
   }
 
   render() {
@@ -382,6 +383,8 @@ export class MultipleChoice extends React.Component {
     );
 
     const i18n = catalogs.forLocale(language, this.relabel);
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
 
     const getMultipleChoiceMinSelectionErrorMessage = () => {
       if (minSelections && maxSelections) {
@@ -438,7 +441,7 @@ export class MultipleChoice extends React.Component {
           onKeyDownCapture={this.noteKeyboard}
           onPointerDownCapture={this.notePointer}
         >
-          <AnswerChoicesLegend className="pie-sr-only">
+          <AnswerChoicesLegend className="pie-sr-only" {...chromeLanguage}>
             {partLabel ? i18n.t('partAnswerChoicesA11y', { partLabel }) : i18n.t('answerChoicesA11y')}
           </AnswerChoicesLegend>
 
@@ -485,10 +488,10 @@ export class MultipleChoice extends React.Component {
         </StyledFieldset>
 
         {choiceMode === 'checkbox' && selections < minSelections && (
-          <ErrorText>{getMultipleChoiceMinSelectionErrorMessage()}</ErrorText>
+          <ErrorText {...chromeLanguage}>{getMultipleChoiceMinSelectionErrorMessage()}</ErrorText>
         )}
         {choiceMode === 'checkbox' && maxSelectionsErrorState && (
-          <ErrorText>
+          <ErrorText {...chromeLanguage}>
             {i18n.plural('maxSelections', { count: maxSelections })}
           </ErrorText>
         )}

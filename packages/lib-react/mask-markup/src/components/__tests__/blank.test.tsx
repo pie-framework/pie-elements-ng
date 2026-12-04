@@ -2,7 +2,8 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { DndContext, useDraggable } from '@dnd-kit/core';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 // MathJax loads off a CDN; what the blank needs of it is whether it has rendered, and TeX as MathML once it has.
 const math = vi.hoisted(() => ({ ready: true, rendered: () => Promise.resolve() }));
@@ -16,7 +17,7 @@ vi.mock('@pie-element/shared-math-rendering-mathjax', async (importOriginal) => 
 
 const { default: Blank } = await import('../blank');
 
-const theme = createTheme();
+const theme = defaultTheme;
 const FILLED = 'Blank 2 contains the answer choice Jupiter end of answer choice';
 
 const tree = (extras?: any) => (

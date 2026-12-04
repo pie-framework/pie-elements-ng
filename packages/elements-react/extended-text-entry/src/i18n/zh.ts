@@ -14,4 +14,5 @@ export default {
     green: '绿色',
     pink: '粉色',
   },
+  submittedFeedback: '你的答案已提交',
 } satisfies MessageCatalog;

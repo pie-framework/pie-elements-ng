@@ -30,14 +30,14 @@
     "@pie-element/multiple-choice": "workspace:*",
     "@pie-element/shared-math-rendering-mathjax": "workspace:*",
     "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.2.0",
+    "@sveltejs/kit": "^3.4.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.0",
-    "daisyui": "^5.8.1",
+    "daisyui": "^5.8.3",
     "svelte": "^5.57.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }

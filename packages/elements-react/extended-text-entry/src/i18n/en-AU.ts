@@ -14,4 +14,5 @@ export default {
     green: 'Green',
     pink: 'Pink',
   },
+  submittedFeedback: 'Your answer has been submitted',
 } satisfies MessageCatalog;

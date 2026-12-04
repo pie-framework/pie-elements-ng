@@ -33,4 +33,17 @@ describe('FeedbackTick', () => {
   it('fills the incorrect mark with --pie-incorrect', () => {
     expect(markFill('incorrect')).toBe('rgb(4, 5, 6)');
   });
+
+  // The selected answer's fill may be the page's ink, which the marks are not measured against.
+  it('puts the mark on a page-coloured disc', () => {
+    const { container } = render(
+      <div style={{ '--pie-background': 'rgb(7, 8, 9)' } as React.CSSProperties}>
+        <Tick correctness="correct" />
+      </div>,
+    );
+    const mark = container.querySelector('svg') as Element;
+
+    expect(getComputedStyle(mark).backgroundColor).toBe('rgb(7, 8, 9)');
+    expect(getComputedStyle(mark).borderRadius).toBe('50%');
+  });
 });

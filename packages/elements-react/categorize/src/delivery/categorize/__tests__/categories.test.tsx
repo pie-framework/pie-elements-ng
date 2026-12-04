@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import { Categories } from '../categories';
 
 vi.mock('../category', () => ({
@@ -29,7 +30,7 @@ vi.mock('../grid-content', () => ({
   ),
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 describe('Categories', () => {
   const renderCategories = (extras?: any) => {

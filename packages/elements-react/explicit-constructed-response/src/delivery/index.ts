@@ -12,6 +12,9 @@ import {
 } from '@pie-element/shared-player-events';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
+  chromeLabelId,
+  chromeLabelRef,
+  chromeLanguageAttributes,
   isLocaleReady,
   loadLocale,
   stampElementLanguage,
@@ -47,6 +50,9 @@ export default class InlineDropdown extends HTMLElement {
     // chrome follows the item's declared language, else `en-US` (permanent, see the PRD's invariant).
     this._interfaceLocale = null;
     this._unsubscribeInterfaceLocale = null;
+    // The node naming this region, rendered in the chrome language.
+    this._regionLabelId = chromeLabelId('ecr-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
 
     // The session is written synchronously on commit; the dispatch and the
     // re-render are what get coalesced, which keeps the render cadence the
@@ -66,19 +72,12 @@ export default class InlineDropdown extends HTMLElement {
     // The element asserts the language the item declares, canonicalized, and
     // nothing when it declares none: an `en` default claimed undeclared
     // content — Spanish items included — for English.
-    stampElementLanguage(this, this._model?.language ?? null);
+    stampElementLanguage(this, this._model?.contentLanguage ?? this._model?.language ?? null);
   }
 
   /** The language of the chrome: the player's interface locale, else the item's declared language. */
   chromeLanguage() {
     return this._interfaceLocale ?? this._model?.language;
-  }
-
-  /** Names the region in the chrome language, which can change with any model set. */
-  setRegionLabel() {
-    // Relabels once the locale lands, for a model set before any session renders.
-    const i18n = catalogs.forLocale(this.chromeLanguage(), () => this.setRegionLabel());
-    this.setAttribute('aria-label', i18n.t('fillInTheBlankQuestion'));
   }
 
   set model(m) {
@@ -87,7 +86,6 @@ export default class InlineDropdown extends HTMLElement {
       new ModelSetEvent(this.tagName.toLowerCase(), this.session && !!this.session.value, !!this._model),
     );
     this.setLangAttribute();
-    this.setRegionLabel();
 
     this._render();
   }
@@ -110,11 +108,12 @@ export default class InlineDropdown extends HTMLElement {
       // Rendered once every catalog on the render path holds the chrome language, so no English
       // frame precedes it, and the declared one, against which a stored default note is compared.
       const language = this.chromeLanguage();
-      if (!isLocaleReady(language) || !isLocaleReady(this._model.language)) {
-        void Promise.all([loadLocale(language), loadLocale(this._model.language)]).then(() => this._render());
+      // The content language's too: a stored default note is compared against its default text.
+      const itemLanguage = this._model.contentLanguage ?? this._model.language;
+      if (!isLocaleReady(language) || !isLocaleReady(itemLanguage)) {
+        void Promise.all([loadLocale(language), loadLocale(itemLanguage)]).then(() => this._render());
         return;
       }
-      this.setRegionLabel();
 
       let elem = React.createElement(Main, {
         choices: this._model.choices,
@@ -123,7 +122,7 @@ export default class InlineDropdown extends HTMLElement {
         feedback: this._model.feedback,
         language,
         // Blanks are editors, and an editor's `language` is the content language.
-        contentLanguage: this._model.language,
+        contentLanguage: this._model.contentLanguage ?? this._model.language,
         markup: this._model.markup,
         maxLengthPerChoice: this._model.maxLengthPerChoice,
         maxLengthPerChoiceEnabled: this._model.maxLengthPerChoiceEnabled,
@@ -141,10 +140,17 @@ export default class InlineDropdown extends HTMLElement {
         responseAreaInputConfiguration: this._model.responseAreaInputConfiguration,
       });
 
+      const i18n = catalogs.forLocale(language);
+      const regionLabel = React.createElement(
+        'span',
+        { id: this._regionLabelId, ref: this._regionLabelRef, hidden: true, ...chromeLanguageAttributes(i18n, language) },
+        i18n.t('fillInTheBlankQuestion'),
+      );
+
       if (!this._root) {
         this._root = createRoot(this);
       }
-      this._root.render(elem);
+      this._root.render(React.createElement(React.Fragment, null, regionLabel, elem));
       queueMicrotask(() => {
         renderMath(this);
       });
@@ -164,7 +170,6 @@ export default class InlineDropdown extends HTMLElement {
   };
 
   connectedCallback() {
-    this.setRegionLabel();
     this.setAttribute('role', 'region');
 
     this._unsubscribeIdleSaveDelay?.();

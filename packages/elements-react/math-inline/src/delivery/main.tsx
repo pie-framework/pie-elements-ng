@@ -45,7 +45,7 @@ import { isEmpty, isEqual } from '@pie-element/shared-lodash';
 import SimpleQuestionBlock from './simple-question-block.js';
 import { color, createUniqueId } from '@pie-lib/render-ui';
 import { isComposingKeyEvent, sanitizeModelHtml } from '@pie-element/shared-utils';
-import { authoredOrDefault } from '@pie-element/shared-i18n';
+import { authoredOrDefault, chromeLanguageAttributes, controllerMessage } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
 const NEWLINE_LATEX = /\\newline/g;
@@ -248,11 +248,14 @@ export class Main extends React.Component {
   // instructions, rendered next to it (see renderInstructions).
   instructionsId: any = () => `${this.instructionsIdPrefix}-advanced`;
 
-  renderInstructions: any = () => (
-    <span id={this.instructionsId()} className="sr-only">
-      {catalogs.forLocale(this.props.language).t('keypadInstructions')}
-    </span>
-  );
+  renderInstructions: any = () => {
+    const i18n = catalogs.forLocale(this.props.language);
+    return (
+      <span id={this.instructionsId()} className="sr-only" {...chromeLanguageAttributes(i18n, this.props.language)}>
+        {i18n.t('keypadInstructions')}
+      </span>
+    );
+  };
 
   focusFirstKeypadElement: any = () => {
     setTimeout(() => {
@@ -282,18 +285,23 @@ export class Main extends React.Component {
       : document.activeElement?.tagName === 'MATH-FIELD';
 
     // Focus opens the keypad, but a field focused with the keypad closed (Escape, the focus hook)
-    // opens it on a click or ArrowDown, and ArrowDown moves into it.
-    if (isAnswerInputFocused && (key === 'ArrowDown' || isClickOrTouchEvent)) {
-      if (isTrigerredFromActualPieElement) {
-        const moveIntoKeypad = key === 'ArrowDown' ? this.focusFirstKeypadElement : undefined;
-
-        if (this.state.activeAnswerBlock !== id) {
-          this.setState({ activeAnswerBlock: id }, moveIntoKeypad);
-        } else {
-          moveIntoKeypad?.();
-        }
+    // opens it on a click. ArrowDown moves into it from the bottom of the field (handleMoveOut),
+    // and from a field in LaTeX mode, which Escape and `\` switch it to: there MathLive moves
+    // through a suggestion list the answer field does not show, so ArrowDown does nothing else.
+    if (isAnswerInputFocused && isClickOrTouchEvent) {
+      if (isTrigerredFromActualPieElement && this.state.activeAnswerBlock !== id) {
+        this.setState({ activeAnswerBlock: id });
       }
-    } else if (event.key === 'Escape' && !isComposingKeyEvent(event)) {
+    } else if (
+      key === 'ArrowDown' &&
+      isAnswerInputFocused &&
+      event.target?.mode === 'latex' &&
+      !isComposingKeyEvent(event)
+    ) {
+      if (isTrigerredFromActualPieElement) {
+        this.moveIntoKeypad();
+      }
+    } else if (key === 'Escape' && !isComposingKeyEvent(event)) {
       // Escape in the keypad returns focus to the field, as the keypad instructions say.
       const fromKeypad = isTrigerredFromActualPieElement && !!event.target?.closest?.('[data-keypad]');
 
@@ -302,6 +310,70 @@ export class Main extends React.Component {
       if (fromKeypad) {
         this.returnFocusToField();
       }
+    }
+  };
+
+  /** The last keydown, recorded before MathLive's keyboard input inside the field sees it. */
+  lastKeyDown: KeyboardEvent | undefined = undefined;
+
+  recordKeyDown = (event: KeyboardEvent): void => {
+    this.lastKeyDown = event;
+  };
+
+  /**
+   * Whether the keydown being dispatched now is a plain ArrowDown. MathLive reports `move-out`
+   * while it handles the key, so a key whose dispatch has ended is an earlier one.
+   */
+  isArrowDownBeingPressed = (): boolean => {
+    const key = this.lastKeyDown;
+
+    return (
+      !!key &&
+      key.eventPhase !== Event.NONE &&
+      key.key === 'ArrowDown' &&
+      !key.shiftKey &&
+      !key.altKey &&
+      !key.ctrlKey &&
+      !key.metaKey &&
+      !isComposingKeyEvent(key)
+    );
+  };
+
+  /**
+   * ArrowDown moves into the keypad, opening it if Escape or the focus hook left it closed, once
+   * the caret has nothing below it: MathLive reports that as `move-out`. Above that, ArrowDown and
+   * ArrowUp move the caret between the numerator and denominator of a fraction, as in MathQuill.
+   * MathLive also reports `move-out` for Shift+ArrowDown, which extends the selection, and for a
+   * `moveDown` run from code: those leave focus in the field.
+   */
+  handleMoveOut = (event: Event): void => {
+    const holder = this.mqStatic?.holderRef?.current;
+    const target = event.target as Element | null;
+    const fromAnswerField = holder ? holder.contains(target) : target?.tagName === 'MATH-FIELD';
+    const fieldHasFocus = holder
+      ? holder.contains(document.activeElement)
+      : document.activeElement?.tagName === 'MATH-FIELD';
+    const { direction } = (event as CustomEvent<{ direction?: string }>).detail ?? {};
+
+    if (
+      direction === 'downward' &&
+      fromAnswerField &&
+      fieldHasFocus &&
+      this.isArrowDownBeingPressed() &&
+      isChildOfCurrentPieElement(target, this.root)
+    ) {
+      this.moveIntoKeypad();
+    }
+  };
+
+  /** Focus the keypad's first key, opening the keypad for the focused answer block if it is closed. */
+  moveIntoKeypad = (): void => {
+    const id = this.focusedAnswerBlock;
+
+    if (this.state.activeAnswerBlock !== id) {
+      this.setState({ activeAnswerBlock: id }, this.focusFirstKeypadElement);
+    } else {
+      this.focusFirstKeypadElement();
     }
   };
 
@@ -348,18 +420,24 @@ export class Main extends React.Component {
       };
 
       document.addEventListener('keydown', this.handleEvent);
+      // Captured: before MathLive handles the key inside the field and reports `move-out`.
+      document.addEventListener('keydown', this.recordKeyDown, true);
       // Captured: MathLive stops a click on the answer field inside its shadow root.
       document.addEventListener('click', this.handleEvent, true);
       document.addEventListener('touchstart', this.handleEvent, true);
+      document.addEventListener('move-out', this.handleMoveOut);
     }
   };
 
   cleanupKeyDownListener: any = () => {
     if (this.handleEvent) {
       document.removeEventListener('keydown', this.handleEvent);
+      document.removeEventListener('keydown', this.recordKeyDown, true);
       document.removeEventListener('click', this.handleEvent, true);
       document.removeEventListener('touchstart', this.handleEvent, true);
+      document.removeEventListener('move-out', this.handleMoveOut);
       this.handleEvent = null;
+      this.lastKeyDown = undefined;
     }
   };
 
@@ -584,8 +662,12 @@ export class Main extends React.Component {
       customKeys,
       env: { mode, role } = {},
     } = config || {};
-    const note = authoredOrDefault(storedNote, (locale) => catalogs.forLocale(locale).t('primaryCorrectWithAlternates'), language, model.language);
+    const note = authoredOrDefault(storedNote, (locale) => catalogs.forLocale(locale).t('primaryCorrectWithAlternates'), language, model.contentLanguage ?? model.language);
     const authoredNote = note === i18n.t('primaryCorrectWithAlternates') ? undefined : note;
+    // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
+    const chromeLanguage = chromeLanguageAttributes(i18n, language);
+    // Default feedback comes as a key and renders in the chrome language; authored feedback is content.
+    const feedbackMessage = controllerMessage(i18n, model?.feedbackKey, feedback);
     const displayNote = (showCorrect || (mode === 'view' && role === 'instructor')) && showNote;
     const emptyResponse = isEmpty(responses);
     const showCorrectAnswerToggle = !emptyResponse && correctness && correctness.correctness !== 'correct';
@@ -621,7 +703,7 @@ export class Main extends React.Component {
     const midContent = (
       <MainContent>
         {mode === 'gather' && (
-          <SrOnly>{i18n.t('mathEquationResponseQuestion')}</SrOnly>
+          <SrOnly {...chromeLanguage}>{i18n.t('mathEquationResponseQuestion')}</SrOnly>
         )}
 
         {viewMode &&
@@ -770,10 +852,12 @@ export class Main extends React.Component {
 
         {viewMode && displayNote && (
           <Note
+            // A default note is chrome throughout; an authored one is content behind a chrome label.
+            {...(authoredNote ? {} : chromeLanguage)}
             dangerouslySetInnerHTML={{
               // The default carries its own label.
               __html: authoredNote
-                ? `<strong>${i18n.t('noteLabel')}</strong> ${sanitizeModelHtml(authoredNote)}`
+                ? `<strong lang="${chromeLanguage.lang}" dir="${chromeLanguage.dir}">${i18n.t('noteLabel')}</strong> ${sanitizeModelHtml(authoredNote)}`
                 : sanitizeModelHtml(note),
             }}
           />
@@ -878,7 +962,13 @@ export class Main extends React.Component {
                   </StyledCollapsible>
                 )}
 
-                {feedback && <Feedback correctness={correctness.correctness} feedback={feedback} />}
+                {feedbackMessage.text && (
+                  <Feedback
+                    correctness={correctness.correctness}
+                    feedback={feedbackMessage.text}
+                    {...(feedbackMessage.chrome ? chromeLanguage : {})}
+                  />
+                )}
               </div>
             }
           >

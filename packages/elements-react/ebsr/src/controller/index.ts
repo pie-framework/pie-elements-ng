@@ -1,5 +1,5 @@
 import defaults from './defaults.js';
-import { lockChoices, getShuffledChoices, partialScoring } from '@pie-element/shared-controller-utils';
+import { lockChoices, getShuffledChoices, messageKey, partialScoring } from '@pie-element/shared-controller-utils';
 import { isResponseCorrect } from './utils.js';
 import { get, isEmpty } from '@pie-element/shared-lodash';
 import type { Choice, MultipleChoiceConfiguration, MultipleChoiceSession } from '@pie-element/multiple-choice';
@@ -11,6 +11,15 @@ type PartKey = 'partA' | 'partB';
 
 type DefaultFeedback = { correct: string; incorrect: string };
 
+/**
+ * The shipped default feedback, in English, and the key of multiple-choice's catalog that each
+ * part's delivery renders it from.
+ */
+const DEFAULT_FEEDBACK = {
+  correct: { english: 'Correct', key: 'correctFeedback' },
+  incorrect: { english: 'Incorrect', key: 'incorrectFeedback' },
+} as const;
+
 /** A choice as the delivery view receives it. */
 type ChoiceView = {
   label: string;
@@ -18,6 +27,11 @@ type ChoiceView = {
   rationale?: string | null;
   correct?: boolean;
   feedback?: string;
+  /**
+   * The catalog key of `feedback` when it is the shipped default; the part's delivery renders it in
+   * the chrome locale. `feedback` keeps the English for deliveries older than the key.
+   */
+  feedbackKey?: (typeof DEFAULT_FEEDBACK)[keyof typeof DEFAULT_FEEDBACK]['key'];
 };
 
 /** A part as the delivery view receives it. */
@@ -55,7 +69,13 @@ const prepareChoice = (model: EbsrPart, env: PieEnvironment, defaultFeedback: De
       const feedbackType = (choice.feedback && choice.feedback.type) || 'none';
 
       if (feedbackType === 'default') {
-        out.feedback = defaultFeedback[choice.correct ? 'correct' : 'incorrect'];
+        const side = choice.correct ? 'correct' : 'incorrect';
+        out.feedback = defaultFeedback[side];
+        // An authored `defaultFeedback` is content, and keeps no key, even when it reads "Correct".
+        const key = model.defaultFeedback?.[side]
+          ? undefined
+          : messageKey(out.feedback, DEFAULT_FEEDBACK[side].english, DEFAULT_FEEDBACK[side].key);
+        if (key) out.feedbackKey = key;
       } else if (feedbackType === 'custom') {
         out.feedback = choice.feedback?.value;
       }
@@ -66,7 +86,10 @@ const prepareChoice = (model: EbsrPart, env: PieEnvironment, defaultFeedback: De
 };
 
 const parsePart = (part: EbsrPart, key: PartKey, session: EbsrSession, env: PieEnvironment): PartView => {
-  const defaultFeedback = Object.assign({ correct: 'Correct', incorrect: 'Incorrect' }, part.defaultFeedback);
+  const defaultFeedback = Object.assign(
+    { correct: DEFAULT_FEEDBACK.correct.english, incorrect: DEFAULT_FEEDBACK.incorrect.english },
+    part.defaultFeedback,
+  );
 
   let choices = part.choices ? part.choices.map(prepareChoice(part, env, defaultFeedback)) : [];
 

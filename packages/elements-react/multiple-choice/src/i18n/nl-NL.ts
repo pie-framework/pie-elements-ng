@@ -15,4 +15,6 @@ export default {
   partAnswerChoicesA11y: '{partLabel}, antwoordkeuzes',
   pickTheAnswerBelowA11y: 'Selecteer het antwoord hieronder',
   choiceNameA11y: 'Keuze {key}',
+  correctFeedback: 'Juist',
+  incorrectFeedback: 'Onjuist',
 } satisfies MessageCatalog;

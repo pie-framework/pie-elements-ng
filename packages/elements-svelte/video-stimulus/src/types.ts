@@ -124,6 +124,8 @@ export interface VideoStimulusSession {
 export interface VideoStimulusEnvironment {
   mode?: string;
   role?: string;
+  /** The item's content language as the player stamps it; the model's own `language` takes precedence. */
+  locale?: string;
   [key: string]: unknown;
 }
 
@@ -146,8 +148,10 @@ export interface VideoStimulusViewModel {
   id?: string;
   element: string;
   media: VideoStimulusMediaViewModel;
-  /** The item's declared language, when valid. */
+  /** The item's declared language, when valid: the chrome's fallback language. */
   language?: string;
+  /** The content's language, for the `lang` and `dir` of the host and stimulus root: the item's declared one, else `env.locale`. */
+  contentLanguage?: string;
   presentation: Required<VideoStimulusPresentation>;
   /** The authored overrides with a non-blank value; delivery resolves the rest in the chrome language. */
   uiText?: Partial<VideoStimulusUiText>;

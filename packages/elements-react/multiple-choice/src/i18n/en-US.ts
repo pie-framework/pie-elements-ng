@@ -21,4 +21,8 @@ export default {
   pickTheAnswerBelowA11y: 'Pick the answer below',
   /** Visually hidden name of a choice with no text and no image description, from its key or position. */
   choiceNameA11y: 'Choice {key}',
+  /** Default feedback on a correct choice, sent by the controller as a key. */
+  correctFeedback: 'Correct',
+  /** Default feedback on an incorrect choice. */
+  incorrectFeedback: 'Incorrect',
 };

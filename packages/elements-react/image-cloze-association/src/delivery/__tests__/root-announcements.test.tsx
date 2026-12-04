@@ -2,14 +2,15 @@ import React from 'react';
 import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { loadLocale } from '@pie-element/shared-i18n';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 // MathJax loads off a CDN and has no bearing on the announcements.
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
 
 const Root = (await import('../root')).ImageClozeAssociationComponent as React.ComponentType<Record<string, unknown>>;
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 beforeAll(() => loadLocale('es_ES'));
 

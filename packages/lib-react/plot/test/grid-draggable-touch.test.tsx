@@ -17,11 +17,19 @@
  * `@pie-lib/test-utils`'s touch helpers) so that asymmetry is visible.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 // `@pie-lib/test-utils` re-exports Testing Library alongside the touch helpers,
 // so a package needs only the one dev dependency to write component tests.
-import { fireEvent, render, touchDrag, touchEnd, touchStart } from '@pie-lib/test-utils';
+import {
+  fireEvent,
+  render,
+  touchCancel,
+  touchDrag,
+  touchEnd,
+  touchMove,
+  touchStart,
+} from '@pie-lib/test-utils';
 
 import * as graphProps from '../src/graph-props.js';
 import { DragLockContext, gridDraggable } from '../src/grid-draggable.js';
@@ -237,6 +245,125 @@ describe('gridDraggable on a touch device', () => {
 
     expect(onDrag.mock.calls.length).toBe(callsAfterFirstDrag);
     unmount();
+  });
+});
+
+/**
+ * The plot's root leaves a touch to the page (PIE-1420). A finger on a mark that moves takes the
+ * touch by cancelling its touchstart, so the page neither scrolls nor zooms under a drag. On a mark
+ * that cannot move, a swipe or a pinch is the page's, and a tap arrives as the mouse events a
+ * browser sends after a touch nobody cancelled.
+ */
+describe('gridDraggable and the page under the finger', () => {
+  const cleanups: Array<() => void> = [];
+  afterEach(() => cleanups.splice(0).forEach((cleanup) => cleanup()));
+
+  function renderMark({ disabled = false, locked = false, movable = true } = {}) {
+    const onDragStart = vi.fn();
+    const onDrag = vi.fn();
+    const onDragStop = vi.fn();
+    const onClick = vi.fn();
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const { getByTestId, unmount } = render(
+      <DragLockContext.Provider value={locked}>
+        <DraggableHandle
+          x={0}
+          y={5}
+          disabled={disabled}
+          graphProps={graphProps.create(DOMAIN, RANGE, SIZE, () => root)}
+          onDragStart={onDragStart}
+          onDrag={movable ? onDrag : undefined}
+          onDragStop={onDragStop}
+          onClick={onClick}
+        />
+      </DragLockContext.Provider>
+    );
+    cleanups.push(() => {
+      unmount();
+      root.remove();
+    });
+    return { handle: getByTestId(HANDLE_TEST_ID), onDragStart, onDrag, onDragStop, onClick };
+  }
+
+  it('claims a touch that starts on a mark it moves', () => {
+    const { handle } = renderMark();
+
+    const start = touchStart(handle, { x: 100, y: 250 });
+    touchEnd(handle, { x: 100, y: 250 });
+
+    expect(start.defaultPrevented).toBe(true);
+  });
+
+  it.each([
+    ['a disabled', { disabled: true }],
+    ['a locked', { locked: true }],
+    // graphing-solution-set's sections, which tile the whole graph once its tool is picked
+    ['an undraggable', { movable: false }],
+  ])('leaves a touch on %s mark to the page', (_kind, state) => {
+    const { handle, onDragStart, onDragStop } = renderMark(state);
+
+    const start = touchStart(handle, { x: 100, y: 250 });
+    touchMove(handle, { x: 100, y: 150 });
+    touchEnd(handle, { x: 100, y: 150 });
+
+    expect(start.defaultPrevented).toBe(false);
+    expect(onDragStart).not.toHaveBeenCalled();
+    expect(onDragStop).not.toHaveBeenCalled();
+  });
+
+  it('reports a tap on a mark that leaves the touch to the page once', () => {
+    const { handle, onClick } = renderMark({ movable: false });
+
+    touchStart(handle, { x: 100, y: 250 });
+    touchEnd(handle, { x: 100, y: 250 });
+    // what the browser sends after a tap whose touchstart nobody cancelled
+    fireEvent.mouseDown(handle, { clientX: 100, clientY: 250, button: 0 });
+    fireEvent.mouseUp(handle, { clientX: 100, clientY: 250, button: 0 });
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  // A browser sends those while a scroll is still coasting: the page would move with the mark.
+  it('does not drag from a touchstart it cannot cancel', () => {
+    const { handle, onDragStart, onDrag, onDragStop } = renderMark();
+
+    touchStart(handle, { x: 100, y: 250 }, { cancelable: false });
+    touchMove(handle, { x: 100, y: 150 });
+    touchEnd(handle, { x: 100, y: 150 });
+
+    expect(onDragStart).not.toHaveBeenCalled();
+    expect(onDrag).not.toHaveBeenCalled();
+    expect(onDragStop).not.toHaveBeenCalled();
+  });
+
+  it('ends a drag whose touch the system cancels, where the finger left it', () => {
+    const { handle, onDrag, onDragStop, onClick } = renderMark();
+
+    touchStart(handle, { x: 100, y: 250 });
+    touchMove(handle, { x: 100, y: 150 });
+    expect(handle).toHaveAttribute('data-dragging', 'true');
+    touchCancel(handle, { x: 100, y: 150 });
+
+    expect(onDragStop).toHaveBeenCalledTimes(1);
+    expect(handle).toHaveAttribute('data-dragging', 'false');
+    expect(onClick).not.toHaveBeenCalled();
+
+    // and it lets go of the finger: a later gesture elsewhere moves nothing
+    const moves = onDrag.mock.calls.length;
+    touchDrag(document.body, { from: { x: 300, y: 400 }, to: { x: 300, y: 100 } });
+    expect(onDrag.mock.calls.length).toBe(moves);
+    expect(onDragStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not take a cancelled touch that never moved for a tap', () => {
+    const { handle, onDragStop, onClick } = renderMark();
+
+    touchStart(handle, { x: 100, y: 250 });
+    touchCancel(handle, { x: 100, y: 250 });
+
+    expect(onDragStop).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
 

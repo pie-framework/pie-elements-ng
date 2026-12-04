@@ -7,12 +7,17 @@ export {
   loadLocale,
   registerMessages,
 } from './catalogs.js';
+export { type ControllerMessage, controllerMessage } from './controller-message.js';
 export {
   canonicalLanguageTag,
+  chromeLabelId,
+  chromeLabelRef,
   chromeLanguageAttributes,
   elementLanguageAttributes,
   type LanguageAttributes,
+  nameByChromeLabel,
   stampElementLanguage,
+  stampOwnLanguage,
 } from './element-language.js';
 export {
   type InterfaceLocaleContextValue,

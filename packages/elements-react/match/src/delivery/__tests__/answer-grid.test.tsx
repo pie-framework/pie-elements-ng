@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import AnswerGrid from '../answer-grid';
 
 // Two element versions on a page each bundle their own lodash, whose uniqueId counters both
@@ -11,7 +12,7 @@ vi.mock('@pie-element/shared-lodash', async (importOriginal) => ({
   uniqueId: (prefix = '') => `${prefix}1`,
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 const rows = [
   { id: 1, title: '<p>The sky is blue</p>' },

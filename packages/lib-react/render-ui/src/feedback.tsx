@@ -58,12 +58,15 @@ export class Feedback extends React.Component {
   static propTypes = {
     correctness: PropTypes.string,
     feedback: PropTypes.string,
+    // Set for a shipped default rendered in the chrome locale; authored feedback inherits the content's.
+    lang: PropTypes.string,
+    dir: PropTypes.string,
   };
 
   nodeRef = React.createRef();
 
   renderFeedback() {
-    const { correctness, feedback } = this.props;
+    const { correctness, feedback, lang, dir } = this.props;
 
     if (!correctness || !feedback) return null;
 
@@ -75,6 +78,8 @@ export class Feedback extends React.Component {
             <FeedbackContent
               role="alert"
               className={correctness}
+              lang={lang}
+              dir={dir}
               dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(feedback) }}
             />
           </FeedbackContainer>

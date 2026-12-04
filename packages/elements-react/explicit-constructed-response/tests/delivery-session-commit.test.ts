@@ -27,6 +27,9 @@ vi.mock('react-dom/client', () => ({
 
 const { default: ExplicitConstructedResponse } = await import('../src/delivery/index.js');
 
+/** The Main element the last render passed; the host renders it beside its region label. */
+const lastMain = () => [roots.last?.props?.children].flat().at(-1);
+
 const TAG = 'pie-explicit-constructed-response-session-commit-test';
 if (!customElements.get(TAG)) {
   customElements.define(TAG, ExplicitConstructedResponse as CustomElementConstructor);
@@ -171,17 +174,17 @@ describe('explicit-constructed-response session commit', () => {
   it('passes the default idle-save delay when no player provides one', () => {
     mount();
 
-    expect(roots.last.props.idleSaveDelay).toBe(1500);
+    expect(lastMain().props.idleSaveDelay).toBe(1500);
   });
 
   it("passes the player's idle-save delay, and follows a change", () => {
     const player = inPlayer({ idleSaveDelayMs: 1000 });
     const { element } = mount({}, player.player);
 
-    expect(roots.last.props.idleSaveDelay).toBe(1000);
+    expect(lastMain().props.idleSaveDelay).toBe(1000);
 
     player.setValue({ idleSaveDelayMs: 0 });
-    expect(roots.last.props.idleSaveDelay).toBe(0);
+    expect(lastMain().props.idleSaveDelay).toBe(0);
 
     element.remove();
     expect(player.subscribers.size).toBe(0);

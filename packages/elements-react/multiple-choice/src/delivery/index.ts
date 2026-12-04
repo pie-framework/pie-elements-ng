@@ -45,12 +45,13 @@ const EnableAudioAutoplayImage = unwrapReactInteropSymbol(EnableAudioAutoplayIma
 import { updateSessionValue } from './session-updater.js';
 import { exceedsMaxSelections } from './utils.js';
 import {
+  chromeLabelId,
+  chromeLabelRef,
   isLocaleReady,
   loadLocale,
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
-import { catalogs } from '../i18n/index.js';
 
 const log = debug('pie-ui:multiple-choice');
 
@@ -201,6 +202,9 @@ export default class MultipleChoice extends HTMLElement {
     // else `model.language`, else `en-US`; permanent, see the PRD's invariant).
     this._interfaceLocale = null;
     this._disconnectInterfaceLocale = null;
+    // The node naming this region, rendered by `Main` in the chrome language.
+    this._regionLabelId = chromeLabelId('mc-region-label');
+    this._regionLabelRef = chromeLabelRef(this, this._regionLabelId);
 
     this._rerender = debounce(
       () => {
@@ -221,20 +225,13 @@ export default class MultipleChoice extends HTMLElement {
             onShowCorrectToggle: this.onShowCorrectToggle.bind(this),
             eliminatedChoices: [...this._eliminatedChoices],
             language: chromeLanguage,
+            regionLabelId: this._regionLabelId,
+            regionLabelRef: this._regionLabelRef,
             ...resolveHeadingProps(this),
           });
 
-          //TODO: aria-label is set in the _rerender because we need to change it when the model.choiceMode is updated. Consider revisiting the placement of the aria-label setting in the _rerender
-          const i18n = catalogs.forLocale(chromeLanguage);
-          this.setAttribute(
-            'aria-label',
-            i18n.t(this._model.choiceMode === 'radio' ? 'multipleChoiceQuestion' : 'multipleCorrectAnswerQuestion'),
-          );
           this.setAttribute('role', 'region');
-          // The host names the content language; the chrome roots (the
-          // correct-answer toggle) carry the chrome language from the
-          // `language` prop below.
-          stampElementLanguage(this, this._model.language);
+          stampElementLanguage(this, this._model.contentLanguage ?? this._model.language);
 
           this._initMathObserver();
 

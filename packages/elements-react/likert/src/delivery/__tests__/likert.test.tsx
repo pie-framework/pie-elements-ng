@@ -2,7 +2,8 @@ import React from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import Likert from '../likert';
 import LikertElement from '../index';
 
@@ -16,7 +17,7 @@ vi.mock('@pie-element/shared-lodash', async (importOriginal) => ({
   uniqueId: (prefix = '') => `${prefix}1`,
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 const choices = [
   { label: '<strong>Disagree</strong>', value: -1 },

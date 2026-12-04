@@ -4,11 +4,25 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { PieMuiProvider, pieMuiTheme } from '@pie-lib/render-ui';
 
 /**
- * Default MUI theme for testing
+ * The MUI theme the elements ship, from render-ui's layouts. A test that builds its own
+ * ThemeProvider tree passes this one, so it renders with the shipped theme.
  */
-const defaultTheme = createTheme();
+export const defaultTheme = pieMuiTheme;
+
+// The shipped theme renders as a layout renders it; a custom theme renders on its own.
+function ThemeWrapper({ theme, children }) {
+  if (theme === defaultTheme) {
+    return <PieMuiProvider>{children}</PieMuiProvider>;
+  }
+  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+}
+ThemeWrapper.propTypes = {
+  theme: PropTypes.object,
+  children: PropTypes.node,
+};
 
 /**
  * Render a component with MUI ThemeProvider
@@ -27,7 +41,7 @@ export function renderWithTheme(ui: React.ReactElement, options: RenderOptions &
   const { theme = defaultTheme, ...renderOptions } = options;
 
   function Wrapper({ children }) {
-    return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+    return <ThemeWrapper theme={theme}>{children}</ThemeWrapper>;
   }
   Wrapper.propTypes = {
     children: PropTypes.node,
@@ -57,7 +71,7 @@ export function renderWithProviders(ui: React.ReactElement, options: RenderOptio
   const { theme = defaultTheme, providers = [], ...renderOptions } = options;
 
   function Wrapper({ children }) {
-    let wrapped = <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+    let wrapped = <ThemeWrapper theme={theme}>{children}</ThemeWrapper>;
 
     // Wrap with additional providers (from innermost to outermost)
     providers.forEach((Provider) => {
@@ -134,6 +148,7 @@ export {
  */
 export {
   dispatchTouchEvent,
+  touchCancel,
   touchDrag,
   touchEnd,
   touchMove,
@@ -142,6 +157,7 @@ export {
   type TouchDragOptions,
   type TouchEventOptions,
   type TouchPointInit,
+  type TouchStartOptions,
 } from './touch.js';
 
 /**

@@ -116,6 +116,24 @@ test.describe('graph elements under touch', () => {
     });
   }
 
+  // react-draggable ends a touch drag on `touchend` only. When the system cancels the touch (an edge
+  // swipe, a palm), the drag must still end, or the point stays drawn where the finger left it while
+  // the session keeps it where it was.
+  test('graphing: a drag the system cancels is saved where the finger left the point', async ({
+    page,
+  }) => {
+    const root = await openForTouch(page, { element: 'graphing', selectTool: true });
+    await tapGraph(page, root, CENTER);
+    await expect.poll(() => firstDragHandle(root), { timeout: 10_000 }).not.toBeNull();
+    const handle = (await firstDragHandle(root)) as Locator;
+
+    const before = await sessionSignature(page);
+    const from = await centerOf(handle);
+    await touchDragCancelled(page, from, { x: from.x, y: from.y - 240 });
+
+    await expect.poll(() => sessionSignature(page), { timeout: 10_000 }).not.toBe(before);
+  });
+
   // A ray draws its line from the drag position while a drag is live. When the system cancels the
   // touch (an edge swipe, a palm), the point goes back, and the line must go back with it.
   test('number-line [demo=inequality-rays]: a drag the system cancels leaves the ray as it was', async ({

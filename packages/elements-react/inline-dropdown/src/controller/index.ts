@@ -1,5 +1,5 @@
 import { isEmpty, map, reduce } from '@pie-element/shared-lodash';
-import { lockChoices, getShuffledChoices, partialScoring } from '@pie-element/shared-controller-utils';
+import { contentLanguage, getShuffledChoices, lockChoices, partialScoring } from '@pie-element/shared-controller-utils';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';
 import defaults from './defaults.js';
 
@@ -183,7 +183,10 @@ export async function model(
     responseCorrect: env.mode === 'evaluate' ? getScore(normalizedQuestion, session) === 1 : undefined,
     rationale,
     teacherInstructions,
+    // The chrome's fallback language: the item's declared one.
     language: normalizedQuestion.language,
+    // The content's language, for the host's `lang` and `dir`: the item's declared one, else the player's `env.locale`.
+    contentLanguage: contentLanguage(normalizedQuestion, env),
     extraCSSRules: normalizedQuestion.extraCSSRules,
   };
 

@@ -48,6 +48,12 @@ function mount(parent: HTMLElement, itemModel: object) {
 
 const partOf = (el: Element, key: 'a' | 'b') => el.querySelector(`${EBSR_MULTIPLE_CHOICE_TAG}[data-part="${key}"]`)!;
 
+/** A part's region name: the text of the node its `aria-labelledby` points at. */
+const regionName = (part: Element) => {
+  const id = part.getAttribute('aria-labelledby');
+  return id ? (part.querySelector(`[id="${id}"]`)?.textContent ?? null) : null;
+};
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -61,7 +67,7 @@ describe('ebsr interface locale', () => {
     expect(el.getAttribute('aria-label')).toBe('Pregunta de dos partes');
     expect(el.querySelector('.srOnly')?.textContent).toBe('Pregunta de dos partes');
     await vi.waitFor(() => expect(partOf(el, 'a').textContent).toContain('Parte A'));
-    expect(partOf(el, 'a').getAttribute('aria-label')).toBe('Pregunta de opción múltiple');
+    expect(regionName(partOf(el, 'a'))).toBe('Pregunta de opción múltiple');
     expect(el.getAttribute('lang')).toBe('en-US');
     expect(partOf(el, 'a').getAttribute('lang')).toBe('en-US');
   });
@@ -75,7 +81,7 @@ describe('ebsr interface locale', () => {
 
     await vi.waitFor(() => expect(partOf(el, 'b').textContent).toContain('Parte B'));
     expect(el.getAttribute('aria-label')).toBe('Pregunta de dos partes');
-    await vi.waitFor(() => expect(partOf(el, 'a').getAttribute('aria-label')).toBe('Pregunta de opción múltiple'));
+    await vi.waitFor(() => expect(regionName(partOf(el, 'a'))).toBe('Pregunta de opción múltiple'));
   });
 
   it('stamps no lang on an item that declares none', async () => {
@@ -94,7 +100,7 @@ describe('ebsr interface locale', () => {
 
     await vi.waitFor(() => expect(partOf(el, 'b').textContent).toContain('Parte B'));
     expect(el.getAttribute('aria-label')).toBe('Pregunta de dos partes');
-    expect(partOf(el, 'b').getAttribute('aria-label')).toBe('Pregunta de opción múltiple');
+    expect(regionName(partOf(el, 'b'))).toBe('Pregunta de opción múltiple');
     expect(el.getAttribute('lang')).toBe('es-ES');
     expect(partOf(el, 'b').getAttribute('lang')).toBe('es-ES');
   });

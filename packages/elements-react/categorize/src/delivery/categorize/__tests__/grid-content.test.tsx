@@ -1,10 +1,11 @@
 import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import { GridContent } from '../grid-content';
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 describe('grid-content', () => {
   const renderGridContent = (extras?: any) => {

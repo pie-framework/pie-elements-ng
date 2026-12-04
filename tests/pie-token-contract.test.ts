@@ -25,12 +25,20 @@ const REGISTERED_CANONICAL_TOKENS = new Set([
   '--pie-border-dark',
   '--pie-border-light',
   '--pie-button-focus-outline',
+  '--pie-choice-hover-bg',
+  '--pie-choice-hover-color',
+  '--pie-choice-hover-outline',
+  '--pie-choice-selected-bg',
+  '--pie-choice-selected-color',
+  '--pie-choice-selected-outline',
+  '--pie-content-emphasis',
   '--pie-correct-icon',
   '--pie-correct-secondary',
   '--pie-correct-tertiary',
   '--pie-disabled',
   '--pie-disabled-text',
   '--pie-faded-primary',
+  '--pie-fixed-hue-collapse',
   '--pie-focus-checked',
   '--pie-focus-checked-border',
   '--pie-focus-keyboard-outline',
@@ -53,6 +61,35 @@ const REGISTERED_CANONICAL_TOKENS = new Set([
  * contract asks for, so it is allowed ahead of its implementation.
  */
 const REGISTERED_PLANNED_TOKENS = new Set(['--pie-focus-outline']);
+
+/**
+ * `component-public` tokens of `@pie-players/pie-assessment-toolkit`, the colours of its annotation
+ * underline and highlighted text. An element names them only to re-point them in a state
+ * (`CONTENT_REPOINTS`), so the marks hold on the state's fill.
+ */
+const REPOINTED_COMPONENT_TOKENS = new Set([
+  '--pie-annotation-underline',
+  '--pie-annotation-underline-dark',
+  '--pie-annotation-highlight-color',
+]);
+
+/**
+ * The one declaration a Svelte element makes: content in a hovered or selected answer takes the
+ * state's colours as its own, so its ink names, emphasis and annotation underline point at the
+ * state's text colour, its page names at the element's private state fill or page, and highlighted
+ * text at the element's private page ink. pie-players' shade fill re-points the same nine.
+ */
+const CONTENT_REPOINTS = new Map([
+  ['--pie-text', /^currentColor$/],
+  ['--pie-black', /^currentColor$/],
+  ['--pie-border', /^currentColor$/],
+  ['--pie-content-emphasis', /^currentColor$/],
+  ['--pie-annotation-underline', /^currentColor$/],
+  ['--pie-annotation-underline-dark', /^currentColor$/],
+  ['--pie-background', /^var\(--(?!pie-)[a-z0-9-]+\)$/],
+  ['--pie-white', /^var\(--(?!pie-)[a-z0-9-]+\)$/],
+  ['--pie-annotation-highlight-color', /^var\(--(?!pie-)[a-z0-9-]+\)$/],
+]);
 
 const SOURCE_EXTENSIONS = new Set(['.css', '.svelte', '.ts']);
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -107,6 +144,7 @@ const KNOWN_UNREGISTERED_TOKENS = new Set([
  * accessor or a literal `var()` string. `canonical-semantic` unless noted.
  */
 const REACT_ALLOWED_TOKENS = new Set([
+  ...REPOINTED_COMPONENT_TOKENS,
   '--pie-background',
   '--pie-background-dark',
   '--pie-black',
@@ -118,9 +156,18 @@ const REACT_ALLOWED_TOKENS = new Set([
   '--pie-border-dark',
   '--pie-border-gray',
   '--pie-border-light',
+  '--pie-button-bg',
   '--pie-button-border',
+  '--pie-button-color',
   '--pie-button-focus-outline',
   '--pie-button-hover-bg',
+  '--pie-choice-hover-bg',
+  '--pie-choice-hover-color',
+  '--pie-choice-hover-outline',
+  '--pie-choice-selected-bg',
+  '--pie-choice-selected-color',
+  '--pie-choice-selected-outline',
+  '--pie-content-emphasis',
   '--pie-correct',
   '--pie-correct-icon',
   '--pie-correct-secondary',
@@ -194,7 +241,10 @@ describe.each(SVELTE_SOURCE_PACKAGES)('%s --pie-* token contract', (pkg) => {
   it('reads only registered --pie-* tokens', () => {
     const unregistered = [...tokens]
       .filter(
-        ([name]) => !REGISTERED_CANONICAL_TOKENS.has(name) && !REGISTERED_PLANNED_TOKENS.has(name)
+        ([name]) =>
+          !REGISTERED_CANONICAL_TOKENS.has(name) &&
+          !REGISTERED_PLANNED_TOKENS.has(name) &&
+          !REPOINTED_COMPONENT_TOKENS.has(name)
       )
       .map(([name, files]) => `${name} (${[...new Set(files)].join(', ')})`);
 
@@ -206,7 +256,10 @@ describe.each(SVELTE_SOURCE_PACKAGES)('%s --pie-* token contract', (pkg) => {
     for (const file of sourceFiles(join(repoRoot, 'packages', pkg, 'src'))) {
       const contents = readFileSync(file, 'utf8');
       // A declaration assigns the name; a read wraps it in var().
-      for (const [, name] of contents.matchAll(/(?<!var\()(--pie-[a-z0-9-]+)\s*:/g)) {
+      for (const [, name, value] of contents.matchAll(
+        /(?<!var\()(--pie-[a-z0-9-]+)\s*:\s*([^;}]*)/g
+      )) {
+        if (CONTENT_REPOINTS.get(name)?.test(value.trim())) continue;
         declared.push(`${name} (${file.slice(repoRoot.length + 1)})`);
       }
     }
