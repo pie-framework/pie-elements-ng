@@ -1,5 +1,25 @@
 # @pie-element/matrix
 
+## 5.0.11
+
+### Patch Changes
+
+- [#760](https://github.com/pie-framework/pie-elements-ng/pull/760) [`c216707`](https://github.com/pie-framework/pie-elements-ng/commit/c216707c763cffb637f925e9e6f2d8477b41da26) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump the test-dependencies group across 1 directory with 2 updates
+
+- [#768](https://github.com/pie-framework/pie-elements-ng/pull/768) [`4b4f178`](https://github.com/pie-framework/pie-elements-ng/commit/4b4f178222f9a5084a730a0eb3e62d0ca0ed7ede) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.3.8 to 8.4.0
+
+- [#780](https://github.com/pie-framework/pie-elements-ng/pull/780) [`d347446`](https://github.com/pie-framework/pie-elements-ng/commit/d347446c5984af96a3007bacdef66adca7c72ffb) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - feat(render-ui,config-ui): give the React elements one MUI theme driven by the --pie-* tokens (PIE-1568)
+- Updated dependencies [[`c0d1d9a`](https://github.com/pie-framework/pie-elements-ng/commit/c0d1d9aee02fb8c01d4e748b2b272c1f7a47fe1a), [`ef6b26b`](https://github.com/pie-framework/pie-elements-ng/commit/ef6b26bb83e82546b681c726d13dcb5f17a9684f), [`9b2d275`](https://github.com/pie-framework/pie-elements-ng/commit/9b2d2750878d15c9b019e2fc910930a2556455b9), [`56f39bd`](https://github.com/pie-framework/pie-elements-ng/commit/56f39bd47f69727607b3a5325118d3a2400d0f9e), [`56c963d`](https://github.com/pie-framework/pie-elements-ng/commit/56c963d145d353528852cb819c21ede17b7f9842), [`51dba27`](https://github.com/pie-framework/pie-elements-ng/commit/51dba27ebfde842d63f1260117f95676c3e94bbe), [`73e9b1f`](https://github.com/pie-framework/pie-elements-ng/commit/73e9b1fead4bbec7281e974347ce48ff2eab54c2), [`a864e68`](https://github.com/pie-framework/pie-elements-ng/commit/a864e68b6dc6f247e8f467058332b90d07dedddf), [`b10f82c`](https://github.com/pie-framework/pie-elements-ng/commit/b10f82c621fcef62c3c141178d5d3b5ff53c6c55)]:
+  - @pie-lib/config-ui@14.0.11
+  - @pie-element/shared-i18n@0.2.0
+  - @pie-lib/render-ui@8.1.0
+  - @pie-lib/editable-html-tip-tap@3.2.0
+  - @pie-element/shared-configure-events@0.1.6
+  - @pie-element/shared-lodash@0.1.7
+  - @pie-element/shared-math-rendering-mathjax@0.1.12
+  - @pie-element/shared-player-events@0.2.5
+  - @pie-element/shared-types@0.2.7
+
 ## 5.0.10
 
 ### Patch Changes

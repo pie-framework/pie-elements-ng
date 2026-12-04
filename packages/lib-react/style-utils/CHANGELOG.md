@@ -1,5 +1,11 @@
 # @pie-lib/style-utils
 
+## 3.0.5
+
+### Patch Changes
+
+- [#768](https://github.com/pie-framework/pie-elements-ng/pull/768) [`4b4f178`](https://github.com/pie-framework/pie-elements-ng/commit/4b4f178222f9a5084a730a0eb3e62d0ca0ed7ede) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.3.8 to 8.4.0
+
 ## 3.0.4
 
 ### Patch Changes
