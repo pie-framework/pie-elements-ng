@@ -1,5 +1,13 @@
 # @pie-lib/delivery-events-svelte
 
+## 0.2.5
+
+### Patch Changes
+
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-player-events@0.2.4
+
 ## 0.2.4
 
 ### Patch Changes

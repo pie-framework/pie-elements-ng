@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/simple-cloze",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Simple cloze (text entry) demo/template PIE element built with Svelte 5",
   "license": "MIT",
   "repository": {
@@ -16,7 +16,7 @@
     "configure": "@pie-element/simple-cloze/configure",
     "browserEditorRuntime": {
       "name": "@pie-element/shared-editor-runtime",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "views": {
         "delivery": "editor-runtime/delivery",
         "author": "editor-runtime/author",
@@ -110,11 +110,11 @@
     "@pie-lib/config-ui-svelte": "workspace:*",
     "@pie-lib/editable-html-tiptap-svelte": "workspace:*",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@tiptap/core": "3.35.0",
-    "@tiptap/pm": "3.35.0",
-    "@tiptap/starter-kit": "3.35.0",
+    "@tiptap/core": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
     "svelte": "^5.57.3",
     "typescript": "^5.9.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }

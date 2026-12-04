@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 import InteractiveSectionComponent from '../interactive-section';
 
@@ -12,7 +13,7 @@ vi.mock('../evaluation-icon', () => ({
   default: () => <span data-part="evaluation" />,
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 // The image, then the warning and the pool as root.tsx passes them.
 const layoutFor = (possibilityListPosition?: string) => {

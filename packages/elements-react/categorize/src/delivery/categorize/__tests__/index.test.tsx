@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import { restrictToWindowEdges } from '@dnd-kit/modifiers';
 import { createDragCollision } from '@pie-lib/drag';
 import { Categorize } from '../index';
@@ -75,8 +76,10 @@ vi.mock('@pie-lib/config-ui', () => ({
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({
   renderMath: vi.fn(),
 }));
-vi.mock('@pie-lib/render-ui', () => {
+vi.mock('@pie-lib/render-ui', async (importOriginal) => {
   const React = require('react');
+  // The shipped MUI theme, which test-utils hands the tests, stays real.
+  const { pieMuiTheme, PieMuiProvider }: any = await importOriginal();
   const UiLayout = React.forwardRef((props: any, ref: any) => <div ref={ref} {...props} />);
   UiLayout.displayName = 'UiLayout';
 
@@ -94,6 +97,8 @@ vi.mock('@pie-lib/render-ui', () => {
     hasMedia: vi.fn(() => false),
     PreviewPrompt: (props: any) => <div {...props} />,
     createUniqueId: (prefix: string) => `${prefix}-test`,
+    pieMuiTheme,
+    PieMuiProvider,
     color: {
       text: () => '#000',
       background: () => '#fff',
@@ -106,7 +111,7 @@ vi.mock('@pie-lib/render-ui', () => {
   return { ...exportsObj, default: exportsObj };
 });
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 describe('categorize', () => {
   const defaultProps = {

@@ -60,6 +60,13 @@ const labelContent = (label) => {
 
 const CLASS_NAME = 'multiple-choice-component';
 
+// The text colour of the answer's state, which the answer box sets while it is hovered or selected.
+export const STATE_COLOR = '--mc-state-color';
+const stateColor = () => `var(${STATE_COLOR}, ${color.text()})`;
+
+// The control's own surface, in the page colour, so it keeps its contrast on the state's fill.
+const ownSurface = (radius) => ({ backgroundColor: color.background(), borderRadius: radius });
+
 /*
  * The row, the holder and the label paint no background: the element's main container paints
  * --pie-background behind them, and a fill of their own covers the choice's selected or hover
@@ -78,7 +85,7 @@ const CheckboxHolder: any = styled(Box)({
     marginLeft: '-14px', // to be consistent to previous versions before MUI v5 upgrade
   },
   '& label': {
-    color: color.text(),
+    color: stateColor(),
     '& > span': {
       fontSize: 'inherit',
     },
@@ -88,14 +95,15 @@ const CheckboxHolder: any = styled(Box)({
   },
 });
 
-const BelowSelectionComponent: any = styled('span')(({ theme }) => ({
+const BelowSelectionComponent: any = styled('span')({
   display: 'flex',
   alignItems: 'center',
   '& > span': {
-    // visually reduce right padding, but maintain accessibility padding for checkbox indicators to be circles
-    marginLeft: `-${theme.spacing(1)}`,
+    // Pulls the control's padding in a little, keeping it round and its focus ring clear of the
+    // answer box's 3px forced-colours selected outline.
+    marginLeft: '-2px',
   },
-}));
+});
 
 const SrOnly: any = styled('span')({
   position: 'absolute',
@@ -112,7 +120,7 @@ const SrOnly: any = styled('span')({
 
 export const StyledFormControlLabel: any = styled(FormControlLabel)({
   '& .MuiFormControlLabel-label': {
-    color: `${color.text()} !important`,
+    color: `${stateColor()} !important`,
     letterSpacing: 'normal',
   },
   '&.Mui-disabled *': {
@@ -148,12 +156,19 @@ const getInputStyles = (correctness) => {
       cursor: 'not-allowed !important',
       pointerEvents: 'initial !important',
     },
+    // The keyboard ring, with a band inside it in the state's text colour, which holds on the
+    // state's fill where the ring alone may not. Outside a state the band is transparent. The
+    // offset keeps the MUI theme's ButtonBase ring offset, 2px, from moving the ring off the band.
     focusVisibleUnchecked: {
-      outline: `2px solid ${color.focusOutline()}`,
+      outline: `2px solid ${color.keyboardFocusOutline()}`,
+      outlineOffset: 0,
+      boxShadow: `inset 0 0 0 2px var(${STATE_COLOR}, transparent)`,
       backgroundColor: 'transparent',
     },
     focusVisibleChecked: {
-      outline: `2px solid ${color.focusOutline()}`,
+      outline: `2px solid ${color.keyboardFocusOutline()}`,
+      outlineOffset: 0,
+      boxShadow: `inset 0 0 0 2px var(${STATE_COLOR}, transparent)`,
       backgroundColor: 'transparent',
     },
   };
@@ -168,6 +183,7 @@ const StyledCheckboxBase: any = styled(Checkbox, {
   return {
     [`&.${CLASS_NAME}`]: {
       ...styles[key('root')],
+      '& > svg': ownSurface('4px'),
       '&.Mui-checked': styles[key('checked')],
       '&.Mui-disabled': correctness ? {} : styles[key('disabled')],
       '@media (hover: hover)': {
@@ -211,6 +227,8 @@ const StyledRadioBase: any = styled(Radio, {
   return {
     [`&.${CLASS_NAME}`]: {
       ...styles[key('root')],
+      // The icon's root, which holds the ring and the dot.
+      '& > span:not(.MuiTouchRipple-root)': ownSurface('50%'),
       '&.Mui-checked': styles[key('checked')],
       '&.Mui-disabled': correctness ? {} : styles[key('disabled')],
       '&.Mui-focusVisible:not(.Mui-checked)': styles.focusVisibleUnchecked,
@@ -369,6 +387,22 @@ export class ChoiceInput extends React.Component {
         [`& .${CLASS_NAME}`]: {
           padding: '8px',
           margin: '4px 0 4px 4px',
+        },
+      }),
+      ...(!isSelectionButtonBelow && choicesLayout !== 'vertical' && {
+        // Side by side, the -14px would reach past the box's 10px padding into the answer before,
+        // where a click picks this answer under that answer's hover.
+        '& > .MuiFormControlLabel-root': {
+          marginLeft: '-10px',
+        },
+      }),
+      ...(isSelectionButtonBelow && {
+        // The -14px margin offsets a control placed before its label; above the control the label
+        // would start outside the answer box. A centred grid answer drops MUI's
+        // right margin as well, so it centres in its column.
+        '& > .MuiFormControlLabel-root': {
+          marginLeft: 0,
+          ...(choicesLayout === 'grid' && { marginRight: 0 }),
         },
       }),
       ...(isSelectionButtonBelow && choicesLayout !== 'grid' && {

@@ -1,5 +1,38 @@
 # @pie-element/placement-ordering
 
+## 15.1.2
+
+### Patch Changes
+
+- [#736](https://github.com/pie-framework/pie-elements-ng/pull/736) [`2100cd7`](https://github.com/pie-framework/pie-elements-ng/commit/2100cd7d4dc61e67348aa00b4507a38275f62b0a) Thanks [@andreeimiron](https://github.com/andreeimiron)! - Stop the screen reader reading extra text around the spec's announcements (PIE-835). dnd-kit's pick-up instructions ("Press SPACE or ENTER to pick up this answer choice. Once picked up use TAB…") and its "Draggable" role description are no longer attached to the tiles, so they no longer follow rows 8 and 9 or come before rows 16 to 20; each tile's label already says what to press. The result of a drop or a cancel is now said 300ms later, once focus has settled on its tile, in an assertive live region, so it cuts off the reading of that tile instead of following it. The `dragInstructions` catalog key is removed from every locale.
+
+- [#736](https://github.com/pie-framework/pie-elements-ng/pull/736) [`c3cbd48`](https://github.com/pie-framework/pie-elements-ng/commit/c3cbd4831412e0425e253a4d22ebccc57b2916e6) Thanks [@andreeimiron](https://github.com/andreeimiron)! - Stop reading "object:" before each unsorted object, and "Sort position [x]" before each sorted one while the item is being answered (PIE-835). Both sit outside the tile's button, and the button's own label already gives the same information, so the spec drops rows 3 and 6. A view-only or evaluated item has no tile labels, so there each sorted object still reads its sort position first. The `unsortedObjectPrefix` catalog key is removed from every locale.
+
+- [#723](https://github.com/pie-framework/pie-elements-ng/pull/723) [`e17ac76`](https://github.com/pie-framework/pie-elements-ng/commit/e17ac762c36499874f200be5b2316e59536c9227) Thanks [@andreeimiron](https://github.com/andreeimiron)! - fix(drag,mask-markup,placement-ordering,match-list,categorize,image-cloze-association): tidy screen reader announcements (PIE-1547)
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+
+- [#750](https://github.com/pie-framework/pie-elements-ng/pull/750) [`730b46e`](https://github.com/pie-framework/pie-elements-ng/commit/730b46e3215bbc21f00b419a0ae3a98aaf675c59) Thanks [@arimieandreea](https://github.com/arimieandreea)! - feat: add screen reader for image drag and drop keyboard navigation P…
+
+- [#742](https://github.com/pie-framework/pie-elements-ng/pull/742) [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb) Thanks [@chillenious](https://github.com/chillenious)! - Dragged choices drop without animating when the reader's system asks for reduced motion (PIE-1563): every drag overlay takes its drop animation from `motionSafeDropAnimation` in `@pie-lib/drag`. The graphing circle's drawing outline rests at its pulse's peak opacity when the pulse stops.
+- Updated dependencies [[`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b), [`bca8766`](https://github.com/pie-framework/pie-elements-ng/commit/bca8766bb7d3d64ea323b3d8a8dc4e643f8e723f), [`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`9d45dff`](https://github.com/pie-framework/pie-elements-ng/commit/9d45dff4b2af6b91295df3afa9f5d476701a4d50), [`c70c18f`](https://github.com/pie-framework/pie-elements-ng/commit/c70c18fbc6db7cbe47cf30b944cd27166fa0cad8), [`4cd6edd`](https://github.com/pie-framework/pie-elements-ng/commit/4cd6edd6c287992d1154d9247417e5498d2ea821), [`28d3d30`](https://github.com/pie-framework/pie-elements-ng/commit/28d3d3073a92041963b7b9a49574922c02f56bd8), [`a974a6f`](https://github.com/pie-framework/pie-elements-ng/commit/a974a6fb251d69dd309623cd5479b26669c411b0), [`79420fb`](https://github.com/pie-framework/pie-elements-ng/commit/79420fb2f3b4c5f9fdae40fba909b1d8e9cb8acb)]:
+  - @pie-element/shared-utils@0.1.9
+  - @pie-lib/drag@5.0.10
+  - @pie-element/shared-configure-events@0.1.5
+  - @pie-element/shared-controller-utils@0.1.7
+  - @pie-element/shared-feedback@0.1.6
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-math-rendering-mathjax@0.1.11
+  - @pie-element/shared-player-events@0.2.4
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/config-ui@14.0.10
+  - @pie-lib/correct-answer-toggle@5.0.10
+  - @pie-lib/editable-html-tip-tap@3.1.5
+  - @pie-lib/render-ui@8.0.10
+
 ## 15.1.1
 
 ### Patch Changes

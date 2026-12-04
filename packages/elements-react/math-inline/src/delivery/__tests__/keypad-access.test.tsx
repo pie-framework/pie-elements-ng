@@ -80,30 +80,126 @@ describe('math-inline keypad', () => {
     await waitFor(() => expect(document.querySelector('[data-keypad]')).not.toBeNull());
   });
 
-  it('closes on Escape, and ArrowDown opens it again and moves into it', async () => {
-    const { container } = render(item('gather'));
+  // MathLive reports a vertical move with nothing beyond the caret as `move-out`.
+  const moveOut = (field: Element, direction: string) =>
+    field.dispatchEvent(new CustomEvent('move-out', { detail: { direction }, bubbles: true, composed: true }));
 
+  // A key pressed with nothing beyond the caret: MathLive, inside the field, reports `move-out`
+  // while it handles the key.
+  const pressAtEdge = (field: Element, init: KeyboardEventInit & { key: string }, direction = 'downward') => {
+    const report = () => moveOut(field, direction);
+
+    field.addEventListener('keydown', report, { once: true });
+    fireEvent.keyDown(field, init);
+  };
+
+  // The keypad is moved into from a timeout.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  const focusedField = async (container: HTMLElement) => {
     await waitFor(() => expect(container.querySelector('math-field')).not.toBeNull(), LOAD);
     const field = container.querySelector('math-field') as HTMLElement;
     field.focus();
     await waitFor(() => expect(document.querySelector('[data-keypad]')).not.toBeNull());
+
+    return field;
+  };
+
+  it('closes on Escape, and ArrowDown at the bottom of the field opens it again and moves into it', async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
 
     fireEvent.keyDown(field, { key: 'Escape' });
     await waitFor(() => expect(document.querySelector('[data-keypad]')).toBeNull());
 
-    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    pressAtEdge(field, { key: 'ArrowDown' });
     await waitFor(() => expect(document.activeElement?.closest('[data-keypad]')).not.toBeNull());
   });
 
-  it('moves into the keypad on ArrowDown once focus has opened it', async () => {
+  it('moves into the open keypad on ArrowDown at the bottom of the field', async () => {
     const { container } = render(item('gather'));
+    const field = await focusedField(container);
 
-    await waitFor(() => expect(container.querySelector('math-field')).not.toBeNull(), LOAD);
-    const field = container.querySelector('math-field') as HTMLElement;
-    field.focus();
-    await waitFor(() => expect(document.querySelector('[data-keypad]')).not.toBeNull());
+    pressAtEdge(field, { key: 'ArrowDown' });
+    await waitFor(() => expect(document.activeElement?.closest('[data-keypad]')).not.toBeNull());
+  });
+
+  // MathLive reports these at the bottom too.
+  it('leaves focus in the field on Shift+ArrowDown, or a move down from code, at the bottom', async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
+
+    pressAtEdge(field, { key: 'ArrowDown', shiftKey: true });
+    await settle();
+    expect(document.activeElement).toBe(field);
+
+    // A `moveDown` command, as a keypad's arrow key runs it: no key is being pressed.
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+    moveOut(field, 'downward');
+    await settle();
+    expect(document.activeElement).toBe(field);
+  });
+
+  // Above the bottom, ArrowDown moves the caret down a fraction: MathLive's, not the keypad's.
+  it('leaves focus in the field on an ArrowDown that MathLive moves the caret with', async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
 
     fireEvent.keyDown(field, { key: 'ArrowDown' });
+    await settle();
+
+    expect(document.querySelector('[data-keypad]')).not.toBeNull();
+    expect(document.activeElement).toBe(field);
+  });
+
+  // Escape and `\` put MathLive in LaTeX mode, where ArrowDown would move through suggestions the
+  // field does not show.
+  it('moves into the keypad on ArrowDown from a field in LaTeX mode', async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
+
+    Object.assign(field, { mode: 'latex' });
+    fireEvent.keyDown(field, { key: 'ArrowDown' });
+
     await waitFor(() => expect(document.activeElement?.closest('[data-keypad]')).not.toBeNull());
+  });
+
+  // ArrowDown picks a candidate in an input method's list.
+  it('leaves focus in the field on an ArrowDown while composing in LaTeX mode', async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
+
+    Object.assign(field, { mode: 'latex' });
+    fireEvent.keyDown(field, { key: 'ArrowDown', isComposing: true });
+    fireEvent.keyDown(field, { key: 'ArrowDown', keyCode: 229 });
+    await settle();
+
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('stays out of the keypad when the caret leaves the top of the field', async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
+
+    pressAtEdge(field, { key: 'ArrowUp' }, 'upward');
+    await settle();
+
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("does not move into its keypad from another item's field", async () => {
+    const { container } = render(item('gather'));
+    const field = await focusedField(container);
+    const other = document.createElement('math-field');
+    document.body.appendChild(other);
+
+    try {
+      pressAtEdge(other, { key: 'ArrowDown' });
+      await settle();
+
+      expect(document.activeElement).toBe(field);
+    } finally {
+      other.remove();
+    }
   });
 });

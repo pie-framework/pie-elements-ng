@@ -1,5 +1,13 @@
 # @pie-framework/math-validation
 
+## 2.0.2
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#748](https://github.com/pie-framework/pie-elements-ng/pull/748) [`2b19b3a`](https://github.com/pie-framework/pie-elements-ng/commit/2b19b3a3375f37337e18a06c042d329eec5158ff) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - test(math-validation): safety net for verdict changes (PIE-1579)
+
 ## 2.0.1
 
 ### Patch Changes

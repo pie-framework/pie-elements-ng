@@ -31,9 +31,9 @@ import { assertTouchEnabled, centerOf, touchTap, waitForSettled } from './touch-
  * - math-templated: its `Tooltip` holds the keypad and is opened by tapping the response, which
  *   `math-keypad.touch.spec.ts` covers. It carries no hover-only content.
  * - charting, fraction-model, categorize, match-list, placement-ordering, image-cloze-association,
- *   multiple-choice, hotspot shapes and `@pie-lib/mask-markup` blanks: `onMouseEnter` only sets a
- *   hover style or the cursor. Nothing is shown that a learner could not see otherwise, so there is
- *   nothing to reach. charting's line and bar handles also set the same state on `touchstart`.
+ *   hotspot shapes and `@pie-lib/mask-markup` blanks: `onMouseEnter` only sets a hover style or the
+ *   cursor. Nothing is shown that a learner could not see otherwise, so there is nothing to reach.
+ *   charting's line and bar handles also set the same state on `touchstart`.
  * - number-line's point chooser buttons, match-list answers and the graph titles carry a `title`
  *   attribute that repeats text already on screen.
  *

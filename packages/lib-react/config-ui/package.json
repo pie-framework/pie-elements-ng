@@ -1,6 +1,6 @@
 {
   "name": "@pie-lib/config-ui",
-  "version": "14.0.9",
+  "version": "14.0.10",
   "description": "React implementation of @pie-lib/config-ui",
   "license": "MIT",
   "repository": {
@@ -41,7 +41,7 @@
     "test": "bun x vitest run --root ../../.. ./"
   },
   "devDependencies": {
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "typescript": "^5.9.3",
     "@vitejs/plugin-react": "^6.3.0",
     "@types/react": "^18.2.0",
@@ -49,7 +49,7 @@
     "@testing-library/react": "^16.3.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/dom": "^10.4.2",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "happy-dom": "^21.0.4"
   },
   "peerDependencies": {

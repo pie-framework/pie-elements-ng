@@ -178,12 +178,16 @@ export class Main extends React.Component<MainProps, MainState> {
       return false;
     }
 
-    scales.push({
-      maxPoints: 1,
-      scorePointsLabels: excludeZero ? [''] : ['', ''],
-      traitLabel: defaultTraitLabel,
-      traits: [],
-    });
+    // New arrays and objects, not writes into `model`: it is the model already sent to the host (PIE-1659).
+    scales = [
+      ...scales,
+      {
+        maxPoints: 1,
+        scorePointsLabels: excludeZero ? [''] : ['', ''],
+        traitLabel: defaultTraitLabel,
+        traits: [],
+      },
+    ];
 
     onModelChanged({ ...model, scales });
   };
@@ -200,8 +204,8 @@ export class Main extends React.Component<MainProps, MainState> {
 
     if (model.excludeZero && params.maxPoints === 1) {
       // excludeZero should be false and disabled when maxPoints is 1 for any scale
-      model.excludeZero = false;
-      scales = addOrRemoveScaleColumn(scales, excludeZeroTypes.add0);
+      onModelChanged({ ...model, excludeZero: false, scales: addOrRemoveScaleColumn(scales, excludeZeroTypes.add0) });
+      return;
     }
 
     onModelChanged({ ...model, scales });

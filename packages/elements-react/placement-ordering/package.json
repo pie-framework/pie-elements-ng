@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/placement-ordering",
-  "version": "15.1.1",
+  "version": "15.1.2",
   "description": "",
   "license": "MIT",
   "repository": {
@@ -95,14 +95,14 @@
   ],
   "sideEffects": false,
   "devDependencies": {
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "typescript": "^5.9.3",
     "@vitejs/plugin-react": "^6.3.0",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
     "@types/debug": "^4.1.12",
     "@types/pluralize": "^0.0.33",
-    "vitest": "^5.1.1",
+    "vitest": "^5.1.2",
     "happy-dom": "^21.0.4",
     "@testing-library/react": "^16.3.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -123,7 +123,7 @@
     },
     "browserEditorRuntime": {
       "name": "@pie-element/shared-editor-runtime",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "views": {
         "delivery": "editor-runtime/delivery",
         "author": "editor-runtime/author",

@@ -101,7 +101,7 @@ const ErrorText: any = styled('div')(({ theme }) => ({
 }));
 
 const CustomColorCheckbox: any = styled(Checkbox)({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 });
 
 const AlternateButton: any = styled(Button)(() => ({

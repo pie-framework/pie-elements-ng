@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/element-player",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Shared PIE element player web component",
   "type": "module",
   "unpkg": "./dist/pie-element-player.js",
@@ -31,10 +31,10 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "daisyui": "^5.8.1",
+    "daisyui": "^5.8.3",
     "svelte": "^5.57.3",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "typescript": "^5.9.3"
   },
   "license": "MIT",

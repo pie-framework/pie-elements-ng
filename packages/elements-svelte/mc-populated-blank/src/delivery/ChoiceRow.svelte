@@ -162,31 +162,78 @@ const i18n = $derived(catalogs.forLocale(language));
 
   /* Every background painted here carries its own text colour: a variant that
      pins a light surface (the CQT sheets' #fcfcd3) would otherwise sit under
-     the scheme's text colour, which is near-white in a dark scheme. With neither
-     the hook nor --pie-text defined the declaration is invalid at computed-value
-     time and the colour inherits. */
-  .choice-row-horizontal:hover .choice-tile {
-    background: var(--mpb-choice-hover-bg, var(--pie-background-dark, #ecedf1));
-    color: var(--mpb-choice-hover-color, var(--pie-text));
+     the scheme's text colour, which is near-white in a dark scheme. A choice
+     token a host or a colour scheme sets wins over the --mpb-choice-* hooks a
+     variant sets, and those over the element's own. A variant's text colour
+     pairs with its fill, so it applies only while no theme sets the fill:
+     --mpb-hover-fill-set and --mpb-selected-fill-set hold the page ink while
+     the fill token is set and are unset otherwise, since a var() with no
+     fallback leaves a custom property unset when its token is.
+     Each state paints the theme's fill, text colour and outline for it: hover
+     dashed, selected solid, as under forced colours. Hover is for a hovering
+     pointer only, so a tap leaves none behind, and skips a choice that cannot be
+     picked or is scored.
+     A state element holds its fill in --mpb-choice-state-fill, which the content
+     below reads. One with the radio inside it sets --mpb-choice-radio-surface
+     and --mpb-choice-focus-band for the radio's ring. */
+  .pie-choice {
+    --mpb-page: var(--pie-background, transparent);
+    --mpb-page-ink: var(--pie-text, currentColor);
+    --mpb-hover-fill-set: color-mix(in srgb, var(--mpb-page-ink) 100%, var(--pie-choice-hover-bg));
+    --mpb-selected-fill-set: color-mix(in srgb, var(--mpb-page-ink) 100%, var(--pie-choice-selected-bg));
   }
 
-  .pie-choice-horizontal:not(.is-selected):not(:hover) .pie-choice-tile {
+  @media (hover: hover) {
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .choice-tile {
+      --mpb-choice-state-fill: var(--pie-choice-hover-bg, var(--mpb-choice-hover-bg, var(--pie-background-dark, #ecedf1)));
+      --mpb-choice-radio-surface: var(--mpb-page);
+      --mpb-choice-focus-band: currentColor;
+      background: var(--mpb-choice-state-fill);
+      color: var(--pie-choice-hover-color, var(--mpb-hover-fill-set, var(--mpb-choice-hover-color, var(--pie-text, currentColor))));
+      outline: 2px dashed var(--pie-choice-hover-outline, transparent);
+      outline-offset: -2px;
+    }
+
+    /* :where() keeps this below the vic sheets' row rules whatever the sheet order. */
+    .pie-choice:not(.pie-choice-horizontal):hover:where(:not(.is-selected)) .pie-choice-label-wrap {
+      --mpb-choice-state-fill: var(--pie-choice-hover-bg, var(--pie-background-dark, #ecedf1));
+      background: var(--mpb-choice-state-fill);
+      color: var(--pie-choice-hover-color, var(--pie-text));
+    }
+
+    /* Around the whole row, as the selected outline is. */
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) {
+      outline: 2px dashed var(--pie-choice-hover-outline, transparent);
+      outline-offset: 2px;
+    }
+
+    /* A rule of its own, so a browser without :has() keeps the hover above. */
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect):has(input:disabled) .choice-tile,
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected):has(input:disabled) .pie-choice-label-wrap {
+      --mpb-choice-state-fill: var(--mpb-page);
+      background: transparent;
+      color: inherit;
+      outline: none;
+    }
+
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected):has(input:disabled) {
+      outline: none;
+    }
+  }
+
+  /* A scored tile keeps its correctness fill, the missed correct answer too. */
+  .pie-choice-horizontal:not(.is-selected, .choice-correct, .choice-incorrect):not(:hover) .pie-choice-tile {
     background: transparent;
   }
 
+  /* A scored selected tile takes its correctness fill from the later rules. */
   .choice-row-horizontal.is-selected .choice-tile {
-    background: var(--mpb-choice-selected-bg, var(--pie-secondary-background, rgba(241, 241, 241, 1)));
-    color: var(--mpb-choice-selected-color, var(--pie-text));
-  }
-
-  .choice-row-horizontal.is-selected:hover .choice-tile {
-    background: var(--mpb-choice-selected-bg, var(--pie-secondary-background, rgba(241, 241, 241, 1)));
-    color: var(--mpb-choice-selected-color, var(--pie-text));
-  }
-
-  .pie-choice:not(.pie-choice-horizontal):hover .pie-choice-label-wrap {
-    background: var(--pie-background-dark, #ecedf1);
-    color: var(--pie-text);
+    --mpb-choice-state-fill: var(--pie-choice-selected-bg, var(--mpb-choice-selected-bg, color-mix(in srgb, var(--pie-text, #000) 12%, var(--pie-background, #fff))));
+    --mpb-choice-radio-surface: var(--mpb-page);
+    --mpb-choice-focus-band: currentColor;
+    background: var(--mpb-choice-state-fill);
+    color: var(--pie-choice-selected-color, var(--mpb-selected-fill-set, var(--mpb-choice-selected-color, var(--pie-text, currentColor))));
+    box-shadow: inset 0 0 0 2px var(--pie-choice-selected-outline, transparent);
   }
 
   .pie-choice:not(.pie-choice-horizontal):not(.is-selected):not(:hover) .pie-choice-label-wrap {
@@ -194,14 +241,145 @@ const i18n = $derived(catalogs.forLocale(language));
   }
 
   .pie-choice:not(.pie-choice-horizontal).is-selected .pie-choice-label-wrap {
-    background: var(--pie-secondary-background, rgba(241, 241, 241, 1));
-    color: var(--pie-text);
+    --mpb-choice-state-fill: var(--pie-choice-selected-bg, color-mix(in srgb, var(--pie-text, #000) 12%, var(--pie-background, #fff)));
+    background: var(--mpb-choice-state-fill);
+    color: var(--pie-choice-selected-color, var(--pie-text));
     border-radius: 6px;
   }
 
-  .pie-choice:not(.pie-choice-horizontal).is-selected:hover .pie-choice-label-wrap {
-    background: var(--pie-secondary-background, rgba(241, 241, 241, 1));
-    color: var(--pie-text);
+  /* A row's label has no padding, so its selected outline frames the whole row,
+     radio included, and sits outside it, clear of the answer text. */
+  .pie-choice:not(.pie-choice-horizontal).is-selected {
+    outline: 2px solid var(--pie-choice-selected-outline, transparent);
+    outline-offset: 2px;
+  }
+
+  /* Content in a state reads the state's colours as its own: its ink tokens,
+     emphasis and annotation underline follow the state's text colour and its
+     page tokens the state's fill, as pie-players inverts content inside an
+     authored shade, so a rule or a page-coloured box inside the answer holds
+     on an inverted fill. Images,
+     tables and inline drawings carry colours no token reaches, so each keeps
+     the page's surface and ink, and an image the backing it takes on a dark
+     page. The page is captured on the row, outside the content, so the swap
+     reads it without a cycle. MathJax output follows the text colour. */
+  @media (hover: hover) {
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .pie-choice-label,
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) .pie-choice-label {
+      --pie-text: currentColor;
+      --pie-black: currentColor;
+      --pie-border: currentColor;
+      --pie-content-emphasis: currentColor;
+      --pie-annotation-underline: currentColor;
+      --pie-annotation-underline-dark: currentColor;
+      --pie-annotation-highlight-color: var(--mpb-page-ink);
+      --pie-background: var(--mpb-choice-state-fill);
+      --pie-white: var(--mpb-choice-state-fill);
+    }
+
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .pie-choice-label :global(:is(table, svg:not(mjx-container svg))),
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) .pie-choice-label :global(:is(table, svg:not(mjx-container svg))) {
+      --pie-background: var(--mpb-page);
+      --pie-white: var(--mpb-page);
+      background-color: var(--mpb-page);
+      color: var(--mpb-page-ink);
+    }
+
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .pie-choice-image,
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .pie-choice-label :global(img),
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) .pie-choice-image,
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) .pie-choice-label :global(img) {
+      background-color: light-dark(var(--mpb-page), #fff);
+      color: light-dark(var(--mpb-page-ink), Canvas);
+    }
+
+    :global([data-color-scheme]) .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .pie-choice-label :global(img[data-pie-authored-fill]),
+    :global([data-color-scheme]) .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) .pie-choice-label :global(img[data-pie-authored-fill]) {
+      background-color: light-dark(var(--mpb-page), #fff) !important;
+      color: light-dark(var(--mpb-page-ink), Canvas) !important;
+    }
+  }
+
+  .pie-choice.is-selected .pie-choice-label {
+    --pie-text: currentColor;
+    --pie-black: currentColor;
+    --pie-border: currentColor;
+    --pie-content-emphasis: currentColor;
+    --pie-annotation-underline: currentColor;
+    --pie-annotation-underline-dark: currentColor;
+    --pie-annotation-highlight-color: var(--mpb-page-ink);
+    --pie-background: var(--mpb-choice-state-fill);
+    --pie-white: var(--mpb-choice-state-fill);
+  }
+
+  .pie-choice.is-selected .pie-choice-label :global(:is(table, svg:not(mjx-container svg))) {
+    --pie-background: var(--mpb-page);
+    --pie-white: var(--mpb-page);
+    background-color: var(--mpb-page);
+    color: var(--mpb-page-ink);
+  }
+
+  .pie-choice.is-selected .pie-choice-image,
+  .pie-choice.is-selected .pie-choice-label :global(img) {
+    background-color: light-dark(var(--mpb-page), #fff);
+    color: light-dark(var(--mpb-page-ink), Canvas);
+  }
+
+  /* Under a scheme pie-theme drops or inverts an image's authored fill with
+     !important, for the page around it. In a state the page is the state's
+     fill, so the image keeps the page's backing instead. */
+  :global([data-color-scheme]) .pie-choice.is-selected .pie-choice-label :global(img[data-pie-authored-fill]) {
+    background-color: light-dark(var(--mpb-page), #fff) !important;
+    color: light-dark(var(--mpb-page-ink), Canvas) !important;
+  }
+
+  /* The radio keeps a page-coloured surface of its own in a state that fills
+     behind it, so it holds its contrast on the fill. Its keyboard ring keeps a
+     band inside it in the state's text colour, which holds on the state's fill
+     where the ring alone may not. Outside a state the band is transparent. */
+  .pie-choice-radio {
+    color: inherit;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--mpb-choice-radio-surface, transparent);
+  }
+
+  .pie-choice-radio:focus-visible {
+    outline: 2px solid var(--pie-focus-keyboard-outline, var(--pie-focus-outline, var(--pie-button-focus-outline, var(--pie-focus-checked-border, #1565c0))));
+    outline-offset: 4px;
+    box-shadow:
+      0 0 0 2px var(--mpb-choice-radio-surface, transparent),
+      0 0 0 4px var(--mpb-choice-focus-band, transparent);
+  }
+
+  /* Forced colours repaint the fills, so both states are restated as
+     system-colour outlines. */
+  @media (hover: hover) and (forced-colors: active) {
+    .choice-row-horizontal:hover:not(.is-selected, .choice-correct, .choice-incorrect) .choice-tile {
+      outline: 2px dashed CanvasText;
+      outline-offset: -2px;
+    }
+
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected) {
+      outline: 2px dashed CanvasText;
+      outline-offset: 2px;
+    }
+
+    .choice-row-horizontal:hover:not(.is-selected):has(input:disabled) .choice-tile,
+    .pie-choice:not(.pie-choice-horizontal):hover:not(.is-selected):has(input:disabled) {
+      outline: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .choice-row-horizontal.is-selected .choice-tile {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+
+    .pie-choice:not(.pie-choice-horizontal).is-selected {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
   }
 
   .pie-choice.choice-correct {
@@ -213,12 +391,14 @@ const i18n = $derived(catalogs.forLocale(language));
   }
 
   .pie-choice-horizontal.choice-correct .choice-tile {
-    background: var(--pie-correct-secondary, #e8f5e9);
+    --mpb-choice-state-fill: var(--pie-correct-secondary, #e8f5e9);
+    background: var(--mpb-choice-state-fill);
     color: var(--pie-text);
   }
 
   .pie-choice-horizontal.choice-incorrect .choice-tile {
-    background: var(--pie-incorrect-secondary, #ffebee);
+    --mpb-choice-state-fill: var(--pie-incorrect-secondary, #ffebee);
+    background: var(--mpb-choice-state-fill);
     color: var(--pie-text);
   }
 

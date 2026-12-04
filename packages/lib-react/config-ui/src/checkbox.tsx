@@ -25,7 +25,7 @@ const StyledFormControlLabel: any = styled(FormControlLabel)(({ theme, mini }) =
 }));
 
 const StyledCheckbox: any = styled(MuiCheckbox)(({ theme, mini, error }) => ({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
   ...(mini && {
     margin: 0,
     padding: 0,

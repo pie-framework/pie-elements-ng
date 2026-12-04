@@ -1,5 +1,19 @@
 # @pie-element/shared-utils
 
+## 0.1.9
+
+### Patch Changes
+
+- [#747](https://github.com/pie-framework/pie-elements-ng/pull/747) [`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b) Thanks [@chillenious](https://github.com/chillenious)! - Model HTML frames run in a fixed sandbox and permission policy: their own scripts, storage, sandboxed popups and form posts, fullscreen, picture-in-picture and protected media, with no navigation of the host page, dialogs, downloads, autoplay or device access (PIE-1580). A frame must load from an https origin other than the document's; a protocol-relative `src` loads over https, and authored `sandbox`, `allow` and `allowfullscreen` are replaced. Which origins frames may load is left to the host's CSP `frame-src`.
+
+  An `<object>` holding an image renders as an `<img>` with its attributes, and one written self-closing no longer hides the prompt text after it. Any other `<object>` is removed and its fallback content kept.
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#733](https://github.com/pie-framework/pie-elements-ng/pull/733) [`bcd2be7`](https://github.com/pie-framework/pie-elements-ng/commit/bcd2be750840e00325fc7dd393447f92797dcf72) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump dompurify from 3.4.17 to 3.4.18
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a)]:
+  - @pie-element/shared-types@0.2.6
+
 ## 0.1.8
 
 ### Patch Changes

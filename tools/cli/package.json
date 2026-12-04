@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/cli",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "CLI tools for managing PIE Elements NG",
   "type": "module",
   "bin": {
@@ -27,11 +27,11 @@
     "es-module-lexer": "^3.0.5",
     "glob": "^14.0.3",
     "open": "^11.0.4",
-    "ts-json-schema-generator": "^2.9.0",
-    "webpack": "^5.112.2"
+    "ts-json-schema-generator": "^2.10.0",
+    "webpack": "^5.113.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "bun-types": "^1.4.5",
     "typescript": "^5.9.3"
   },

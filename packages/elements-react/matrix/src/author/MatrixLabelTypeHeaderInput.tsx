@@ -18,7 +18,7 @@ const Flex: any = styled('div')({
 
 const StyledRadio: any = styled(Radio)({
   '&.MuiRadio-root': {
-    color: `${color.tertiary()} !important`,
+    color: `${color.primary()} !important`,
   },
 });
 

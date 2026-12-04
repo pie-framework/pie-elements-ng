@@ -1,5 +1,21 @@
 # @pie-element/mc-populated-blank
 
+## 0.3.10
+
+### Patch Changes
+
+- [#751](https://github.com/pie-framework/pie-elements-ng/pull/751) [`fec52d8`](https://github.com/pie-framework/pie-elements-ng/commit/fec52d85f31028af0b0cce036ff2b197af7f7bee) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - A word box drawn as a bordered table in an r1 token stem sits in line with the blank, as in Learnosity (PIE-1557). The stem kept its whitespace, so the newlines an author left around the box's table showed as an empty line and pushed the box a line below the blank; the r1 token layouts now collapse whitespace as any HTML does, and every other layout keeps it as before. The 150px box each stem token takes also reached the word inside the table, which grew the box from its authored 150px to about 200px and set the word at its bottom; a span inside a table now keeps its authored size, so the box is 150px with its word centred. Stems of 150px tokens and images lay out as before, and below 850px the stem still stacks at the left edge.
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#738](https://github.com/pie-framework/pie-elements-ng/pull/738) [`7c6e5fe`](https://github.com/pie-framework/pie-elements-ng/commit/7c6e5fe2db04d38c3e4e56ad6ba61279fb022bde) Thanks [@chillenious](https://github.com/chillenious)! - fix(mc-populated-blank): theme the author placeholder panel
+- Updated dependencies [[`758ed46`](https://github.com/pie-framework/pie-elements-ng/commit/758ed4698ec9866774a08e2a650a2c79f1713b7b), [`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`4cd6edd`](https://github.com/pie-framework/pie-elements-ng/commit/4cd6edd6c287992d1154d9247417e5498d2ea821)]:
+  - @pie-element/shared-utils@0.1.9
+  - @pie-element/shared-controller-utils@0.1.7
+  - @pie-element/shared-i18n@0.1.5
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/delivery-events-svelte@0.2.5
+
 ## 0.3.9
 
 ### Patch Changes

@@ -1,7 +1,8 @@
 import React from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 import DroppablePlaceholder from '../droppable-placeholder';
 
@@ -28,7 +29,7 @@ vi.mock('@pie-lib/drag', () => ({
   ),
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 describe('DroppablePlaceholder', () => {
   beforeEach(() => {

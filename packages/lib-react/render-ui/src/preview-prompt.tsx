@@ -27,6 +27,17 @@ const StyledPromptContainer: any = styled('div')(({ theme, tagName }) => ({
     outline: `2px solid ${color.focusOutline()}`,
     outlineOffset: '2px',
   },
+  /*
+   * Fixed light plates, at rest and on hover, as mc-populated-blank's listen button has: the
+   * artwork's outlines and baked label are literals a background image cannot theme, so a dark
+   * scheme showing through would leave them illegible.
+   */
+  [`& .${PLAY_BUTTON_CLASS}`]: {
+    backgroundColor: '#ffffff',
+  },
+  [`& .${PLAY_BUTTON_CLASS}:hover`]: {
+    backgroundColor: '#e2f1fe',
+  },
   // presentation tables should not have any custom style
   // Base promptTable styles
   [promptTable(':not([role="presentation"])')]: {
@@ -79,8 +90,9 @@ const StyledPromptContainer: any = styled('div')(({ theme, tagName }) => ({
     paddingLeft: theme.spacing(4),
     paddingBottom: theme.spacing(1),
   },
+  // A choice label sets the colour of the state it is in, and its text follows it.
   '&.prompt-label': {
-    color: `${color.text()} !important`,
+    color: 'inherit !important',
     display: 'flex',
     flexDirection: 'column',
     verticalAlign: 'middle',
@@ -183,7 +195,6 @@ export class PreviewPrompt extends Component {
           margin: '0',
           padding: '0',
           font: 'inherit',
-          backgroundColor: 'transparent',
           // pauseImage is the playing state. Only autoplay starts in it - with
           // autoplay off the audio is paused, so the button has to show
           // playImage or it advertises a state the audio is not in.

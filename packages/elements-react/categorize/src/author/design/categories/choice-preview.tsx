@@ -47,7 +47,7 @@ const DeleteIconButton: any = styled(IconButton)({
   position: 'absolute',
   right: 0,
   top: 0,
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 });
 
 export class ChoicePreview extends React.Component {

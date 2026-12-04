@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: vi.fn() }));
 // The layout shows the settings panel, which holds the alert, only at a measured width.
@@ -41,7 +42,7 @@ const model = (language?: string) => ({
 
 const renderDesign = (language?: string) =>
   render(
-    <ThemeProvider theme={createTheme()}>
+    <ThemeProvider theme={defaultTheme}>
       <Design model={model(language)} configuration={{}} onChange={() => {}} uid="test" />
     </ThemeProvider>
   );

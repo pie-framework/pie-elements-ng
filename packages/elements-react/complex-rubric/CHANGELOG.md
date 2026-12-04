@@ -1,5 +1,31 @@
 # @pie-element/complex-rubric
 
+## 8.0.11
+
+### Patch Changes
+
+- [#772](https://github.com/pie-framework/pie-elements-ng/pull/772) [`3efc52c`](https://github.com/pie-framework/pie-elements-ng/commit/3efc52c7753432c3633a05f507ee4600006d38a1) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - fix(complex-rubric,multi-trait-rubric): send a new model for every authoring edit (PIE-1659)
+- Updated dependencies [[`43200c3`](https://github.com/pie-framework/pie-elements-ng/commit/43200c351cc94a2982980a952c99339e01378e5c)]:
+  - @pie-element/multi-trait-rubric@9.0.11
+
+## 8.0.10
+
+### Patch Changes
+
+- [#725](https://github.com/pie-framework/pie-elements-ng/pull/725) [`0179f77`](https://github.com/pie-framework/pie-elements-ng/commit/0179f77af5f5ff71c98cf990ebdca043a64b2000) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#731](https://github.com/pie-framework/pie-elements-ng/pull/731) [`a6fdb77`](https://github.com/pie-framework/pie-elements-ng/commit/a6fdb77fbccdf1f16e0edd988323767982cb86a6) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @testing-library/jest-dom from 7.0.1 to 8.0.0
+- Updated dependencies [[`b374f1d`](https://github.com/pie-framework/pie-elements-ng/commit/b374f1d429e17ffa530d9a3c42f30c6f04357d7a), [`c70c18f`](https://github.com/pie-framework/pie-elements-ng/commit/c70c18fbc6db7cbe47cf30b944cd27166fa0cad8)]:
+  - @pie-element/multi-trait-rubric@9.0.10
+  - @pie-element/rubric@9.0.10
+  - @pie-element/shared-configure-events@0.1.5
+  - @pie-element/shared-lodash@0.1.6
+  - @pie-element/shared-player-events@0.2.4
+  - @pie-element/shared-types@0.2.6
+  - @pie-lib/config-ui@14.0.10
+  - @pie-lib/render-ui@8.0.10
+  - @pie-lib/rubric@3.0.10
+
 ## 8.0.9
 
 ### Patch Changes

@@ -115,34 +115,61 @@
   margin: 20px;
 }
 
-/* vic.scss: .rli-vic-selected { background-color: #fcfcd3 } on the full row. */
+/* vic.scss: .rli-vic-selected { background-color: #fcfcd3 } on the full row.
+   A choice token a host or a colour scheme sets wins over the row colours,
+   and the row's text colour applies only while no theme sets the fill, as in
+   ChoiceRow. The radio sits on
+   the row's fill, so a state sets ChoiceRow's ring hooks, and the label's
+   content reads the row's fill. */
 .mc-populated-blank-root.variant-sel-vic .pie-choice.is-selected {
-  background-color: #fcfcd3;
-  color: #000;
+  --mpb-choice-state-fill: var(--pie-choice-selected-bg, #fcfcd3);
+  --mpb-choice-radio-surface: var(--mpb-page);
+  --mpb-choice-focus-band: currentColor;
+  background-color: var(--mpb-choice-state-fill);
+  color: var(--pie-choice-selected-color, var(--mpb-selected-fill-set, #000));
   border-radius: 6px;
 }
 
 .mc-populated-blank-root.variant-sel-vic .pie-choice.is-selected .pie-choice-label-wrap {
   background-color: transparent;
   color: inherit;
+  --mpb-choice-state-fill: inherit;
 }
 
 /* Selected state must win over hover. */
 .mc-populated-blank-root.variant-sel-vic .pie-choice:not(.pie-choice-horizontal).is-selected:hover {
-  background-color: #fcfcd3;
-  color: #000;
+  --mpb-choice-state-fill: var(--pie-choice-selected-bg, #fcfcd3);
+  --mpb-choice-radio-surface: var(--mpb-page);
+  --mpb-choice-focus-band: currentColor;
+  background-color: var(--mpb-choice-state-fill);
+  color: var(--pie-choice-selected-color, var(--mpb-selected-fill-set, #000));
 }
 
-/* vic.scss: .rli-vic-distractor:hover { background-color: #F2F2F2 } on the full row. */
-.mc-populated-blank-root.variant-sel-vic .pie-choice:not(.pie-choice-horizontal):hover {
-  background-color: #f2f2f2;
-  color: #000;
-  border-radius: 6px;
-}
+/* vic.scss: .rli-vic-distractor:hover { background-color: #F2F2F2 } on the full row.
+   Hover is for a hovering pointer only, and skips a row that cannot be picked. */
+@media (hover: hover) {
+  .mc-populated-blank-root.variant-sel-vic .pie-choice:not(.pie-choice-horizontal):hover {
+    --mpb-choice-state-fill: var(--pie-choice-hover-bg, #f2f2f2);
+    --mpb-choice-radio-surface: var(--mpb-page);
+    --mpb-choice-focus-band: currentColor;
+    background-color: var(--mpb-choice-state-fill);
+    color: var(--pie-choice-hover-color, var(--mpb-hover-fill-set, #000));
+    border-radius: 6px;
+  }
 
-.mc-populated-blank-root.variant-sel-vic
-  .pie-choice:not(.pie-choice-horizontal):hover
-  .pie-choice-label-wrap {
-  background-color: transparent;
-  color: inherit;
+  .mc-populated-blank-root.variant-sel-vic
+    .pie-choice:not(.pie-choice-horizontal):hover
+    .pie-choice-label-wrap {
+    background-color: transparent;
+    color: inherit;
+    --mpb-choice-state-fill: inherit;
+  }
+
+  /* A rule of its own, so a browser without :has() keeps the hover above. */
+  .mc-populated-blank-root.variant-sel-vic
+    .pie-choice:not(.pie-choice-horizontal, .is-selected):hover:has(input:disabled) {
+    --mpb-choice-state-fill: var(--mpb-page);
+    background-color: transparent;
+    color: inherit;
+  }
 }

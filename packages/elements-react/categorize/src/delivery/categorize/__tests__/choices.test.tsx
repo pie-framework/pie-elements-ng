@@ -1,7 +1,8 @@
 import React from 'react';
 import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import { loadLocale } from '@pie-element/shared-i18n';
 import { Choices } from '../choices';
 
@@ -41,7 +42,7 @@ vi.mock('@pie-lib/drag', () => ({
   },
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 // The components read their catalogs synchronously; the Spanish case needs them resident.
 beforeAll(() => loadLocale('es_ES'));

@@ -30,7 +30,8 @@ export type MainProps = {
   configuration: AuthorConfiguration;
   multiTraitRubricTagName?: string;
   model: AuthorModel;
-  onModelChanged: (model: AuthorModel) => void;
+  /** Takes the changed fields; the element merges them into its current model. */
+  onModelChanged: (model: Partial<AuthorModel>) => void;
   onConfigurationChanged: (configuration: ComplexRubricConfiguration) => void;
   simpleRubricTagName?: string;
 };
@@ -54,7 +55,7 @@ const StyledFormControlLabel: any = styled(FormControlLabel)({
 
 const StyledRadio: any = styled(Radio)({
   '&.MuiRadio-root': {
-    color: `${color.tertiary()} !important`,
+    color: `${color.primary()} !important`,
   },
 });
 
@@ -69,17 +70,17 @@ export class Main extends React.Component<MainProps> {
   declare multiTraitRubric: MultiTraitRubricAuthorElement | undefined;
   declare rubricless: RubricAuthorElement | undefined;
 
-  onModelChanged = (model: AuthorModel) => {
+  onModelChanged = (model: Partial<AuthorModel>) => {
     const { onModelChanged } = this.props;
 
     return onModelChanged(model);
   };
 
+  // Only the rubric type: `props.model` misses the rubric edits made since the last render, and
+  // the element would merge those stale rubrics over the current ones (PIE-1659).
   onChangeRubricType = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { model } = this.props;
-
     const rubricType = e.target.value as RubricType;
-    this.onModelChanged({ ...model, rubricType });
+    this.onModelChanged({ rubricType });
   };
 
   render() {

@@ -1,11 +1,14 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import { Layout } from '../choice';
 import DraggableChoice from '../choice';
 
-vi.mock('@pie-lib/render-ui', () => ({
+vi.mock('@pie-lib/render-ui', async (importOriginal) => ({
+  // The shipped MUI theme, which test-utils hands the tests, stays real.
+  ...(({ pieMuiTheme, PieMuiProvider }: any) => ({ pieMuiTheme, PieMuiProvider }))(await importOriginal()),
   HtmlAndMath: (props: any) => <div>{props.text}</div>,
   color: {
     text: () => '#000',
@@ -40,7 +43,7 @@ vi.mock('@pie-lib/drag', async (importOriginal) => ({
   },
 }));
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 describe('Layout', () => {
   const renderLayout = (extras?: any) => {
