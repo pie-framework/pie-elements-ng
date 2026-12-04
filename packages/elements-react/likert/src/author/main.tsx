@@ -130,7 +130,7 @@ const ErrorText: any = styled('div')(({ theme }) => ({
 }));
 
 const CustomColorRadio: any = styled(Radio)({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 });
 
 const LikertOrientation = (props: ModelEditorProps) => {

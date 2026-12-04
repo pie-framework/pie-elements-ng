@@ -71,6 +71,10 @@ export const defaults = {
   // these are used for graphing UI elements
   BUTTON_BORDER: 'rgba(0, 0, 0, 0.23)',
   BUTTON_HOVER_BG: 'rgba(0, 0, 0, 0.08)',
+  // the MUI theme's contained button
+  BUTTON_FILL: '#e0e0e0',
+  BUTTON_TEXT: '#000000',
+  BUTTON_HOVER_FILL: '#bdbdbd',
 };
 
 Object.freeze(defaults);
@@ -112,6 +116,8 @@ export const secondaryDark = () => pv('secondary-dark', defaults.SECONDARY_DARK)
 
 export const secondaryText = () => pv('secondary-text', 'text', defaults.TEXT);
 export const background = () => pv('background', defaults.BACKGROUND);
+// The MUI theme's paper (menus, dialogs): opaque white with no theme, where background() is clear.
+export const paper = () => pv('background', defaults.WHITE);
 export const backgroundDark = () => pv('background-dark', defaults.BACKGROUND_DARK);
 export const secondaryBackground = () => pv('secondary-background', defaults.SECONDARY_BACKGROUND);
 export const dropdownBackground = () => pv('dropdown-background', defaults.DROPDOWN_BACKGROUND);
@@ -202,6 +208,12 @@ export const keypadInk = () =>
 export const editorToolbar = () => overBackground(defaults.EDITOR_TOOLBAR, 0.125);
 export const buttonBorder = () => pv('button-border', defaults.BUTTON_BORDER);
 export const buttonHoverBg = () => pv('button-hover-bg', defaults.BUTTON_HOVER_BG);
+// The MUI theme's contained button, keeping its former greys with no theme. Its hover reads the same
+// token as buttonHoverBg, the registry's opaque button hover fill. Only the fallbacks differ: graphing's
+// outlined buttons tint their transparent fill, while a contained button replaces its grey one.
+export const buttonBackground = () => pv('button-bg', defaults.BUTTON_FILL);
+export const buttonText = () => pv('button-color', defaults.BUTTON_TEXT);
+export const buttonHoverBackground = () => pv('button-hover-bg', defaults.BUTTON_HOVER_FILL);
 
 export const visualElementsColors = {
   AXIS_LINE_COLOR: '#5A53C9',

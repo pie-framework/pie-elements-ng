@@ -1,7 +1,8 @@
 import React from 'react';
 import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import { defaultTheme } from '@pie-lib/test-utils';
 import { loadLocale } from '@pie-element/shared-i18n';
 
 // Konva draws on a canvas, which happy-dom lacks; the keyboard focusables render outside it. The
@@ -31,7 +32,7 @@ vi.mock('../circle.js', () => ({ default: recordTooltip }));
 
 const { Container } = await import('../container');
 
-const theme = createTheme();
+const theme = defaultTheme;
 
 // The container reads its catalog synchronously; the Spanish cases need it resident.
 beforeAll(() => loadLocale('es_ES'));

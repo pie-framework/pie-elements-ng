@@ -63,7 +63,7 @@ InputSwitch.propTypes = { ...InputTypes };
 
 const StyledCheckbox: any = styled(Checkbox)(({ theme, error }) => ({
   transform: 'translate(-25%, 20%)',
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
   ...(error && {
     color: `${theme.palette.error.main} !important`,
   }),
@@ -81,7 +81,7 @@ InputCheckbox.propTypes = { ...InputTypes };
 
 const StyledRadio: any = styled(Radio)(({ theme, error }) => ({
   transform: 'translate(-20%, 20%)',
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
   ...(error && {
     color: `${theme.palette.error.main} !important`,
   }),

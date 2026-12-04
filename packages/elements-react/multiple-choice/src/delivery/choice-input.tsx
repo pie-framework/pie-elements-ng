@@ -157,14 +157,17 @@ const getInputStyles = (correctness) => {
       pointerEvents: 'initial !important',
     },
     // The keyboard ring, with a band inside it in the state's text colour, which holds on the
-    // state's fill where the ring alone may not. Outside a state the band is transparent.
+    // state's fill where the ring alone may not. Outside a state the band is transparent. The
+    // offset keeps the MUI theme's ButtonBase ring offset, 2px, from moving the ring off the band.
     focusVisibleUnchecked: {
       outline: `2px solid ${color.keyboardFocusOutline()}`,
+      outlineOffset: 0,
       boxShadow: `inset 0 0 0 2px var(${STATE_COLOR}, transparent)`,
       backgroundColor: 'transparent',
     },
     focusVisibleChecked: {
       outline: `2px solid ${color.keyboardFocusOutline()}`,
+      outlineOffset: 0,
       boxShadow: `inset 0 0 0 2px var(${STATE_COLOR}, transparent)`,
       backgroundColor: 'transparent',
     },

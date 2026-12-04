@@ -104,7 +104,7 @@ const AlternateBar: any = styled('div')({
 });
 
 const CustomColorCheckbox: any = styled(Checkbox)({
-  color: `${color.tertiary()} !important`,
+  color: `${color.primary()} !important`,
 });
 
 // CSS for MathToolbar classNames (used as strings)

@@ -28,7 +28,8 @@ describe('config layout extra CSS rules', () => {
     );
 
     const containers = [...document.querySelectorAll('.main-container')];
-    const styles = [...document.querySelectorAll('style')].filter((s) => s.textContent?.includes('color:'));
+    // The MUI theme's styles share the page, in <head>; the authored-rules styles sit in the layouts.
+    const styles = [...document.body.querySelectorAll('style')].filter((s) => s.textContent?.includes('color:'));
     expect(containers).toHaveLength(2);
     expect(styles).toHaveLength(2);
 

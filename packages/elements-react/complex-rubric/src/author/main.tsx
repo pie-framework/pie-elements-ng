@@ -55,7 +55,7 @@ const StyledFormControlLabel: any = styled(FormControlLabel)({
 
 const StyledRadio: any = styled(Radio)({
   '&.MuiRadio-root': {
-    color: `${color.tertiary()} !important`,
+    color: `${color.primary()} !important`,
   },
 });
 
