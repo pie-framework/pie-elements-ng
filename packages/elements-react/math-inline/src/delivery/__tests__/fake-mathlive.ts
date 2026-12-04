@@ -44,6 +44,9 @@ export class FakeMathfieldElement {
         const i = ids().indexOf(id);
         return i === -1 ? undefined : [i * 10, i * 10 + 5];
       },
+      // A block holds plain text, one level down, with no fraction to move across: Up and Down
+      // are left to MathLive (see @pie-lib/math-input-mathlive's vertical-move.ts).
+      getElementInfo: (offset: number) => ({ depth: promptAt(offset) ? 1 : 0, latex: '' }),
       insert: (latex: string) => {
         const id = promptAt(el.position as number);
         if (id) {
