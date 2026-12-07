@@ -17,7 +17,7 @@
     "@pie-lib/render-ui": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
     "prop-types": "^15.8.1",
-    "recharts": "^3.8.1",
+    "recharts": "^3.11.3",
     "@pie-element/shared-configure-events": "workspace:*",
     "@pie-element/shared-utils": "workspace:*",
     "@pie-lib/editable-html-tip-tap": "workspace:*",
