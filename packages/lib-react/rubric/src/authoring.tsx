@@ -20,7 +20,7 @@ import debug from 'debug';
 import PointMenu from './point-menu.js';
 import EditableHtml from '@pie-lib/editable-html-tip-tap';
 import { InputContainer } from '@pie-lib/config-ui';
-import { grey } from '@mui/material/colors';
+import { color } from '@pie-lib/render-ui';
 
 const log = debug('pie-lib:rubric:authoring');
 
@@ -72,12 +72,22 @@ const checkSampleAnswer = (sampleAnswer) => sampleAnswer === null || sampleAnswe
 
 const Row: any = styled('div')(() => ({ display: 'flex', width: '100%', position: 'relative' }));
 
-const EditorDiv: any = styled('div')(({ theme }) => ({ width: '100%', backgroundColor: `${theme.palette.common.white}` }));
+const EditorDiv: any = styled('div')(() => ({ width: '100%', backgroundColor: color.paper() }));
 
-const DragIndicatorStyled: any = styled(DragIndicator)(({ theme }) => ({ paddingTop: theme.spacing(1), color: grey[500] }));
+// The handle is a graphic, which --pie-disabled-text holds at 3:1 on the point row. The labels are
+// text, which it can't hold at 4.5:1 there under every scheme, so they take --pie-text.
+const DragIndicatorStyled: any = styled(DragIndicator)(({ theme }) => ({
+  paddingTop: theme.spacing(1),
+  color: color.disabledText(),
+}));
+
+const SampleAnswerLabel: any = styled(Typography)(({ theme }) => ({
+  paddingTop: theme.spacing(1),
+  color: color.text(),
+}));
 
 const PointsLabel: any = styled(Typography)(({ theme }) => ({
-  color: grey[500],
+  color: color.text(),
   paddingBottom: theme.spacing(1),
   textTransform: 'uppercase',
 }));
@@ -119,9 +129,7 @@ export const PointConfig = (props) => {
       {error && <ErrorText>{error}</ErrorText>}
       {!showSampleAnswer && (
         <SampleAnswersEditor>
-          <DragIndicatorStyled as={Typography} variant="overline">
-            Sample Response
-          </DragIndicatorStyled>
+          <SampleAnswerLabel variant="overline">Sample Response</SampleAnswerLabel>
           <EditorDiv>
             <EditableHtml
               markup={sampleAnswer}
@@ -137,10 +145,10 @@ export const PointConfig = (props) => {
 };
 
 const Container: any = styled('div')(({ theme }) => ({
-  backgroundColor: grey[200],
+  backgroundColor: color.secondaryBackground(),
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: grey[300],
+  borderColor: color.borderLight(),
   padding: theme.spacing(2),
   margin: theme.spacing(1),
 }));

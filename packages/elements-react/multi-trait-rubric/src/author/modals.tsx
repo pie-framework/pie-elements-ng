@@ -64,7 +64,8 @@ const StyledButton: any = styled(Button)(({ theme }) => ({
   lineHeight: '14px',
   textTransform: 'none',
   background: color.primary(),
-  color: theme.palette.common.white,
+  // The ink the shared MUI theme puts on primary (its contrastText).
+  color: color.white(),
 }));
 
 const CancelButton: any = styled(StyledButton)({

@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 import ChoicePreview from './choice-preview.js';
 import { useDroppable } from '@dnd-kit/core';
 import { uid, PlaceHolder } from '@pie-lib/drag';
+import { color } from '@pie-lib/render-ui';
 import debug from 'debug';
 
 const log = debug('@pie-element:categorize:configure');
@@ -15,7 +16,8 @@ const HelperText: any = styled('div')(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   fontSize: theme.typography.fontSize - 2,
-  color: `rgba(${theme.palette.common.black}, 0.4)`,
+  // A hint, but still read: the 40% black it once meant would be under 3:1.
+  color: color.disabledText(),
   width: '100%',
   height: '100%',
 }));

@@ -35,7 +35,6 @@ const renderUi =
     ? renderUiDefaultMaybe
     : renderUiNamespaceAny;
 const InputContainer = unwrapReactInteropSymbol(InputContainerImport, 'InputContainer') || unwrapReactInteropSymbol(renderUi.InputContainer, 'InputContainer');
-import { grey } from '@mui/material/colors';
 
 import { filteredDefaultPlugins } from './utils.js';
 
@@ -46,7 +45,7 @@ export const HeaderHeight = '100px';
 // room under the header labels for their toolbar (28px, plus its 5px offset); the labels sit above this
 export const HeaderToolbarClearance = '35px';
 export const HeaderHeightLarge = '160px';
-const greyBorder = `solid 1px ${grey[400]}`;
+const fieldBorder = `solid 1px ${color.borderDark()}`;
 const Padding = '8px 4px';
 
 // global styles for EditableHtml components
@@ -73,25 +72,25 @@ const GlobalStyles: any = styled('div')(({ theme }) => ({
     },
 
     '& > div:first-of-type': {
-      borderLeft: greyBorder,
+      borderLeft: fieldBorder,
       borderRadius: 0,
       padding: Padding,
     },
   },
 
   '& .editable-level': {
-    background: theme.palette.common.white,
+    background: color.paper(),
     width: '60%',
   },
 
   '& .underlined-editable-level': {
-    background: theme.palette.common.white,
+    background: color.paper(),
     width: '100%',
     padding: 0,
     border: 'none',
 
     '& > div:first-of-type': {
-      borderBottom: greyBorder,
+      borderBottom: fieldBorder,
       borderRadius: 0,
       padding: Padding,
     },
@@ -102,7 +101,7 @@ const GlobalStyles: any = styled('div')(({ theme }) => ({
     margin: '10px',
     marginTop: 0,
     '& > div:first-of-type': {
-      border: greyBorder,
+      border: fieldBorder,
       borderRadius: '4px',
       padding: Padding,
     },
@@ -191,7 +190,7 @@ const ScorePointBox: any = styled('div')({
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
-  border: greyBorder,
+  border: fieldBorder,
 });
 
 const ScorePointBoxDisabled: any = styled('div')({
@@ -282,7 +281,7 @@ export const ScorePoint = ({
 
 const StyledBootstrapInput: any = styled(InputBase)(({ theme }) => ({
   '&.MuiInputBase-root': {
-    background: theme.palette.common.white,
+    background: color.paper(),
     marginTop: theme.spacing(1),
     'label + &': {
       width: '80px',
@@ -291,7 +290,7 @@ const StyledBootstrapInput: any = styled(InputBase)(({ theme }) => ({
   '& .MuiInputBase-input': {
     borderRadius: '4px',
     position: 'relative',
-    border: greyBorder,
+    border: fieldBorder,
     fontSize: theme.typography.fontSize,
     fontFamily: 'Cerebri Sans',
     padding: `${theme.spacing(1)} ${theme.spacing(1.5)}`,
@@ -462,7 +461,7 @@ const StyledArrow: any = styled('div')(({ theme }) => ({
   right: 0,
   alignItems: 'flex-start',
   justifyContent: 'center',
-  background: `linear-gradient(to left, ${theme.palette.common.white}, ${color.background()})`,
+  background: `linear-gradient(to left, ${color.paper()}, ${color.background()})`,
   boxSizing: 'border-box',
 }));
 
@@ -473,7 +472,7 @@ const StyledInnerGrey: any = styled('div')(({ theme }) => ({
   right: 0,
   alignItems: 'flex-start',
   justifyContent: 'center',
-  background: `linear-gradient(to left, ${theme.palette.common.white}, ${color.background()})`,
+  background: `linear-gradient(to left, ${color.paper()}, ${color.background()})`,
   boxSizing: 'border-box',
   '& svg': {
     position: 'absolute',

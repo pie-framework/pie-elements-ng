@@ -184,6 +184,7 @@ const REACT_ALLOWED_TOKENS = new Set([
   '--pie-focus-keyboard-outline',
   '--pie-focus-unchecked',
   '--pie-focus-unchecked-border',
+  '--pie-highlight',
   '--pie-incorrect',
   '--pie-incorrect-icon',
   '--pie-incorrect-secondary',
@@ -335,16 +336,26 @@ describe('React --pie-* token contract', { timeout: 60_000 }, () => {
     expect([...new Set(unregistered)]).toEqual([]);
   });
 
-  it('reads no MUI grey from the palette', () => {
+  it('reads no fixed MUI colour', () => {
     /*
-     * The regression PIE-856 closed. MUI's palette does not follow `--pie-*`, so a
-     * `theme.palette.grey[N]` read holds one hex under every colour scheme -- below
-     * the 3:1 non-text minimum in most of them.
+     * The regressions PIE-856 and PIE-1569 closed. The shared MUI theme serves the palette
+     * roles from `--pie-*`, but not `grey`, `common`, a numbered shade of a role or the
+     * `@mui/material/colors` hues: each holds one hex under every colour scheme, and a
+     * numbered shade of a role is undefined. Read the `color.*()` accessor instead.
      */
+    const FIXED_READS = [
+      /palette\??\.grey/,
+      /palette\??\.common/,
+      /palette\??\.(primary|secondary|error|warning|info|success)\??\.?\[/,
+      /from ['"]@mui\/material\/colors['"]/,
+    ];
     const offenders: string[] = [];
     for (const file of reactSourceFiles()) {
       const contents = readFileSync(file, 'utf8');
-      if (/palette\??\.grey/.test(contents)) offenders.push(file.slice(repoRoot.length + 1));
+      for (const pattern of FIXED_READS) {
+        if (pattern.test(contents))
+          offenders.push(`${file.slice(repoRoot.length + 1)} (${pattern.source})`);
+      }
     }
 
     expect(offenders).toEqual([]);

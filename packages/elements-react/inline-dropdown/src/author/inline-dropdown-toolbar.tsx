@@ -31,12 +31,13 @@ const MenuItemWrapper: any = styled('div')(() => ({
 const SelectedIcon: any = styled('div')(({ theme }) => ({
   display: 'flex',
   justifyContent: 'center',
-  color: theme.palette.common.white,
+  // A white glyph on correct's icon shade, the darker of the two.
+  color: color.white(),
   fontSize: theme.typography.fontSize,
   fontStyle: 'normal',
   position: 'absolute',
   transform: 'translate(0, -50%)',
-  backgroundColor: color.correct(),
+  backgroundColor: color.correctWithIcon(),
   borderRadius: '50%',
   top: theme.spacing(2),
   left: theme.spacing(1),
@@ -64,7 +65,7 @@ const ActionButtons: any = styled('div')(({ theme }) => ({
 const StyledIconButton: any = styled(IconButton)(({ theme }) => ({
   fontSize: theme.typography.fontSize,
   padding: theme.spacing(0.5),
-  color: theme.palette.common.black,
+  color: color.text(),
 }));
 
 class MenuItemComp extends React.Component {
@@ -144,9 +145,9 @@ const ResponseContainer: any = styled('div')(({ theme }) => ({
   width: '400px',
 }));
 
-const RespArea: any = styled(EditableHtml)(({ theme }) => ({
+const RespArea: any = styled(EditableHtml)(() => ({
   borderRadius: '4px',
-  backgroundColor: theme.palette.common.white,
+  backgroundColor: color.paper(),
   '& [data-slate-editor="true"]': {
     minHeight: 'initial !important',
   },
@@ -155,7 +156,7 @@ const RespArea: any = styled(EditableHtml)(({ theme }) => ({
 const ToolbarButton: any = styled(IconButton)(({ theme }) => ({
   fontSize: theme.typography.fontSize + 2,
   padding: theme.spacing(0.5),
-  color: theme.palette.common.black,
+  color: color.text(),
   position: 'absolute',
   top: '50%',
   right: theme.spacing(2),

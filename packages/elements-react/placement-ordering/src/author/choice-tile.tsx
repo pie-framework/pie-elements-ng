@@ -37,8 +37,8 @@ const StyledControls: any = styled('div')(() => ({
   justifyContent: 'flex-end',
 }));
 
-const StyledActions: any = styled(DragHandle)(({ theme }) => ({
-  color: theme.palette.error[400],
+const StyledActions: any = styled(DragHandle)(() => ({
+  color: color.text(),
 }));
 
 const StyledErrorText: any = styled('div')(({ theme }) => ({
@@ -46,10 +46,6 @@ const StyledErrorText: any = styled('div')(({ theme }) => ({
   color: theme.palette.error.main,
   marginLeft: theme.spacing(5),
   marginTop: theme.spacing(1),
-}));
-
-const StyledRemoveCircle: any = styled(RemoveCircle)(({ theme }) => ({
-  fill: theme.palette.error[500],
 }));
 
 const StyledIconButton: any = styled(IconButton)({
@@ -168,7 +164,7 @@ export const ChoiceTile = (props) => {
             {editable && (
               <StyledControls>
                 <StyledIconButton onClick={onDelete} size="large">
-                  <StyledRemoveCircle />
+                  <RemoveCircle />
                 </StyledIconButton>
               </StyledControls>
             )}

@@ -6,7 +6,6 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { styled } from '@mui/material/styles';
 import { color } from '@pie-lib/render-ui';
-import { grey } from '@mui/material/colors';
 
 const StyledFormControlLabel: any = styled(FormControlLabel)(({ theme, mini }) => ({
   margin: 0,
@@ -15,10 +14,10 @@ const StyledFormControlLabel: any = styled(FormControlLabel)(({ theme, mini }) =
   '& .MuiFormControlLabel-label': {
     fontSize: theme.typography.fontSize - 1,
     transform: 'translate(-4%, 2%)',
-    color: 'rgba(0,0,0,1.0)',
+    color: color.text(),
     ...(mini && {
       marginLeft: theme.spacing(1),
-      color: grey[700],
+      color: color.text(),
       fontSize: theme.typography.fontSize - 3,
     }),
   },

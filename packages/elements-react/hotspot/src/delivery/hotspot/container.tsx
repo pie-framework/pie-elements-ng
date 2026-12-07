@@ -26,7 +26,7 @@ function unwrapReactInteropSymbol(maybeSymbol: any, namedExport?: string) {
 const Stage = unwrapReactInteropSymbol(StageImport, 'Stage');
 const Layer = unwrapReactInteropSymbol(LayerImport, 'Layer');
 import { styled } from '@mui/material/styles';
-import { createUniqueId } from '@pie-lib/render-ui';
+import { color, createUniqueId } from '@pie-lib/render-ui';
 
 import { catalogs } from '../../i18n/index.js';
 
@@ -38,8 +38,10 @@ const BaseContainer: any = styled('div')(({ theme }) => ({
   marginTop: theme.spacing(2),
   marginBottom: theme.spacing(2),
   position: 'relative',
-  background: theme.palette.common.white,
-  border: `${theme.spacing(1)} solid ${theme.palette.common.white}`,
+  // A fixed white plate: an authored image with transparent areas, and the hotspot colours
+  // chosen against it, need the white they were made on under every scheme.
+  background: color.defaults.WHITE,
+  border: `${theme.spacing(1)} solid ${color.defaults.WHITE}`,
   width: 'fit-content',
   maxWidth: '100%',
   overflowX: 'auto',
