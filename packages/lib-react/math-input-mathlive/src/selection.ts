@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('pie-lib:math-input-mathlive:selection');
 

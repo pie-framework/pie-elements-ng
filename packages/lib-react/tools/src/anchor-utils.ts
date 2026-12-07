@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { debug, Point } from '@pie-element/shared-vendor';
+import { debug, Point } from '@pie-element/shared-utils';
 import { parse as parseOrigin } from './transform-origin.js';
 
 const log = debug('@pie-lib:tools:anchor-utils');

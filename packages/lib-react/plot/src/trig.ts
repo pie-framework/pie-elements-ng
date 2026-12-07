@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import { xy } from './utils.js';
-import { debug, Point } from '@pie-element/shared-vendor';
+import { debug, Point } from '@pie-element/shared-utils';
 
 const log = debug('pie-lib:plot:trig');
 

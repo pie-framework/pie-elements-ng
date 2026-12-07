@@ -2,7 +2,7 @@ import React from 'react';
 import { styled } from '@mui/material/styles';
 import { chartTypes, ConfigureChartPanel } from '@pie-lib/charting';
 import { settings, layout, InputContainer } from '@pie-lib/config-ui';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import Typography from '@mui/material/Typography';
 import EditableHtml from '@pie-lib/editable-html-tip-tap';
 import type { DeleteDone, ImageHandler, SoundHandler } from '@pie-element/shared-configure-events';

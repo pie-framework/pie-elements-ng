@@ -1,8 +1,8 @@
 // @ts-nocheck
 
-import { invariant } from '@pie-element/shared-vendor';
+import { invariant } from '@pie-element/shared-utils';
 import { head, isEqual, range, tail } from '@pie-element/shared-lodash';
-import { Point } from '@pie-element/shared-vendor';
+import { Point } from '@pie-element/shared-utils';
 
 export const xy = (x, y) => ({ x, y });
 

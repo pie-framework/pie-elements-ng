@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@pie-element/shared-lodash": "workspace:*",
-    "@pie-element/shared-vendor": "workspace:*"
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

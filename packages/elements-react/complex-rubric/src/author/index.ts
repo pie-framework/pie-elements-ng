@@ -3,7 +3,7 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import RubricConfigure from '@pie-element/rubric/author';
 import MultiTraitRubricConfigure from '@pie-element/multi-trait-rubric/author';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { defaults } from '@pie-element/shared-lodash';
 import Main, { type AuthorConfiguration, type AuthorModel } from './main.js';
 import sensibleDefaults from './defaults.js';

@@ -3,7 +3,7 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import PropTypes from 'prop-types';
 import React, { useState } from 'react';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { styled } from '@mui/material/styles';
 import { PlaceHolder, draggableAttributes } from '@pie-lib/drag';
 import { isEmpty } from '@pie-element/shared-lodash';

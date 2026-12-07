@@ -1,5 +1,5 @@
 import React from 'react';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { intersection } from '@pie-element/shared-lodash';
 import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';

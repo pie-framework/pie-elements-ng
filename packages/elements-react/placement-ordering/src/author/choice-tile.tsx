@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import React from 'react';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import CardActions from '@mui/material/CardActions';

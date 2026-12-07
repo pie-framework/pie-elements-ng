@@ -6,7 +6,7 @@ import * as icons from '@pie-lib/icons';
 import Popover from '@mui/material/Popover';
 import { styled } from '@mui/material/styles';
 import Feedback from './feedback.js';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('pie-libs:render-ui:response-indicators');
 

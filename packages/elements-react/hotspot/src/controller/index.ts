@@ -1,4 +1,4 @@
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { isEmpty } from '@pie-element/shared-lodash';
 import { partialScoring } from '@pie-element/shared-controller-utils';
 import type { PieEnvironment } from '@pie-element/shared-types';

@@ -2,7 +2,7 @@
 
 import { compact } from '@pie-element/shared-lodash';
 import { isEmpty } from '@pie-element/shared-lodash';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('@pie-lib:editable-html:plugins');
 export const ALL_PLUGINS = [

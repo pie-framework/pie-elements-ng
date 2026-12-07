@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { arctangent, distanceBetween, getAnchor as calcAnchor } from './anchor-utils.js';
-import { Point } from '@pie-element/shared-vendor';
+import { Point } from '@pie-element/shared-utils';
 import { parse as parseOrigin } from './transform-origin.js';
 
 const AnchorSvg: any = styled('svg')({

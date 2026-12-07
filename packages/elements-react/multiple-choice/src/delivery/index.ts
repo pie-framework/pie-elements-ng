@@ -4,7 +4,7 @@ import Main from './main.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { debounce } from '@pie-element/shared-lodash';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import {
   ModelSetEvent,
   SessionChangedEvent,

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { draggableAttributes } from '@pie-lib/drag';
 import { styled } from '@mui/material/styles';

@@ -1,4 +1,4 @@
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { isEmpty, isEqual, pick } from '@pie-element/shared-lodash';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';

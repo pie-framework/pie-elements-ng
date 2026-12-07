@@ -1,4 +1,4 @@
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { isEmpty } from '@pie-element/shared-lodash';
 import * as mv from '@pie-framework/math-validation';
 import type { ExtraCSSRules, PieEnvironment } from '@pie-element/shared-types';

@@ -7,7 +7,7 @@ import { BasePoint } from '../shared/point/index.js';
 import { chunk, initial, isEmpty } from '@pie-element/shared-lodash';
 import Line from './line.js';
 import DraggablePolygon, { Polygon } from './polygon.js';
-import { debug, invariant } from '@pie-element/shared-vendor';
+import { debug, invariant } from '@pie-element/shared-utils';
 import { types } from '@pie-lib/plot';
 
 import ReactDOM from 'react-dom';

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { clone, remove } from '@pie-element/shared-lodash';
 import { score } from './scoring.js';
 

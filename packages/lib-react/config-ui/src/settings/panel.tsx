@@ -8,7 +8,7 @@ import Select from '@mui/material/Select';
 import Input from '@mui/material/Input';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 
 import Toggle from './toggle.js';
 import { NChoice } from '../two-choice.js';

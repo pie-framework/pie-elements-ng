@@ -22,8 +22,7 @@
     "react-draggable": "^4.7.2",
     "react-redux": "^9.3.1",
     "redux": "^5.0.1",
-    "@pie-element/shared-lodash": "workspace:*",
-    "@pie-element/shared-vendor": "workspace:*"
+    "@pie-element/shared-lodash": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

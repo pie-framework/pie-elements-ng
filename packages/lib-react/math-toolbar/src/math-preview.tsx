@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import React from 'react';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 import { mq } from '@pie-lib/math-input-mathlive';

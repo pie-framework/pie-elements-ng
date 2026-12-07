@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import { concat, range, rangeRight } from '@pie-element/shared-lodash';
-import { debug, Point } from '@pie-element/shared-vendor';
+import { debug, Point } from '@pie-element/shared-utils';
 
 const log = debug('pie-lib:graphing:tools:utils');
 

@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import React from 'react';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { DragOverlay } from '@dnd-kit/core';

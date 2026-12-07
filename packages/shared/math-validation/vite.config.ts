@@ -26,7 +26,7 @@ export default defineConfig({
     },
     rolldownOptions: {
       external: (id) =>
-        id === '@pie-element/shared-vendor' || id === 'mathjs' || id.startsWith('mathjs/'),
+        id === '@pie-element/shared-utils' || id === 'mathjs' || id.startsWith('mathjs/'),
     },
   },
   test: {

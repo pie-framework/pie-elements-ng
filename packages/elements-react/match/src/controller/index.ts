@@ -2,7 +2,7 @@ import { cloneDeep, isEmpty, isEqual } from '@pie-element/shared-lodash';
 import { getFeedbackForCorrectness, type Correctness, type Feedback } from '@pie-element/shared-feedback';
 import { lockChoices, getShuffledChoices, partialScoring } from '@pie-element/shared-controller-utils';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import type { MatchConfiguration, MatchModel, MatchRow, MatchSession } from '../types.js';
 
 const log = debug('@pie-element:match:controller');

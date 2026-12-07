@@ -24,7 +24,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "@pie-element/shared-types": "workspace:*",
-    "@pie-element/shared-vendor": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*",
     "@emotion/styled": "^11.14.1"
   },
   "exports": {

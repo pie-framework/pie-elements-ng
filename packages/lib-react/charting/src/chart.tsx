@@ -3,7 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { cloneDeep } from '@pie-element/shared-lodash';
 
 import { createGraphProps, Root } from '@pie-lib/plot';

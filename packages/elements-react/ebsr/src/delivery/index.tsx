@@ -3,7 +3,7 @@
 import { SessionChangedEvent } from '@pie-element/shared-player-events';
 import MultipleChoice from '@pie-element/multiple-choice';
 import { get } from '@pie-element/shared-lodash';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { createUniqueId } from '@pie-lib/render-ui';
 import {
   isLocaleReady,

@@ -1,4 +1,4 @@
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import type { PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
 import type { DrawingResponseConfiguration, DrawingResponseModel, DrawingResponseSession } from '../types.js';

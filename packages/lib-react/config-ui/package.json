@@ -18,7 +18,7 @@
     "@pie-lib/render-ui": "workspace:*",
     "prop-types": "^15.6.2",
     "@pie-element/shared-lodash": "workspace:*",
-    "@pie-element/shared-vendor": "workspace:*"
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

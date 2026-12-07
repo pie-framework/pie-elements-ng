@@ -1,4 +1,4 @@
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { camelizeKeys } from '../camelize-keys.js';
 import { getShuffledChoices, lockChoices, partialScoring } from '@pie-element/shared-controller-utils';
 import { cloneDeep, isEmpty } from '@pie-element/shared-lodash';

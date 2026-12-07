@@ -6,7 +6,7 @@ import { debounce } from '@pie-element/shared-lodash';
 import Main from '../delivery/main.js';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { isLocaleReady, loadLocale } from '@pie-element/shared-i18n';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('pie-element:rubric:print');
 

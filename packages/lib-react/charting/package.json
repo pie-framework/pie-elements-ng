@@ -32,8 +32,7 @@
     "clsx": "^2.1.1",
     "d3-time": "^3.1.1",
     "d3-interpolate": "^3.0.2",
-    "d3-shape": "^3.2.1",
-    "@pie-element/shared-vendor": "workspace:*"
+    "d3-shape": "^3.2.1"
   },
   "type": "module",
   "main": "./dist/index.js",

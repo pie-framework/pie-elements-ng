@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import Main from './main.js';
 
 import { SessionChangedEvent } from '@pie-element/shared-player-events';

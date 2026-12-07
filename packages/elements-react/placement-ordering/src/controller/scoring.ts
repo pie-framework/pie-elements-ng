@@ -1,5 +1,5 @@
 import { differenceWith, isEqual, uniq } from '@pie-element/shared-lodash';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import type { CorrectResponse, PlacementOrderingModel, PlacementOrderingSession } from '../types.js';
 
 const log = debug('pie-elements:placement-ordering:controller');

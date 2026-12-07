@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "mathjs": "^9.4.2",
-    "@pie-element/shared-vendor": "workspace:*"
+    "@pie-element/shared-utils": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import React, { useState } from 'react';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { useTheme } from '@mui/material/styles';
 import { useDroppable } from '@dnd-kit/core';

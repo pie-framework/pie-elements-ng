@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 
 import TokenSelect from './token-select/index.js';
 import { normalize } from './tokenizer/builder.js';
-import { debug } from '@pie-element/shared-vendor';
+import { debug } from '@pie-element/shared-utils';
 import { TokenTypes } from './token-select/token.js';
 
 

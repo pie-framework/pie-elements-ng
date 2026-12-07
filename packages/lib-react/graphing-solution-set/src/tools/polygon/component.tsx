@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { ToolPropTypeFields } from '../shared/types.js';
 import { chunk, initial, isEmpty } from '@pie-element/shared-lodash';
 import DraggablePolygon from './polygon.js';
-import { debug, invariant } from '@pie-element/shared-vendor';
+import { debug, invariant } from '@pie-element/shared-utils';
 import { types } from '@pie-lib/plot';
 
 import ReactDOM from 'react-dom';
