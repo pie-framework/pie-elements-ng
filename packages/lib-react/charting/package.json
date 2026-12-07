@@ -24,7 +24,6 @@
     "@visx/shape": "^4.0.0",
     "d3-scale": "^4.0.3",
     "d3-selection": "^3.0.0",
-    "invariant": "^2.2.4",
     "react-draggable": "^4.7.2",
     "prop-types": "^15.8.1",
     "@pie-lib/config-ui": "workspace:*",
