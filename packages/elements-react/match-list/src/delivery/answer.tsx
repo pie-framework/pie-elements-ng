@@ -46,7 +46,7 @@ Holder.propTypes = {
 
 const AnswerContentContainer: any = styled('div')(({ isDragging, isSelected, isOver, disabled, outcome }) => ({
   color: color.text(),
-  // --pie-white stays white under a dark theme; white keeps the chip opaque when no theme is set.
+  // White keeps the chip opaque when no theme is set.
   backgroundColor: pieVar('background', color.defaults.WHITE),
   border: `1px solid ${
     outcome === 'correct' ? color.correct() : outcome === 'incorrect' ? color.incorrect() : color.border()

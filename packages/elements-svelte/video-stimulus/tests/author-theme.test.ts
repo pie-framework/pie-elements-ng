@@ -10,7 +10,7 @@ import type { VideoStimulusModel } from '../src/types.js';
 // A string, not a URL object: happy-dom replaces the global `URL`, which `readFileSync` rejects.
 const SOURCE_PATH = resolve(dirname(fileURLToPath(import.meta.url)), '../src/author/Author.svelte');
 
-// The dark preset redefines --pie-background, --pie-text and the borders but keeps --pie-white absolute.
+// A dark palette that sets --pie-background, --pie-text and the borders but not --pie-white.
 const DARK = {
   '--pie-background': '#1a202c',
   '--pie-text': '#e2e8f0',

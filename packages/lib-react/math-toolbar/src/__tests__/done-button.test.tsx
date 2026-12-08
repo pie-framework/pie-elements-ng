@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 
 import { RawDoneButton } from '../done-button';
 
-// The dark preset redefines --pie-background and --pie-correct-icon but keeps --pie-white absolute.
+// A dark palette that sets --pie-background and --pie-correct-icon but not --pie-white.
 const DARK = { '--pie-background': '#1a202c', '--pie-white': '#ffffff', '--pie-correct-icon': '#66BB6A' } as CSSProperties;
 
 const renderButton = (vars: CSSProperties) => {

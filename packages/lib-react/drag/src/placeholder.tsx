@@ -6,7 +6,7 @@ import classNames from 'clsx';
 import PropTypes from 'prop-types';
 import { color } from '@pie-lib/render-ui';
 
-// --pie-white stays white under a dark theme; white keeps an answer slot opaque when no theme is set.
+// White keeps an answer slot opaque when no theme is set.
 const slotBackground = color.v('pie')('background', color.defaults.WHITE);
 
 const StyledPlaceholder: any = styled('div')(({ theme }) => ({

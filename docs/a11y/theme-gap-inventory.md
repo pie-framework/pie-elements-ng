@@ -1,8 +1,8 @@
 # Theme gap inventory
 
-Every colour, border, focus ring, shadow and surface in `pie-elements-ng` and `pie-players` that the `--pie-*` theme does not control, with the token each should take ([PIE-1195](https://illuminate.atlassian.net/browse/PIE-1195)). 335 entries: 298 across 61 pie-elements-ng packages and 37 across 36 pie-players packages.
+Every colour, border, focus ring, shadow and surface in `pie-elements-ng` and `pie-players` that the `--pie-*` theme does not control, with the token each should take ([PIE-1195](https://illuminate.atlassian.net/browse/PIE-1195)). 304 entries: 285 across 61 pie-elements-ng packages and 19 across 36 pie-players packages.
 
-Audited read-only at pie-elements-ng `f059cd93` and pie-players [`1bfe4103`](https://github.com/pie-framework/pie-players/tree/1bfe4103) (`develop`, 2026-10-03), and re-verified at pie-elements-ng `c70c18fb` and pie-players [`d38b00fc`](https://github.com/pie-framework/pie-players/tree/d38b00fc) (`develop`, 2026-11-23). Line numbers refer to the re-verified commits. The re-verification dropped 43 entries that were fixed or went with their package, merged the five audio-autoplay overlay entries into one for the shared prompt-audio toast, and swept the packages added since; of those, only `lib-react/math-input-mathlive` has gaps, its answer-block frames. The audit's total of 576 counted one `literal-border` entry too many. The fixes merged on 2026-11-23, through pie-elements-ng `23f2c388` and pie-players [`cb11d0f9`](https://github.com/pie-framework/pie-players/tree/cb11d0f9), closed a further 56 entries, 33 and 23; line numbers in the remaining entries stay those of the re-verified commits. The shared MUI theme ([PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568)) closed four more: ConfigLayout's palette, both layouts' contained buttons and UiLayout's disabled colour. It left the UiLayout palette entry only its elevation shadows, a `shadow` entry now. [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569) re-verified the per-component `mui-palette` entries against that theme. It closed the 117 whose role colour the theme now serves as proposed (error text and borders, tooltips, contained buttons, surfaces left only their elevation, and other role reads), and 19 more as it moved the direct `theme.palette.common`, numbered-shade and `@mui/material/colors` reads onto `color` helpers; four of those reads keep a gap, now under `shadow` and `svg-marks`, and hotspot's image frame stays a white plate on purpose (`intentional`). The `mui-palette` entries left get a token from the theme other than the one they propose, or render outside it. Entries added or rewritten since, by PIE-1664 and PIE-1694, cite the lines of the commit that changed them; PIE-1694 added one `intentional` entry. Paths prefixed `pie-players:` are in pie-players; the rest are in this repository.
+Audited read-only at pie-elements-ng `f059cd93` and pie-players [`1bfe4103`](https://github.com/pie-framework/pie-players/tree/1bfe4103) (`develop`, 2026-10-03), and re-verified at pie-elements-ng `c70c18fb` and pie-players [`d38b00fc`](https://github.com/pie-framework/pie-players/tree/d38b00fc) (`develop`, 2026-11-23). Line numbers refer to the re-verified commits. The re-verification dropped 43 entries that were fixed or went with their package, merged the five audio-autoplay overlay entries into one for the shared prompt-audio toast, and swept the packages added since; of those, only `lib-react/math-input-mathlive` has gaps, its answer-block frames. The audit's total of 576 counted one `literal-border` entry too many. The fixes merged on 2026-11-23, through pie-elements-ng `23f2c388` and pie-players [`cb11d0f9`](https://github.com/pie-framework/pie-players/tree/cb11d0f9), closed a further 56 entries, 33 and 23; line numbers in the remaining entries stay those of the re-verified commits. The shared MUI theme ([PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568)) closed four more: ConfigLayout's palette, both layouts' contained buttons and UiLayout's disabled colour. It left the UiLayout palette entry only its elevation shadows, a `shadow` entry now. [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569) re-verified the per-component `mui-palette` entries against that theme. It closed the 117 whose role colour the theme now serves as proposed (error text and borders, tooltips, contained buttons, surfaces left only their elevation, and other role reads), and 19 more as it moved the direct `theme.palette.common`, numbered-shade and `@mui/material/colors` reads onto `color` helpers; four of those reads keep a gap, now under `shadow` and `svg-marks`, and hotspot's image frame stays a white plate on purpose (`intentional`). The `mui-palette` entries left get a token from the theme other than the one they propose, or render outside it. [PIE-1570](https://illuminate.atlassian.net/browse/PIE-1570) closed the 27 `absolute-white-black` entries and the four settings labels they hid: the elements-ng presets and DaisyUI converter now set `--pie-white` to the page colour and `--pie-black` to the ink, as pie-players does, and the surfaces that mean "page" read `--pie-background`. Entries added or rewritten since, by PIE-1664 and PIE-1694, cite the lines of the commit that changed them; PIE-1694 added one `intentional` entry. Paths prefixed `pie-players:` are in pie-players; the rest are in this repository.
 
 ## Scope
 
@@ -21,7 +21,7 @@ A gap is a colour-bearing property that renders the same under every colour sche
 
 ## Findings that span the inventory
 
-**`--pie-white` and `--pie-black` mean different things in the two repositories.** pie-players inverts them in all 10 schemes and its base dark theme, and prescribes `--pie-white` for page-coloured fills (`pie-players:packages/theme/src/components.css:28-32`). The pie-elements-ng dark preset (`packages/shared/theming/src/pie-themes.ts:181-182`) and the DaisyUI mapping (`packages/element-theme-daisyui/src/convert.ts:74-75`) keep them absolute. A `--pie-white` surface is therefore right under pie-players and white under `pie-element-theme` dark: the PIE-1187 class. This repository follows both conventions: `config-ui/src/layout/settings-box.tsx` relies on the inversion, while `video-stimulus` moved off `--pie-white`, delivery for PIE-1187 and the author view in [#740](https://github.com/pie-framework/pie-elements-ng/pull/740). Inverting in the two elements-ng presets settles most of the 27 `absolute-white-black` rows at once.
+**`--pie-white` and `--pie-black` mean the same in both repositories.** Since PIE-1570 the elements-ng presets (`packages/shared/theming/src/pie-themes.ts`) and DaisyUI converter (`packages/element-theme-daisyui/src/convert.ts`) set them to the page colour and the ink, as pie-players' themes and DaisyUI mapping do. A page surface still reads `--pie-background` (`color.paper()`): a host that sets only `--pie-background` leaves `--pie-white` white. `--pie-white` is the ink on a primary or status fill.
 
 **MUI's palette reads tokens, not always the proposed ones.** The 61 `mui-palette` rows left, in React author views and some delivery views, are where the shared theme (PIE-1568) serves a token other than the one proposed, or where MUI renders outside it. PIE-1569 moved the direct `theme.palette.*` and `@mui/material/colors` reads onto `color` helpers, and a contract test keeps them out.
 
@@ -33,7 +33,6 @@ A gap is a colour-bearing property that renders the same under every colour sche
 
 **Theme gaps from the sweep that fail no student-facing context:**
 
-- The config-ui settings labels are `rgba(0,0,0,.89)` (`settings/panel.tsx:56`, `settings/toggle.tsx:17,36`, `settings/settings-radio-label.tsx:12`) on the `--pie-white` settings panel. The panel is author-only, so white-on-black and the other delivery schemes never reach it. The labels disappear wherever the panel inverts: under pie-players base dark, and under the elements-ng dark preset once follow-up 1 lands.
 - Charting's axis overrides target `.vx-axis-*`, but visx 4 emits `visx-axis-*`, so axes render visx's default `#222` in every scheme: 15.91:1 on the fixed white plane.
 
 ## Follow-ups
@@ -42,7 +41,7 @@ One per cluster, in the recommended order. Follow-ups 1 and 2 are preset changes
 
 | # | Follow-up | Clusters (entries) | Repositories | Tickets | Scope |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Invert `--pie-white`/`--pie-black` in the elements-ng dark preset and DaisyUI mapping | `absolute-white-black` (27) | both | [PIE-1570](https://illuminate.atlassian.net/browse/PIE-1570) | Adopt the pie-players convention in `pie-themes.ts` and `convert.ts`. Then fix what stays wrong: the section-player scroll-hint fade, which is wrong under every scheme; the config-ui settings labels the inverted panel hides (`literal-text` rows, so land them together); and ink on primary fills, which keeps `--pie-white` or takes a new `--pie-on-primary`. |
+| 1 | Invert `--pie-white`/`--pie-black` in the elements-ng dark preset and DaisyUI mapping | `absolute-white-black` (0) | both | [PIE-1570](https://illuminate.atlassian.net/browse/PIE-1570) | Done: the presets and converter adopt the pie-players convention; the section-player scroll-hint fade takes `--pie-background-dark`; the config-ui settings labels take `--pie-text`; page surfaces in both repositories read `--pie-background`; ink on a primary fill keeps `--pie-white`, which pie-players certifies against `--pie-primary` and `--pie-primary-dark`, so `--pie-on-primary` is not needed. |
 | 2 | Emit every required token from the elements-ng presets and chain private hooks to `--pie-*` | `private-hook-literal` (10), `preset-coverage` (2) | both | [PIE-1571](https://illuminate.atlassian.net/browse/PIE-1571) | Emit the 14 unset required tokens and derive the 14 preset-emitted hooks from their `--pie-*` roles. Replace the 18 Tiptap template variables editable-html-tip-tap writes onto `:root` on every editor mount. Bridge the NDS icon button palette inside the component (pie-players). Remove number-line's legacy white-on-black hooks. |
 | 3 | Tie the layout themes' MUI palette to `--pie-*` | `mui-palette` (61) | pie-elements-ng | [PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568), [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569) | PIE-1568: one theme in `render-ui/src/mui-theme.tsx` (CSS-variables mode, `nativeColor`), with the palette mapped to tokens, portals in the layout root, a ButtonBase and text-field focus ring, and tooltips drawn `--pie-background` on `--pie-text`. Checked switches and the author views' former `--pie-tertiary` accents take `--pie-primary`, and the dead `Mui-checked` selectors are gone; rows below that name a tertiary accent predate that. Still on MUI's defaults: match-list delivery, the drag overlays rendered after their layout (categorize, drag-in-the-blank, image-cloze-association, match-list), the multiple-choice author `AlertDialog` and editable-html's own-root dialogs. PIE-1569 moved the direct `theme.palette.*` and `@mui/material/colors` reads onto `color` helpers, behind a contract test, and closed the rows the theme serves. The rows left get a theme token other than the one they propose: mostly input borders, menu surfaces, hover halos and the switch track. |
 | 4 | Put focus indicators on the THEMING.md focus chain | `focus-ring` (3) | pie-elements-ng | [PIE-1564](https://illuminate.atlassian.net/browse/PIE-1564) | Math-toolbar's field and preview focus borders and the matrix number input. The Svelte editor and settings panel took the chain in [#739](https://github.com/pie-framework/pie-elements-ng/pull/739), and the pie-players rows in [#1045](https://github.com/pie-framework/pie-players/pull/1045) (PIE-1561). |
@@ -77,7 +76,6 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | Token | Role | Readers |
 | --- | --- | --- |
 | `--pie-shadow` | elevation shadow colour | the `shadow` rows and MUI elevations; already read, unregistered, by `pie-players:packages/tool-tts-inline` |
-| `--pie-on-primary` | ink on a `--pie-primary` fill | pie-players calculator-cortex, tool-calculator-shared, tool-periodic-table, tool-ruler; not needed if follow-up 1 keeps `--pie-white` as that ink |
 | `--pie-chart-series-1` … `-12` | histogram bar fill and hover | charting bars; pie-players registers `--pie-calculator-series-1` … `-6` for the same role |
 | `--pie-tertiary-dark` | hovered chart mark | charting bars |
 | `--pie-primary-text` | none of its own | emitted, unregistered, by the elements-ng presets; its only reader chains to `--pie-text`; register it or drop the mapping |
@@ -91,17 +89,16 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | `shadow` | 25 | 9 | 34 |
 | `intentional` | 24 | 9 | 33 |
 | `literal-surface` | 29 | 0 | 29 |
-| `absolute-white-black` | 9 | 18 | 27 |
 | `status-colours` | 27 | 0 | 27 |
 | `literal-border` | 21 | 0 | 21 |
-| `literal-text` | 18 | 0 | 18 |
+| `literal-text` | 14 | 0 | 14 |
 | `private-hook-literal` | 9 | 1 | 10 |
 | `authored` | 5 | 0 | 5 |
 | `canvas` | 5 | 0 | 5 |
 | `focus-ring` | 3 | 0 | 3 |
 | `preset-coverage` | 2 | 0 | 2 |
 | `unregistered-token` | 1 | 0 | 1 |
-| **Total** | **298** | **37** | **335** |
+| **Total** | **285** | **19** | **304** |
 
 ## pie-elements-ng inventory
 
@@ -243,7 +240,6 @@ The chart is `shared`: the author imports `FractionModelChart` for its correct-a
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| response-area choice menu item | author | `packages/elements-react/inline-dropdown/src/author/inline-dropdown-toolbar.tsx:23` | background | `color.white()` (`--pie-white`, absolute under dark; its comment points at annotation-menu, which uses `--pie-background`) | `--pie-background` | absolute-white-black |
 | response toolbar | author | `packages/elements-react/inline-dropdown/src/author/inline-dropdown-toolbar.tsx:142` | box-shadow | `theme.shadows[2]` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 | editor text-colour classes (`extraCSSRules` `.red` / `.blue`) | author | `packages/elements-react/inline-dropdown/src/author/main.tsx:474-483,561-570` | color | authored CSS rules | — | authored |
 
@@ -327,7 +323,7 @@ Delivery and author; there is no print view. `src/delivery/trait.tsx:16` paints 
 | ScorePointBox | author | `packages/elements-react/multi-trait-rubric/src/author/common.tsx:190` | background | `white` | `--pie-background` | literal-surface |
 | max-points Select menu | author | `packages/elements-react/multi-trait-rubric/src/author/common.tsx:283-326` | menu paper, items | menu paper `--pie-background`, item hover `--pie-background-dark` and selected a `--pie-primary` mix, from the shared theme; the field reads `color.paper()` and `--pie-border-dark` since PIE-1569 | `--pie-dropdown-background` | mui-palette |
 | scroll-arrow inline gradient | author | `packages/elements-react/multi-trait-rubric/src/author/common.tsx:491` | background (inline style) | `white` | `--pie-background` | literal-surface |
-| confirm StyledButton | author | `packages/elements-react/multi-trait-rubric/src/author/modals.tsx:59-68` | background (:hover) | MUI's text-button hover, a `--pie-primary` mix, replaces the `color.primary()` fill; the text is `color.white()`, the theme's `contrastText` (follow-up 1), since PIE-1569 | `--pie-primary-dark` hover | mui-palette |
+| confirm StyledButton | author | `packages/elements-react/multi-trait-rubric/src/author/modals.tsx:59-68` | background (:hover) | MUI's text-button hover, a `--pie-primary` mix, replaces the `color.primary()` fill; the text is `color.white()`, the theme's `contrastText`, since PIE-1569 | `--pie-primary-dark` hover | mui-palette |
 | CancelButton | author | `packages/elements-react/multi-trait-rubric/src/author/modals.tsx:69-72` | background (:hover) | `alpha(primary.main, 0.04)` over `color.secondaryBackground()`, inherited from StyledButton | `--pie-button-hover-bg` | mui-palette |
 | MoreVert IconButton | author | `packages/elements-react/multi-trait-rubric/src/author/traitsHeader.tsx:186-193` | color, background (:hover) | `action.active`, MUI halo, default | `--pie-text`, `--pie-button-hover-bg` | mui-palette |
 | header menu items | author | `packages/elements-react/multi-trait-rubric/src/author/traitsHeader.tsx:203` | background (:hover) | `palette.action.hover` | `--pie-dropdown-background` | mui-palette |
@@ -366,7 +362,6 @@ Print renders `../delivery/stimulus-tabs.js`, so the delivery rows also apply to
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
 | blockquote | delivery | `packages/elements-react/passage/src/delivery/stimulus-tabs.tsx:96-98` | background, border-left | `#f9f9f9`, `5px solid #ccc` | `--pie-background-dark`, `--pie-border-light` | literal-surface |
-| Tabs indicator | delivery | `packages/elements-react/passage/src/delivery/stimulus-tabs.tsx:466` | background | `color.white()` | `--pie-background` | absolute-white-black |
 | add/remove passage Button | author | `packages/elements-react/passage/src/author/common.tsx:17-35` | color, background (:hover), icon color | `color="primary"`. The PassageButton override never applies because RemoveAddButton drops `className` | `--pie-primary`, `--pie-button-hover-bg` | mui-palette |
 
 ### `packages/elements-react/placement-ordering`
@@ -474,16 +469,11 @@ Author view, except `AlertDialog`, which also renders in delivery for categorize
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| settings panel (nearly every element) | author | `packages/lib-react/config-ui/src/layout/settings-box.tsx:16` | background | `color.white()`; the comment at :9-15 relies on `--pie-white` inverting, which holds in pie-players schemes; the ng dark preset keeps it `#ffffff` | `--pie-background` | absolute-white-black |
 | confirm dialog (multiple-choice: its author copy renders beside the layout, `multiple-choice/src/author/main.tsx:519`; the other elements' copies follow the theme) | author | `packages/lib-react/config-ui/src/alert-dialog.tsx:28-53` | background, color, box-shadow | Dialog paper `#fff`, title and content text on MUI text palette, elevation-24 shadow; Buttons `color="primary"` (:43, :48) | `--pie-background`; `--pie-text`; `--pie-primary` | mui-palette |
 | InputSwitch (no element consumer) | author | `packages/lib-react/config-ui/src/inputs.tsx:49-57` | thumb, track | MUI Switch defaults: thumb `common.white`/`primary.main`, track black at .38 | `--pie-primary`; `--pie-background`; `--pie-border-dark` | mui-palette |
-| settings radio-group header (nearly every element) | author | `packages/lib-react/config-ui/src/settings/panel.tsx:56` | color | `rgba(0, 0, 0, 0.89)`; on the `--pie-white` panel this is dark on black under pie-players base dark | `--pie-text` | literal-text |
 | settings dropdown and number field outline | author | `packages/lib-react/config-ui/src/settings/panel.tsx:90,137` | border | `2px solid lightgrey` | `--pie-border-light` | literal-border |
-| settings group header | author | `packages/lib-react/config-ui/src/settings/panel.tsx:192` | color | `#495B8F` | `--pie-blue-grey-900` | literal-text |
 | settings dropdown menu | author | `packages/lib-react/config-ui/src/settings/panel.tsx:88-115` | color, border, background | Select, Input and MenuItem on MUI defaults: `text.primary`, underline `rgba(0,0,0,.42)`, focus `primary.main`, menu paper `#fff` | `--pie-text`; `--pie-border-dark`; `--pie-primary`; `--pie-dropdown-background` | mui-palette |
-| settings toggle label (graphing, graphing-solution-set, settings panel) | author | `packages/lib-react/config-ui/src/settings/toggle.tsx:17` | color | `rgba(0, 0, 0, 0.89)` | `--pie-text` | literal-text |
 | settings toggle switch (graphing, graphing-solution-set, settings panel) | author | `packages/lib-react/config-ui/src/settings/toggle.tsx:35` | thumb, track | MUI's Switch since PIE-1568 removed the overrides: checked thumb and track the theme's primary, `--pie-primary`; unchecked thumb `common.white`, unchecked track black at .38 | thumb `--pie-tertiary`; unchecked thumb `--pie-background`; unchecked track `--pie-border-dark` | mui-palette |
-| settings radio label (nearly every element) | author | `packages/lib-react/config-ui/src/settings/settings-radio-label.tsx:12` | color | `rgba(0, 0, 0, 0.89)` | `--pie-text` | literal-text |
 | number field (fraction-model, hotspot, likert, match, number-line, select-text, settings panel) | author | `packages/lib-react/config-ui/src/number-text-field.tsx:13-35,180-181` | color, border, focus, background | MUI TextField defaults: input `text.primary`, label `text.secondary`, underline `rgba(0,0,0,.42)` (outline `rgba(0,0,0,.23)` where number-line passes `variant="outlined"`, `number-line/src/author/number-text-field.tsx:16`), focus `primary.main`, filled background `rgba(0,0,0,.06)`, error `error.main` | `--pie-text`; `--pie-border-dark`; `--pie-primary`; `--pie-secondary-background`; `--pie-incorrect-icon` | mui-palette |
 | stepper number field (charting chart setup, graphing and graphing-solution-set grid setup, number-line) | author | `packages/lib-react/config-ui/src/number-text-field-custom.tsx:14-30,271-321` | color, border, focus | MUI TextField defaults (standard and outlined) as above; step IconButtons `action.active` | `--pie-text`; `--pie-border-dark`; `--pie-primary` | mui-palette |
 | default-feedback text field (multiple-choice) | author | `packages/lib-react/config-ui/src/choice-configuration/index.tsx:105-108,122-127` | color, border, focus | MUI TextField defaults | `--pie-text`; `--pie-border-dark`; `--pie-primary` | mui-palette |
@@ -621,14 +611,11 @@ Consumers: `CorrectResponse` renders inside correct-answer-toggle for categorize
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| response input border: explicit-constructed-response | delivery | `packages/lib-react/mask-markup/src/constructed-response.tsx:21` | border | `color.black()`, absolute `#000000` on the dark preset background | `--pie-border-dark` | absolute-white-black |
-| dropdown correctness glyph on the correct/incorrect fill: inline-dropdown | delivery | `packages/lib-react/mask-markup/src/components/dropdown.tsx:171,188` | color | `color.white()` | `--pie-background` in the opaque form `pieVar('background', color.defaults.WHITE)`: `color.background()` falls back to transparent | absolute-white-black |
 | open dropdown listbox elevation: inline-dropdown | delivery | `packages/lib-react/mask-markup/src/components/dropdown.tsx:95-109` | box-shadow | MUI Menu paper elevation-8 `rgba(0,0,0,0.2/0.14/0.12)` (only the background is overridden) | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/lib-react/math-input-mathlive`
 
-| Surface | View | Location | Property | Current | Should take | Cluster |
-| --- | --- | --- | --- | --- | --- | --- |
+No gaps.
 
 The empty-slot placeholder (:91) is recorded under render-ui `keypadEmptyPlaceholder`. The key labels (:253) and LaTeX labels (:74) take `color.keypadInk()` on the `overBackground` key fill, both themed, so they have no row. `keypadInk` scales `--pie-text` towards black by up to 40% when its channels sum under 450: plain `--pie-text` fell under 4.5:1 at 19.6px normal weight under purple-on-light-green (3.92:1, operator keys 3.55:1) and on grey-on-light-grey operator keys (4.16:1), and the scaled inks hold 5.72:1 and 6.52:1 at their lowest. Raising the key-fill share cannot fix the purple operator keys, which reach only 4.24:1 at full share.
 | answer block frame (math-inline and math-templated delivery) | delivery | `packages/lib-react/math-input-mathlive/src/latex-bridge.ts:261` | border | MathLive `\boxed` frame, `framecolor` black; correctness tokens replace it only while correctness shows | `--pie-border-dark` | literal-border |
@@ -675,7 +662,7 @@ No gaps. It re-exports `@pie-element/shared-math-rendering-mathjax`.
 - Unregistered name chained to a registered token, so themed: `primaryText` (:106) and `secondaryText` (:113) → `--pie-text`. `tableGrid` (:128) → `--pie-text`. `tableGridLight` (:129) → `--pie-border-light`. `tableStripe` (:130) → `--pie-background-dark`. `keypadButton`, `keypadButtonOperator`, `keypadButtonHover`, `keypadButtonOperatorHover` (:173-179) → color-mix over `--pie-background`. `editorToolbar` (:187) has no name of its own and is a color-mix over `--pie-background`. `keyBoardFocusIndicator` (:149) is a deprecated alias of `focusOutline`, the THEMING.md focus chain. `keypadInk` has no name of its own and scales `--pie-text` towards black.
 - Pure literal: `visualElementsColors` (:191-197), which is a row above. `transparent()` (:134) returns `transparent` and is no gap. The exported `defaults` object (:5-76) is a literal wherever it is read directly; those reads are recorded per package, for example `plot/src/root.tsx:54,83,100`.
 - Registered, but the elements-ng presets never emit it, so the literal fallback renders under element-theme light and dark: `buttonFocusOutline` (:140) → `#3B82F6`, `buttonBorder` (:188) → `rgba(0, 0, 0, 0.23)`, `buttonHoverBg` (:189) → `rgba(0, 0, 0, 0.08)`. Recorded under shared/theming.
-- `white()` and `black()` (:132-133) read registered names, which are absolute under the elements-ng dark preset and the DaisyUI mapping. Their use sites are recorded per package.
+- `white()` and `black()` (:153-154) read the page colour and the ink in every theme since PIE-1570. `white()` is for ink on a fill; a page surface reads `paper()`.
 - Registered, with a fallback that meets contrast, so no row: `defaults.CORRECT` `#208537` and `defaults.INCORRECT` `#a65f00`, the no-theme values of `correct()` and `incorrect()`, are 4.70:1 and 4.93:1 on white ([PIE-1199](https://illuminate.atlassian.net/browse/PIE-1199)). They reach the mask-markup blank, response-box and dropdown borders and the dropdown badge.
 - `background()` falls back to `rgba(255,255,255,0)`, so a `--pie-background` Should-take that replaces an opaque white uses `pieVar('background', defaults.WHITE)`, as mask-markup `dropdown.tsx:100` does.
 
@@ -698,8 +685,6 @@ No gaps. It holds only the `noSelect` rule.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| correctness glyph on the token's correct/incorrect fill: select-text | delivery | `packages/lib-react/text-select/src/token-select/token.tsx:109` | color | `color.white()` | `--pie-background`, as `pieVar('background', color.defaults.WHITE)`: `color.background()` falls back to transparent | absolute-white-black |
-| legend correctness glyph: select-text | delivery | `packages/lib-react/text-select/src/legend.tsx:51` | color | `color.white()` | `--pie-background`, in the same opaque form | absolute-white-black |
 | set-correct Switch: select-text | author | `packages/lib-react/text-select/src/tokenizer/controls.tsx:52` | thumb, track | MUI's Switch since PIE-1568 removed the `Mui-checked` overrides that never matched: checked thumb and track the theme's primary, `--pie-primary`; unchecked thumb `common.white`, track `common.black` at 0.38 | unchecked thumb `--pie-background`, track `--pie-border-dark` | mui-palette |
 | tokenizer correct token: select-text | author | `packages/lib-react/text-select/src/tokenizer/token-text.tsx:28,30` | background | `#4caf50`, MUI's `green[500]` written out since PIE-1569 | a status fill that stands 3:1 from the page, with follow-up 8; `--pie-correct-secondary` is about 1.05:1 from it (text stays `--pie-text`) | status-colours |
 
@@ -744,7 +729,6 @@ No gaps. Transcript.svelte reads only registered tokens. Its focus chain (:100-1
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| every `--pie-white`/`--pie-black` and `color.white()`/`black()` surface under `pie-element-theme` dark (every pie-elements-ng `absolute-white-black` row) | shared | `packages/shared/theming/src/pie-themes.ts:181-182` | `--pie-black`, `--pie-white` | `'#000000'`, `'#ffffff'` | invert as pie-players does: `--pie-white` = base-100 `#1a202c`, `--pie-black` = base-content `#e2e8f0` | absolute-white-black |
 | registered button tokens under element-theme light and dark: categorize, image-cloze-association and match-list focus borders (`buttonFocusOutline` → `#3B82F6`); graphing toggle-bar and undo-redo (`buttonBorder`/`buttonHoverBg` → `rgba(0, 0, 0, 0.23)`/`rgba(0, 0, 0, 0.08)`) | shared | `packages/shared/theming/src/constants.ts:81-393` | `--pie-button-*` | not in `DEFAULT_CSS_MAPPINGS`, so the readers' literal fallbacks render | emit all eight from the presets: `button-focus-outline` = `focus-checked-border`, `button-border` = `border`, `button-hover-bg` = `background-dark`, and so on | preset-coverage |
 | private colour hooks emitted as fixed preset values: likert and matrix choice inputs (`--choice-input-*`), the render-ui Feedback panel (`--feedback-*-bg-color`; the multiple-choice tick and match-list answer outline take `--pie-correct`/`--pie-incorrect`), number-line, graphing and graphing-solution-set (`--arrow-color`, `--tick-color`, `--line-stroke`, `--point-fill`, `--point-stroke`), correct-answer-toggle (`--correct-answer-toggle-label-color`), extended-text-entry (`--before-border-color`) | shared | `packages/shared/theming/src/pie-themes.ts:93-104,185-196`; `src/constants.ts:306-382` | 12 non-`--pie-*` colour variables | a literal per preset. No pie-players scheme sets them, so element fallbacks render there | derive each from its `--pie-*` role, for example `--feedback-correct-bg-color` = `--pie-correct-secondary`, `--choice-input-color` = `--pie-text`, `--point-stroke` = `--pie-background`; or retire the hook for the token | private-hook-literal |
 
@@ -779,7 +763,6 @@ No gaps of its own. `theme-elements.ts:138-152` applies `generateCssVariables(ge
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| every `--pie-white`/`--pie-black` surface under a DaisyUI-mapped theme | shared | `packages/element-theme-daisyui/src/convert.ts:74-75` | `black`, `white` | `'#000000'`, `'#ffffff'` | `white` = `base-100`, `black` = `base-content` | absolute-white-black |
 | surface and readable-disabled text under a dark DaisyUI theme | shared | `packages/element-theme-daisyui/src/convert.ts:5-94` | `surface`, `disabled-text` | never derived, so `generateCssVariables` emits the light defaults `#E0E1E6` and `#545454` | derive from `base-200`/`base-300` and `base-content` | preset-coverage |
 | graph point stroke and tick colour: number-line | shared | `packages/element-theme-daisyui/src/convert.ts:83,85,113-121` | `point-stroke`, `tick-color` | `'#ffffff'` whenever `isDarkTheme` is false. `isDarkTheme` parses only `rgb()`, and DaisyUI 5 themes are `oklch`, so every theme counts as light | `--pie-background` (base-100); dark detection that parses oklch and hex | svg-marks |
 
@@ -795,9 +778,6 @@ No gaps.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| active toolbar button ink, on `--pie-primary` | delivery | `pie-players:packages/assessment-toolkit/src/components/ItemToolBar.svelte:2825,2834,2844` | color | `var(--pie-tool-trigger-active-color, var(--pie-white, #fff))`; no scheme sets the optional token | `--pie-background` (page colour on primary, the pairing the active tab pill uses) | absolute-white-black |
-| tool shell header ink (non-NDS chrome), on `--pie-primary-dark` | delivery | `pie-players:packages/assessment-toolkit/src/components/ItemToolBar.svelte:2054` | `style.color` | `var(--pie-white, #fff)` | `--pie-background` | absolute-white-black |
-| tool shell header control and close-button fills | delivery | `pie-players:packages/assessment-toolkit/src/components/ItemToolBar.svelte:1541-1542,2178-2181` | `style.background` | `color-mix(in srgb, var(--pie-white, #fff) 10% / 8% / 18%, transparent)` | `color-mix` over `--pie-background` | absolute-white-black |
 | student annotation marks (print) | print | `pie-players:packages/assessment-toolkit/src/services/HighlightCoordinator.ts:256-275` | border-bottom-color, text-decoration-color | `#ffeb3b`, `#a6e1c5`, `#a7e0f6`, `#ff9fae`, `#ffa500`; underline `#000` | — ("becomes an underline that keeps its colour coding", 543-544) | intentional |
 
 ### `packages/item-player`
@@ -819,9 +799,6 @@ No gaps.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| section split divider grip line, on `--pie-blue-grey-600` handle | delivery | `pie-players:packages/section-player/src/components/shared/SectionSplitDivider.svelte:166` | background | `var(--pie-white, white)` | `--pie-background` | absolute-white-black |
-| scroll-hint fade, over the `--pie-background-dark` pane backdrop | delivery | `pie-players:packages/section-player/src/components/shared/SectionItemsPane.svelte:844` | background (gradient end) | `var(--pie-white, #fff)`, which fades to page colour over the backdrop under every scheme | `--pie-background-dark` | absolute-white-black |
-| scroll-hint fallback button (non-NDS) | delivery | `pie-players:packages/section-player/src/components/shared/SectionItemsPane.svelte:886` | background | `var(--pie-white, #fff)` | `--pie-button-bg` | absolute-white-black |
 | active section tab pill | delivery | `pie-players:packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte:226-250` | background, color | `color-mix(var(--pie-primary…) var(--pie-fixed-hue-collapse, 0%), #1D7375)`; ink the same with `#ffffff` | — ("fixed brand hue … folded into that palette when one is") | intentional |
 
 ### `packages/players-shared`
@@ -829,7 +806,6 @@ No gaps.
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
 | item error banner | delivery | `pie-players:packages/players-shared/src/components/PieItemPlayer.svelte:1502-1532` | border, background, color | the fixed-hue-collapse mix over `#d32f2f`, `#ffebee`, `#c62828` | — ("fixed red encoding … folded into the palette") | intentional |
-| loading spinner scrim | delivery | `pie-players:packages/players-shared/src/components/PieSpinner.svelte:16` | background-color | `var(--pie-white, #fff)` | `--pie-background` | absolute-white-black |
 | vendored NDS icon button (glyph, fill, hover ring, focus ring) | shared | `pie-players:packages/players-shared/src/components/vendor/nds/nds-icon-button.js:795-886,927` | color, background, border, box-shadow, outline | `--color-interactive-blue` → `#146eb3`, `--color-new-gray` → `#f3f5f7`, `--color-primary-white` → `#ffffff`, `--color-primary-black` → `#000000`, `--color-focus-blue` → `#2b87ff`. Latent: every consumer bridges these to `--pie-*` (`ItemToolBar.svelte:2056-2066,2847-2858`, `SectionItemsPane.svelte:848-853`, tool-tts-inline), enforced by `scripts/check-theme-tokens.mjs`. | bridge the hooks inside the component to `--pie-button-color`, `--pie-background-dark`, `--pie-white`, `--pie-text`, `--pie-button-focus-outline`, so an unbridged consumer stays themed | private-hook-literal |
 
 ### `packages/theme`
@@ -838,12 +814,7 @@ All 55 `required` registry tokens are defined in each of the 10 schemes in `colo
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| content loading scrim (`.pie-loading`) | delivery | `pie-players:packages/theme/src/components.css:44` | background-color | `var(--pie-white, #fff)` | `--pie-background` | absolute-white-black |
-| legacy content table cell (`.kds-verdana2t`, `.Verdana2t`) | delivery | `pie-players:packages/theme/src/components.css:564,575` | border | `1px solid var(--pie-white, white)` | `--pie-background` | absolute-white-black |
-| answer-eliminator toggle (active), on `--pie-primary` | delivery | `pie-players:packages/theme/src/components.css:911` | color | `var(--pie-tool-trigger-active-color, var(--pie-white, #fff))`; no scheme sets the optional token | `--pie-background` | absolute-white-black |
 | answer-eliminator image strike casing | delivery | `pie-players:packages/theme/src/components.css:1036-1039` | stroke | unregistered `--pie-answer-eliminator-image-strike-casing-color` → `light-dark(rgba(255, 255, 255, 0.85), rgba(0, 0, 0, 0.85))` | — ("light on a light page, for dark imagery, and dark on a dark page, where every image sits on the white backing below") | intentional |
-
-`daisyui-mapping.ts:175-176` maps `--pie-white` to `base-100` but `--pie-black` to `neutral-content`, which is light in DaisyUI light themes. Under DaisyUI, the shadows mixed from `--pie-black` (`ItemToolBar.svelte:2811`, `OverlayPlacementControls.svelte:94`) therefore render light.
 
 ### `packages/default-tool-loaders`
 
@@ -863,9 +834,7 @@ No gaps. The strike reads the registered `--pie-answer-eliminator-strike-color`,
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| calculator shell, container and loading scrim | delivery | `pie-players:packages/tool-calculator-shared/CalculatorTool.svelte:317,333,371` | background | `var(--pie-white, white)`; `color-mix(in srgb, var(--pie-white, #fff) 90%, transparent)` | `--pie-background` (comment at 288-294 relies on the token inverting "by design") | absolute-white-black |
 | inline trigger hover elevation | delivery | `pie-players:packages/tool-calculator-shared/CalculatorInlineTool.svelte:249` | box-shadow | `rgb(0 0 0 / 10%)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
-| inline trigger active ink | delivery | `pie-players:packages/tool-calculator-shared/CalculatorInlineTool.svelte:262,275` | color | `var(--pie-tool-trigger-active-color, var(--pie-white, #fff))`; no scheme sets the optional token | new token needed: `--pie-on-primary` — ink on a `--pie-primary` fill | absolute-white-black |
 
 ### `packages/tool-calculator-desmos`
 
@@ -881,11 +850,7 @@ No gaps. Type and provider interfaces only.
 
 ### `packages/calculator-cortex`
 
-| Surface | View | Location | Property | Current | Should take | Cluster |
-| --- | --- | --- | --- | --- | --- | --- |
-| angle-mode segment and layer tab, active ink | delivery | `pie-players:packages/calculator-cortex/src/CalculatorView.svelte:615,841` | color | `var(--pie-white, var(--cortex-on-primary))` on `--pie-primary` | new token needed: `--pie-on-primary` — ink on a `--pie-primary` fill | absolute-white-black |
-| commit key ink | delivery | `pie-players:packages/calculator-cortex/src/Keypad.svelte:300` | color | `var(--pie-white, var(--cortex-on-primary))` on `--pie-primary` (comment at 296-299: "inverts by design") | new token needed: `--pie-on-primary` | absolute-white-black |
-| graph layer tab, active ink | delivery | `pie-players:packages/calculator-cortex/src/GraphView.svelte:925` | color | `var(--pie-white, var(--cortex-on-primary))` on `--pie-primary` | new token needed: `--pie-on-primary` | absolute-white-black |
+No gaps.
 
 ### `packages/calculator-desmos`
 
@@ -912,9 +877,7 @@ No gaps. The lookup submit button reads `--pie-secondary-background` (`tool-pict
 
 ### `packages/tool-graph`
 
-| Surface | View | Location | Property | Current | Should take | Cluster |
-| --- | --- | --- | --- | --- | --- | --- |
-| toolbar tool-button ink, transparency label and hover/active washes | delivery | `pie-players:packages/tool-graph/tool-graph.svelte:650,670,674,680,706` | color, background | `var(--pie-white)`; `color-mix(--pie-white 20%/30%)` on a `--pie-primary-light` bar (~2.2:1 in base light) | `--pie-text`, with the bar on `--pie-surface` | absolute-white-black |
+No gaps.
 
 ### `packages/tool-line-reader`
 
@@ -931,7 +894,6 @@ No gaps.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| active category badge ink | delivery | `pie-players:packages/tool-periodic-table/tool-periodic-table.svelte:395` | color | `var(--pie-white)` on `--pie-primary-dark` | new token needed: `--pie-on-primary` — ink on a primary fill | absolute-white-black |
 | element category fills and ink | delivery | `pie-players:packages/tool-periodic-table/tool-periodic-table.svelte:612-760` | background, color | fixed category hues, collapsed to scheme tokens by `--pie-fixed-hue-collapse` | — ("fixed data encoding") | intentional |
 
 ### `packages/tool-protractor`
@@ -940,9 +902,7 @@ No gaps.
 
 ### `packages/tool-ruler`
 
-| Surface | View | Location | Property | Current | Should take | Cluster |
-| --- | --- | --- | --- | --- | --- | --- |
-| active unit button ink | delivery | `pie-players:packages/tool-ruler/tool-ruler.svelte:340` | color | `var(--pie-white, #fff)` on `--pie-primary` | new token needed: `--pie-on-primary` — ink on a primary fill | absolute-white-black |
+No gaps.
 
 ### `packages/tool-sign-language`
 
@@ -1001,7 +961,6 @@ Not colour gaps, or not only colour gaps. They were found by reading the code an
 - `packages/elements-react/multi-trait-rubric/src/delivery/trait.tsx:16`: the NoDescription text is painted with `color.secondaryBackground()`, a surface token, near 1.1:1. It should read `--pie-disabled-text`.
 - `packages/lib-react/graphing-solution-set/src/tools/shared/point/base-point.tsx:102`: the circle's inline `fill: color.defaults.BLACK` beats the group's correctness fills at `:18-31`, so points never show correctness; only the polygon stroke does.
 - `packages/lib-react/charting/src/line/common/drag-handle.tsx:32-37`: no element under `charting/src/line` carries `.correctIcon` or `.incorrectIcon`, so both rules are dead.
-- `pie-players:packages/theme/src/daisyui-mapping.ts:175-176`: `--pie-white` maps to `base-100` but `--pie-black` to `neutral-content`, which is light in DaisyUI light themes, so shadows mixed from `--pie-black` render light under DaisyUI.
 
 ## Packages skipped
 

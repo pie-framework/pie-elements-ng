@@ -5,7 +5,7 @@ import { render } from '@testing-library/react';
 
 import PlaceHolder from '../placeholder';
 
-// The dark preset redefines --pie-background, --pie-text and --pie-border-dark but keeps --pie-white and --pie-black absolute.
+// A dark palette that sets --pie-background, --pie-text and --pie-border-dark but not --pie-white or --pie-black.
 const DARK = {
   '--pie-background': '#1a202c',
   '--pie-text': '#e2e8f0',

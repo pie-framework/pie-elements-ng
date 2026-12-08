@@ -90,6 +90,13 @@ element-private and outside the host contract. A per-component `--pie-*` hook is
 possible but is a `component-public` registry entry owned by the defining
 package, so it needs a registry change in `pie-players` first.
 
+`--pie-white` is the page colour and `--pie-black` the ink, not absolute white
+and black: pie-players' themes invert them, and so do this repository's presets
+and DaisyUI converter. Read `--pie-white` only for ink on a fill, such as a
+glyph on a correctness badge or text on `--pie-primary`. A page surface reads
+`--pie-background` (`color.paper()`), because a host that sets only
+`--pie-background` leaves `--pie-white` white.
+
 `tests/pie-token-contract.test.ts` pins this for the Svelte element packages: it
 fails on any unregistered `--pie-*` read and on any `--pie-*` declaration
 besides those re-points.

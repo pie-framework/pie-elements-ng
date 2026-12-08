@@ -71,8 +71,9 @@ export function daisyUiToPieTheme(daisyTheme: PieTheme): PieThemeExtended {
   pieTheme['blue-grey-300'] = lighten(greyBase, 0.3);
   pieTheme['blue-grey-600'] = greyBase;
   pieTheme['blue-grey-900'] = darken(greyBase, 0.4);
-  pieTheme.black = '#000000';
-  pieTheme.white = '#ffffff';
+  // The page colour and the ink, as pie-players maps them: --pie-white is base-100, --pie-black base-content.
+  pieTheme.black = daisyTheme['base-content'] || '#000000';
+  pieTheme.white = daisyTheme['base-100'] || '#ffffff';
 
   if (daisyTheme['base-content']) pieTheme['choice-input-color'] = daisyTheme['base-content'];
   if (daisyTheme.primary) pieTheme['choice-input-selected-color'] = daisyTheme.primary;

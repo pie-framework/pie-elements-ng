@@ -10,7 +10,7 @@ vi.mock('@pie-lib/editable-html-tip-tap', () => ({
 
 const { default: Label } = await import('../label');
 
-// The dark preset redefines --pie-background but keeps --pie-white absolute.
+// A dark palette that sets --pie-background but not --pie-white.
 const DARK = { '--pie-background': '#1a202c', '--pie-white': '#ffffff' } as CSSProperties;
 
 const renderEditBox = (vars: CSSProperties) => {

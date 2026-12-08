@@ -28,7 +28,7 @@ const StyledPopover: any = styled(Popover)({
 
 /*
  * Surface and text move together. `--pie-background` and `--pie-text` follow both the colour
- * schemes and the dark theme; `--pie-white` stays white under the dark theme, and the popover
+ * schemes and the dark theme, and the popover
  * paper's own text stays near-black in every scheme. Without a theme the fallbacks are the
  * white and the paper text the menu has always had. The outline and pointer bound the menu
  * against its surface and the page, so they follow the theme's `--pie-border-dark`, which clears
