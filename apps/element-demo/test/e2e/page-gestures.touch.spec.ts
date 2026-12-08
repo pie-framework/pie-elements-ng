@@ -36,7 +36,7 @@ import { assertTouchEnabled, touchDrag, touchPinch } from './touch-helpers';
  *   scrolling the page.
  *
  * A surface whose `touch-action` blocks a gesture is marked `test.fixme` with the
- * cause; see `BLOCKS`. Real iOS Safari treats `touch-action` and pinch-zoom
+ * cause; see `Block`. Real iOS Safari treats `touch-action` and pinch-zoom
  * differently and still needs a device.
  */
 
@@ -44,7 +44,15 @@ const DRAGGABLE = DND_DRAGGABLE;
 
 type Point = { x: number; y: number };
 
-/** Why a gesture is blocked on a surface: the `touch-action` that blocks it, and its ticket. */
+/**
+ * Why a gesture is blocked on a surface: the `touch-action` that blocks it, and its
+ * ticket. Pass one as a surface's `scrollBlock` or `zoomBlock` to mark that test
+ * `test.fixme`. A `touch-action: none` blocks both gestures: it allows neither
+ * panning nor `pinch-zoom`. A fix has to keep the handles' drag - plain `pan-y`
+ * would bring back scrolling but still block pinch-zoom, which needs
+ * `pan-y pinch-zoom`. None is open: the plot root (PIE-1420) and the drag board
+ * (PIE-1422) were the last.
+ */
 type Block = { cause: string; ticket: string };
 
 type Surface = {
@@ -71,21 +79,6 @@ type GestureCase = {
 };
 
 const JIRA = 'https://illuminate.atlassian.net/browse/';
-
-/**
- * The confirmed blocks, one per cause. Each blocks both gestures: `touch-action:
- * none` allows neither panning nor `pinch-zoom`. A fix has to keep the handles'
- * drag - plain `pan-y` would bring back scrolling but still block pinch-zoom,
- * which needs `pan-y pinch-zoom`.
- */
-const BLOCKS = {
-  dragBoard: {
-    cause:
-      "`@pie-lib/drag`'s choices board (lib-react/drag/src/placeholder.tsx, its `board` " +
-      'variant) sets `touch-action: none` on the whole pool, not only on the choices in it.',
-    ticket: 'PIE-1422',
-  },
-} satisfies Record<string, Block>;
 
 /** A graph's handle drag, seeded and tooled as in graph-elements.touch.spec.ts. */
 function graphHandleDrag({
@@ -213,15 +206,20 @@ const CASES: GestureCase[] = [
     handles: DRAGGABLE,
     surfaces: [
       { name: 'prompt', locate: (root) => root.locator('[id*="prompt-label"]').first() },
-      {
-        name: 'answer pool',
-        locate: (root) => root.locator('.board').first(),
-        scrollBlock: BLOCKS.dragBoard,
-        zoomBlock: BLOCKS.dragBoard,
-      },
+      { name: 'answer pool', locate: (root) => root.locator('.board').first() },
     ],
     handleDrag: choiceDragTo((root) =>
       root.locator('[role="group"][aria-labelledby*="prompt-label"]').first()
+    ),
+  },
+  {
+    element: 'image-cloze-association',
+    handles: DRAGGABLE,
+    // The response areas over the image cancel every `touchstart`, so only the pool is a surface.
+    surfaces: [{ name: 'choices pool', locate: (root) => root.locator('.board').first() }],
+    // The first named response area, as in dnd-elements.touch.spec.ts.
+    handleDrag: choiceDragTo((root) =>
+      root.locator(`:is([role="button"], [role="group"])[aria-label]:not(${DRAGGABLE})`).first()
     ),
   },
   {
@@ -230,12 +228,7 @@ const CASES: GestureCase[] = [
     handles: `${DRAGGABLE}, [role="button"], .MuiChip-root`,
     surfaces: [
       { name: 'text', locate: (root) => root.locator('p').first() },
-      {
-        name: 'choices pool',
-        locate: (root) => root.locator('.board').first(),
-        scrollBlock: BLOCKS.dragBoard,
-        zoomBlock: BLOCKS.dragBoard,
-      },
+      { name: 'choices pool', locate: (root) => root.locator('.board').first() },
     ],
     handleDrag: choiceDragTo(
       (root) => root.getByRole('button', { name: 'Blank 1 is empty', exact: true }),

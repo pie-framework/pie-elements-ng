@@ -22,7 +22,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@pie-players/pie-context": "1.0.0-beta.10",
+    "@pie-players/pie-context": "1.0.0-beta.12",
     "@types/bun": "^1.4.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.0",

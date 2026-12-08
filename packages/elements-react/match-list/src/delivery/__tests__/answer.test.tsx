@@ -56,4 +56,15 @@ describe('Answer', () => {
 
     expect(outline.borderTopColor).toBe(expected);
   });
+
+  // The choices pool leaves `touch-action` alone so the page scrolls and zooms over it
+  // (@pie-lib/drag's placeholder.test.tsx); only an answer a finger can drag claims the touch.
+  it.each([
+    [false, 'none'],
+    [true, 'auto'],
+  ])('with disabled=%s sets touch-action %s', (disabled, expected) => {
+    render(<Answer id={1} title="Boston Tea Party" disabled={disabled} />);
+
+    expect(getComputedStyle(screen.getByText('Boston Tea Party')).touchAction).toBe(expected);
+  });
 });

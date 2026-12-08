@@ -36,6 +36,9 @@ const StyledPlaceholder: any = styled('div')(({ theme }) => ({
     border: `1px solid ${color.border()}`,
     backgroundColor: color.backgroundDark(),
   },
+  // No `touch-action` on either board: the choices in a pool claim a touch themselves (match-list,
+  // drag-in-the-blank, image-cloze-association and categorize set their own), so on the pool around
+  // them a swipe scrolls the page and a pinch zooms it.
   '&.board': {
     padding: theme.spacing(1),
     display: 'flex',
@@ -44,11 +47,8 @@ const StyledPlaceholder: any = styled('div')(({ theme }) => ({
     minHeight: '100px',
     justifyContent: 'center',
     overflow: 'hidden',
-    touchAction: 'none',
     backgroundColor: color.surface(),
   },
-  // No `touch-action`: categorize's choices set their own, so on the pool around them a swipe
-  // scrolls the page and a pinch zooms it.
   '&.categorizeBoard': {
     padding: theme.spacing(0.5),
     display: 'flex',

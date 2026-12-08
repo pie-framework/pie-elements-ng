@@ -1,4 +1,4 @@
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 const noop = () => {};
 

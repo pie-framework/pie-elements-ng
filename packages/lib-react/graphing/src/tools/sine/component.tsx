@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { buildDataPoints, FREQ_DIVIDER, getAmplitudeAndFreq, sinY } from '@pie-lib/graphing-utils';
 import { rootEdgeComponent, withRootEdge } from '../shared/line/with-root-edge.js';
 

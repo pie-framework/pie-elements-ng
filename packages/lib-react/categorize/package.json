@@ -9,8 +9,8 @@
     "directory": "packages/lib-react/categorize"
   },
   "dependencies": {
-    "debug": "^4.1.1",
-    "@pie-element/shared-lodash": "workspace:*"
+    "@pie-element/shared-lodash": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",
@@ -32,7 +32,7 @@
   "devDependencies": {
     "vite": "^8.4.0",
     "typescript": "^5.9.3",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0"
   }

@@ -42,8 +42,6 @@ const IGNORED_PEER_DEPENDENCIES = new Set([
   '@emotion/core',
 ]);
 const FALLBACK_DEPENDENCY_VERSIONS: Record<string, string> = {
-  'js-combinatorics': '^2.1.2',
-  'nested-property': '^4.0.0',
   'prosemirror-state': '^1.4.4',
   '@testing-library/react': '^16.3.2',
   '@testing-library/dom': '^10.4.1',
@@ -51,7 +49,6 @@ const FALLBACK_DEPENDENCY_VERSIONS: Record<string, string> = {
   '@tiptap/extension-list': '^3.20.0',
   '@tiptap/extension-code-block': '^3.20.0',
   'react-is': '^19.2.0',
-  pluralize: '^8.0.0',
 };
 
 interface CollectWorkspaceOptions {

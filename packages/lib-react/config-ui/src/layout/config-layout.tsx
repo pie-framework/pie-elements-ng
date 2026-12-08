@@ -1,18 +1,17 @@
 // @ts-nocheck
 
 import React from 'react';
-import Measure, { withContentRect } from 'react-measure';
 import PropTypes from 'prop-types';
 import { createUniqueId, MUI_ROOT_CLASS, PieMuiPortalHost, PieMuiProvider } from '@pie-lib/render-ui';
 import LayoutContents from './layout-contents.js';
 import SettingsBox from './settings-box.js';
 
-class MeasuredConfigLayout extends React.Component {
+class ConfigLayout extends React.Component {
   static propTypes = {
-    children: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.element), PropTypes.element]),
+    children: PropTypes.node,
     className: PropTypes.string,
     dimensions: PropTypes.object,
-    settings: PropTypes.element,
+    settings: PropTypes.node,
     sidePanelMinWidth: PropTypes.number,
     hideSettings: PropTypes.bool,
     extraCSSRules: PropTypes.shape({
@@ -38,11 +37,31 @@ class MeasuredConfigLayout extends React.Component {
   // Scoped as in `UiLayout`: the rules nest under a class only this layout carries.
   scopeClass = createUniqueId('extra-css-rules');
 
+  resizeObserver: ResizeObserver | undefined;
+
+  componentWillUnmount() {
+    this.resizeObserver?.disconnect();
+  }
+
+  // Measures the container's bounds when it attaches and, where the browser has ResizeObserver,
+  // whenever it resizes.
+  observe = (node) => {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
+    if (!node) return;
+    const measure = () => this.onResize({ bounds: node.getBoundingClientRect() });
+    measure();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(measure);
+      this.resizeObserver.observe(node);
+    }
+  };
+
   // Stable, so React does not detach and reattach the refs on every render.
   setContainer: any = (node) => {
     const { containerRef } = this.props;
 
-    this.measureRef?.(node);
+    this.observe(node);
 
     if (typeof containerRef === 'function') {
       containerRef(node);
@@ -66,38 +85,29 @@ class MeasuredConfigLayout extends React.Component {
   };
 
   render() {
+    const { children, settings, hideSettings, dimensions, extraCSSRules } = this.props;
+    const { layoutMode } = this.state;
+
+    const settingsPanel =
+      layoutMode === 'inline' ? <SettingsBox className="settings-box">{settings}</SettingsBox> : settings;
+    const secondaryContent = hideSettings ? null : settingsPanel;
+    const finalClass = `main-container extraCSSRules ${this.scopeClass} ${MUI_ROOT_CLASS}`;
+
     return (
       <PieMuiProvider>
-        <Measure bounds onResize={this.onResize}>
-          {({ measureRef }) => {
-            this.measureRef = measureRef;
-            const { children, settings, hideSettings, dimensions, extraCSSRules } = this.props;
-            const { layoutMode } = this.state;
+        <div ref={this.setContainer} className={finalClass}>
+          {extraCSSRules?.rules ? (
+            <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
+          ) : null}
 
-            const settingsPanel =
-              layoutMode === 'inline' ? <SettingsBox className="settings-box">{settings}</SettingsBox> : settings;
-            const secondaryContent = hideSettings ? null : settingsPanel;
-            const finalClass = `main-container extraCSSRules ${this.scopeClass} ${MUI_ROOT_CLASS}`;
-
-            return (
-              <div ref={this.setContainer} className={finalClass}>
-                {extraCSSRules?.rules ? (
-                  <style dangerouslySetInnerHTML={{ __html: `.${this.scopeClass} { ${extraCSSRules.rules} }` }} />
-                ) : null}
-
-                <LayoutContents mode={layoutMode} secondary={secondaryContent} dimensions={dimensions}>
-                  {children}
-                </LayoutContents>
-                <PieMuiPortalHost />
-              </div>
-            );
-          }}
-        </Measure>
+          <LayoutContents mode={layoutMode} secondary={secondaryContent} dimensions={dimensions}>
+            {children}
+          </LayoutContents>
+          <PieMuiPortalHost />
+        </div>
       </PieMuiProvider>
     );
   }
 }
-
-const ConfigLayout = withContentRect('bounds')(MeasuredConfigLayout);
 
 export default ConfigLayout;

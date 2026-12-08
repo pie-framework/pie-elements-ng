@@ -2,38 +2,17 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import IconImport from '@mdi/react';
 
-function isRenderableReactInteropType(value: any) {
-  return (
-    typeof value === 'function' ||
-    (typeof value === 'object' && value !== null && typeof value.$$typeof === 'symbol')
-  );
-}
-
-function unwrapReactInteropSymbol(maybeSymbol: any, namedExport?: string) {
-  if (!maybeSymbol) return maybeSymbol;
-  if (isRenderableReactInteropType(maybeSymbol)) return maybeSymbol;
-  if (isRenderableReactInteropType(maybeSymbol.default)) return maybeSymbol.default;
-  if (namedExport && isRenderableReactInteropType(maybeSymbol[namedExport])) {
-    return maybeSymbol[namedExport];
-  }
-  if (namedExport && isRenderableReactInteropType(maybeSymbol[namedExport]?.default)) {
-    return maybeSymbol[namedExport].default;
-  }
-  return maybeSymbol;
-}
-const Icon = unwrapReactInteropSymbol(IconImport, 'Icon');
 import {
-  mdiCursorDefault,
-  mdiPencil,
-  mdiMinus,
-  mdiRectangle,
   mdiCircle,
-  mdiFormatColorText,
-  mdiFormatColorFill,
+  mdiCursorDefault,
   mdiEraser,
-} from '@mdi/js';
+  mdiFormatColorFill,
+  mdiFormatColorText,
+  mdiMinus,
+  mdiPencil,
+  mdiRectangle,
+} from './copied/mdi/paths.js';
 
 const IconWrapper = ({ path }) => {
   let iconPath;
@@ -65,7 +44,12 @@ const IconWrapper = ({ path }) => {
       break;
   }
 
-  return <Icon path={iconPath} size={0.8} rotate={180} horizontal vertical color="#2B3963" />;
+  // The markup @mdi/react rendered for size 0.8; its flips and half turn cancel out, so no transform.
+  return (
+    <svg viewBox="0 0 24 24" style={{ width: '1.2rem', height: '1.2rem' }} role="presentation">
+      <path d={iconPath} style={{ fill: '#2B3963' }} />
+    </svg>
+  );
 };
 
 IconWrapper.propTypes = {

@@ -1,8 +1,8 @@
 // @ts-nocheck
 
 import React from 'react';
+import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
-import debug from 'debug';
 import { styled } from '@mui/material/styles';
 import { DragOverlay } from '@dnd-kit/core';
 import {restrictToParentElement, restrictToWindowEdges} from '@dnd-kit/modifiers';

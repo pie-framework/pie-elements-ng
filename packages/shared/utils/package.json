@@ -14,6 +14,22 @@
   "files": [
     "dist"
   ],
+  "copiedCode": [
+    {
+      "sources": "src/copied/point-geometry",
+      "name": "@mapbox/point-geometry",
+      "version": "1.1.0",
+      "license": "ISC",
+      "licenseFile": "licenses/point-geometry.txt"
+    },
+    {
+      "sources": "src/copied/pluralize",
+      "name": "pluralize",
+      "version": "8.0.0",
+      "license": "MIT",
+      "licenseFile": "licenses/pluralize.txt"
+    }
+  ],
   "scripts": {
     "build": "rm -rf dist tsconfig.tsbuildinfo && vite build && tsc --emitDeclarationOnly",
     "dev": "vite build --watch",

@@ -7,7 +7,7 @@ import ChoicePreview from './choice-preview.js';
 import { useDroppable } from '@dnd-kit/core';
 import { uid, PlaceHolder } from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('@pie-element:categorize:configure');
 

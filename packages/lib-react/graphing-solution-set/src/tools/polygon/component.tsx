@@ -4,10 +4,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { ToolPropTypeFields } from '../shared/types.js';
 import { chunk, initial, isEmpty } from '@pie-element/shared-lodash';
-import debug from 'debug';
 import DraggablePolygon from './polygon.js';
+import { debug, invariant } from '@pie-element/shared-utils';
 import { types } from '@pie-lib/plot';
-import invariant from 'invariant';
+
 import ReactDOM from 'react-dom';
 import MarkLabel from '../../mark-label.js';
 import { equalPoints, getMiddleOfTwoPoints, getRightestPoints } from '../../utils.js';
