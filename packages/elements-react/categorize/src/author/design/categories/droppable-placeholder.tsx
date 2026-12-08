@@ -16,8 +16,9 @@ const HelperText: any = styled('div')(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   fontSize: theme.typography.fontSize - 2,
-  // A hint, but still read: the 40% black it once meant would be under 3:1.
-  color: color.disabledText(),
+  // The page ink: it holds 4.5:1 on the resting fill and on the drag-over fill under every scheme,
+  // which --pie-disabled-text does not. The 40% black it once meant would be under 3:1.
+  color: color.text(),
   width: '100%',
   height: '100%',
 }));

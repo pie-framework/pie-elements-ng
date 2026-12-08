@@ -114,7 +114,7 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | drag handle icon | author | `packages/elements-react/categorize/src/author/design/choices/choice.tsx:129` | fill | `color="primary"` / `"disabled"` | `--pie-primary` / `--pie-disabled` | mui-palette |
 | choice label TextField (outlined) | author | `packages/elements-react/categorize/src/author/design/choices/config.tsx:35-44` | outline, focus outline, label | MUI defaults | `--pie-border-dark` / `--pie-primary` / `--pie-text` | mui-palette |
 
-The drop-placeholder helper text (`author/design/categories/droppable-placeholder.tsx:20`) reads `color.disabledText()` since PIE-1569, which replaced an invalid `rgba(#000, 0.4)`.
+The drop-placeholder helper text (`author/design/categories/droppable-placeholder.tsx:21`) reads `color.text()` since PIE-1569, which replaced an invalid `rgba(#000, 0.4)`: the page ink holds 4.5:1 on the resting and the drag-over fill, which `--pie-disabled-text` does not.
 
 ### `packages/elements-react/charting`
 
