@@ -19,7 +19,9 @@ const StyledChoice: any = styled('span')(({ theme, disabled, dragOverlay }) => (
   margin: dragOverlay ? 0 : theme.spacing(0.5),
   transform: 'translate(0, 0)',
   display: 'inline-flex',
-  ...(disabled && {}),
+  // A finger on the choice drags it; the board around it leaves the touch to the page. A choice
+  // that cannot be dragged leaves it to the page too.
+  touchAction: disabled ? 'auto' : 'none',
 }));
 
 const StyledChip: any = styled(Chip)(({selected}) => ({

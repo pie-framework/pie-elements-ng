@@ -199,7 +199,10 @@ const PossibleResponse = ({
   return (
     <BaseContainer
       className={containerClassNames}
-      style={containerStyle}
+      // A finger on a tile it can drag claims the touch, so the page does not pan under the drag even
+      // when the `touchstart` below cannot be cancelled (during a momentum scroll), and in Safari; the
+      // pool around the tiles leaves the touch to the page.
+      style={{ touchAction: canDrag ? 'none' : 'auto', ...containerStyle }}
       ref={(ref) => {
         rootRef.current = ref;
         setNodeRef(ref);
