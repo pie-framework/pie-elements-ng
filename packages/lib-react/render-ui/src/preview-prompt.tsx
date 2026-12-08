@@ -34,9 +34,27 @@ const StyledPromptContainer: any = styled('div')(({ theme, tagName }) => ({
    */
   [`& .${PLAY_BUTTON_CLASS}`]: {
     backgroundColor: '#ffffff',
+    // The UA button margin, reset here rather than inline so a layout cell can move the button.
+    margin: 0,
   },
   [`& .${PLAY_BUTTON_CLASS}:hover`]: {
     backgroundColor: '#e2f1fe',
+  },
+  /*
+   * Star lays most audio prompts out as a one-row table: the text in a width="80%" cell, the
+   * audio this button replaces in the other. A cell centres its content and the table is only as
+   * wide as its content, so the button sat at the text's mid-height, wherever the text ended. Its
+   * table spans the prompt, its cell aligns to the top and the button to the cell's end, so the
+   * button keeps the prompt's top-right corner on every item (PIE-1243).
+   */
+  [`& table:has(.${PLAY_BUTTON_CLASS})`]: {
+    width: '100%',
+  },
+  [`& td:has(.${PLAY_BUTTON_CLASS})`]: {
+    verticalAlign: 'top',
+  },
+  [`& td .${PLAY_BUTTON_CLASS}`]: {
+    marginInlineStart: 'auto',
   },
   // presentation tables should not have any custom style
   // Base promptTable styles
@@ -191,8 +209,7 @@ export class PreviewPrompt extends Component {
           display: 'block',
           width: '128px',
           height: '128px',
-          // reset the UA button styles the div never had
-          margin: '0',
+          // reset the UA button styles the div never had; the class rule resets the margin
           padding: '0',
           font: 'inherit',
           // pauseImage is the playing state. Only autoplay starts in it - with
