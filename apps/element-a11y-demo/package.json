@@ -30,7 +30,7 @@
     "@pie-element/shared-math-rendering-mathjax": "workspace:*",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.4.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
     "daisyui": "^5.8.3",

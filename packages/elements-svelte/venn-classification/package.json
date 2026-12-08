@@ -93,7 +93,7 @@
     "@pie-element/shared-test-utils": "workspace:*",
     "@pie-lib/config-ui-svelte": "workspace:*",
     "@pie-lib/editable-html-tiptap-svelte": "workspace:*",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tiptap/core": "3.35.1",
     "@tiptap/pm": "3.35.1",
     "@tiptap/starter-kit": "3.35.1",
