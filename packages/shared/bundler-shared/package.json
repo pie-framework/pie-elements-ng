@@ -30,7 +30,7 @@
     "pacote": "^22.0.1",
     "react": "^18.2.0",
     "style-loader": "^4.0.0",
-    "svelte": "^5.57.3",
+    "svelte": "^5.60.2",
     "svelte-loader": "^3.2.4",
     "webpack": "^5.113.0"
   },
