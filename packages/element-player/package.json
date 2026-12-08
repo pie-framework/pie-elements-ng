@@ -32,7 +32,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
-    "svelte": "^5.57.3",
+    "svelte": "^5.60.2",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.0",
     "typescript": "^5.9.3"
