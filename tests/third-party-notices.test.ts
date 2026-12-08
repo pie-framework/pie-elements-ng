@@ -75,6 +75,26 @@ async function buildFixture(
     'second.js': 'import { bare } from "@scope/bare";\nexport default bare();\n',
     'own.js': 'export default "own";\n',
     'uses-copied.js': 'import { parse } from "./copied/parser.js";\nexport default parse(" x ");\n',
+    // A workspace package declaring, in its package.json, the code it copied into its sources.
+    'declaring/package.json': JSON.stringify({
+      name: 'declaring',
+      copiedCode: [
+        {
+          sources: 'src/copied',
+          name: 'declared-lib',
+          version: '3.1.0',
+          license: 'ISC',
+          licenseFile: 'licenses/declared-lib.txt',
+        },
+      ],
+    }),
+    'declaring/src/copied/helper.js': 'export const helper = () => "helper";\n',
+    'declaring/src/own.js': 'export const own = () => "own";\n',
+    'declaring/licenses/declared-lib.txt': 'Copyright Declared Lib Authors\n\nISC License text\n',
+    'uses-declared.js':
+      'import { helper } from "./declaring/src/copied/helper.js";\nexport default helper();\n',
+    'uses-declaring-own.js':
+      'import { own } from "./declaring/src/own.js";\nexport default own();\n',
   });
   await build({
     root,
@@ -131,6 +151,23 @@ describe('third-party license notices plugin', () => {
     expect([...noticedPackageNames(text)]).toEqual(['copied-lib']);
     expect(text).toContain('copied-lib@2.0.0\nLicense: Apache-2.0');
     expect(text).toContain('Copyright Copied Lib Authors\n\nApache License text');
+  });
+
+  it('writes the notice of code a package declares copied in its package.json, with no build option', async () => {
+    const root = await buildFixture({ declared: 'uses-declared.js' });
+    const text = await readFile(join(root, 'dist', 'declared.THIRD_PARTY_LICENSES.txt'), 'utf8');
+
+    expect([...noticedPackageNames(text)]).toEqual(['declared-lib']);
+    expect(text).toContain('declared-lib@3.1.0\nLicense: ISC');
+    expect(text).toContain('Copyright Declared Lib Authors\n\nISC License text');
+  });
+
+  it('leaves the declared notice out of a build that bundles only first-party code of that package', async () => {
+    const root = await buildFixture({ own: 'uses-declaring-own.js' });
+
+    await expect(
+      readFile(join(root, 'dist', 'own.THIRD_PARTY_LICENSES.txt'), 'utf8')
+    ).rejects.toThrow();
   });
 
   it('leaves the notice of copied code out of a build that does not bundle it', async () => {

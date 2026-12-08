@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { defaults, isArray } from '@pie-element/shared-lodash';
 import {
   ModelUpdatedEvent,

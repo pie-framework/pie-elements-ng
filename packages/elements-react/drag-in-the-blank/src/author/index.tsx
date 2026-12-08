@@ -13,7 +13,7 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import Main, { type AuthorModel } from './main.js';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { defaults } from '@pie-element/shared-lodash';
 
 import sensibleDefaults from './defaults.js';

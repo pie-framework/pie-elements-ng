@@ -29,7 +29,6 @@
     "esbuild-loader": "^4.5.0",
     "pacote": "^22.0.1",
     "react": "^18.2.0",
-    "string-hash": "^1.1.3",
     "style-loader": "^4.0.0",
     "svelte": "^5.57.3",
     "svelte-loader": "^3.2.4",
@@ -38,7 +37,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/pacote": "^11.1.8",
-    "@types/string-hash": "^1.1.3",
     "@types/webpack": "^5.28.5",
     "typescript": "^5.9.3"
   },

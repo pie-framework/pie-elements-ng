@@ -3,7 +3,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { compact } from '@pie-element/shared-lodash';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { SessionChangedEvent } from '@pie-element/shared-player-events';
 import {

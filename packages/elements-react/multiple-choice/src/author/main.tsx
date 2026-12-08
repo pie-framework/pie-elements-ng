@@ -242,7 +242,6 @@ const Design = (props: DesignProps) => {
       dimensions={contentDimensions}
       hideSettings={settingsPanelDisabled}
       extraCSSRules={extraCSSRules}
-      classes={{}}
       settings={
         <Panel
           model={model}

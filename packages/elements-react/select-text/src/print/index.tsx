@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { debounce } from '@pie-element/shared-lodash';
 import Main from '../delivery/main.js';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { isLocaleReady, loadLocale } from '@pie-element/shared-i18n';
 
 const log = debug('pie-element:select-text:print');

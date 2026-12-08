@@ -49,6 +49,42 @@ const directoriesOf = (sources: string): string[] => {
 
 const isUnder = (file: string, dir: string): boolean => file === dir || file.startsWith(`${dir}/`);
 
+/**
+ * The third-party code a workspace package declares it copied into its own sources: the
+ * `copiedCode` list of its package.json, each `sources` and `licenseFile` relative to the package.
+ * Declaring it there, rather than in one build's config, attributes the copy in every build that
+ * bundles those sources, including the lanes that resolve the package to its `src`.
+ */
+const declaredCopies = (root: string): CopiedCode[] => {
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8')) as {
+    copiedCode?: CopiedCode[];
+  };
+  return (manifest.copiedCode ?? []).map((copy) => ({
+    ...copy,
+    sources: join(root, copy.sources),
+    licenseFile: join(root, copy.licenseFile),
+  }));
+};
+
+/** The directory of the package.json nearest `file`, memoised per directory in `byDir`. */
+const packageRootOf = (file: string, byDir: Map<string, string | null>): string | null => {
+  const walked: string[] = [];
+  let found: string | null = null;
+  for (let dir = dirname(file); dir !== dirname(dir); dir = dirname(dir)) {
+    if (byDir.has(dir)) {
+      found = byDir.get(dir) ?? null;
+      break;
+    }
+    walked.push(dir);
+    if (existsSync(join(dir, 'package.json'))) {
+      found = dir;
+      break;
+    }
+  }
+  for (const dir of walked) byDir.set(dir, found);
+  return found;
+};
+
 const copiedNotice = ({ name, version, license, licenseFile }: CopiedCode): Notice =>
   formatNotice(`${name}@${version}`, license, readFileSync(licenseFile, 'utf-8').trim());
 
@@ -154,6 +190,8 @@ export const thirdPartyNotices = (
   const installed = new Map<string, boolean>();
   const byDir = new Map<string, string | null>();
   const copiedDirs = copied.map((copy) => ({ copy, dirs: directoriesOf(copy.sources) }));
+  const declaredByRoot = new Map<string, Array<{ copy: CopiedCode; dirs: string[] }>>();
+  const rootByDir = new Map<string, string | null>();
   for (const file of files) {
     const copy = copiedDirs.find(({ dirs }) => dirs.some((dir) => isUnder(file, dir)))?.copy;
     if (copy) {
@@ -161,6 +199,22 @@ export const thirdPartyNotices = (
       continue;
     }
     const root = installedPackageRoot(file);
+    const ownRoot = root ? null : packageRootOf(file, rootByDir);
+    if (ownRoot) {
+      if (!declaredByRoot.has(ownRoot)) {
+        declaredByRoot.set(
+          ownRoot,
+          declaredCopies(ownRoot).map((c) => ({ copy: c, dirs: directoriesOf(c.sources) }))
+        );
+      }
+      const declared = declaredByRoot
+        .get(ownRoot)
+        ?.find(({ dirs }) => dirs.some((dir) => isUnder(file, dir)))?.copy;
+      if (declared) {
+        copies.add(declared);
+        continue;
+      }
+    }
     if (root && !installed.has(root)) installed.set(root, existsSync(join(root, 'package.json')));
     if (root && installed.get(root)) {
       roots.add(root);

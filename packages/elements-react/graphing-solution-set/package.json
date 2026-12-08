@@ -17,7 +17,6 @@
     "@pie-lib/graphing-solution-set": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
-    "debug": "^4.1.1",
     "prop-types": "^15.8.1",
     "@pie-lib/editable-html-tip-tap": "workspace:*",
     "@pie-element/shared-lodash": "workspace:*",
@@ -27,7 +26,8 @@
     "clsx": "^2.1.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@pie-element/shared-types": "workspace:*"
+    "@pie-element/shared-types": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*"
   },
   "exports": {
     ".": {
@@ -90,8 +90,7 @@
     "typescript": "^5.9.3",
     "@vitejs/plugin-react": "^6.3.0",
     "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
-    "@types/debug": "^4.1.12"
+    "@types/react-dom": "^18.2.0"
   },
   "scripts": {
     "build": "bun x vite build && bun x vite build --config ../../../tools/vite/element-browser.config.ts && bun x vite build --config ../../../tools/vite/element-browser-editor-runtime.config.ts && bun x vite build --config ../../../tools/vite/element-iife.config.ts && bun x tsc --emitDeclarationOnly && bun ../../../tools/schemas/build.ts",

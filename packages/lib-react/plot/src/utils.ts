@@ -1,8 +1,8 @@
 // @ts-nocheck
 
-import invariant from 'invariant';
+import { invariant } from '@pie-element/shared-utils';
 import { head, isEqual, range, tail } from '@pie-element/shared-lodash';
-import Point from '@mapbox/point-geometry';
+import { Point } from '@pie-element/shared-utils';
 
 export const xy = (x, y) => ({ x, y });
 

@@ -13,12 +13,12 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
-    "debug": "^4.1.1",
     "mathlive": "0.111.4",
     "prop-types": "^15.7.2",
     "@pie-element/shared-lodash": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
-    "@pie-element/shared-i18n": "workspace:*"
+    "@pie-element/shared-i18n": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

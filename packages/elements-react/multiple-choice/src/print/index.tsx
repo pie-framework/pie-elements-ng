@@ -14,7 +14,7 @@ import {
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('pie-element:multiple-choice:print');
 

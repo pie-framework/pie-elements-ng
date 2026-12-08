@@ -15,11 +15,11 @@
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
     "@pie-lib/editable-html-tip-tap": "workspace:*",
-    "debug": "^4.1.1",
     "prop-types": "^15.7.2",
     "@pie-element/shared-lodash": "workspace:*",
     "@pie-lib/config-ui": "workspace:*",
-    "@pie-lib/render-ui": "workspace:*"
+    "@pie-lib/render-ui": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

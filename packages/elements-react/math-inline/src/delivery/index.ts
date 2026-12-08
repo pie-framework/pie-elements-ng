@@ -11,7 +11,7 @@ import {
 } from '@pie-element/shared-i18n';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { deepActiveElement, loadMathLive } from '@pie-lib/math-input-mathlive';
 import {
   ModelSetEvent,

@@ -4,8 +4,19 @@
  */
 
 import { createHash } from 'node:crypto';
-import hash from 'string-hash';
 import type { BuildDependency } from './types.js';
+
+/**
+ * The djb2-xor hash of string-hash 1.1.3 (CC0-1.0), which pie-api-aws computes the same hash with:
+ * the result must match it, so the arithmetic stays exactly as it is there.
+ */
+const hash = (str: string): number => {
+  let h = 5381;
+  let i = str.length;
+  while (i) h = (h * 33) ^ str.charCodeAt(--i);
+  // XOR works on signed 32-bit integers: the unsigned shift makes the result non-negative.
+  return h >>> 0;
+};
 
 export function mkDependencyHash(deps: BuildDependency[]): string {
   // Deduplicate by name (keep first occurrence)

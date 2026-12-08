@@ -11,16 +11,12 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mapbox/point-geometry": "^1.1.0",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
     "@pie-lib/style-utils": "workspace:*",
-    "assert": "^2.1.0",
-    "debug": "^4.1.1",
     "prop-types": "^15.7.2",
-    "react-portal": "^4.2.0",
-    "trigonometry-calculator": "^2.0.0",
-    "@pie-element/shared-lodash": "workspace:*"
+    "@pie-element/shared-lodash": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",

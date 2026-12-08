@@ -1,4 +1,4 @@
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { find, isEmpty, map, reduce } from '@pie-element/shared-lodash';
 import { decode } from 'he';
 import { contentLanguage, normalizeResponse, partialScoring } from '@pie-element/shared-controller-utils';

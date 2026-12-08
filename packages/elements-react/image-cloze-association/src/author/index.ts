@@ -11,7 +11,7 @@ import {
 
 import React from 'react';
 import { createRoot, type Root as ReactRoot } from 'react-dom/client';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 import Root, { type AuthorModel } from './root.js';
 import sensibleDefaults from './defaults.js';

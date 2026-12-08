@@ -10,7 +10,7 @@ import {
   type ImageHandler,
   type SoundHandler,
 } from '@pie-element/shared-configure-events';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import Configure, { type AuthorModel } from './configure.js';
 import defaultValues from './defaults.js';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';

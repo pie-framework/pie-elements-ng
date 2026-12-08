@@ -10,7 +10,7 @@ import { Checkbox } from '@pie-lib/config-ui';
 import { DeleteButton } from '../buttons.js';
 import DragHandle from '@mui/icons-material/DragHandle';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { uid } from '@pie-lib/drag';
 import { multiplePlacements } from '../../utils.js';
 
