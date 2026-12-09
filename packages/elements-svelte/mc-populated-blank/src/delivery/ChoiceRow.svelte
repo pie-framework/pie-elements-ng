@@ -1,5 +1,5 @@
 <script lang="ts">
-import { sanitizeModelHtml } from '@pie-element/shared-utils';
+import { sanitizeModelHtml, wrapBareFlexText } from '@pie-element/shared-utils';
 import { catalogs } from '../i18n/index.js';
 
 interface Choice {
@@ -55,7 +55,7 @@ const i18n = $derived(catalogs.forLocale(language));
             style="max-width:min(100%, var(--mpb-choice-image-max-width, 9.375rem));max-height:var(--mpb-choice-image-max-height, 9.375rem);"
           />
         {:else}
-          <span class="choice-html pie-choice-label">{@html sanitizeModelHtml(choice.labelHtml)}</span>
+          <span class="choice-html pie-choice-label">{@html wrapBareFlexText(sanitizeModelHtml(choice.labelHtml), 'choice-html-text')}</span>
         {/if}
       </span>
       <input
@@ -87,7 +87,7 @@ const i18n = $derived(catalogs.forLocale(language));
           style="max-height:var(--mpb-choice-image-max-height, 5rem);"
         />
       {:else}
-        <span class="choice-html pie-choice-label">{@html sanitizeModelHtml(choice.labelHtml)}</span>
+        <span class="choice-html pie-choice-label">{@html wrapBareFlexText(sanitizeModelHtml(choice.labelHtml), 'choice-html-text')}</span>
       {/if}
     </label>
   {/if}

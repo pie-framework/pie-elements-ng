@@ -144,6 +144,23 @@ describe('ClozeMarker — content modes', () => {
     expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
   });
 
+  // iPad Safari paints no ::highlight() ranges on text that is an anonymous flex item.
+  it('keeps bare answer text off the inline-flex value box, in the answer and its copies', () => {
+    const target = mountSlot({
+      ...BASE,
+      choices: [{ labelHtml: 'teapot' }, { labelHtml: 'freezer' }],
+      displayChoiceLabelHtml: 'teapot',
+    });
+    const values = [...target.querySelectorAll('.pie-blank-value')];
+    expect(values.map((v) => v.textContent)).toEqual(['teapot', 'teapot', 'freezer']);
+    for (const value of values) {
+      const direct = [...value.childNodes].filter(
+        (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()
+      );
+      expect(direct).toEqual([]);
+    }
+  });
+
   it('renders text value when displayChoiceLabelHtml is set', () => {
     const target = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
     expect(target.querySelector('.pie-blank-value')).not.toBeNull();
