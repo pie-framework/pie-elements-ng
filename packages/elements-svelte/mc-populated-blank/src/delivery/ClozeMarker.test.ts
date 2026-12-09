@@ -96,16 +96,26 @@ describe('ClozeMarker — content modes', () => {
     expect(span.getAttribute('data-tts-break-ms')).toBe('600');
   });
 
-  it('asks for no pause once a text or image choice fills the blank', () => {
-    const text = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
+  it('asks for no pause once a text choice fills the blank', () => {
+    const target = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
+    const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+    expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
+  });
+
+  // Read-aloud speaks no image, so a blank filled with one still has nothing to say.
+  it('keeps the pause while the choice filling the blank has no text', () => {
     const image = mountSlot({
       ...BASE,
       choiceMode: 'image',
       displayChoice: { imageUrl: 'https://example.com/cat.png', imageAlt: 'A cat' },
     });
-    for (const target of [text, image]) {
+    const imageLabel = mountSlot({
+      ...BASE,
+      displayChoiceLabelHtml: '<p><img src="https://example.com/cat.png" alt="A cat"></p>',
+    });
+    for (const target of [image, imageLabel]) {
       const span = target.querySelector('.pie-blank-slot') as HTMLElement;
-      expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
+      expect(span.getAttribute('data-tts-break-ms')).toBe('600');
     }
   });
 

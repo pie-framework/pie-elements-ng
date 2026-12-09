@@ -35,10 +35,17 @@ const i18n = $derived(catalogs.forLocale(language));
 
 const isImage = (c: DisplayChoice | undefined) => choiceMode === 'image' && !!c?.imageUrl;
 const sizers = $derived(choices.filter((c) => isImage(c) || !!c?.labelHtml));
-const isEmpty = $derived(!isImage(displayChoice) && !displayChoiceLabelHtml);
+/** Text read-aloud can speak: none for an image, or a label holding only an `<img>`. */
+const hasSpokenText = $derived(
+  !isImage(displayChoice) &&
+    displayChoiceLabelHtml
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;|&#160;/g, ' ')
+      .trim() !== ''
+);
 
-/** Read-aloud pauses here while the blank is empty; it has no text to speak. */
-const EMPTY_BLANK_TTS_BREAK_MS = 600;
+/** Read-aloud pauses here while the blank holds no text to speak. */
+const SILENT_BLANK_TTS_BREAK_MS = 600;
 </script>
 
 <span
@@ -48,7 +55,7 @@ const EMPTY_BLANK_TTS_BREAK_MS = 600;
   aria-live="polite"
   aria-atomic="true"
   aria-label={ariaLabel}
-  data-tts-break-ms={isEmpty ? EMPTY_BLANK_TTS_BREAK_MS : undefined}
+  data-tts-break-ms={hasSpokenText ? undefined : SILENT_BLANK_TTS_BREAK_MS}
 >
   {#if isImage(displayChoice)}
     <img
