@@ -1,5 +1,5 @@
 <script lang="ts">
-import { sanitizeModelHtml } from '@pie-element/shared-utils';
+import { sanitizeModelHtml, wrapBareFlexText } from '@pie-element/shared-utils';
 import { catalogs } from '../i18n/index.js';
 
 interface DisplayChoice {
@@ -86,7 +86,7 @@ const SILENT_BLANK_TTS_BREAK_MS = 600;
       style="max-width:var(--mpb-choice-image-max-width, 9.375rem);max-height:var(--mpb-choice-image-max-height, 9.375rem);"
     />
   {:else if displayChoiceLabelHtml}
-    <span class="cloze-marker-value pie-blank-value">{@html sanitizeModelHtml(displayChoiceLabelHtml)}</span>
+    <span class="cloze-marker-value pie-blank-value">{@html wrapBareFlexText(sanitizeModelHtml(displayChoiceLabelHtml), 'cloze-marker-value-text')}</span>
   {:else}
     <span class="cloze-marker-empty">
       <span aria-hidden="true">&nbsp;</span>
@@ -104,7 +104,7 @@ const SILENT_BLANK_TTS_BREAK_MS = 600;
             style="max-width:var(--mpb-choice-image-max-width, 9.375rem);max-height:var(--mpb-choice-image-max-height, 9.375rem);"
           />
         {:else}
-          <span class="cloze-marker-value pie-blank-value">{@html sanitizeModelHtml(c.labelHtml || '')}</span>
+          <span class="cloze-marker-value pie-blank-value">{@html wrapBareFlexText(sanitizeModelHtml(c.labelHtml || ''), 'cloze-marker-value-text')}</span>
         {/if}
       {/each}
     </span>
