@@ -6,7 +6,8 @@ import { styled } from '@mui/material/styles';
 import ChoicePreview from './choice-preview.js';
 import { useDroppable } from '@dnd-kit/core';
 import { uid, PlaceHolder } from '@pie-lib/drag';
-import debug from 'debug';
+import { color } from '@pie-lib/render-ui';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('@pie-element:categorize:configure');
 
@@ -15,7 +16,9 @@ const HelperText: any = styled('div')(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   fontSize: theme.typography.fontSize - 2,
-  color: `rgba(${theme.palette.common.black}, 0.4)`,
+  // The page ink: it holds 4.5:1 on the resting fill and on the drag-over fill under every scheme,
+  // which --pie-disabled-text does not. The 40% black it once meant would be under 3:1.
+  color: color.text(),
   width: '100%',
   height: '100%',
 }));

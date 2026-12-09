@@ -3,7 +3,7 @@
 import Rubric from './main.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import {
   isLocaleReady,
@@ -12,10 +12,12 @@ import {
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 
+const log = debug('pie-elements:rubric');
+
 export default class RubricRender extends HTMLElement {
   constructor() {
     super();
-    debug.log('constructor called');
+    log('constructor called');
     this.onModelChanged = this.onModelChanged.bind(this);
     this._root = null;
     this._mathObserver = null;

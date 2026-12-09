@@ -3,7 +3,7 @@ import React from 'react';
 import { styled } from '@mui/material/styles';
 import { FeedbackConfig, settings, layout, InputContainer, AlertDialog } from '@pie-lib/config-ui';
 import EditableHtml from '@pie-lib/editable-html-tip-tap';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import type { DeleteDone, ImageHandler, SoundHandler } from '@pie-element/shared-configure-events';
 import type { ConfigureLanguageOptions } from '@pie-element/shared-types';
 import GeneralConfigBlock from './general-config-block.js';

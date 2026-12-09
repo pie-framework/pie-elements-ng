@@ -1,7 +1,6 @@
 // @ts-nocheck
 
-import { green, indigo, pink, red } from '@mui/material/colors';
-
+// The fallbacks that were MUI palette shades keep their hex values, so nothing changes with no theme.
 export const defaults = {
   TEXT: 'black',
   DISABLED: 'grey',
@@ -10,20 +9,20 @@ export const defaults = {
   // CORRECT and INCORRECT are the pie-players base light values. They hold 4.70:1 and 4.93:1
   // against white, so the borders, text and white-glyph badges that read them pass with no theme.
   CORRECT: '#208537',
-  CORRECT_SECONDARY: green[50],
+  CORRECT_SECONDARY: '#e8f5e9',
   CORRECT_TERTIARY: '#0EA449',
   CORRECT_WITH_ICON: '#087D38',
   INCORRECT: '#a65f00',
-  INCORRECT_SECONDARY: red[50],
+  INCORRECT_SECONDARY: '#ffebee',
   INCORRECT_WITH_ICON: '#BF0D00',
-  MISSING: red[700],
+  MISSING: '#d32f2f',
   MISSING_WITH_ICON: '#6A78A1',
-  PRIMARY: indigo[500],
-  PRIMARY_LIGHT: indigo[200],
-  PRIMARY_DARK: indigo[800],
-  SECONDARY: pink.A400,
-  SECONDARY_LIGHT: pink[200],
-  SECONDARY_DARK: pink[900],
+  PRIMARY: '#3f51b5',
+  PRIMARY_LIGHT: '#9fa8da',
+  PRIMARY_DARK: '#283593',
+  SECONDARY: '#f50057',
+  SECONDARY_LIGHT: '#f48fb1',
+  SECONDARY_DARK: '#880e4f',
   TERTIARY: '#146EB3',
   TERTIARY_LIGHT: '#D0E2F0',
   BACKGROUND: 'rgba(255,255,255,0)',
@@ -54,6 +53,7 @@ export const defaults = {
   // the keyboard focus ring on a button or toolbar control
   BUTTON_FOCUS_OUTLINE: '#3B82F6',
   // this is used for select text tokens
+  HIGHLIGHT: '#fff9c4',
   BLUE_GREY100: '#F3F5F7',
   BLUE_GREY300: '#81848F',
   BLUE_GREY600: '#7E8494',
@@ -173,6 +173,8 @@ export const blueGrey100 = () => pv('blue-grey-100', defaults.BLUE_GREY100);
 export const blueGrey300 = () => pv('blue-grey-300', defaults.BLUE_GREY300);
 export const blueGrey600 = () => pv('blue-grey-600', defaults.BLUE_GREY600);
 export const blueGrey900 = () => pv('blue-grey-900', defaults.BLUE_GREY900);
+// The fill behind marked text, such as select-text's predefined tokens; --pie-text holds 4.5:1 on it.
+export const highlight = () => pv('highlight', defaults.HIGHLIGHT);
 
 const channels = (literal) => {
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(literal);

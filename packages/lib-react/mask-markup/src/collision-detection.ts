@@ -4,6 +4,49 @@ const dropData = (collision: Collision) => collision.data?.droppableContainer?.d
 // The choice pool's droppable (`DragInTheBlankDroppable`) is marked `toChoiceBoard`; every other one is a blank.
 const isPool = (collision: Collision) => dropData(collision)?.toChoiceBoard === true;
 
+// The part of a droppable that shows, or null when none does: dnd-kit measures a droppable by its own
+// box, which keeps its place where a scroll container has scrolled it out of view or a table's scroll
+// wrapper clips it. Beside the choices that place can be under the pool, so a choice lifted from the
+// pool would land in a blank the student cannot see. The page's own scroll is left out: dnd-kit scrolls
+// it while dragging. A keyboard drag is left alone: it moves the choice to a blank the student picked
+// from the announced order, shown or not.
+const shownRect = (node: Element): ClientRect | null => {
+  const view = node.ownerDocument?.defaultView;
+  const own = node.getBoundingClientRect();
+  if (!view) return own;
+  let { left, top, right, bottom } = own;
+  const page = node.ownerDocument.documentElement;
+  let ancestor = parentAcrossShadow(node);
+  while (ancestor && ancestor !== page && ancestor !== node.ownerDocument.body) {
+    const style = view.getComputedStyle(ancestor);
+    if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+      const clip = ancestor.getBoundingClientRect();
+      left = Math.max(left, clip.left);
+      top = Math.max(top, clip.top);
+      right = Math.min(right, clip.right);
+      bottom = Math.min(bottom, clip.bottom);
+      if (right <= left || bottom <= top) return null;
+    }
+    ancestor = parentAcrossShadow(ancestor);
+  }
+  return { left, top, right, bottom, width: right - left, height: bottom - top };
+};
+
+const parentAcrossShadow = (node: Element): Element | null =>
+  node.parentElement ?? ((node.getRootNode() as ShadowRoot).host || null);
+
+const intersects = (a: ClientRect, b: ClientRect) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+// Whether the dragged choice touches a part of the blank that shows. A droppable rendered without a node
+// (none of this element's) is taken as shown.
+const touchesShownPart = (collision: Collision, collisionRect: ClientRect) => {
+  const node = collision.data?.droppableContainer?.node?.current;
+  if (!node) return true;
+  const shown = shownRect(node);
+  return shown !== null && intersects(shown, collisionRect);
+};
+
 // How far a point is from a rect: 0 inside it.
 const distanceTo = (rect: ClientRect, x: number, y: number) =>
   Math.hypot(Math.max(rect.left - x, 0, x - rect.right), Math.max(rect.top - y, 0, y - rect.bottom));
@@ -17,7 +60,7 @@ const distanceTo = (rect: ClientRect, x: number, y: number) =>
 //  - a tall choice covers several blanks at once, in the lines above and below the one it is meant for,
 //    and the one it shares most with wins, whichever the student is pointing at.
 //
-// Any blank the choice touches is receptive, and among those the one closest to the pointer wins: the
+// Any blank the choice touches where it shows is receptive, and among those the one closest to the pointer wins: the
 // pointer, not the choice's outline, says where the student means to drop. A keyboard drag has no pointer,
 // so its choice's centre stands in. The blank a choice was picked up from is the exception, as in
 // categorize: a tall choice keeps touching a small blank however far it is dragged, so it would always
@@ -33,7 +76,12 @@ export const blanksFirst: CollisionDetection = (args) => {
   const isSourceBlank = (collision: Collision) =>
     sourceBlankId !== undefined && dropData(collision)?.id === sourceBlankId;
 
-  const blanks = collisions.filter((collision) => !isPool(collision) && !isSourceBlank(collision));
+  const blanks = collisions.filter(
+    (collision) =>
+      !isPool(collision) &&
+      !isSourceBlank(collision) &&
+      (!pointerCoordinates || touchesShownPart(collision, collisionRect)),
+  );
 
   if (blanks.length > 0) {
     const x = pointerCoordinates?.x ?? collisionRect.left + collisionRect.width / 2;

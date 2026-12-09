@@ -12,7 +12,7 @@ import {
   type ImageHandler,
   type SoundHandler,
 } from '@pie-element/shared-configure-events';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 import defaults from './defaults.js';
 import type { MathInlineConfiguration, MathInlineModel, MathInlineResponse } from '../types.js';

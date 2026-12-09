@@ -217,3 +217,28 @@ describe('Container image', () => {
     expect(container.querySelector('canvas')).toHaveAttribute('aria-hidden', 'true');
   });
 });
+
+describe('Container image frame', () => {
+  // The frame is the image's grandparent. A scheme's tokens go on <body>, which the tree inherits.
+  const frame = (vars: Record<string, string>) => {
+    for (const [name, value] of Object.entries(vars)) document.body.style.setProperty(name, value);
+    const { container, unmount } = renderContainer();
+    const style = getComputedStyle(container.querySelector('img')?.parentElement?.parentElement as HTMLElement);
+    const colours = { fill: style.backgroundColor, border: style.borderTopColor };
+    unmount();
+    for (const name of Object.keys(vars)) document.body.style.removeProperty(name);
+    return colours;
+  };
+
+  // The image's transparent areas, and the hotspot colours authored against them, show this plate.
+  it('keeps the image on a white plate under a dark scheme', () => {
+    expect(frame({ '--pie-background': '#000066', '--pie-white': '#000066' })).toEqual({
+      fill: '#ffffff',
+      border: '#ffffff',
+    });
+  });
+
+  it('keeps the image on a white plate with no scheme', () => {
+    expect(frame({})).toEqual({ fill: '#ffffff', border: '#ffffff' });
+  });
+});

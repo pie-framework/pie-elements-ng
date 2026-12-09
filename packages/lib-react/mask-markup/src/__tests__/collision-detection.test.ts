@@ -20,13 +20,18 @@ const dataOf = (id: string) => (id === POOL ? { id, toChoiceBoard: true } : { id
 function collide(
   rects: Record<string, ReturnType<typeof rect>>,
   collisionRect: ReturnType<typeof rect>,
-  { pointer = null, from }: { pointer?: { x: number; y: number } | null; from?: string } = {},
+  {
+    pointer = null,
+    from,
+    nodes = {},
+  }: { pointer?: { x: number; y: number } | null; from?: string; nodes?: Record<string, Element> } = {},
 ) {
   const droppableRects = new Map(Object.entries(rects));
   const droppableContainers = Object.keys(rects).map((id) => ({
     id,
     disabled: false,
     data: { current: dataOf(id) },
+    node: { current: nodes[id] ?? null },
   }));
   const active = { data: { current: from ? { id: from, fromChoice: false } : { fromChoice: true } } };
 
@@ -85,6 +90,52 @@ describe('blanksFirst', () => {
 
     // the choice's centre is at y 80, in the line of `below`
     expect(collide({ above, below }, tall(60, 32))[0]).toBe('below');
+  });
+
+  describe('a blank its scroll container has hidden', () => {
+    // A table wrapper 200px wide beside the pool, scrolled so a blank sits past its right edge: dnd-kit
+    // still measures the blank there, under the pool.
+    const placeIn = (wrapperRect: ReturnType<typeof rect>, blankRect: ReturnType<typeof rect>) => {
+      const wrapper = document.createElement('div');
+      wrapper.style.overflowX = 'auto';
+      const node = document.createElement('span');
+      wrapper.append(node);
+      document.body.append(wrapper);
+      Object.defineProperty(wrapper, 'getBoundingClientRect', { value: () => wrapperRect });
+      Object.defineProperty(node, 'getBoundingClientRect', { value: () => blankRect });
+      return node;
+    };
+    const hiddenBlank = rect(260, 0, 60, 24);
+    const besidePool = rect(240, 0, 200, 300);
+    const choice = rect(250, 0, 80, 24);
+
+    it('is passed over by a pointer drag, which drops on the pool the student sees', () => {
+      const hidden = placeIn(rect(0, 0, 200, 100), hiddenBlank);
+
+      expect(
+        collide({ hidden: hiddenBlank, [POOL]: besidePool }, choice, {
+          pointer: { x: 280, y: 12 },
+          nodes: { hidden },
+        }),
+      ).toEqual([POOL]);
+    });
+
+    it('is still a target where part of it shows under the choice', () => {
+      const partly = placeIn(rect(0, 0, 280, 100), hiddenBlank);
+
+      expect(
+        collide({ partly: hiddenBlank, [POOL]: besidePool }, choice, {
+          pointer: { x: 270, y: 12 },
+          nodes: { partly },
+        })[0],
+      ).toBe('partly');
+    });
+
+    it('is still a target in a keyboard drag, which moves to a blank the student picked', () => {
+      const hidden = placeIn(rect(0, 0, 200, 100), hiddenBlank);
+
+      expect(collide({ hidden: hiddenBlank, [POOL]: besidePool }, choice, { nodes: { hidden } })[0]).toBe('hidden');
+    });
   });
 
   describe('a choice picked up from a blank', () => {

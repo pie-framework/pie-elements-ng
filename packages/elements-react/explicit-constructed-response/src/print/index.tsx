@@ -16,7 +16,7 @@ import {
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('pie-element:explicit-constructed-response:print');
 

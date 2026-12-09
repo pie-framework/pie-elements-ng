@@ -7,12 +7,14 @@ import {
 } from '@pie-element/shared-configure-events';
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 
 import Main, { type AuthorConfiguration, type AuthorModel } from './main.js';
 import defaults from './defaults.js';
 import { alignSampleAnswers } from '../sample-answers.js';
 import type { RubricConfiguration, RubricModel } from '../types.js';
+
+const log = debug('pie-elements:rubric:configure');
 
 type ModelInput = Partial<RubricModel> & Pick<Partial<AuthorModel>, 'errors'>;
 
@@ -31,7 +33,7 @@ export default class RubricElement extends HTMLElement {
   constructor() {
     super();
     this._root = null;
-    debug.log('constructor called');
+    log('constructor called');
     this._model = modelWithDefaults();
     this._configuration = configurationWithDefaults();
     this.onModelChanged = this.onModelChanged.bind(this);

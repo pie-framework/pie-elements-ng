@@ -1,7 +1,7 @@
 // @ts-nocheck
 
-import { object as toStyleObject } from 'to-style';
-import debug from 'debug';
+import { toStyleObject } from './style-object.js';
+import { debug } from '@pie-element/shared-utils';
 
 const log = debug('@pie-lib:mask-markup:serialization');
 
@@ -47,7 +47,7 @@ export const parseStyleString = (s) => {
   return result;
 };
 
-export const reactAttributes = (o) => toStyleObject(o, { camelize: true, addUnits: false });
+export const reactAttributes = (o) => toStyleObject(o);
 
 const handleStyles = (el, attribute) => {
   const styleString = el.getAttribute(attribute);

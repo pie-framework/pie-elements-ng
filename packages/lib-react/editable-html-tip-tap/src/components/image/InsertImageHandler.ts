@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { findImageNodeByKey } from './findImageNode.js';
 
 const log = debug('@pie-lib:editable-html:image:insert-image-handler');

@@ -22,8 +22,7 @@
   },
   "dependencies": {
     "@pie-element/element-theme-daisyui": "workspace:*",
-    "@pie-element/element-player": "workspace:*",
-    "debug": "^4.4.3"
+    "@pie-element/element-player": "workspace:*"
   },
   "devDependencies": {
     "@pie-element/cli": "workspace:*",
@@ -31,11 +30,11 @@
     "@pie-element/shared-math-rendering-mathjax": "workspace:*",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.4.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "daisyui": "^5.8.3",
-    "svelte": "^5.57.3",
+    "svelte": "^5.60.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.0"

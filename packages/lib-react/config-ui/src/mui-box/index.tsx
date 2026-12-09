@@ -3,16 +3,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
-import debug from 'debug';
-
-const log = debug('pie-elements:config-ui:mui-box');
+import { color } from '@pie-lib/render-ui';
 
 const StyledMuiBox: any = styled('div')(({ theme, focused }) => {
-  const light = theme.palette.mode === 'light';
-  const bottomLineColor = light ? 'rgba(0, 0, 0, 0.42)' : 'rgba(255, 255, 255, 0.7)';
-
-  log(theme.palette.primary[theme.palette.mode || 'light']);
-
   return {
     paddingTop: theme.spacing(1),
     paddingBottom: theme.spacing(1),
@@ -26,7 +19,7 @@ const StyledMuiBox: any = styled('div')(({ theme, focused }) => {
       position: 'absolute',
       transition: 'background-color 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
       pointerEvents: 'none',
-      backgroundColor: bottomLineColor,
+      backgroundColor: color.borderDark(),
     },
     '&:hover:before': {
       height: '2px',
@@ -41,7 +34,7 @@ const StyledMuiBox: any = styled('div')(({ theme, focused }) => {
       transform: focused ? 'scaleX(1)' : 'scaleX(0)',
       transition: 'transform 200ms cubic-bezier(0.0, 0, 0.2, 1) 0ms',
       pointerEvents: 'none',
-      backgroundColor: theme.palette.primary[theme.palette.mode], //'#304ffe'
+      backgroundColor: color.primary(),
     },
   };
 });

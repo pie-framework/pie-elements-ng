@@ -12,7 +12,8 @@ const StyledCoordinates: any = styled('div')(({ theme }) => ({
   fontFamily: theme.typography.fontFamily,
   fontSize: theme.typography.fontSize,
   borderRadius: '8px',
-  background: theme.palette.common.white,
+  // Fixed with the plane it sits on, until PIE-1575.
+  background: color.defaults.WHITE,
   color: color.defaults.BLACK,
   lineHeight: '1.4375em',
   whiteSpace: 'nowrap',

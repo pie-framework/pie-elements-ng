@@ -37,16 +37,27 @@ export default class Choices extends React.Component {
           margin: '40px 0 0 0',
         };
 
-      case 'right':
-        return {
-          margin: '0 0 0 40px',
-        };
-
+      // Beside the markup the row's gap spaces the two, so it holds whether or not the row wraps.
+      // The pool claims only its minimum width when the row decides whether it fits beside the
+      // markup, then grows up to its chips' one-row width: a pool that claimed that width would
+      // drop onto a line of its own beside a short sentence at desktop width, where its chips
+      // fit in rows beside the markup (PIE-1773). Its minimum is its widest choice, which can't
+      // wrap inside its chip: a narrower pool let a long word spill out of it and out of the
+      // column, where the row now wraps instead. The board inside keeps the 100px floor.
       default:
         return {
-          margin: '0 40px 0 0',
+          margin: 0,
+          flex: '1 1 0',
+          minWidth: 'min-content',
+          maxWidth: 'max-content',
         };
     }
+  };
+
+  isBesideMarkup: any = () => {
+    const { choicePosition } = this.props;
+
+    return choicePosition !== 'above' && choicePosition !== 'below';
   };
 
   handlePoolClick: any = () => {
@@ -72,7 +83,8 @@ export default class Choices extends React.Component {
       const foundChoice = findKey(value, (v) => v === c.id);
       return foundChoice === undefined;
     });
-    const elementStyle = { ...this.getStyleForWrapper(), minWidth: '100px' };
+    const besideMarkup = this.isBesideMarkup();
+    const elementStyle = { minWidth: '100px', ...this.getStyleForWrapper() };
     // Only a live interaction has choices left to move to.
     const available = disabled
       ? null
@@ -82,6 +94,22 @@ export default class Choices extends React.Component {
           value || {},
         );
 
+    const board = (
+      <DragDroppablePlaceholder disabled={disabled} instanceId={instanceId}>
+        {filteredChoices.map((c, index) => (
+          <Choice
+            key={`${c.value}-${index}`}
+            disabled={disabled}
+            choice={c}
+            instanceId={instanceId}
+            selectedItem={selectedItem}
+            onSelectClick={onSelectClick}
+            language={language}
+          />
+        ))}
+      </DragDroppablePlaceholder>
+    );
+
     return (
       <div style={elementStyle} onClick={this.handlePoolClick}>
         {available && (
@@ -89,19 +117,7 @@ export default class Choices extends React.Component {
             {available.count}
           </div>
         )}
-        <DragDroppablePlaceholder disabled={disabled} instanceId={instanceId}>
-          {filteredChoices.map((c, index) => (
-            <Choice
-              key={`${c.value}-${index}`}
-              disabled={disabled}
-              choice={c}
-              instanceId={instanceId}
-              selectedItem={selectedItem}
-              onSelectClick={onSelectClick}
-              language={language}
-            />
-          ))}
-        </DragDroppablePlaceholder>
+        {besideMarkup ? <div style={{ minWidth: '100px' }}>{board}</div> : board}
         {available && (
           <div className={MATHJAX_IGNORE} style={visuallyHidden}>
             {available.end}

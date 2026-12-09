@@ -5,9 +5,10 @@ import PropTypes from 'prop-types';
 
 import { styled } from '@mui/material/styles';
 import { types } from '@pie-lib/plot';
+import { color } from '@pie-lib/render-ui';
 
-const StyledPath: any = styled('path')(({ theme }) => ({
-  fill: `var(--arrow-color, ${theme.palette.common.black})`,
+const StyledPath: any = styled('path')(() => ({
+  fill: `var(--arrow-color, ${color.defaults.BLACK})`,
 }));
 
 export class Arrow extends React.Component {

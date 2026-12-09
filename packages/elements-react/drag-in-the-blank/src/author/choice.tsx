@@ -22,11 +22,11 @@ GripIcon.propTypes = {
 
 const StyledChoice: any = styled('div', {
   shouldForwardProp: (prop) => !['error', 'isDragging'].includes(prop),
-})(({ theme, error }) => ({
+})(({ error }) => ({
   display: 'inline-flex',
   minWidth: '178px',
   minHeight: '36px',
-  background: theme.palette.common.white,
+  background: color.paper(),
   boxSizing: 'border-box',
   borderRadius: '3px',
   overflow: 'hidden',
@@ -46,7 +46,7 @@ const StyledChoice: any = styled('div', {
   },
 }));
 
-const StyledDeleteIcon: any = styled(Delete)(({ theme }) => ({
+const StyledDeleteIcon: any = styled(Delete)({
   position: 'absolute',
   top: '6px',
   right: '0',
@@ -54,9 +54,8 @@ const StyledDeleteIcon: any = styled(Delete)(({ theme }) => ({
   zIndex: 2,
   '&:hover': {
     cursor: 'pointer',
-    color: theme.palette.common.black,
   },
-}));
+});
 
 export const BlankContent = (props) => {
   const { choice, onClick, onRemoveChoice, error, instanceId, disabled } = props;

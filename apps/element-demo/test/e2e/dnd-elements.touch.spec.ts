@@ -43,7 +43,7 @@ import {
  *
  * What keeps the touch from becoming a page pan differs by element. categorize, match-list,
  * drag-in-the-blank and venn rely on `touch-action: none`: with it forced to `auto` their cases fail.
- * placement-ordering and image-cloze-association register their own non-passive `touchmove`
+ * placement-ordering and image-cloze-association register their own non-passive `touchstart`
  * `preventDefault`, so they stay green either way. A pass here is not a `touch-action` check for those two.
  *
  * The route opens with `layout=page`. Elsewhere the demo never scrolls, so Chromium has no pan to

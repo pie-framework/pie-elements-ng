@@ -12,7 +12,7 @@ import {
   type ImageHandler,
   type SoundHandler,
 } from '@pie-element/shared-configure-events';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import defaultValues from './defaults.js';
 import { cloneDeep } from '@pie-element/shared-lodash';
 import type { MatchConfiguration, MatchModel } from '../types.js';

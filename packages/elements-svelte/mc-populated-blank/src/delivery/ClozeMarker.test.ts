@@ -88,6 +88,62 @@ describe('ClozeMarker — content modes', () => {
     expect(target.querySelector('.cloze-marker-empty')).toBeNull();
   });
 
+  // Read-aloud skips the sr-only text, so without a pause it read the sentence
+  // straight through the blank (PIE-1778).
+  it('asks read-aloud to pause at the blank while no choice is set', () => {
+    const target = mountSlot({ ...BASE });
+    const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+    expect(span.getAttribute('data-tts-break-ms')).toBe('600');
+  });
+
+  it('asks for no pause once a text choice fills the blank', () => {
+    const target = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
+    const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+    expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
+  });
+
+  // Read-aloud speaks no image, so a blank filled with one still has nothing to say.
+  it('keeps the pause while the choice filling the blank has no text', () => {
+    const image = mountSlot({
+      ...BASE,
+      choiceMode: 'image',
+      displayChoice: { imageUrl: 'https://example.com/cat.png', imageAlt: 'A cat' },
+    });
+    const imageLabel = mountSlot({
+      ...BASE,
+      displayChoiceLabelHtml: '<p><img src="https://example.com/cat.png" alt="A cat"></p>',
+    });
+    for (const target of [image, imageLabel]) {
+      const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+      expect(span.getAttribute('data-tts-break-ms')).toBe('600');
+    }
+  });
+
+  it('keeps the pause while the label text is hidden from read-aloud', () => {
+    const labels = [
+      '<img src="https://example.com/dog.png" alt=""><span class="sr-only">dog</span>',
+      '<span aria-hidden="true">dog</span>',
+      '<p>&#xa0;&ensp;</p>',
+      '<img src="https://example.com/cat.png" alt="cats > dogs">',
+    ];
+    for (const displayChoiceLabelHtml of labels) {
+      const span = mountSlot({ ...BASE, displayChoiceLabelHtml }).querySelector(
+        '.pie-blank-slot'
+      ) as HTMLElement;
+      expect(span.getAttribute('data-tts-break-ms'), displayChoiceLabelHtml).toBe('600');
+    }
+  });
+
+  it('asks for no pause when the label reads a screen-reader alternate in place of its shown text', () => {
+    const target = mountSlot({
+      ...BASE,
+      displayChoiceLabelHtml:
+        '<span aria-hidden="true">½</span><span class="sr-only">one half</span>',
+    });
+    const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+    expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
+  });
+
   it('renders text value when displayChoiceLabelHtml is set', () => {
     const target = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
     expect(target.querySelector('.pie-blank-value')).not.toBeNull();

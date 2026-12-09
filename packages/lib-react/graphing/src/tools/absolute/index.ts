@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import Absolute from './component.js';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { equalPoints, sameAxes } from '../../utils.js';
 
 const log = debug('pie-lib:graphing:absolute');

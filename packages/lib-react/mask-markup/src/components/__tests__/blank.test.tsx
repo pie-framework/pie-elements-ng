@@ -197,5 +197,23 @@ describe('Blank', () => {
 
       expect(blank.querySelector('.parentOver')).not.toBeNull();
     });
+
+    it('draws a receptive blank in the scheme colours, and in its former greys with no scheme', () => {
+      const receptive = (vars: React.CSSProperties) => {
+        const { unmount } = render(<div style={vars}>{tree({ selectedItem: { id: 'c1', fromChoice: true } })}</div>);
+        const blank = screen.getByRole('button', { name: 'Blank 2 is empty' });
+        fireEvent.mouseEnter(blank);
+        const style = getComputedStyle(blank.querySelector('.parentOver') as HTMLElement);
+        const colours = { border: style.borderTopColor, fill: style.backgroundColor };
+        unmount();
+        return colours;
+      };
+
+      expect(receptive({ '--pie-border-dark': '#ffffff', '--pie-background-dark': '#1a1a1a' } as React.CSSProperties)).toEqual({
+        border: '#ffffff',
+        fill: '#1a1a1a',
+      });
+      expect(receptive({})).toEqual({ border: '#66686A', fill: '#ECEDF1' });
+    });
   });
 });

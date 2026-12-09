@@ -16,8 +16,7 @@ export default defineConfig({
         return (
           /^@pie-element\/shared-/.test(id) ||
           id === '@pie-element/shared-math-rendering-mathjax' ||
-          /^@pie-lib\//.test(id) ||
-          ['debug'].includes(id)
+          /^@pie-lib\//.test(id)
         );
       },
       output: {

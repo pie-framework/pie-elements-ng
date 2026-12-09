@@ -127,6 +127,16 @@ The React elements render MUI inside one theme, `pieMuiTheme` in
   draws `--pie-background` text on `--pie-text`. Author views
   use `--pie-primary` as their one accent, including controls styled outside the
   palette, such as config-ui's checkboxes.
+- **Fixed colours.** The theme serves the palette roles only. `theme.palette.common`,
+  `theme.palette.grey`, a numbered shade such as `error[400]` and the
+  `@mui/material/colors` hues hold one colour under every scheme, or are undefined,
+  so React code reads a `color` helper instead; `tests/pie-token-contract.test.ts`
+  fails on any of them. An opaque surface that was MUI's white takes
+  `color.paper()`, since `color.background()` is transparent with no theme. A
+  plate behind authored artwork, such as hotspot's image frame, stays
+  `color.defaults.WHITE`, since an image's transparent areas were drawn on white.
+  The graph plane and the marks on it keep `color.defaults` until PIE-1575 decides
+  the plane.
 - **Colour maths.** The theme uses MUI's `cssVariables.nativeColor`, which derives
   colours with `color-mix()` and relative colour. MUI's `alpha`, `lighten`,
   `darken` and `emphasize` exports throw on a `var()` value: adjust a palette

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
-import debug from 'debug';
+import { debug } from '@pie-element/shared-utils';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { draggableAttributes } from '@pie-lib/drag';
 import { styled } from '@mui/material/styles';
@@ -13,7 +13,6 @@ import { color } from '@pie-lib/render-ui';
 import { describeBlank, describeChoiceTile, translatorFor } from '../announcements.js';
 import { speakChoice } from '../choice-speech.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
-import { grey } from '@mui/material/colors';
 
 const log = debug('pie-lib:mask-markup:blank');
 
@@ -61,8 +60,8 @@ const StyledChip: any = styled(Chip)(() => ({
     overflow: 'hidden',
   },
   '&.parentOver': {
-    border: `1px solid ${grey[500]}`,
-    backgroundColor: `${grey[300]}`,
+    border: `1px solid ${color.borderDark()}`,
+    backgroundColor: color.backgroundDark(),
   },
   '&.correct': {
     border: `solid 1px ${color.correct()}`,

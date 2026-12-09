@@ -41,7 +41,7 @@ const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') |
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { Customizable } from '@pie-lib/mask-markup';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { sanitizeModelHtml } from '@pie-element/shared-utils';
+import { isComposingKeyEvent, sanitizeModelHtml } from '@pie-element/shared-utils';
 import { authoredOrDefault } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
@@ -328,7 +328,6 @@ export class Main extends React.Component {
       session: { ...props.session, answers },
       activeAnswerBlock: '',
       showCorrect: alwaysShowCorrect || false,
-      tooltipContainerRef: React.createRef(),
     };
   }
 
@@ -405,6 +404,11 @@ export class Main extends React.Component {
   }
 
   onSubFieldFocus: any = (id) => {
+    // Focus returned to a field on purpose (Escape in its keypad) opens no keypad.
+    if (this.focusingWithoutKeypad) {
+      return;
+    }
+
     const editableFields = Array.from(this.root?.querySelectorAll('math-field') || []);
     const savedScroll = editableFields.map((el) => ({
       el,
@@ -423,6 +427,88 @@ export class Main extends React.Component {
       restoreEditableScroll();
       requestAnimationFrame(restoreEditableScroll);
       setTimeout(restoreEditableScroll, 0);
+    });
+  };
+
+  /** Set while focus is returned to an answer field with its keypad left closed. */
+  focusingWithoutKeypad = false;
+
+  /** Closes the keypad of answer block `id`, unless focus has since moved the keypad to another block. */
+  closeKeypad: any = (id) => {
+    this.setState((state) => (state.activeAnswerBlock === id ? { activeAnswerBlock: '' } : null));
+  };
+
+  /**
+   * Native focus on the answer field, as Tab gives it, with the keypad left closed (WCAG 3.2.1: the
+   * field's focus opens it otherwise). MathLive's own focus() moves focus again 60ms later, once the
+   * keypad could open, so it is not used here.
+   */
+  returnFocusToField: any = () => {
+    const field = this.input?.el?.();
+
+    if (!field) {
+      return;
+    }
+
+    this.focusingWithoutKeypad = true;
+
+    try {
+      HTMLElement.prototype.focus.call(field);
+    } finally {
+      this.focusingWithoutKeypad = false;
+    }
+  };
+
+  /**
+   * Escape in the keypad closes it and returns focus to its answer field, as in math-inline. The
+   * keypad has dozens of keys, all tab stops, so this is the way past them: Escape, then Tab goes on
+   * to the next response area.
+   */
+  onKeypadKeyDown: any = (event, id) => {
+    if (event.key !== 'Escape' || isComposingKeyEvent(event)) {
+      return;
+    }
+
+    this.closeKeypad(id);
+    this.returnFocusToField();
+  };
+
+  /**
+   * A click or tap on the answer field that has focus with its keypad closed (Escape closed it)
+   * opens the keypad. The field takes no new focus from the click, so its focus handler does not
+   * run. A click on a field without focus opens its keypad through that focus instead.
+   */
+  openKeypadOnPointerDown: any = (event, answerId) => {
+    if (this.state.activeAnswerBlock !== answerId && event.currentTarget.contains(document.activeElement)) {
+      this.setState({ activeAnswerBlock: answerId });
+    }
+  };
+
+  /**
+   * Focus leaving the keypad for anywhere but its answer field closes it. The field's own blur
+   * (onBlur) only sees focus leave the field, but Tab rests focus on a key, so focus can also leave
+   * from there: past the last key, or by a click elsewhere. Focus moving to another answer block
+   * switches the keypad to that block (onSubFieldFocus), which closeKeypad leaves alone.
+   */
+  onKeypadBlur: any = (event, id) => {
+    const keypad = event.currentTarget;
+
+    if (keypad.contains(event.relatedTarget)) {
+      return;
+    }
+
+    // Judged once focus has settled: a blur with no relatedTarget (a click on blank page, Tab out of
+    // the last key to the browser's own controls) says nothing of where focus went, and a key's
+    // click hands focus back to the field. Switching windows blurs the key too, but leaves it the
+    // active element, so the keypad stays for focus's return.
+    setTimeout(() => {
+      const active = document.activeElement;
+
+      if (keypad.contains(active) || active === this.input?.el?.()) {
+        return;
+      }
+
+      this.closeKeypad(id);
     });
   };
 
@@ -653,7 +739,7 @@ export class Main extends React.Component {
 
   renderPlayerContent: any = () => {
     const { model } = this.props;
-    const { activeAnswerBlock, showCorrect, session, tooltipContainerRef } = this.state;
+    const { activeAnswerBlock, showCorrect, session } = this.state;
     const {
       correctness,
       disabled,
@@ -700,7 +786,6 @@ export class Main extends React.Component {
 
             return (
               <Expression
-                ref={tooltipContainerRef}
                 $incorrect={!emptyResponse && !responseIsCorrect && !showCorrect}
                 $correct={!emptyResponse && (responseIsCorrect || showCorrect)}
                 $showCorrectness={!emptyResponse && disabled && correctness && !view}
@@ -713,7 +798,15 @@ export class Main extends React.Component {
                   open={activeAnswerBlock === `r${id}`}
                   slotProps={{
                     popper: {
-                      container: tooltipContainerRef?.current || undefined,
+                      // The keypad renders right after its own response area, so Tab moves from
+                      // the area into its keys and from the last key to the next area: MathLive's
+                      // Tab, and the browser's, follow document order. Portalled, it would land
+                      // after a later area or at the end of the page.
+                      // Going back, only the focused area has a keypad, so Shift+Tab moves from an
+                      // area straight to the one before it, past that area's keys; Shift+Tab from a
+                      // key returns to its own area. Escape in the keypad (onKeypadKeyDown) is the
+                      // way out of its keys going forward.
+                      disablePortal: true,
                       // 'bottom-start' left-aligns the keypad with the left edge of the
                       // response area by default. The smartHorizontalPlacement modifier
                       // below overrides this when the keypad would overflow the viewport.
@@ -756,6 +849,8 @@ export class Main extends React.Component {
                         <ResponseContainer
                           data-keypad={true}
                           key={answerId}
+                          onKeyDown={(event) => this.onKeypadKeyDown(event, answerId)}
+                          onBlur={(event) => this.onKeypadBlur(event, answerId)}
                           style={{ width: getKeyPadWidth(additionalKeys, equationEditor) }}
                         >
                           <HorizontalKeypad
@@ -768,7 +863,12 @@ export class Main extends React.Component {
                       null,
                   )}
                 >
-                  {studentPrintMode ? <PrintContainer>{MQStatic}</PrintContainer> : <div>{MQStatic}</div>}
+                  {studentPrintMode ? (
+                    <PrintContainer>{MQStatic}</PrintContainer>
+                  ) : (
+                    // Captured: MathLive stops the pointer inside its shadow root.
+                    <div onPointerDownCapture={(event) => this.openKeypadOnPointerDown(event, `r${id}`)}>{MQStatic}</div>
+                  )}
                 </Tooltip>
               </Expression>
             );

@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import styled from 'styled-components';
+import styled from '@emotion/styled';
 
 export const ColumnsWrapper = styled.div`
   display: flex;

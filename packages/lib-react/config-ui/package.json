@@ -16,11 +16,9 @@
     "@pie-lib/editable-html-tip-tap": "workspace:*",
     "@pie-lib/icons": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
-    "assert": "^2.1.0",
-    "debug": "^4.1.1",
     "prop-types": "^15.6.2",
-    "react-measure": "^2.2.2",
-    "@pie-element/shared-lodash": "workspace:*"
+    "@pie-element/shared-lodash": "workspace:*",
+    "@pie-element/shared-utils": "workspace:*"
   },
   "type": "module",
   "main": "./dist/index.js",
@@ -43,7 +41,7 @@
   "devDependencies": {
     "vite": "^8.4.0",
     "typescript": "^5.9.3",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
     "@testing-library/react": "^16.3.2",

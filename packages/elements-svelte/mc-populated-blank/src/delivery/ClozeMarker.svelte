@@ -35,6 +35,38 @@ const i18n = $derived(catalogs.forLocale(language));
 
 const isImage = (c: DisplayChoice | undefined) => choiceMode === 'image' && !!c?.imageUrl;
 const sizers = $derived(choices.filter((c) => isImage(c) || !!c?.labelHtml));
+const HIDDEN_FROM_SPEECH = '[aria-hidden="true"], script, style, template, noscript';
+const VISUALLY_HIDDEN = '.sr-only, .visually-hidden';
+
+/**
+ * Whether read-aloud has text to speak in `html`. It speaks no image, nothing
+ * `aria-hidden`, and screen-reader-only text only in place of an `aria-hidden`
+ * sibling that shows it.
+ */
+const speaksText = (html: string): boolean => {
+  if (typeof document === 'undefined') return html.trim() !== '';
+  const template = document.createElement('template');
+  template.innerHTML = sanitizeModelHtml(html);
+  const content = template.content;
+  const isShownCounterpart = (el: Element | null) =>
+    el?.getAttribute('aria-hidden') === 'true' && !!el.textContent?.trim();
+  for (const el of Array.from(content.querySelectorAll(VISUALLY_HIDDEN))) {
+    if (
+      !isShownCounterpart(el.previousElementSibling) &&
+      !isShownCounterpart(el.nextElementSibling)
+    ) {
+      el.remove();
+    }
+  }
+  for (const el of Array.from(content.querySelectorAll(HIDDEN_FROM_SPEECH))) el.remove();
+  return !!content.textContent?.trim();
+};
+
+/** Text read-aloud can speak: none for an image, or a label holding only an `<img>`. */
+const hasSpokenText = $derived(!isImage(displayChoice) && speaksText(displayChoiceLabelHtml));
+
+/** Read-aloud pauses here while the blank holds no text to speak. */
+const SILENT_BLANK_TTS_BREAK_MS = 600;
 </script>
 
 <span
@@ -44,6 +76,7 @@ const sizers = $derived(choices.filter((c) => isImage(c) || !!c?.labelHtml));
   aria-live="polite"
   aria-atomic="true"
   aria-label={ariaLabel}
+  data-tts-break-ms={hasSpokenText ? undefined : SILENT_BLANK_TTS_BREAK_MS}
 >
   {#if isImage(displayChoice)}
     <img

@@ -2,7 +2,7 @@
 
 import { cloneDeep, head, isEmpty, isEqual, tail } from '@pie-element/shared-lodash';
 import { utils } from '@pie-lib/plot';
-import invariant from 'invariant';
+import { invariant } from '@pie-element/shared-utils';
 
 export const bounds = utils.bounds;
 export const point = utils.point;

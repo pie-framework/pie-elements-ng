@@ -10,7 +10,11 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20))
  * MathLive cannot load under happy-dom, so a focusable element stands in for the `<math-field>`:
  * the tracker listens for its blur, sets a class on it and sends it typed text.
  */
-const setup = ({ readOnly = false, prompts = [] as unknown[] } = {}) => {
+const setup = ({
+  readOnly = false,
+  prompts = [] as unknown[],
+  onLatexCompleted,
+}: { readOnly?: boolean; prompts?: unknown[]; onLatexCompleted?: () => void } = {}) => {
   document.body.innerHTML = `
     <div>
       <span tabindex="0" data-testid="field"></span>
@@ -26,7 +30,7 @@ const setup = ({ readOnly = false, prompts = [] as unknown[] } = {}) => {
     </div>`;
   const get = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
   const field = Object.assign(get('field'), { readOnly, getPrompts: () => prompts, executeCommand: vi.fn() });
-  const stop = keepCaretWhileKeypadFocused(field);
+  const stop = keepCaretWhileKeypadFocused(field, onLatexCompleted);
 
   return {
     field,
@@ -271,6 +275,40 @@ describe('typing while a keypad button has focus', () => {
       ['complete', 'complete', { selectItem: 'true' }],
     ]);
     expect(document.activeElement).toBe(plus);
+  });
+
+  it('tells the field once each LaTeX command is finished, after it ran the command', async () => {
+    const calls: string[] = [];
+    const onLatexCompleted = vi.fn(() => calls.push('told'));
+    const { field, plus, stop } = setup({ onLatexCompleted });
+    cleanup = stop;
+    field.executeCommand.mockImplementation(() => calls.push('command'));
+
+    field.focus();
+    plus.focus();
+    Object.assign(field, { mode: 'latex' });
+
+    for (const key of [' ', 'Enter', 'Escape']) press(key);
+
+    expect(calls).toEqual(['command', 'told', 'command', 'told', 'command', 'told']);
+  });
+
+  it('does not tell the field of keys that finish no LaTeX command', async () => {
+    const onLatexCompleted = vi.fn();
+    const { field, plus, stop } = setup({ onLatexCompleted });
+    cleanup = stop;
+
+    field.focus();
+    plus.focus();
+
+    // Outside LaTeX mode, Escape and Enter are the keypad's; a typed character is not a completion.
+    for (const key of ['Escape', 'Enter', 'x', 'Backspace']) press(key);
+
+    Object.assign(field, { mode: 'latex' });
+    press('Tab');
+    press('Escape', { shiftKey: true });
+
+    expect(onLatexCompleted).not.toHaveBeenCalled();
   });
 
   it('leaves Tab and modified keys to the keypad in LaTeX mode', async () => {
