@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import {
+  categorizeTarget,
   deliveryContainer,
   getModelFromSource,
   getSessionState,
@@ -115,8 +116,8 @@ const CATEGORIZE: DndCase = {
     await waitForMathRendering(page);
   },
   choices: (root) => root.locator(DRAGGABLE),
-  target: (root) => root.getByRole('group', { name: 'True', exact: true }),
-  otherTarget: (root) => root.getByRole('group', { name: 'False', exact: true }),
+  target: (root) => categorizeTarget(root, 'True'),
+  otherTarget: (root) => categorizeTarget(root, 'False'),
   autoscroll: true,
   placed: (session) =>
     ((session?.answers ?? []) as { choices?: unknown[] }[]).reduce(

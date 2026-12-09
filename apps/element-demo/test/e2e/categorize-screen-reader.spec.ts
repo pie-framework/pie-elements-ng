@@ -5,41 +5,57 @@ import { deliveryContainer, getSessionState, openDeliverRoute } from './test-hel
  * categorize's screen reader announcements, driven by real key presses on two demos: `screen-reader-list`
  * (2 categories holding up to 2 choices each, 6 choices that cannot be reused) and `screen-reader-matrix`
  * (6 categories in a 2 by 3 matrix holding 1 choice each). This checks that the page puts the spec's text
- * in the focused element's name or in a live region; it cannot prove what a screen reader speaks, so
- * docs/screen-reader-test-cases.md still lists the manual checks.
+ * in the focused element's name, in a live region or where a screen reader reading down the page meets it;
+ * it cannot prove what a screen reader speaks, so docs/screen-reader-test-cases.md still lists the manual
+ * checks.
  */
 
 const YES = 'Structure of Say Yes to Solar Energy';
 const PROBLEM = 'identifies a problem and suggests a solution';
 const ARGUMENTS = 'gives main arguments supported by details';
 
+type Said = { drag: string[]; element: string[] };
+
 /**
- * Records every message @pie-lib/drag's announcer says. The element leaves it silent, as two regions compete
- * in JAWS. It empties itself 100 ms after a message (PIE-1547), so a message is caught as it lands rather than
- * read from the region later. Call before the page loads.
+ * Records every message the two live regions say: @pie-lib/drag's announcer, which the element leaves silent
+ * as two regions compete in JAWS, and the element's own, which carries everything announced while selecting
+ * and placing. Both empty themselves 100 ms after a message (PIE-1547), so a message is caught as it lands
+ * rather than read from the region later. Call before the page loads.
  */
-const recordDragMessages = (page: Page) =>
+const recordMessages = (page: Page) =>
   page.addInitScript(() => {
-    const said: string[] = [];
-    (window as unknown as { __dragSaid: string[] }).__dragSaid = said;
+    const said: Said = { drag: [], element: [] };
+    (window as unknown as { __said: Said }).__said = said;
     const last = new WeakMap<Element, string>();
     new MutationObserver(() => {
-      for (const region of document.querySelectorAll(
-        '[id^="drag-instructions"][id$="-announcer"][aria-live]'
-      )) {
+      for (const region of document.querySelectorAll('[id$="-announcer"][aria-live]')) {
         const text = (region.textContent ?? '').trim();
-        if (text && text !== last.get(region)) said.push(text);
+        if (text && text !== last.get(region)) {
+          said[region.id.startsWith('drag-instructions') ? 'drag' : 'element'].push(text);
+        }
         last.set(region, text);
       }
     }).observe(document, { subtree: true, childList: true, characterData: true });
   });
 
-/** Every message the drag announcer has said. */
-const dragMessages = (page: Page): Promise<string[]> =>
-  page.evaluate(() => (window as unknown as { __dragSaid?: string[] }).__dragSaid ?? []);
+const messages = (page: Page): Promise<Said> =>
+  page.evaluate(() => (window as unknown as { __said?: Said }).__said ?? { drag: [], element: [] });
 
-/** The element's one live region, which carries everything announced while selecting and placing. */
-const resultRegion = (page: Page) => deliveryContainer(page).locator('[role="status"]').first();
+/** Every message the drag announcer has said. */
+const dragMessages = async (page: Page) => (await messages(page)).drag;
+
+/** The last message the element's own live region said. */
+const lastSaid = async (page: Page) => (await messages(page)).element.at(-1) ?? '';
+
+/** Waits until the element's last message is `expected`. */
+const expectSaid = (page: Page, expected: string | RegExp) =>
+  typeof expected === 'string'
+    ? expect.poll(() => lastSaid(page)).toBe(expected)
+    : expect.poll(() => lastSaid(page)).toMatch(expected);
+
+/** What the element's own live region holds now. */
+const resultRegion = (page: Page) =>
+  deliveryContainer(page).locator('[id^="categorize-"][id$="-announcer"]');
 
 const placed = async (page: Page): Promise<Record<string, string[]>> =>
   Object.fromEntries(
@@ -74,9 +90,55 @@ const focusedName = (page: Page) =>
 const introParagraphs = (page: Page) =>
   deliveryContainer(page).locator('[data-categorize-intro]').allTextContents();
 
+/**
+ * What a screen reader reading down the item meets from the intro on, in order, much as browse mode reads
+ * it: text, each choice by its name, nothing hidden from it and nothing in a live region.
+ */
+const readingOrder = (page: Page) =>
+  deliveryContainer(page).evaluate((root) => {
+    const read: string[] = [];
+    const walk = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+        if (text) read.push(text);
+        return;
+      }
+      if (!(node instanceof HTMLElement)) return;
+      const style = getComputedStyle(node);
+      if (
+        node.getAttribute('aria-hidden') === 'true' ||
+        node.hasAttribute('aria-live') ||
+        style.display === 'none' ||
+        style.visibility === 'hidden'
+      ) {
+        return;
+      }
+      if (node.hasAttribute('data-dnd-draggable')) {
+        read.push(node.getAttribute('aria-label') ?? (node.textContent ?? '').trim());
+        return;
+      }
+      node.childNodes.forEach(walk);
+    };
+    walk(root);
+    const intro = root.querySelector('[data-categorize-intro]')?.textContent?.trim() ?? '';
+    return read.slice(Math.max(read.indexOf(intro), 0));
+  });
+
+/** The name of each target the focused element sits in, which a screen reader says as focus enters it. */
+const enclosingNames = (page: Page) =>
+  page.evaluate(() => {
+    const names: string[] = [];
+    for (let el = document.activeElement?.parentElement; el; el = el.parentElement) {
+      if (el.getAttribute('role') === 'group') {
+        names.push(el.getAttribute('aria-label') ?? el.getAttribute('aria-labelledby') ?? '');
+      }
+    }
+    return names.filter(Boolean);
+  });
+
 test.describe('categorize: screen reader announcements, categories in a list', () => {
   test.beforeEach(async ({ page }) => {
-    await recordDragMessages(page);
+    await recordMessages(page);
     await openDeliverRoute(page, 'categorize', 'screen-reader-list');
     await expect(
       deliveryContainer(page)
@@ -85,22 +147,41 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     ).toBeVisible();
   });
 
-  test('rows 1 to 4: the intro reads after the prompt', async ({ page }) => {
-    const paragraphs = await introParagraphs(page);
+  // Rows 1 and 2 follow the prompt. Rows 3 and 4 are said where each box is, around the choices it holds,
+  // and each label once: the pool shows above the categories here, so it is read first.
+  test('rows 1 to 4: the intro after the prompt, then each box where it is', async ({ page }) => {
+    expect(await introParagraphs(page)).toEqual([
+      'The question has 2 categories, which can each hold up to 2 answer choices. There are 6 answer choices, which cannot be reused.',
+      'Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel.',
+    ]);
 
-    expect(paragraphs[0]).toBe(
-      'The question has 2 categories, which can each hold up to 2 answer choices. There are 6 answer choices, which cannot be reused.'
-    );
-    expect(paragraphs[1]).toBe(
-      'Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel.'
-    );
-    expect(paragraphs[2]).toBe(`Category 1 ${YES} contains 0 answer choices.`);
-    expect(paragraphs[3]).toBe(
-      'Category 2 Structure of Say No to Solar Energy contains 0 answer choices.'
-    );
-    expect(paragraphs[4]).toMatch(
-      /^6 available answer choices\. (Answer choice: .+? ){6}End of available answer choices\. Use TAB to move to an answer choice\.$/
-    );
+    const read = await readingOrder(page);
+    expect(read.slice(2)).toEqual([
+      '6 available answer choices.',
+      `Answer choice: ${PROBLEM}`,
+      `Answer choice: ${ARGUMENTS}`,
+      'Answer choice: lists specifics between an introduction and conclusion',
+      'Answer choice: explains ideas with comparisons and contrasts',
+      'Answer choice: highlights key points by grouping them together',
+      'Answer choice: tells about events in time order',
+      'End of available answer choices. Use TAB to move to an answer choice.',
+      `Category 1 ${YES} contains 0 answer choices.`,
+      'Category 2 Structure of Say No to Solar Energy contains 0 answer choices.',
+    ]);
+  });
+
+  // A screen reader says the name of a group as focus enters it; the choice's own name says where it is.
+  test('rows 5, 6, 12 and 14: focus reaches a choice through no named box', async ({ page }) => {
+    await choice(page, PROBLEM).focus();
+    expect(await enclosingNames(page)).toEqual([]);
+
+    await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(() => focusedName(page)).toMatch(/^Placed answer choice /);
+    expect(await enclosingNames(page)).toEqual([]);
+
+    await page.keyboard.press('Shift+Tab');
+    await choice(page, PROBLEM).focus();
+    expect(await enclosingNames(page)).toEqual([]);
   });
 
   test('rows 5 and 7: a choice is named, and Enter selects it', async ({ page }) => {
@@ -112,9 +193,7 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await expect(page.locator(`[id="${describedBy}"]`)).toHaveText('Press ENTER to select.');
 
     await page.keyboard.press('Enter');
-    await expect(resultRegion(page)).toHaveText(
-      `Selected answer choice ${PROBLEM}. Use TAB to move to a drop area.`
-    );
+    await expectSaid(page, `Selected answer choice ${PROBLEM}. Use TAB to move to a drop area.`);
     expect(await dragMessages(page)).toEqual([]);
   });
 
@@ -123,14 +202,16 @@ test.describe('categorize: screen reader announcements, categories in a list', (
   }) => {
     await choice(page, PROBLEM).focus();
     await pressInTurn(page, ['Enter', 'Tab']);
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       /^Selected drop area for category .+\. Press ENTER to move selected answer choice identifies a problem and suggests a solution here or TAB to move to a different drop area\.$/
     );
 
     for (let i = 0; i < 2; i += 1) {
       await pressInTurn(page, ['Tab']);
     }
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       `Press ENTER to leave selected answer choice ${PROBLEM} unplaced or TAB to move to a category drop area.`
     );
   });
@@ -138,7 +219,8 @@ test.describe('categorize: screen reader announcements, categories in a list', (
   test('rows 8 and 15: Esc ends the selection', async ({ page }) => {
     await choice(page, PROBLEM).focus();
     await pressInTurn(page, ['Enter', 'Escape']);
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       `Answer choice ${PROBLEM} is no longer selected. Use TAB to move to an answer choice.`
     );
     expect(await placed(page)).toEqual({});
@@ -150,12 +232,9 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
     await expect.poll(async () => Object.keys(await placed(page)).length).toBe(1);
     await expect
-      .poll(
-        async () => (await resultRegion(page).textContent()) + '|' + (await focusedName(page)),
-        {
-          timeout: 3000,
-        }
-      )
+      .poll(async () => (await lastSaid(page)) + '|' + (await focusedName(page)), {
+        timeout: 3000,
+      })
       .toMatch(
         /Placed answer choice identifies a problem and suggests a solution in drop area for category .+\./
       );
@@ -174,12 +253,9 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
     await expect.poll(async () => Object.keys(await placed(page))[0]).not.toBe(first);
     await expect
-      .poll(
-        async () => (await resultRegion(page).textContent()) + '|' + (await focusedName(page)),
-        {
-          timeout: 3000,
-        }
-      )
+      .poll(async () => (await lastSaid(page)) + '|' + (await focusedName(page)), {
+        timeout: 3000,
+      })
       .toMatch(
         /Moved answer choice identifies a problem and suggests a solution from drop area for category .+ to drop area for category .+\./
       );
@@ -189,37 +265,57 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await pressInTurn(page, ['Enter']);
     for (let i = 0; i < 3; i += 1) {
       await pressInTurn(page, ['Tab']);
-      if ((await resultRegion(page).textContent())?.startsWith('Press ENTER to remove')) break;
+      if ((await lastSaid(page)).startsWith('Press ENTER to remove')) break;
     }
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       /^Press ENTER to remove selected answer choice identifies a problem and suggests a solution from drop area for category .+ or TAB to move to a category drop area\.$/
     );
     await pressInTurn(page, ['Enter']);
     await expect.poll(async () => await placed(page)).toEqual({});
     await expect
-      .poll(
-        async () => (await resultRegion(page).textContent()) + '|' + (await focusedName(page)),
-        {
-          timeout: 3000,
-        }
-      )
+      .poll(async () => (await lastSaid(page)) + '|' + (await focusedName(page)), {
+        timeout: 3000,
+      })
       .toMatch(
         /Removed answer choice identifies a problem and suggests a solution from drop area for category .+\./
       );
   });
 
-  test('row 3: a category lists what it holds, and the intro follows the answers', async ({
-    page,
-  }) => {
+  test('rows 3 and 4: each box says what it holds now, around its choices', async ({ page }) => {
     await choice(page, PROBLEM).focus();
     await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
     await choice(page, ARGUMENTS).focus();
     await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
+    await expect.poll(async () => (await placed(page))['0']?.length).toBe(2);
+    // Off the tile that landed, which carries the drop's result in its name until focus leaves it.
+    await page.keyboard.press('Shift+Tab');
+
     await expect
-      .poll(async () => (await introParagraphs(page))[2], { timeout: 3000 })
-      .toBe(
-        `Category 1 ${YES} contains 2 answer choices. answer choice ${PROBLEM} answer choice ${ARGUMENTS} End of answer choices.`
-      );
+      .poll(async () => (await readingOrder(page)).slice(2), { timeout: 3000 })
+      .toEqual([
+        '4 available answer choices.',
+        'Answer choice: lists specifics between an introduction and conclusion',
+        'Answer choice: explains ideas with comparisons and contrasts',
+        'Answer choice: highlights key points by grouping them together',
+        'Answer choice: tells about events in time order',
+        'End of available answer choices. Use TAB to move to an answer choice.',
+        `Category 1 ${YES} contains 2 answer choices.`,
+        `Answer choice: ${PROBLEM} in category ${YES}`,
+        `Answer choice: ${ARGUMENTS} in category ${YES}`,
+        'End of answer choices.',
+        'Category 2 Structure of Say No to Solar Energy contains 0 answer choices.',
+      ]);
+  });
+
+  // A message stays in the reading order only until it is said: reading on later past the end of the
+  // choices met the last result again.
+  test('a result is not left behind in the reading order', async ({ page }) => {
+    await choice(page, PROBLEM).click();
+    await pressInTurn(page, ['Tab', 'Enter']);
+    await expectSaid(page, `Placed answer choice ${PROBLEM} in drop area for category ${YES}.`);
+    await expect(resultRegion(page)).toHaveText('');
+    expect((await readingOrder(page)).join(' ')).not.toContain('Placed answer choice');
   });
 
   // NVDA and JAWS turn ENTER into a click in browse mode, so the choice is selected by click and focus
@@ -228,9 +324,7 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     page,
   }) => {
     await choice(page, PROBLEM).click();
-    await expect(resultRegion(page)).toHaveText(
-      `Selected answer choice ${PROBLEM}. Use TAB to move to a drop area.`
-    );
+    await expectSaid(page, `Selected answer choice ${PROBLEM}. Use TAB to move to a drop area.`);
 
     // Row 9: the pool sits above, so the first category is the next tab stop.
     await page.keyboard.press('Tab');
@@ -250,7 +344,8 @@ test.describe('categorize: screen reader announcements, categories in a list', (
 
     // Row 8: ESC ends the selection, and the pool goes back to its own name.
     await page.keyboard.press('Escape');
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       `Answer choice ${PROBLEM} is no longer selected. Use TAB to move to an answer choice.`
     );
     await expect.poll(() => focusedName(page)).not.toContain('Press ENTER');
@@ -260,15 +355,20 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await choice(page, PROBLEM).click();
     await pressInTurn(page, ['Tab', 'Enter']);
     await expect.poll(async () => Object.keys(await placed(page)).length).toBe(1);
-    await expect(resultRegion(page)).toHaveText(
-      `Placed answer choice ${PROBLEM} in drop area for category ${YES}.`
-    );
+    await expectSaid(page, `Placed answer choice ${PROBLEM} in drop area for category ${YES}.`);
+    // The category keeps focus, and has no name left: a new one would be read before the result.
+    expect(
+      await page.evaluate(() => [
+        document.activeElement?.getAttribute('aria-label') ?? null,
+        document.activeElement?.getAttribute('aria-labelledby') ?? null,
+      ])
+    ).toEqual([null, null]);
   });
 
   test('the mouse path never speaks the keyboard instructions', async ({ page }) => {
     await choice(page, PROBLEM).click();
-    await expect(resultRegion(page)).toContainText('Selected answer choice');
-    await expect(resultRegion(page)).not.toContainText(
+    await expectSaid(page, /^Selected answer choice /);
+    expect((await messages(page)).element.join(' ')).not.toContain(
       'Press ENTER to move selected answer choice'
     );
     expect(await dragMessages(page)).toEqual([]);
@@ -277,7 +377,7 @@ test.describe('categorize: screen reader announcements, categories in a list', (
 
 test.describe('categorize: screen reader announcements, categories in a matrix', () => {
   test.beforeEach(async ({ page }) => {
-    await recordDragMessages(page);
+    await recordMessages(page);
     await openDeliverRoute(page, 'categorize', 'screen-reader-matrix');
     await expect(
       deliveryContainer(page)
@@ -286,19 +386,29 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
     ).toBeVisible();
   });
 
-  test('rows 1 and 3: the matrix, its labels and each cell', async ({ page }) => {
-    const paragraphs = await introParagraphs(page);
+  test('rows 1 and 3: the matrix and its labels, then each cell where it is', async ({ page }) => {
+    expect(await introParagraphs(page)).toEqual([
+      'The question has 6 categories, arranged in a 2 by 3 matrix. Each category can hold 1 answer choice.',
+      'The column labels are: Column 1: Volume Column 2: Pitch',
+      'The row labels are: Row 1: Range Row 2: Unit of Measure Row 3: What is Measured',
+      'There are 6 answer choices, which cannot be reused.',
+      'Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel.',
+    ]);
 
-    expect(paragraphs[0]).toBe(
-      'The question has 6 categories, arranged in a 2 by 3 matrix. Each category can hold 1 answer choice.'
-    );
-    expect(paragraphs[1]).toBe('The column labels are: Column 1: Volume Column 2: Pitch');
-    expect(paragraphs[2]).toBe(
-      'The row labels are: Row 1: Range Row 2: Unit of Measure Row 3: What is Measured'
-    );
-    expect(paragraphs[3]).toBe('There are 6 answer choices, which cannot be reused.');
-    expect(paragraphs[5]).toBe('The category in row Range and column Volume is empty.');
-    expect(paragraphs[10]).toBe('The category in row What is Measured and column Pitch is empty.');
+    // Each cell names its row and column, so the visible labels are not read again.
+    const read = await readingOrder(page);
+    expect(
+      read.slice(
+        read.indexOf('End of available answer choices. Use TAB to move to an answer choice.') + 1
+      )
+    ).toEqual([
+      'The category in row Range and column Volume is empty.',
+      'The category in row Range and column Pitch is empty.',
+      'The category in row Unit of Measure and column Volume is empty.',
+      'The category in row Unit of Measure and column Pitch is empty.',
+      'The category in row What is Measured and column Volume is empty.',
+      'The category in row What is Measured and column Pitch is empty.',
+    ]);
   });
 
   test('rows 6, 9, 12 and 3: a choice is placed in a cell and the cell reads it', async ({
@@ -306,23 +416,23 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
   }) => {
     await choice(page, 'soft to loud').focus();
     await pressInTurn(page, ['Enter', 'Tab']);
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       'Selected drop area for category in row Range and column Volume. Press ENTER to move selected answer choice soft to loud here or TAB to move to a different drop area.'
     );
     await pressInTurn(page, ['Enter']);
     await expect
-      .poll(
-        async () => (await resultRegion(page).textContent()) + '|' + (await focusedName(page)),
-        {
-          timeout: 3000,
-        }
-      )
+      .poll(async () => (await lastSaid(page)) + '|' + (await focusedName(page)), {
+        timeout: 3000,
+      })
       .toMatch(
         /Placed answer choice soft to loud in drop area for category in row Range and column Volume\./
       );
     await expect
-      .poll(async () => (await introParagraphs(page))[5])
-      .toBe('The category in row Range and column Volume contains answer choice soft to loud.');
+      .poll(async () => await readingOrder(page))
+      .toContain(
+        'The category in row Range and column Volume contains answer choice soft to loud.'
+      );
     // Row 6, once focus has left the tile that carried the result.
     await page.keyboard.press('Shift+Tab');
     await expect(choice(page, 'soft to loud')).toHaveAttribute(
@@ -337,12 +447,9 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
     await choice(page, 'low to high').focus();
     await pressInTurn(page, ['Enter', 'Tab', 'Enter']);
     await expect
-      .poll(
-        async () => (await resultRegion(page).textContent()) + '|' + (await focusedName(page)),
-        {
-          timeout: 3000,
-        }
-      )
+      .poll(async () => (await lastSaid(page)) + '|' + (await focusedName(page)), {
+        timeout: 3000,
+      })
       .toMatch(
         /Placed answer choice low to high in drop area for category in row Range and column Volume\. To make room for it, answer choice soft to loud was removed\./
       );
@@ -360,7 +467,8 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
     // The drag starts over the cell the choice sits in, so ENTER at once drops it there.
     await choice(page, 'soft to loud').focus();
     await pressInTurn(page, ['Enter', 'Enter']);
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       'Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice.'
     );
     expect(await placed(page)).toEqual(before);
@@ -378,9 +486,7 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
     const before = await placed(page);
 
     await choice(page, 'soft to loud').click();
-    await expect(resultRegion(page)).toHaveText(
-      'Selected answer choice soft to loud. Use TAB to move to a drop area.'
-    );
+    await expectSaid(page, 'Selected answer choice soft to loud. Use TAB to move to a drop area.');
     // The cell comes before the tile it holds in the tab order.
     await page.keyboard.press('Shift+Tab');
     await expect
@@ -389,7 +495,8 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
         'Selected drop area for category in row Range and column Volume. Press ENTER to move selected answer choice soft to loud here or TAB to move to a different drop area.'
       );
     await page.keyboard.press('Enter');
-    await expect(resultRegion(page)).toHaveText(
+    await expectSaid(
+      page,
       'Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice.'
     );
     expect(await placed(page)).toEqual(before);
@@ -402,7 +509,7 @@ test.describe('categorize: screen reader announcements, reusable choices', () =>
   test('row 12: focus goes to the tile that landed, and the result leaves its name with focus', async ({
     page,
   }) => {
-    await recordDragMessages(page);
+    await recordMessages(page);
     await openDeliverRoute(page, 'categorize', 'calculus-concepts');
     const tile = deliveryContainer(page).locator('[role="button"][tabindex="0"]').first();
     await expect(tile).toBeVisible();

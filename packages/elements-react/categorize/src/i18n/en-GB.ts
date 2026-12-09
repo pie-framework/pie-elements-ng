@@ -43,13 +43,11 @@ export default {
     one: '{subject} contains {count} answer choice.',
     other: '{subject} contains {count} answer choices.',
   },
-  categoryChoiceA11y: 'answer choice {choice}',
   categoryEndA11y: 'End of answer choices.',
   availableA11y: {
     one: '{count} available answer choice.',
     other: '{count} available answer choices.',
   },
-  availableChoiceA11y: 'Answer choice: {choice}',
   availableEndA11y: 'End of available answer choices.',
   tabToChoicesA11y: 'Use TAB to move to an answer choice.',
   categoryNamedA11y: 'category {label}',

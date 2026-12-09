@@ -11,6 +11,23 @@ import type { Page, Locator } from '@playwright/test';
  */
 export const DND_DRAGGABLE = '[data-dnd-draggable]';
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A categorize drop target, found by the label it shows: a category by the label above it, the pool by
+ * its own label. The targets have an accessible name only while a choice is selected, as a screen
+ * reader says a group's name each time focus enters it (PIE-1023), so they are not found by their name.
+ */
+export function categorizeTarget(root: Locator, label: string | RegExp): Locator {
+  const text = typeof label === 'string' ? new RegExp(`^${escapeRegExp(label)}$`) : label;
+
+  return root
+    .locator('[id*="-category-label-"], [id$="-choices-label"]')
+    .filter({ hasText: text })
+    .locator('xpath=following-sibling::*[1]//*[@role="group"] | ancestor::*[@role="group"][1]')
+    .first();
+}
+
 /**
  * Wait for MathJax to finish rendering LaTeX content
  */

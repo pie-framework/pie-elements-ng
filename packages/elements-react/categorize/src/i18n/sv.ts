@@ -43,13 +43,11 @@ export default {
     one: '{subject} innehåller {count} svarsalternativ.',
     other: '{subject} innehåller {count} svarsalternativ.',
   },
-  categoryChoiceA11y: 'svarsalternativ {choice}',
   categoryEndA11y: 'Slut på svarsalternativ.',
   availableA11y: {
     one: '{count} tillgängligt svarsalternativ.',
     other: '{count} tillgängliga svarsalternativ.',
   },
-  availableChoiceA11y: 'Svarsalternativ: {choice}',
   availableEndA11y: 'Slut på tillgängliga svarsalternativ.',
   tabToChoicesA11y: 'Använd TAB för att gå till ett svarsalternativ.',
   categoryNamedA11y: 'kategori {label}',

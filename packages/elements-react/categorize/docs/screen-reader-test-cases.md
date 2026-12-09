@@ -9,6 +9,7 @@ Checks the delivery element against the screen reader announcement spec (rows 1�
 3. Keyboard only: **Tab**, **Shift+Tab**, **Enter** (or Space), **Esc**. Don't use the mouse except where a step says so.
 4. **Reload the page before each case** so every case starts with nothing placed.
 5. "Hear" means the sentence shows in the caption panel. After most keyboard moves the screen reader also reads the focused choice's name and "Press ENTER to select." — that is expected.
+6. "Read down the page" means moving the reading cursor one line at a time: **Down arrow** in NVDA's browse mode, **VO+Right** in VoiceOver. Rows 1 and 2 are read right after the prompt. Rows 3 and 4 are read where each box is: a category's sentence just before the choices in it, and the pool's count just before its choices, with "End of …" after them. So the order follows the layout: when the pool shows above the categories, it is read first.
 
 ## The two demos
 
@@ -46,19 +47,23 @@ Copy the case IDs below into your own sheet.
 
 ### IN-1 List: structure (rows 1, 2)
 1. Open the List demo and reload.
-2. Put the screen reader cursor on the prompt ("Sort each text structure…") and read on (VO+A, or arrow down).
+2. Put the screen reader cursor on the prompt ("Sort each text structure…") and read down the page.
 
 **Hear, in order:**
 - "The question has 2 categories, which can each hold up to 2 answer choices. There are 6 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
 
-### IN-2 List: categories and the pool (rows 3, 4)
-1. Continue reading from IN-1.
+### IN-2 List: the pool and the categories (rows 4, 3)
+1. Continue reading down from IN-1. This demo shows the pool above the categories, so it comes first.
 
-**Hear:**
+**Hear, in order:**
+- "6 available answer choices."
+- Each choice, one at a time: "Answer choice: identifies a problem and suggests a solution", "Answer choice: gives main arguments supported by details", … (all six).
+- "End of available answer choices. Use TAB to move to an answer choice."
 - "Category 1 Structure of Say Yes to Solar Energy contains 0 answer choices."
 - "Category 2 Structure of Say No to Solar Energy contains 0 answer choices."
-- "6 available answer choices. Answer choice: identifies a problem and suggests a solution Answer choice: gives main arguments … (all six) End of available answer choices. Use TAB to move to an answer choice."
+
+**Fail if** a category's label is read on its own as well, just before its sentence.
 
 ### IN-3 Matrix: structure and labels (rows 1, 2)
 1. Open the Matrix demo and reload. Read on from the prompt.
@@ -70,10 +75,12 @@ Copy the case IDs below into your own sheet.
 - "There are 6 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
 
-### IN-4 Matrix: each cell (row 3)
-1. Continue reading from IN-3.
+### IN-4 Matrix: the pool and each cell (rows 4, 3)
+1. Continue reading down from IN-3. The pool shows above the matrix, so it comes first.
 
-**Hear, six lines:** "The category in row Range and column Volume is empty." … through "The category in row What is Measured and column Pitch is empty." (order: Range/Volume, Range/Pitch, Unit of Measure/Volume, Unit of Measure/Pitch, What is Measured/Volume, What is Measured/Pitch), then "6 available answer choices. …".
+**Hear:** "6 available answer choices.", the six choices one at a time, "End of available answer choices. Use TAB to move to an answer choice.", then six lines: "The category in row Range and column Volume is empty." … through "The category in row What is Measured and column Pitch is empty." (order: Range/Volume, Range/Pitch, Unit of Measure/Volume, Unit of Measure/Pitch, What is Measured/Volume, What is Measured/Pitch).
+
+**Fail if** "Range", "Volume" or another row or column label is read on its own between those lines.
 
 ---
 
@@ -182,21 +189,25 @@ Copy the case IDs below into your own sheet.
 
 ---
 
-## The intro follows your answers (row 3, row 4)
+## Each box follows your answers (row 3, row 4)
 
 ### UP-1 List
 1. Place A and B in Category 1, C in Category 2 (PL-1 steps).
-2. Put the screen reader cursor back on the intro and read it.
+2. Put the screen reader cursor back on the prompt and read down the page.
 
-**Hear:**
-- "Category 1 Structure of Say Yes to Solar Energy contains 2 answer choices. answer choice identifies a problem and suggests a solution answer choice gives main arguments supported by details End of answer choices."
-- "Category 2 Structure of Say No to Solar Energy contains 1 answer choice. answer choice lists specifics between an introduction and conclusion"
-- "3 available answer choices. …"
+**Hear, after rows 1 and 2:**
+- "3 available answer choices.", then D, E and F one at a time, then "End of available answer choices. Use TAB to move to an answer choice."
+- "Category 1 Structure of Say Yes to Solar Energy contains 2 answer choices."
+- "Answer choice: identifies a problem and suggests a solution in category Structure of Say Yes to Solar Energy"
+- "Answer choice: gives main arguments supported by details in category Structure of Say Yes to Solar Energy"
+- "End of answer choices."
+- "Category 2 Structure of Say No to Solar Energy contains 1 answer choice."
+- "Answer choice: lists specifics between an introduction and conclusion in category Structure of Say No to Solar Energy" (one choice, so no "End of answer choices.")
 
 ### UP-2 Matrix
-1. Place "soft to loud" in Range / Volume. Read the intro.
+1. Place "soft to loud" in Range / Volume. Read down the page from the prompt.
 
-**Hear:** "The category in row Range and column Volume contains answer choice soft to loud." and "5 available answer choices. …".
+**Hear:** "5 available answer choices. …" for the pool, then "The category in row Range and column Volume contains answer choice soft to loud." followed by the choice itself, "Answer choice: soft to loud in category in row Range and column Volume".
 
 ---
 
@@ -258,6 +269,20 @@ After every keyboard drop above (PL-1, PL-2, PL-3, PL-5, MV-1, MV-2, RM-1, RM-2)
 
 **Hear:** "Placed answer choice … in drop area for category …". Check that focus is on the choice inside the category, not on its copy in the pool. These choices are math, so they are named by their number ("number 1").
 
+### NO-6 A box's name is not read as focus enters it (rows 5, 6, 12, 13, 14)
+Use the List demo; reload first.
+1. Press **Tab** once. **Hear** "Answer choice: identifies a problem and suggests a solution" and "Press ENTER to select." only: no "Choices list" (or the pool's own label) before it.
+2. Place A in Category 1 (PL-1). **Hear** "Placed answer choice …" first: no "Structure of Say Yes to Solar Energy" on its own before it.
+3. Press **Shift+Tab**, then **Tab** back to A. **Hear** only its name, "Answer choice: identifies a problem and suggests a solution in category Structure of Say Yes to Solar Energy" (row 6).
+4. Move A to Category 2 (MV-1), then return it to the pool (RM-1). Each time **hear** "Moved answer choice …" or "Removed answer choice …" first, with no category label or "Choices list" before it.
+5. Repeat steps 2 and 4 in browse mode (BR-3): after **Enter** on a category or the pool, the result is the first thing read.
+
+### NO-7 A result is not left behind in the page
+1. Open the Main idea demo (choices below) and reload. Place P in Main Idea (MI-2 steps 1–4).
+2. Read down the page past the last choice in the pool. **Hear** "End of available answer choices. Use TAB to move to an answer choice." and then nothing about "Placed answer choice …".
+3. Return P to the pool (MI-4 steps 3 and 4) and read down past the pool again. **Hear** nothing about "Removed answer choice …".
+4. Repeat steps 1 to 3 in browse mode (BR-3).
+
 ---
 
 ## Main idea demo (no limit per category, choices below)
@@ -265,14 +290,16 @@ After every keyboard drop above (PL-1, PL-2, PL-3, PL-5, MV-1, MV-2, RM-1, RM-2)
 Open http://localhost:5222/categorize/deliver?demo=screen-reader-main-idea and reload before each case. Press **Tab** until the screen reader says "Answer choice: …" (other page controls may come first).
 
 ### MI-1 Read the item (rows 1–4)
-1. Put the screen reader cursor on the prompt "Drag each sentence into the correct category." and read on.
+1. Put the screen reader cursor on the prompt "Drag each sentence into the correct category." and read down the page.
 
 **Hear, in order:**
 - "The question has 2 categories, which can each hold any number of answer choices. There are 4 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
 - "Category 1 Main Idea contains 0 answer choices."
 - "Category 2 Supporting Detail contains 0 answer choices."
-- "4 available answer choices. Answer choice: Anime is an animated cartoon from Japan. Answer choice: American fans enjoy anime clubs and stores. Answer choice: Anime is popular in the United States. Answer choice: The first color anime feature film was shown in the U.S. in 1961. End of available answer choices. Use TAB to move to an answer choice."
+- "4 available answer choices."
+- Each choice, one at a time: "Answer choice: Anime is an animated cartoon from Japan.", "Answer choice: American fans enjoy anime clubs and stores.", "Answer choice: Anime is popular in the United States.", "Answer choice: The first color anime feature film was shown in the U.S. in 1961."
+- "End of available answer choices. Use TAB to move to an answer choice."
 
 ### MI-2 The simple success path (rows 5, 7, 9, 12)
 1. **Tab** to choice P. **Hear:** "Answer choice: Anime is an animated cartoon from Japan." then "Press ENTER to select."
@@ -280,7 +307,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-main-idea and r
 3. Press **Tab**. **Hear:** "Selected drop area for category Main Idea. Press ENTER to move selected answer choice Anime is an animated cartoon from Japan. here or TAB to move to a different drop area."
 4. Press **Enter**. **Hear:** "Placed answer choice Anime is an animated cartoon from Japan. in drop area for category Main Idea." then "Answer choice: Anime is an animated cartoon from Japan. in category Main Idea". Focus stays on that choice.
 5. **Tab** to choice R, press **Enter**, **Tab**, **Enter** (Main Idea again). **Hear** the same pattern with "Anime is popular in the United States." — no "limit reached" message, because there is no limit.
-6. Read the intro again. **Hear:** "Category 1 Main Idea contains 2 answer choices. answer choice Anime is an animated cartoon from Japan. answer choice Anime is popular in the United States. End of answer choices." and "2 available answer choices. …".
+6. Read down the page again. **Hear:** "Category 1 Main Idea contains 2 answer choices.", "Answer choice: Anime is an animated cartoon from Japan. in category Main Idea", "Answer choice: Anime is popular in the United States. in category Main Idea", "End of answer choices.", and further down "2 available answer choices. …".
 
 ### MI-3 Tab order while carrying a choice (rows 9, 10, 11)
 1. **Tab** to choice Q, press **Enter**.
@@ -305,7 +332,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-main-idea and r
 
 ### MI-6 Evaluate mode (no intro)
 1. Switch the demo to **evaluate** mode (mode switch in the demo toolbar).
-2. Read the page. **Hear no** structure/category/available-choices intro, and no "Press ENTER to select."
+2. Read the page. **Hear no** structure or keys intro, no "Category 1 … contains …" or "… available answer choices.", and no "Press ENTER to select." The category labels are read as shown.
 
 ---
 
@@ -314,7 +341,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-main-idea and r
 Open http://localhost:5222/categorize/deliver?demo=screen-reader-fractions and reload before each case. Math is read as speech: a fraction such as 1/3 is "1 over 3". Your screen reader may also read the math in the prompt and on the page in its own way; the cases below are about the hidden text and the names this element supplies.
 
 ### FR-1 Read the item (rows 1–4)
-1. Put the screen reader cursor on the prompt ("All of the fractions below have the same whole…") and read on past it.
+1. Put the screen reader cursor on the prompt ("All of the fractions below have the same whole…") and read down the page past it.
 
 **Hear, in order:**
 - "The question has 3 categories, which can each hold any number of answer choices. There are 12 answer choices, which cannot be reused."
@@ -322,7 +349,9 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-fractions and r
 - "Category 1 Less than 1 over 2 contains 0 answer choices."
 - "Category 2 Equal to 1 over 2 contains 0 answer choices."
 - "Category 3 Greater than 1 over 2 contains 0 answer choices."
-- "12 available answer choices. Answer choice: 1 over 3 Answer choice: 1 over 4 Answer choice: 2 over 4 Answer choice: 2 over 3 Answer choice: 3 over 6 Answer choice: 2 over 5 Answer choice: 5 over 10 Answer choice: 12 over 10 Answer choice: 6 over 12 Answer choice: 3 over 12 Answer choice: 50 over 100 Answer choice: 5 over 3 End of available answer choices. Use TAB to move to an answer choice."
+- "12 available answer choices."
+- Each choice, one at a time: "Answer choice: 1 over 3", "Answer choice: 1 over 4", "Answer choice: 2 over 4", "Answer choice: 2 over 3", "Answer choice: 3 over 6", "Answer choice: 2 over 5", "Answer choice: 5 over 10", "Answer choice: 12 over 10", "Answer choice: 6 over 12", "Answer choice: 3 over 12", "Answer choice: 50 over 100", "Answer choice: 5 over 3".
+- "End of available answer choices. Use TAB to move to an answer choice."
 
 **Fail if** you hear "number 1", "number 2"… instead of the fractions.
 
@@ -353,9 +382,9 @@ Continue from FR-2 (1/3 is selected).
 
 **Hear:** "Placed answer choice 5 over 3 in drop area for category Greater than 1 over 2."
 
-3. Place 1/4 in "Less than 1/2" too. There is no limit, so there is no warning. Read the intro again.
+3. Place 1/4 in "Less than 1/2" too. There is no limit, so there is no warning. Read down the page from the prompt again.
 
-**Hear:** "Category 1 Less than 1 over 2 contains 2 answer choices. answer choice 1 over 3 answer choice 1 over 4 End of answer choices." and "Category 3 Greater than 1 over 2 contains 1 answer choice. answer choice 5 over 3" and "9 available answer choices. …".
+**Hear:** "Category 1 Less than 1 over 2 contains 2 answer choices.", "Answer choice: 1 over 3 in category Less than 1 over 2", "Answer choice: 1 over 4 in category Less than 1 over 2", "End of answer choices."; then "Category 3 Greater than 1 over 2 contains 1 answer choice." and "Answer choice: 5 over 3 in category Greater than 1 over 2"; then "9 available answer choices. …".
 
 ### FR-5 Move and remove (rows 13, 10, 14)
 1. With 1/3 in "Less than 1/2", **Tab** to it. **Hear:** "Answer choice: 1 over 3 in category Less than 1 over 2".
@@ -376,7 +405,7 @@ Continue from FR-2 (1/3 is selected).
 Open http://localhost:5222/categorize/deliver?demo=screen-reader-sentence-purpose and reload before each case. Below, "row N" means the table row labelled N, and every cell is in the one column "Purpose of the Sentence". While a choice is selected, **Tab** visits row 1, row 2 … row 6, then the pool.
 
 ### SP-1 Read the item (rows 1–4)
-1. Put the screen reader cursor on the prompt ("Drag the purpose of each sentence…") and read on past the numbered sentences.
+1. Put the screen reader cursor on the prompt ("Drag the purpose of each sentence…") and read down the page past the numbered sentences.
 
 **Hear, in order:**
 - "The question has 6 categories, arranged in a 1 by 6 matrix. Each category can hold 1 answer choice."
@@ -385,9 +414,9 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-sentence-purpos
 - "There are 6 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
 - Six lines: "The category in row 1 and column Purpose of the Sentence is empty." … through "The category in row 6 and column Purpose of the Sentence is empty."
-- "6 available answer choices. Answer choice: to present limitations of the theory Answer choice: to state the theory … End of available answer choices. Use TAB to move to an answer choice."
+- "6 available answer choices.", then each choice one at a time ("Answer choice: to present limitations of the theory", "Answer choice: to state the theory", …), then "End of available answer choices. Use TAB to move to an answer choice."
 
-**Fail if** any of the six lines says "column number 1" instead of the column heading.
+**Fail if** any of the six lines says "column number 1" instead of the column heading, or if the row number or "Purpose of the Sentence" is read on its own between them.
 
 ### SP-2 Select a choice and visit every row (rows 5, 7, 9, 11)
 1. **Tab** until you hear a choice. **Hear:** "Answer choice: to present limitations of the theory" then "Press ENTER to select."
@@ -402,7 +431,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-sentence-purpos
 
 **Hear:** "Placed answer choice to state the theory in drop area for category in row 2 and column Purpose of the Sentence." followed by "Answer choice: to state the theory in category in row 2 and column Purpose of the Sentence". Focus stays on that choice.
 
-2. Read the intro again. **Hear:** "The category in row 2 and column Purpose of the Sentence contains answer choice to state the theory." and "5 available answer choices. …".
+2. Read down the page again. **Hear:** "The category in row 2 and column Purpose of the Sentence contains answer choice to state the theory." followed by the choice, "Answer choice: to state the theory in category in row 2 and column Purpose of the Sentence", and further down "5 available answer choices. …".
 
 ### SP-4 Replace the choice in a cell (row 12)
 Continue from SP-3 ("to state the theory" is in row 2).
@@ -441,14 +470,14 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-e225657 and rel
 - Correct answer: Say Yes = identifies a problem…, gives main arguments…; Say No = lists specifics…, highlights key points….
 
 ### EA-1 Read the item (rows 1–4)
-1. Put the screen reader cursor on the prompt "Drag TWO phrases from below into each column…" and read on.
+1. Put the screen reader cursor on the prompt "Drag TWO phrases from below into each column…" and read down the page.
 
 **Hear, in order:**
 - "The question has 2 categories, which can each hold up to 2 answer choices. There are 6 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
 - "Category 1 Structure of “Say Yes to Solar Energy” contains 0 answer choices."
 - "Category 2 Structure of “Say No to Solar Energy” contains 0 answer choices."
-- "6 available answer choices. Answer choice: lists specifics between an introduction and conclusion … (all six, in the order above) End of available answer choices. Use TAB to move to an answer choice."
+- "6 available answer choices.", then each choice one at a time ("Answer choice: lists specifics between an introduction and conclusion", … all six, in the order above), then "End of available answer choices. Use TAB to move to an answer choice."
 
 ### EA-2 The simple success path (rows 5, 7, 9, 12)
 1. **Tab** to "identifies a problem and suggests a solution". **Hear:** "Answer choice: identifies a problem and suggests a solution", then "Press ENTER to select."
@@ -456,7 +485,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-e225657 and rel
 3. **Tab**. **Hear:** "Selected drop area for category Structure of “Say Yes to Solar Energy”. Press ENTER to move selected answer choice identifies a problem and suggests a solution here or TAB to move to a different drop area."
 4. **Enter**. **Hear:** "Placed answer choice identifies a problem and suggests a solution in drop area for category Structure of “Say Yes to Solar Energy”." then "Answer choice: identifies a problem and suggests a solution in category Structure of “Say Yes to Solar Energy”". Focus stays on that choice.
 5. Place "gives main arguments supported by details" in Category 1 the same way.
-6. Read the intro again. **Hear:** "Category 1 Structure of “Say Yes to Solar Energy” contains 2 answer choices. answer choice identifies a problem and suggests a solution answer choice gives main arguments supported by details End of answer choices." and "4 available answer choices. …".
+6. Read down the page again. **Hear:** "Category 1 Structure of “Say Yes to Solar Energy” contains 2 answer choices.", "Answer choice: identifies a problem and suggests a solution in category Structure of “Say Yes to Solar Energy”", "Answer choice: gives main arguments supported by details in category Structure of “Say Yes to Solar Energy”", "End of answer choices.", and further down "4 available answer choices. …".
 
 ### EA-3 Category that is full (row 12 error)
 1. Continue from EA-2 (Category 1 holds two). Select "lists specifics between an introduction and conclusion", **Tab** to Category 1, **Enter**.
@@ -484,7 +513,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-e229047 and rel
 - Correct answer: Range = soft to loud / low to high; Unit of Measure = decibel / hertz; What Is Measured = loudness / frequencies.
 
 ### EB-1 Read the item (rows 1–4)
-1. Put the screen reader cursor on the prompt "Drag each word or phrase into the correct category." and read on.
+1. Put the screen reader cursor on the prompt "Drag each word or phrase into the correct category." and read down the page.
 
 **Hear, in order:**
 - "The question has 6 categories, arranged in a 2 by 3 matrix. Each category can hold 1 answer choice."
@@ -493,7 +522,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-e229047 and rel
 - "There are 6 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
 - Six lines, "The category in row Range and column Volume is empty." through "The category in row What Is Measured and column Pitch is empty."
-- "6 available answer choices. Answer choice: soft to loud … End of available answer choices. Use TAB to move to an answer choice."
+- "6 available answer choices.", then each choice one at a time ("Answer choice: soft to loud", …), then "End of available answer choices. Use TAB to move to an answer choice."
 
 ### EB-2 Place into a cell (rows 5, 7, 9, 12, 6)
 1. **Tab** to "soft to loud". **Hear:** "Answer choice: soft to loud", then "Press ENTER to select."
@@ -517,7 +546,7 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-e229047 and rel
 **Hear:** "Press ENTER to remove selected answer choice low to high from drop area for category in row Range and column Pitch or TAB to move to a category drop area."
 2. **Enter**. **Hear:** "Removed answer choice low to high from drop area for category in row Range and column Pitch."
 
-### EB-6 The intro follows your answers (row 3)
-1. Place "decibel" in Unit of Measure/Volume. Read the intro.
+### EB-6 Each cell follows your answers (row 3)
+1. Place "decibel" in Unit of Measure/Volume. Read down the page from the prompt.
 
-**Hear:** "The category in row Unit of Measure and column Volume contains answer choice decibel." and "5 available answer choices. …".
+**Hear:** "The category in row Unit of Measure and column Volume contains answer choice decibel." followed by the choice, "Answer choice: decibel in category in row Unit of Measure and column Volume", and further down "5 available answer choices. …".

@@ -8,6 +8,7 @@ import {
   buildConfig,
   describeAvailable,
   describeCategory,
+  describeCategorySummary,
   describeChoiceTile,
   describeDeselection,
   describeFocusTarget,
@@ -16,6 +17,7 @@ import {
   describeSelection,
   hasRichContent,
   plainText,
+  saysRowLabel,
 } from '../announcements.js';
 
 beforeAll(() => loadLocale('en_US'));
@@ -54,9 +56,6 @@ const matrix = (extra: object = {}) =>
     })),
     ...extra,
   });
-
-const pool = (config: ReturnType<typeof list>, ids: string[]) =>
-  config.choices.filter((c) => ids.includes(c.id));
 
 describe('plainText', () => {
   it('reads words, else the image alt, and flags math', () => {
@@ -110,8 +109,7 @@ describe('buildConfig', () => {
 });
 
 describe('row 1: the intro, categories in a list', () => {
-  const intro = (config = list(), answers: Answer[] = []) =>
-    describeIntro(i18n, config, answers, config.choices);
+  const intro = (config = list()) => describeIntro(i18n, config);
 
   it('says "each" and "up to" for several categories holding several choices', () => {
     expect(intro()[0]).toBe(
@@ -152,7 +150,7 @@ describe('a matrix with one labelled column', () => {
   it('names every cell by the column heading, not by its own empty label', () => {
     expect(describeCategory(i18n, column, 'a')).toBe('category in row 1 and column Purpose');
     expect(describeCategory(i18n, column, 'c')).toBe('category in row 3 and column Purpose');
-    expect(describeIntro(i18n, column, [], [])[0]).toBe(
+    expect(describeIntro(i18n, column)[0]).toBe(
       'The question has 3 categories, arranged in a 1 by 3 matrix. Each category can hold 1 answer choice.',
     );
   });
@@ -160,7 +158,7 @@ describe('a matrix with one labelled column', () => {
 
 describe('row 1: the intro, categories in a matrix', () => {
   it('describes the matrix, then its column and row labels', () => {
-    const [structure, columns, rows, choices] = describeIntro(i18n, matrix(), [], matrix().choices);
+    const [structure, columns, rows, choices] = describeIntro(i18n, matrix());
 
     expect(structure).toBe(
       'The question has 6 categories, arranged in a 2 by 3 matrix. Each category can hold 1 answer choice.',
@@ -178,69 +176,101 @@ describe('row 1: the intro, categories in a matrix', () => {
       maxChoicesPerCategory: 3,
     });
 
-    expect(describeIntro(i18n, wide, [], [])[0]).toBe(
+    expect(describeIntro(i18n, wide)[0]).toBe(
       'The question has 8 categories, arranged in an 8 by 1 matrix. Each category can hold up to 3 answer choices.',
     );
   });
 });
 
 describe('rows 2 to 4', () => {
-  it('row 2: the keys', () => {
-    const paragraphs = describeIntro(i18n, list(), [], []);
+  const summary = (config: ReturnType<typeof list>, answers: Answer[], id: string) =>
+    describeCategorySummary(i18n, config, answers, id);
 
+  it('row 2: the keys, and nothing after them, as rows 3 and 4 are said where the boxes are', () => {
+    const paragraphs = describeIntro(i18n, list());
+
+    expect(paragraphs).toHaveLength(2);
     expect(paragraphs[1]).toBe(
       'Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel.',
     );
   });
 
-  it('row 3: a category that holds several lists them, ending after more than one', () => {
+  it('row 3: a category that holds several says how many before them, and ends after more than one', () => {
     const answers = [{ category: 'yes', choices: ['0', '1'] }, { category: 'no', choices: ['2'] }];
-    const paragraphs = describeIntro(i18n, list(), answers, []);
 
-    expect(paragraphs[2]).toBe(
-      'Category 1 Structure of Say Yes contains 2 answer choices. answer choice lists specifics answer choice explains ideas End of answer choices.',
-    );
-    expect(paragraphs[3]).toBe('Category 2 Structure of Say No contains 1 answer choice. answer choice tells about events');
-    expect(describeIntro(i18n, list(), [], [])[3]).toBe('Category 2 Structure of Say No contains 0 answer choices.');
+    expect(summary(list(), answers, 'yes')).toEqual({
+      before: 'Category 1 Structure of Say Yes contains 2 answer choices.',
+      after: 'End of answer choices.',
+      saysLabel: true,
+    });
+    expect(summary(list(), answers, 'no')).toEqual({
+      before: 'Category 2 Structure of Say No contains 1 answer choice.',
+      saysLabel: true,
+    });
+    expect(summary(list(), [], 'no').before).toBe('Category 2 Structure of Say No contains 0 answer choices.');
   });
 
   it('row 3: a category that holds one is empty or contains the choice', () => {
     const one = list({ maxChoicesPerCategory: 1 });
 
-    expect(describeIntro(i18n, one, [{ category: 'yes', choices: ['0'] }], [])[2]).toBe(
-      'Category Structure of Say Yes contains answer choice lists specifics.',
-    );
-    expect(describeIntro(i18n, one, [], [])[2]).toBe('Category Structure of Say Yes is empty.');
+    expect(summary(one, [{ category: 'yes', choices: ['0'] }], 'yes')).toEqual({
+      before: 'Category Structure of Say Yes contains answer choice lists specifics.',
+      saysLabel: true,
+    });
+    expect(summary(one, [], 'yes').before).toBe('Category Structure of Say Yes is empty.');
   });
 
   it('row 3: a matrix cell is named by its row and column', () => {
-    const paragraphs = describeIntro(i18n, matrix(), [{ category: 'c0', choices: ['0'] }], []);
+    const answers = [{ category: 'c0', choices: ['0'] }];
 
-    expect(paragraphs[5]).toBe('The category in row Range and column Volume contains answer choice soft to loud.');
-    expect(paragraphs[6]).toBe('The category in row Range and column Pitch is empty.');
+    expect(summary(matrix(), answers, 'c0').before).toBe(
+      'The category in row Range and column Volume contains answer choice soft to loud.',
+    );
+    expect(summary(matrix(), answers, 'c1').before).toBe('The category in row Range and column Pitch is empty.');
+    expect(summary(matrix(), answers, 'c5').before).toBe('The category in row What is Measured and column Pitch is empty.');
   });
 
-  it('row 3: a matrix cell that holds one reads the count and the text alone', () => {
+  it('row 3: a matrix cell that holds several says how many, and ends after more than one', () => {
     const several = matrix({ maxChoicesPerCategory: 2 });
 
-    expect(describeIntro(i18n, several, [{ category: 'c0', choices: ['0'] }], [])[5]).toBe(
-      'The category in row Range and column Volume contains 1 answer choice. soft to loud',
-    );
+    expect(summary(several, [{ category: 'c0', choices: ['0'] }], 'c0')).toEqual({
+      before: 'The category in row Range and column Volume contains 1 answer choice.',
+      saysLabel: true,
+    });
+    expect(summary(several, [{ category: 'c0', choices: ['0', '1'] }], 'c0')).toEqual({
+      before: 'The category in row Range and column Volume contains 2 answer choices.',
+      after: 'End of answer choices.',
+      saysLabel: true,
+    });
   });
 
-  it('row 3: a matrix cell that holds several says how many', () => {
-    const several = matrix({ maxChoicesPerCategory: 2 });
+  it('row 3: says whether the summary stands in for the visible labels', () => {
+    const rich = list({ categories: [{ id: 'm', label: '\\(x^2\\)' }, { id: 'e', label: '' }] });
 
-    expect(describeIntro(i18n, several, [{ category: 'c0', choices: ['0', '1'] }], [])[5]).toBe(
-      'The category in row Range and column Volume contains 2 answer choices. answer choice soft to loud answer choice low to high End of answer choices.',
-    );
+    // Math is read by its own content, and an empty label is said by its position.
+    expect(summary(rich, [], 'm').saysLabel).toBe(false);
+    expect(summary(rich, [], 'e').saysLabel).toBe(false);
+
+    // A matrix cell is named by its column heading, so its own label is said only when it is the same.
+    const relabelled = matrix({
+      categories: ['Volume', 'Pitch', 'Loudness', 'Pitch'].map((label, i) => ({ id: `c${i}`, label })),
+      rowLabels: ['Range', '\\(x\\)'],
+    });
+
+    expect(summary(relabelled, [], 'c2').saysLabel).toBe(false);
+    expect(summary(relabelled, [], 'c3').saysLabel).toBe(true);
+    expect(saysRowLabel(relabelled, 0)).toBe(true);
+    expect(saysRowLabel(relabelled, 1)).toBe(false);
+    expect(saysRowLabel(list(), 0)).toBe(false);
   });
 
-  it('row 4: the pool', () => {
-    expect(describeAvailable(i18n, list(), pool(list(), ['0', '1']))).toBe(
-      '2 available answer choices. Answer choice: lists specifics Answer choice: explains ideas End of available answer choices. Use TAB to move to an answer choice.',
-    );
-    expect(describeAvailable(i18n, list(), [])).toBe('0 available answer choices.');
+  it('row 4: the pool says how many are left before them, and ends after them', () => {
+    expect(describeAvailable(i18n, 2)).toEqual({
+      before: '2 available answer choices.',
+      after: 'End of available answer choices. Use TAB to move to an answer choice.',
+    });
+    expect(describeAvailable(i18n, 1).before).toBe('1 available answer choice.');
+    expect(describeAvailable(i18n, 0)).toEqual({ before: '0 available answer choices.' });
   });
 
   it('names a choice with no text, or with math, by its position', () => {

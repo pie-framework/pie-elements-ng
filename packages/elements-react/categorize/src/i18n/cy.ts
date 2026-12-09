@@ -55,7 +55,6 @@ export default {
     many: 'Mae {subject} yn cynnwys {count} opsiwn ateb.',
     other: 'Mae {subject} yn cynnwys {count} o opsiynau ateb.',
   },
-  categoryChoiceA11y: 'opsiwn ateb {choice}',
   categoryEndA11y: 'Diwedd yr opsiynau ateb.',
   availableA11y: {
     zero: 'Mae {count} o opsiynau ateb ar gael.',
@@ -65,7 +64,6 @@ export default {
     many: 'Mae {count} opsiwn ateb ar gael.',
     other: 'Mae {count} o opsiynau ateb ar gael.',
   },
-  availableChoiceA11y: 'Opsiwn ateb: {choice}',
   availableEndA11y: 'Diwedd yr opsiynau ateb sydd ar gael.',
   tabToChoicesA11y: 'Defnyddiwch TAB i symud at opsiwn ateb.',
   categoryNamedA11y: 'categori {label}',

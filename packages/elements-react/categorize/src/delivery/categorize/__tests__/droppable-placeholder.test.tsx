@@ -145,11 +145,12 @@ describe('DroppablePlaceholder', () => {
       expect(outer.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('is a group named by its label, so the choices inside it stay exposed', () => {
+    it('is a group, so the choices inside it stay exposed', () => {
+      droppable.active = { id: 'choice-c1-board' };
       render(
         <ThemeProvider theme={theme}>
           <div id="cat-1-label">Rational</div>
-          <DroppablePlaceholder id="cat-1" labelId="cat-1-label">
+          <DroppablePlaceholder id="cat-1" labelId="cat-1-label" selectedItem={selection}>
             <div role="button">choice</div>
           </DroppablePlaceholder>
         </ThemeProvider>,
@@ -179,16 +180,21 @@ describe('DroppablePlaceholder', () => {
         expect(getTargetLabel).toHaveBeenCalledWith(selection, 'cat-1');
       });
 
-      it('keeps its label with nothing selected', () => {
-        renderLabelled({ selectedItem: null });
+      // Focus then lands only on the choices inside, and a screen reader would say a name as focus enters.
+      it('has no name with nothing selected', () => {
+        const { container } = renderLabelled({ selectedItem: null });
+        const outer = container.querySelector('[role="group"]') as Element;
 
-        expect(screen.getByRole('group', { name: 'Rational' })).toBeInTheDocument();
+        expect(outer).not.toHaveAttribute('aria-label');
+        expect(outer).not.toHaveAttribute('aria-labelledby');
       });
 
-      it('keeps its label while disabled', () => {
-        renderLabelled({ selectedItem: selection, disabled: true });
+      it('has no name while disabled', () => {
+        const { container } = renderLabelled({ selectedItem: selection, disabled: true });
+        const outer = container.querySelector('[role="group"]') as Element;
 
-        expect(screen.getByRole('group', { name: 'Rational' })).toBeInTheDocument();
+        expect(outer).not.toHaveAttribute('aria-label');
+        expect(outer).not.toHaveAttribute('aria-labelledby');
       });
 
       it('keeps its label during a live drag, which dnd-kit announces itself', () => {
