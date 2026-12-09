@@ -1,5 +1,13 @@
 # @pie-element/element-bundler
 
+## 0.1.8
+
+### Patch Changes
+
+- [#788](https://github.com/pie-framework/pie-elements-ng/pull/788) [`7228c97`](https://github.com/pie-framework/pie-elements-ng/commit/7228c978694585e87028d91b8b4cb534e7f484aa) Thanks [@chillenious](https://github.com/chillenious)! - chore(deps): replace or drop small, rarely-changing dependencies PIE-1706
+
+- [#798](https://github.com/pie-framework/pie-elements-ng/pull/798) [`02f6cd6`](https://github.com/pie-framework/pie-elements-ng/commit/02f6cd6e67cf9bb83b85c51df6b76474874710c2) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump svelte from 5.57.3 to 5.60.2
+
 ## 0.1.7
 
 ### Patch Changes

@@ -1,5 +1,28 @@
 # @pie-element/math-templated
 
+## 8.0.12
+
+### Patch Changes
+
+- [#788](https://github.com/pie-framework/pie-elements-ng/pull/788) [`7228c97`](https://github.com/pie-framework/pie-elements-ng/commit/7228c978694585e87028d91b8b4cb534e7f484aa) Thanks [@chillenious](https://github.com/chillenious)! - chore(deps): replace or drop small, rarely-changing dependencies PIE-1706
+
+- [#795](https://github.com/pie-framework/pie-elements-ng/pull/795) [`b348c14`](https://github.com/pie-framework/pie-elements-ng/commit/b348c1475174935ce8e1b508df5becf6dd7208bc) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump @vitejs/plugin-react from 6.3.0 to 6.3.1
+
+- [#804](https://github.com/pie-framework/pie-elements-ng/pull/804) [`128794c`](https://github.com/pie-framework/pie-elements-ng/commit/128794cca7e542abe8c882cdc6e1e14f60abad7f) Thanks [@lakatosandrei](https://github.com/lakatosandrei)! - fix(math-templated): reach the keypad by keyboard, in order, fix escape key breaking input [PIE-1652]
+- Updated dependencies [[`d33cca8`](https://github.com/pie-framework/pie-elements-ng/commit/d33cca81ceaa1305eae7f77c1a17acd13c1304cf), [`f24e492`](https://github.com/pie-framework/pie-elements-ng/commit/f24e492aa90741fb1796a1e230bf1efb5c8e61db), [`d339f63`](https://github.com/pie-framework/pie-elements-ng/commit/d339f6314f4f885b5b90acd5418700a7d4f99dca), [`6c06b39`](https://github.com/pie-framework/pie-elements-ng/commit/6c06b392c77aee13c957ff2374b916355ddffbb0), [`ff6db22`](https://github.com/pie-framework/pie-elements-ng/commit/ff6db2279ac11d44fd8b5a701677879d252a7705), [`a76eef9`](https://github.com/pie-framework/pie-elements-ng/commit/a76eef9382b6bfc0ac9a3419047c4fccc6821415), [`928d805`](https://github.com/pie-framework/pie-elements-ng/commit/928d805a7d23eb5eec2b3b03e87aed3d5f0bfee8), [`8aa6512`](https://github.com/pie-framework/pie-elements-ng/commit/8aa651265df2de845da55992c6a5622e2a470080), [`8ad7e97`](https://github.com/pie-framework/pie-elements-ng/commit/8ad7e972900f5e522a12dbfea09ba9f66b4f5da6)]:
+  - @pie-lib/mask-markup@4.2.2
+  - @pie-element/shared-utils@0.1.11
+  - @pie-framework/math-validation@2.0.4
+  - @pie-lib/config-ui@14.0.12
+  - @pie-lib/correct-answer-toggle@5.0.12
+  - @pie-lib/editable-html-tip-tap@3.2.1
+  - @pie-lib/math-input-mathlive@2.0.5
+  - @pie-lib/math-toolbar@4.0.12
+  - @pie-lib/render-ui@8.1.1
+  - @pie-element/shared-math-rendering-mathjax@0.1.13
+  - @pie-element/shared-i18n@0.2.1
+  - @pie-element/shared-player-events@0.2.6
+
 ## 8.0.11
 
 ### Patch Changes

@@ -1,5 +1,19 @@
 # @pie-element/mc-populated-blank
 
+## 0.4.1
+
+### Patch Changes
+
+- [#803](https://github.com/pie-framework/pie-elements-ng/pull/803) [`63412ac`](https://github.com/pie-framework/pie-elements-ng/commit/63412ac44d46d84ec3666aea4c326888e9dac22b) Thanks [@chillenious](https://github.com/chillenious)! - A blank with no text to speak, empty or filled with an image, carries `data-tts-break-ms="600"`, so PIE read-aloud pauses where the answer goes instead of reading `I am going to [blank] the car.` as "I am going to the car" (PIE-1778).
+
+- [#797](https://github.com/pie-framework/pie-elements-ng/pull/797) [`3b21f11`](https://github.com/pie-framework/pie-elements-ng/commit/3b21f112740e280128b28a56503f4d2470e41ed7) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump @sveltejs/vite-plugin-svelte from 7.3.1 to 7.3.3
+
+- [#798](https://github.com/pie-framework/pie-elements-ng/pull/798) [`02f6cd6`](https://github.com/pie-framework/pie-elements-ng/commit/02f6cd6e67cf9bb83b85c51df6b76474874710c2) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump svelte from 5.57.3 to 5.60.2
+- Updated dependencies [[`f24e492`](https://github.com/pie-framework/pie-elements-ng/commit/f24e492aa90741fb1796a1e230bf1efb5c8e61db), [`ff6db22`](https://github.com/pie-framework/pie-elements-ng/commit/ff6db2279ac11d44fd8b5a701677879d252a7705)]:
+  - @pie-element/shared-utils@0.1.11
+  - @pie-element/shared-i18n@0.2.1
+  - @pie-lib/delivery-events-svelte@0.2.7
+
 ## 0.4.0
 
 ### Minor Changes

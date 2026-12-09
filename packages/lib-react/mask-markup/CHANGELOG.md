@@ -1,5 +1,26 @@
 # @pie-lib/mask-markup
 
+## 4.2.2
+
+### Patch Changes
+
+- [#787](https://github.com/pie-framework/pie-elements-ng/pull/787) [`d33cca8`](https://github.com/pie-framework/pie-elements-ng/commit/d33cca81ceaa1305eae7f77c1a17acd13c1304cf) Thanks [@lakatosandrei](https://github.com/lakatosandrei)! - On a touch device, a swipe that starts in the gaps of the choices pool in match-list, drag-in-the-blank and image-cloze-association scrolls the page, and a pinch over the pool zooms it (PIE-1422). `@pie-lib/drag`'s choices board no longer sets `touch-action: none` on the whole pool. The choices in it still claim the touch, so a one-finger drag of a choice places it without scrolling the page: match-list's answers already set `touch-action: none`, and drag-in-the-blank's and image-cloze-association's choices now set it themselves while they can be dragged (image-cloze-association's tiles also still prevent the touch's default). A disabled match-list answer, which cannot be dragged, now leaves the touch to the page too.
+
+- [#788](https://github.com/pie-framework/pie-elements-ng/pull/788) [`7228c97`](https://github.com/pie-framework/pie-elements-ng/commit/7228c978694585e87028d91b8b4cb534e7f484aa) Thanks [@chillenious](https://github.com/chillenious)! - chore(deps): replace or drop small, rarely-changing dependencies PIE-1706
+
+- [#789](https://github.com/pie-framework/pie-elements-ng/pull/789) [`550082d`](https://github.com/pie-framework/pie-elements-ng/commit/550082d34b66a640923ae14d47588fb99ead57b4) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(react-elements): read colours through the color helpers, not MUI's fixed palette (PIE-1569)
+
+- [#795](https://github.com/pie-framework/pie-elements-ng/pull/795) [`b348c14`](https://github.com/pie-framework/pie-elements-ng/commit/b348c1475174935ce8e1b508df5becf6dd7208bc) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump @vitejs/plugin-react from 6.3.0 to 6.3.1
+
+- [#802](https://github.com/pie-framework/pie-elements-ng/pull/802) [`4694f9b`](https://github.com/pie-framework/pie-elements-ng/commit/4694f9bec25264ee74df11c604c3dea7ae4b8bff) Thanks [@chillenious](https://github.com/chillenious)! - fix(mask-markup): wrap drag-in-the-blank's side choices onto their own line in a narrow column (PIE-1773)
+- Updated dependencies [[`d33cca8`](https://github.com/pie-framework/pie-elements-ng/commit/d33cca81ceaa1305eae7f77c1a17acd13c1304cf), [`f24e492`](https://github.com/pie-framework/pie-elements-ng/commit/f24e492aa90741fb1796a1e230bf1efb5c8e61db), [`d339f63`](https://github.com/pie-framework/pie-elements-ng/commit/d339f6314f4f885b5b90acd5418700a7d4f99dca), [`6c06b39`](https://github.com/pie-framework/pie-elements-ng/commit/6c06b392c77aee13c957ff2374b916355ddffbb0), [`ff6db22`](https://github.com/pie-framework/pie-elements-ng/commit/ff6db2279ac11d44fd8b5a701677879d252a7705), [`a76eef9`](https://github.com/pie-framework/pie-elements-ng/commit/a76eef9382b6bfc0ac9a3419047c4fccc6821415), [`928d805`](https://github.com/pie-framework/pie-elements-ng/commit/928d805a7d23eb5eec2b3b03e87aed3d5f0bfee8)]:
+  - @pie-lib/drag@5.0.12
+  - @pie-element/shared-utils@0.1.11
+  - @pie-lib/editable-html-tip-tap@3.2.1
+  - @pie-lib/render-ui@8.1.1
+  - @pie-element/shared-math-rendering-mathjax@0.1.13
+  - @pie-element/shared-i18n@0.2.1
+
 ## 4.2.1
 
 ### Patch Changes
