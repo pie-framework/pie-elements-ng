@@ -464,7 +464,8 @@ class StimulusTabs extends React.Component {
                     borderBottom: `1px solid ${color.borderGray()}`,
                   },
                   '& .MuiTabs-indicator': {
-                    backgroundColor: color.white(),
+                    // The page colour, as under the active tab, so the bar hides the strip's border there.
+                    backgroundColor: color.paper(),
                     marginBottom: '-1px',
                   },
                 }}

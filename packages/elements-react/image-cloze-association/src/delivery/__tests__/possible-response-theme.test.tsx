@@ -6,7 +6,7 @@ import { DndContext } from '@dnd-kit/core';
 
 import PossibleResponse from '../possible-response';
 
-// The dark preset redefines --pie-background and --pie-text but keeps --pie-white absolute.
+// A dark palette that sets --pie-background and --pie-text but not --pie-white.
 const DARK = {
   '--pie-background': '#1a202c',
   '--pie-text': '#e2e8f0',

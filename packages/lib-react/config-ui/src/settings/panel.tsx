@@ -15,7 +15,7 @@ import { NChoice } from '../two-choice.js';
 import SettingsRadioLabel from './settings-radio-label.js';
 import NumberTextField from '../number-text-field.js';
 import Checkbox from '../checkbox.js';
-import { useUniqueId } from '@pie-lib/render-ui';
+import { color, useUniqueId } from '@pie-lib/render-ui';
 
 const log = debug('pie-lib:config-ui:settings:panel');
 
@@ -53,7 +53,7 @@ const StyledNChoice: any = styled(NChoice)(({ theme }) => ({
   paddingBottom: theme.spacing(0.5),
   width: '100%',
   '& > label': {
-    color: 'rgba(0, 0, 0, 0.89)',
+    color: color.text(),
     transform: 'translate(0, 10px) scale(1)',
     fontSize: '18px',
     marginTop: theme.spacing(2.5),
@@ -189,7 +189,7 @@ const StyledGroup: any = styled('div')(({ theme }) => ({
 }));
 
 const StyledGroupHeader: any = styled('div')(({ theme }) => ({
-  color: '#495B8F',
+  color: color.blueGrey900(),
   fontSize: theme.typography.fontSize + 2,
   fontWeight: 600,
   marginBottom: theme.spacing(1),

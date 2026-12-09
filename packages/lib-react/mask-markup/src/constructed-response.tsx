@@ -18,7 +18,7 @@ const StyledEditableHtml: any = styled(EditableHtml)(() => ({
     verticalAlign: 'middle',
     margin: '4px',
     borderRadius: '4px',
-    border: `1px solid ${color.black()}`,
+    border: `1px solid ${color.borderDark()}`,
     '&.correct': {
       border: `1px solid ${color.correct()}`,
     },

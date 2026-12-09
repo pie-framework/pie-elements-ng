@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 
 import { Legend } from '../legend';
 
-// The dark preset redefines --pie-text and --pie-border-light but keeps --pie-black absolute.
+// A dark palette that sets --pie-text and --pie-border-light but not --pie-black.
 const DARK = {
   '--pie-text': '#e2e8f0',
   '--pie-border-light': '#424242',

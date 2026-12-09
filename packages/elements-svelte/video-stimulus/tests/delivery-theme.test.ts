@@ -14,7 +14,7 @@ const SOURCE_PATH = resolve(
   '../src/delivery/VideoStimulus.svelte'
 );
 
-// The dark preset redefines --pie-background and --pie-text but keeps --pie-white absolute.
+// A dark palette that sets --pie-background and --pie-text but not --pie-white.
 const DARK = { '--pie-background': '#1a202c', '--pie-text': '#e2e8f0', '--pie-white': '#ffffff' };
 
 const authored: VideoStimulusModel = {
