@@ -28,6 +28,11 @@ import {
 // re-trigger a selection for a drag that just completed.
 const CLICK_AFTER_DRAG_GUARD_MS = 250;
 
+// The width the markup claims beside the choices before the row wraps them onto a line of their own.
+const MARKUP_BASIS = '16rem';
+// The space between the markup and the choices beside it, on one line or on two.
+const CHOICES_GAP = '40px';
+
 const Masked = withMask('blank', (props) => (node, data, onChange) => {
   const dataset = node.data?.dataset || {};
   if (dataset.component === 'blank') {
@@ -330,9 +335,18 @@ export default class DragInTheBlank extends React.Component {
     this.placeSelectedItem(targetId);
   };
 
+  // Beside the choices the markup is a flex item, whose default `min-width: auto` holds it at its
+  // content's width, so in a narrow column an authored table pushed the choices out of view and never
+  // scrolled in its own wrapper (PIE-1773). The row wraps instead: the markup starts from `MARKUP_BASIS`
+  // and may shrink to nothing, and once that and the choices no longer fit side by side the choices take
+  // a line of their own, after the markup or before it as the DOM orders them. The basis rather than the
+  // markup's own width decides that, because text's own width is its longest line unwrapped and would
+  // stack the choices in any column. The gap spaces the two whether they share a line or not.
+  isRow: any = (choicePosition) => choicePosition === 'left' || choicePosition === 'right';
+
   getPositionDirection: any = (choicePosition) =>
-    choicePosition === 'left' || choicePosition === 'right'
-      ? { flexDirection: 'row', alignItems: 'center' }
+    this.isRow(choicePosition)
+      ? { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: CHOICES_GAP }
       : { flexDirection: 'column' };
 
   // The choices come first in the DOM only when they show first, above or left of the markup,
@@ -466,6 +480,9 @@ export default class DragInTheBlank extends React.Component {
           {choicesFirst && choicesPool}
           <Masked
             elementType="drag-in-the-blank"
+            containerStyle={
+              this.isRow(choicePosition) ? { flex: `1 1 ${MARKUP_BASIS}`, minWidth: 0 } : undefined
+            }
             markup={markup}
             layout={layout}
             value={value}

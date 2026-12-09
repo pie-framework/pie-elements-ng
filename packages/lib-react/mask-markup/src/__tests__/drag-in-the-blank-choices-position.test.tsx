@@ -43,12 +43,32 @@ describe('DragInTheBlank choicesPosition', () => {
     expect(layoutFor(position)).toEqual({ choicesFirst, flexDirection });
   });
 
-  // A flex item is never narrower than its content unless it says so, so wide markup beside the
-  // choices would push them out of a narrow column (PIE-1773).
-  it.each(['left', 'right'])('lets the markup shrink beside choices placed %s', (position) => {
+  // Beside the choices the markup starts from a basis and may shrink to nothing, and the row wraps the
+  // choices onto their own line once both no longer fit (PIE-1773). The layout itself is pinned by the
+  // element demo's choicesPosition spec, in a real browser.
+  it.each(['left', 'right'])('wraps the row and gives the markup a basis beside choices placed %s', (position) => {
     const { container } = render(
       <DragInTheBlank
-        markup='<table><tbody><tr><td style="width: 401px">{{0}}</td></tr></tbody></table>'
+        markup="<table><tbody><tr><td>The cat {{0}} on the mat.</td></tr></tbody></table>"
+        choices={[{ id: '1', value: 'sat', label: 'sat' }]}
+        value={{}}
+        choicesPosition={position}
+        onChange={vi.fn()}
+      />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    const mask = container.querySelector('table')?.closest('div') as HTMLElement;
+
+    expect(mask.parentElement).toBe(root);
+    expect(root.style.flexWrap).toBe('wrap');
+    expect(mask.style.flex).toBe('1 1 16rem');
+    expect(mask.style.minWidth).toMatch(/^0(px)?$/);
+  });
+
+  it.each(['above', 'below'])('leaves the markup its own size with choices placed %s', (position) => {
+    const { container } = render(
+      <DragInTheBlank
+        markup="<table><tbody><tr><td>The cat {{0}} on the mat.</td></tr></tbody></table>"
         choices={[{ id: '1', value: 'sat', label: 'sat' }]}
         value={{}}
         choicesPosition={position}
@@ -58,6 +78,7 @@ describe('DragInTheBlank choicesPosition', () => {
     const mask = container.querySelector('table')?.closest('div') as HTMLElement;
 
     expect(mask.parentElement).toBe(container.firstElementChild);
-    expect(getComputedStyle(mask).minWidth).toBe('0px');
+
+    expect(mask.style.flex).toBe('');
   });
 });

@@ -56,4 +56,60 @@ test.describe('drag-in-the-blank: choicesPosition', () => {
       expect(precedesMarkup).toBe(choicesFirst);
     });
   }
+
+  // Text's own width is its longest line unwrapped, so a row that wrapped on that would stack the
+  // choices under any paragraph, however wide the column.
+  test('right keeps the choices beside a long paragraph in a wide column', async ({ page }) => {
+    await page.goto('/drag-in-the-blank/source?demo=basic-sentence');
+    await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
+    const model = await getModelFromSource(page);
+    await updateModelInSource(page, {
+      ...model,
+      choicesPosition: 'right',
+      markup: `${model.markup}<p>${'The planets keep to their orbits around the sun. '.repeat(12)}</p>`,
+    });
+    await switchTab(page, 'deliver');
+    const root = deliveryContainer(page);
+    const pool = await boxOf(root.locator('.MuiChip-root', { hasText: 'Jupiter' }));
+    const text = await boxOf(root.getByText('is the largest planet').first());
+
+    expect(text.x + text.width).toBeLessThanOrEqual(pool.x);
+  });
+
+  // Beside markup too wide for the column the choices take a line of their own, rather than being
+  // pushed out of view or painted over by the markup (PIE-1773). The test above is the wide-column
+  // control: there they stay beside it.
+  for (const [position, choicesFirst] of [
+    ['left', true],
+    ['right', false],
+  ] as const) {
+    test(`${position} moves the choices onto their own line in a column too narrow for both`, async ({
+      page,
+    }) => {
+      await page.goto('/drag-in-the-blank/source?demo=basic-sentence');
+      await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
+      const model = await getModelFromSource(page);
+      await updateModelInSource(page, {
+        ...model,
+        choicesPosition: position,
+        markup: `${model.markup}<div style="min-width: 530px">A row held at a fixed width.</div>`,
+      });
+      await switchTab(page, 'deliver');
+      const root = deliveryContainer(page);
+      await root.evaluate((element) => {
+        (element as HTMLElement).style.width = '270px';
+      });
+      const pool = await boxOf(root.locator('.MuiChip-root', { hasText: 'Jupiter' }));
+      const text = await boxOf(root.getByText('is the largest planet').first());
+      const row = await boxOf(root.getByText('A row held at a fixed width.'));
+
+      if (choicesFirst) {
+        expect(pool.y + pool.height).toBeLessThanOrEqual(text.y);
+      } else {
+        expect(row.y + row.height).toBeLessThanOrEqual(pool.y);
+      }
+      // The pool shares no line with the wide row, so nothing in the markup paints over a choice.
+      expect(pool.y + pool.height <= row.y || row.y + row.height <= pool.y).toBe(true);
+    });
+  }
 });

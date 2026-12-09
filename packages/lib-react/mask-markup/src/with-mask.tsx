@@ -65,7 +65,7 @@ export const withMask = (type, renderChildren) => {
     relabel = () => this.forceUpdate();
 
     render() {
-      const { markup, layout, value, onChange, elementType, language } = this.props;
+      const { markup, layout, value, onChange, elementType, language, containerStyle } = this.props;
       // Starts the language's load; the renderers below read the catalog synchronously.
       catalogs.forLocale(language, this.relabel);
 
@@ -73,6 +73,7 @@ export const withMask = (type, renderChildren) => {
       return (
         <Mask
           containerRef={this.containerRef}
+          containerStyle={containerStyle}
           elementType={elementType}
           layout={maskLayout}
           value={value}

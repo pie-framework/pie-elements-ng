@@ -147,10 +147,6 @@ export const renderChildren = (layout, value, onChange, rootRenderChildren, pare
 
 const MaskContainer: any = styled('div')(() => ({
   display: 'initial',
-  // Beside drag-in-the-blank's choices the container is a flex item, whose default `min-width: auto`
-  // holds it at its content's width: an authored table then pushed the choices out of a narrow column
-  // and measured as fitting, so its scroll wrapper never scrolled (PIE-1773). Inline it has no effect.
-  minWidth: 0,
   '&:not(.MathJax) table': {
     borderCollapse: 'collapse',
   },
@@ -177,6 +173,8 @@ export default class Mask extends React.Component {
     onChange: PropTypes.func,
     elementType: PropTypes.string,
     containerRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.instanceOf(Element) })]),
+    /** How the markup sizes inside its parent's layout, for an element that lays it out beside other content. */
+    containerStyle: PropTypes.object,
   };
 
   componentDidMount() {
@@ -192,10 +190,14 @@ export default class Mask extends React.Component {
   };
 
   render() {
-    const { value, layout, elementType, containerRef } = this.props;
+    const { value, layout, elementType, containerRef, containerStyle } = this.props;
     const children = renderChildren(layout, value, this.handleChange, this.props.renderChildren, null, elementType);
     const ref = containerRef || this.internalContainerRef;
 
-    return <MaskContainer ref={ref}>{children}</MaskContainer>;
+    return (
+      <MaskContainer ref={ref} style={containerStyle}>
+        {children}
+      </MaskContainer>
+    );
   }
 }

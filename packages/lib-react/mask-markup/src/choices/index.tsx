@@ -37,14 +37,10 @@ export default class Choices extends React.Component {
           margin: '40px 0 0 0',
         };
 
-      case 'right':
-        return {
-          margin: '0 0 0 40px',
-        };
-
+      // Beside the markup the row's gap spaces the two, so it holds whether or not the row wraps.
       default:
         return {
-          margin: '0 40px 0 0',
+          margin: 0,
         };
     }
   };
