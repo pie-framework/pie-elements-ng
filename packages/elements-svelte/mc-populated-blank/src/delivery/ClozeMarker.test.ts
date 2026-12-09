@@ -119,6 +119,31 @@ describe('ClozeMarker — content modes', () => {
     }
   });
 
+  it('keeps the pause while the label text is hidden from read-aloud', () => {
+    const labels = [
+      '<img src="https://example.com/dog.png" alt=""><span class="sr-only">dog</span>',
+      '<span aria-hidden="true">dog</span>',
+      '<p>&#xa0;&ensp;</p>',
+      '<img src="https://example.com/cat.png" alt="cats > dogs">',
+    ];
+    for (const displayChoiceLabelHtml of labels) {
+      const span = mountSlot({ ...BASE, displayChoiceLabelHtml }).querySelector(
+        '.pie-blank-slot'
+      ) as HTMLElement;
+      expect(span.getAttribute('data-tts-break-ms'), displayChoiceLabelHtml).toBe('600');
+    }
+  });
+
+  it('asks for no pause when the label reads a screen-reader alternate in place of its shown text', () => {
+    const target = mountSlot({
+      ...BASE,
+      displayChoiceLabelHtml:
+        '<span aria-hidden="true">½</span><span class="sr-only">one half</span>',
+    });
+    const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+    expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
+  });
+
   it('renders text value when displayChoiceLabelHtml is set', () => {
     const target = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
     expect(target.querySelector('.pie-blank-value')).not.toBeNull();
