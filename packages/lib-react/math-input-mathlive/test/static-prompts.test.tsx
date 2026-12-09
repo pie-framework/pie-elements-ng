@@ -573,4 +573,87 @@ describe('Static: answer blocks / prompts', () => {
       expect(s.mathField.selection).toEqual({ ranges: [[10, 10]] });
     });
   });
+  /**
+   * Escape in LaTeX mode finishes the command and selects what it inserted, which can be the whole
+   * answer block or the item after it. From there nothing can be typed, and the next Escape makes
+   * MathLive throw and delete the block.
+   */
+  describe('the caret after Escape leaves LaTeX mode', () => {
+    // stub ranges are [0,5] for r1, [10,15] for r2
+    const afterEscape = (selection, { focused, mode = 'math', prompts = { r1: '', r2: '' } } = {}) => {
+      const s = make();
+
+      s.mathField = stubField(prompts, selection);
+      s.mathField.mode = mode;
+      s.focusedPrompt = focused;
+      s.onKeyDown({ key: 'Escape' });
+
+      return s.mathField;
+    };
+
+    it('puts the caret at the end of the block that had it when the selection is the block itself', () => {
+      // A block with no content has its range collapsed, so selecting the block reaches past it.
+      const field = afterEscape({ ranges: [[10, 16]] }, { focused: 'r2' });
+
+      expect(field.selection).toEqual({ ranges: [[15, 15]] });
+      // The caret is drawn only by a render, which assigning the selection does not run.
+      expect(field.commands).toEqual(['scrollIntoView']);
+    });
+
+    it('does the same when the selection is the item after the block', () => {
+      expect(afterEscape({ ranges: [[5, 6]] }, { focused: 'r1' }).selection).toEqual({ ranges: [[5, 5]] });
+    });
+
+    it('reads a selection made backwards', () => {
+      expect(afterEscape({ ranges: [[16, 10]] }, { focused: 'r2' }).selection).toEqual({ ranges: [[15, 15]] });
+    });
+
+    it('uses the first block when none has had the caret', () => {
+      expect(afterEscape({ ranges: [[20, 21]] }).selection).toEqual({ ranges: [[5, 5]] });
+    });
+
+    it('leaves a selection inside a block, such as the LaTeX the command inserted', () => {
+      const selection = { ranges: [[11, 14]] };
+      const field = afterEscape(selection, { focused: 'r2' });
+
+      expect(field.selection).toBe(selection);
+      expect(field.commands).toEqual([]);
+    });
+
+    it('leaves a caret inside a block, at either end of it', () => {
+      for (const offset of [10, 15]) {
+        const selection = { ranges: [[offset, offset]] };
+
+        expect(afterEscape(selection, { focused: 'r2' }).selection).toBe(selection);
+      }
+    });
+
+    it('leaves the selection while the field is in LaTeX mode, whose command is in a block', () => {
+      const selection = { ranges: [[7, 8]] };
+
+      expect(afterEscape(selection, { mode: 'latex' }).selection).toBe(selection);
+    });
+
+    it('leaves a field with no blocks alone', () => {
+      const selection = { ranges: [[7, 8]] };
+
+      expect(afterEscape(selection, { prompts: {} }).selection).toBe(selection);
+    });
+
+    it('is run for Escape only', () => {
+      for (const key of ['a', 'Enter', 'Backspace', 'Tab']) {
+        const s = make();
+
+        s.mathField = stubField({ r1: '' }, { ranges: [[20, 21]] });
+        s.mathField.mode = 'math';
+        s.onKeyDown({ key });
+
+        expect(s.mathField.selection).toEqual({ ranges: [[20, 21]] });
+      }
+    });
+
+    it('is safe without a field', () => {
+      expect(() => make().onKeyDown({ key: 'Escape' })).not.toThrow();
+    });
+  });
 });

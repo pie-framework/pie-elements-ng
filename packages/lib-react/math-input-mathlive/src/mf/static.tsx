@@ -154,7 +154,7 @@ export default class Static extends React.Component {
     this.untrackLongDivision = trackLongDivision(this.mathField);
 
     // MathLive hides the caret on blur; keep it in the answer block while a keypad button has focus.
-    this.stopKeepingCaret = keepCaretWhileKeypadFocused(this.mathField);
+    this.stopKeepingCaret = keepCaretWhileKeypadFocused(this.mathField, () => this.returnCaretToPrompt());
 
     // Up and Down move across a fraction typed in an answer block, which MathLive refuses here.
     this.untrackVerticalMoves = trackVerticalMoves(this.mathField);
@@ -351,7 +351,49 @@ export default class Static extends React.Component {
   onKeyDown = (event) => {
     // Deletions should not be announced as conversions.
     this.isDeleting = event?.key === 'Backspace' || event?.key === 'Delete';
+
+    // This runs after MathLive has handled the key, which it does on the way up to the field. Escape
+    // pressed on a keypad button is not handled there: keepCaretWhileKeypadFocused runs it, and
+    // calls returnCaretToPrompt itself.
+    if (event?.key === 'Escape') {
+      this.returnCaretToPrompt();
+    }
   };
+
+  /**
+   * Escape in LaTeX mode finishes the command and selects what it inserted. In an answer block that
+   * can leave the selection outside every block: the block itself when nothing was typed, the item
+   * after it otherwise. Nothing can be typed there, and the next Escape asks MathLive to switch to
+   * LaTeX mode with the block selected, which throws and deletes the block. So when the selection is
+   * outside every block, the caret goes back to the end of the one that had it. A selection inside a
+   * block, such as the LaTeX that was inserted, stays selected.
+   */
+  returnCaretToPrompt() {
+    const field = this.mathField;
+
+    // In LaTeX mode the caret is in the command being typed, which is in a block.
+    if (!field || field.mode === 'latex') {
+      return;
+    }
+
+    const ids = field.getPrompts?.() || [];
+    const [from, to] = field.selection?.ranges?.[0] ?? [field.position, field.position];
+
+    if (!ids.length || typeof from !== 'number' || typeof to !== 'number') {
+      return;
+    }
+
+    const [start, end] = from <= to ? [from, to] : [to, from];
+    const inside = ids.some((id) => {
+      const range = field.getPromptRange(id);
+
+      return range && start >= range[0] && end <= range[1];
+    });
+
+    if (!inside) {
+      this.focusPrompt(ids.includes(this.focusedPrompt) ? this.focusedPrompt : undefined, true);
+    }
+  }
 
   /**
    * Announce when typed input became a math symbol. The MathQuill version
@@ -646,8 +688,9 @@ export default class Static extends React.Component {
    * caret on screen, which the preceding `focus()` already does anyway.
    *
    * @param {string} [id] prompt to focus; defaults to the first one
+   * @param {boolean} [atEnd] put the caret after the prompt's content instead of before it
    */
-  focusPrompt(id) {
+  focusPrompt(id, atEnd = false) {
     if (!this.mathField) {
       return;
     }
@@ -665,7 +708,9 @@ export default class Static extends React.Component {
       return;
     }
 
-    this.mathField.selection = { ranges: [[range[0], range[0]]] };
+    const offset = atEnd ? range[1] : range[0];
+
+    this.mathField.selection = { ranges: [[offset, offset]] };
 
     if (typeof this.mathField.executeCommand === 'function') {
       this.mathField.executeCommand('scrollIntoView');
