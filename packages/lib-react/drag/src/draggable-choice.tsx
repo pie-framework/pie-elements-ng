@@ -4,13 +4,15 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { grey } from '@mui/material/colors';
+import { color } from '@pie-lib/render-ui';
 
 export const DRAG_TYPE = 'CHOICE';
 
+// Helpers, not theme reads: the drag overlay's copy renders outside the layout's MUI theme.
 const StyledChoice: any = styled('div')(({ theme }) => ({
-  backgroundColor: theme.palette.background.paper,
-  border: `solid 1px ${grey[400]}`,
+  backgroundColor: color.paper(),
+  // --pie-border-dark, not --pie-border: a frame edge needs 3:1, which --pie-border misses.
+  border: `solid 1px ${color.borderDark()}`,
   padding: theme.spacing(1),
   minHeight: '30px',
   minWidth: theme.spacing(20),

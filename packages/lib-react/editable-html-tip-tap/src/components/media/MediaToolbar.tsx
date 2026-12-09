@@ -3,22 +3,23 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
+import { color } from '@pie-lib/render-ui';
 
-const StyledRoot: any = styled('span')(({ theme }) => ({
+const StyledRoot: any = styled('span')(() => ({
   position: 'relative',
   bottom: '5px',
   left: 0,
   width: '100%',
-  background: theme.palette.common.white,
+  background: color.paper(),
   display: 'inline-flex',
   padding: '5px',
   boxShadow: '0px 4px 4px rgba(0, 0, 0, 0.25)',
 }));
 
-const StyledEditContainer: any = styled('span')(({ theme }) => ({
+const StyledEditContainer: any = styled('span')(() => ({
   cursor: 'pointer',
   flex: 3,
-  border: `solid ${theme.palette.common.black}`,
+  border: `solid ${color.borderDark()}`,
   textAlign: 'right',
   borderWidth: '0 2px 0 0',
   marginRight: '5px',

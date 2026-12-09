@@ -7,28 +7,27 @@ import { intersection, normalize } from './builder.js';
 import { debug } from '@pie-element/shared-utils';
 import classNames from 'clsx';
 
+import { color } from '@pie-lib/render-ui';
 import { clearSelection, getCaretCharacterOffsetWithin } from './selection-utils.js';
-
-import { green, yellow } from '@mui/material/colors';
 
 const log = debug('@pie-lib:text-select:token-text');
 
 const StyledText: any = styled('span')(() => ({
   '&.predefined': {
     cursor: 'pointer',
-    backgroundColor: yellow[100],
-    border: `dashed 0px ${yellow[700]}`,
+    backgroundColor: color.highlight(),
     // we need this for nested tokenized elements like paragraphs, where p is inside span
     '& *': {
       cursor: 'pointer',
-      backgroundColor: yellow[100],
-      border: `dashed 0px ${yellow[700]}`,
+      backgroundColor: color.highlight(),
     },
   },
+  // A fixed green until the status colours move (PIE-1574): --pie-correct-secondary is too pale
+  // to tell a correct token from the page.
   '&.correct': {
-    backgroundColor: green[500],
+    backgroundColor: '#4caf50',
     '& *': {
-      backgroundColor: green[500],
+      backgroundColor: '#4caf50',
     },
   },
 }));
