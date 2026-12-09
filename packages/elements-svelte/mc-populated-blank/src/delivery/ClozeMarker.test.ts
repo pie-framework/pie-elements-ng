@@ -88,6 +88,27 @@ describe('ClozeMarker — content modes', () => {
     expect(target.querySelector('.cloze-marker-empty')).toBeNull();
   });
 
+  // Read-aloud skips the sr-only text, so without a pause it read the sentence
+  // straight through the blank (PIE-1778).
+  it('asks read-aloud to pause at the blank while no choice is set', () => {
+    const target = mountSlot({ ...BASE });
+    const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+    expect(span.getAttribute('data-tts-break-ms')).toBe('600');
+  });
+
+  it('asks for no pause once a text or image choice fills the blank', () => {
+    const text = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
+    const image = mountSlot({
+      ...BASE,
+      choiceMode: 'image',
+      displayChoice: { imageUrl: 'https://example.com/cat.png', imageAlt: 'A cat' },
+    });
+    for (const target of [text, image]) {
+      const span = target.querySelector('.pie-blank-slot') as HTMLElement;
+      expect(span.hasAttribute('data-tts-break-ms')).toBe(false);
+    }
+  });
+
   it('renders text value when displayChoiceLabelHtml is set', () => {
     const target = mountSlot({ ...BASE, displayChoiceLabelHtml: '<p>Look</p>' });
     expect(target.querySelector('.pie-blank-value')).not.toBeNull();

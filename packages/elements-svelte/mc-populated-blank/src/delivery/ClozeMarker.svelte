@@ -35,6 +35,10 @@ const i18n = $derived(catalogs.forLocale(language));
 
 const isImage = (c: DisplayChoice | undefined) => choiceMode === 'image' && !!c?.imageUrl;
 const sizers = $derived(choices.filter((c) => isImage(c) || !!c?.labelHtml));
+const isEmpty = $derived(!isImage(displayChoice) && !displayChoiceLabelHtml);
+
+/** Read-aloud pauses here while the blank is empty; it has no text to speak. */
+const EMPTY_BLANK_TTS_BREAK_MS = 600;
 </script>
 
 <span
@@ -44,6 +48,7 @@ const sizers = $derived(choices.filter((c) => isImage(c) || !!c?.labelHtml));
   aria-live="polite"
   aria-atomic="true"
   aria-label={ariaLabel}
+  data-tts-break-ms={isEmpty ? EMPTY_BLANK_TTS_BREAK_MS : undefined}
 >
   {#if isImage(displayChoice)}
     <img
