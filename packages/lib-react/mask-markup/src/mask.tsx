@@ -173,6 +173,8 @@ export default class Mask extends React.Component {
     onChange: PropTypes.func,
     elementType: PropTypes.string,
     containerRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.instanceOf(Element) })]),
+    /** How the markup sizes inside its parent's layout, for an element that lays it out beside other content. */
+    containerStyle: PropTypes.object,
   };
 
   componentDidMount() {
@@ -188,10 +190,14 @@ export default class Mask extends React.Component {
   };
 
   render() {
-    const { value, layout, elementType, containerRef } = this.props;
+    const { value, layout, elementType, containerRef, containerStyle } = this.props;
     const children = renderChildren(layout, value, this.handleChange, this.props.renderChildren, null, elementType);
     const ref = containerRef || this.internalContainerRef;
 
-    return <MaskContainer ref={ref}>{children}</MaskContainer>;
+    return (
+      <MaskContainer ref={ref} style={containerStyle}>
+        {children}
+      </MaskContainer>
+    );
   }
 }

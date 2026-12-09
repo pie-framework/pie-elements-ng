@@ -42,4 +42,43 @@ describe('DragInTheBlank choicesPosition', () => {
   ])('puts the choices %s the markup in the DOM as on screen', (position, choicesFirst, flexDirection) => {
     expect(layoutFor(position)).toEqual({ choicesFirst, flexDirection });
   });
+
+  // Beside the choices the markup starts from a basis and may shrink to nothing, and the row wraps the
+  // choices onto their own line once both no longer fit (PIE-1773). The layout itself is pinned by the
+  // element demo's choicesPosition spec, in a real browser.
+  it.each(['left', 'right'])('wraps the row and gives the markup a basis beside choices placed %s', (position) => {
+    const { container } = render(
+      <DragInTheBlank
+        markup="<table><tbody><tr><td>The cat {{0}} on the mat.</td></tr></tbody></table>"
+        choices={[{ id: '1', value: 'sat', label: 'sat' }]}
+        value={{}}
+        choicesPosition={position}
+        onChange={vi.fn()}
+      />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    const mask = container.querySelector('table')?.closest('div') as HTMLElement;
+
+    expect(mask.parentElement).toBe(root);
+    expect(root.style.flexWrap).toBe('wrap');
+    expect(mask.style.flex).toBe('1 1 16rem');
+    expect(mask.style.minWidth).toMatch(/^0(px)?$/);
+  });
+
+  it.each(['above', 'below'])('leaves the markup its own size with choices placed %s', (position) => {
+    const { container } = render(
+      <DragInTheBlank
+        markup="<table><tbody><tr><td>The cat {{0}} on the mat.</td></tr></tbody></table>"
+        choices={[{ id: '1', value: 'sat', label: 'sat' }]}
+        value={{}}
+        choicesPosition={position}
+        onChange={vi.fn()}
+      />,
+    );
+    const mask = container.querySelector('table')?.closest('div') as HTMLElement;
+
+    expect(mask.parentElement).toBe(container.firstElementChild);
+
+    expect(mask.style.flex).toBe('');
+  });
 });
