@@ -1,5 +1,11 @@
 # @pie-element/shared-i18n
 
+## 0.2.1
+
+### Patch Changes
+
+- [#792](https://github.com/pie-framework/pie-elements-ng/pull/792) [`4c1c70c`](https://github.com/pie-framework/pie-elements-ng/commit/4c1c70cc506b258e49784636ed7c77de06993657) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @pie-players/pie-context from 1.0.0-beta.10 to 1.0.0-beta.12
+
 ## 0.2.0
 
 ### Minor Changes

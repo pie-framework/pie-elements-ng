@@ -1,5 +1,13 @@
 # @pie-element/element-demo
 
+## 0.1.14
+
+### Patch Changes
+
+- Updated dependencies [[`f24e492`](https://github.com/pie-framework/pie-elements-ng/commit/f24e492aa90741fb1796a1e230bf1efb5c8e61db), [`6b41786`](https://github.com/pie-framework/pie-elements-ng/commit/6b41786439955a5fbc8704ea5f0518156d5636ed), [`8a8f707`](https://github.com/pie-framework/pie-elements-ng/commit/8a8f7073f21add1194b889f219454a691de3c2af)]:
+  - @pie-element/element-bundler@0.1.8
+  - @pie-element/element-player@0.1.14
+
 ## 0.1.13
 
 ### Patch Changes

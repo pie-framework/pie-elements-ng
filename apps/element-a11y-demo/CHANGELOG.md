@@ -1,5 +1,12 @@
 # @pie-element/element-a11y-demo
 
+## 0.1.14
+
+### Patch Changes
+
+- Updated dependencies [[`6b41786`](https://github.com/pie-framework/pie-elements-ng/commit/6b41786439955a5fbc8704ea5f0518156d5636ed), [`8a8f707`](https://github.com/pie-framework/pie-elements-ng/commit/8a8f7073f21add1194b889f219454a691de3c2af)]:
+  - @pie-element/element-player@0.1.14
+
 ## 0.1.13
 
 ### Patch Changes

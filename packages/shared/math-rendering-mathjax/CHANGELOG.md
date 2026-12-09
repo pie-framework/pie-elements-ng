@@ -1,5 +1,11 @@
 # @pie-element/shared-math-rendering-mathjax
 
+## 0.1.13
+
+### Patch Changes
+
+- [#791](https://github.com/pie-framework/pie-elements-ng/pull/791) [`419b094`](https://github.com/pie-framework/pie-elements-ng/commit/419b094c26454a97ef11ddbfc1bc9f596a5cbc3c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 2 updates
+
 ## 0.1.12
 
 ### Patch Changes
