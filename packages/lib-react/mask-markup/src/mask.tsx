@@ -147,6 +147,10 @@ export const renderChildren = (layout, value, onChange, rootRenderChildren, pare
 
 const MaskContainer: any = styled('div')(() => ({
   display: 'initial',
+  // Beside drag-in-the-blank's choices the container is a flex item, whose default `min-width: auto`
+  // holds it at its content's width: an authored table then pushed the choices out of a narrow column
+  // and measured as fitting, so its scroll wrapper never scrolled (PIE-1773). Inline it has no effect.
+  minWidth: 0,
   '&:not(.MathJax) table': {
     borderCollapse: 'collapse',
   },
