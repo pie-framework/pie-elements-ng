@@ -1,5 +1,15 @@
 # @pie-element/cli
 
+## 0.1.11
+
+### Patch Changes
+
+- [#788](https://github.com/pie-framework/pie-elements-ng/pull/788) [`7228c97`](https://github.com/pie-framework/pie-elements-ng/commit/7228c978694585e87028d91b8b4cb534e7f484aa) Thanks [@chillenious](https://github.com/chillenious)! - chore(deps): replace or drop small, rarely-changing dependencies PIE-1706
+
+- [#794](https://github.com/pie-framework/pie-elements-ng/pull/794) [`2e11f3e`](https://github.com/pie-framework/pie-elements-ng/commit/2e11f3ecb7e940e0af9701260c59989d64285edc) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @oclif/plugin-help from 7.0.4 to 7.0.10
+- Updated dependencies [[`f24e492`](https://github.com/pie-framework/pie-elements-ng/commit/f24e492aa90741fb1796a1e230bf1efb5c8e61db), [`8a8f707`](https://github.com/pie-framework/pie-elements-ng/commit/8a8f7073f21add1194b889f219454a691de3c2af)]:
+  - @pie-element/element-bundler@0.1.8
+
 ## 0.1.10
 
 ### Patch Changes

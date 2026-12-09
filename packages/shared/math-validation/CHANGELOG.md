@@ -1,5 +1,13 @@
 # @pie-framework/math-validation
 
+## 2.0.4
+
+### Patch Changes
+
+- [#788](https://github.com/pie-framework/pie-elements-ng/pull/788) [`7228c97`](https://github.com/pie-framework/pie-elements-ng/commit/7228c978694585e87028d91b8b4cb534e7f484aa) Thanks [@chillenious](https://github.com/chillenious)! - chore(deps): replace or drop small, rarely-changing dependencies PIE-1706
+- Updated dependencies [[`f24e492`](https://github.com/pie-framework/pie-elements-ng/commit/f24e492aa90741fb1796a1e230bf1efb5c8e61db)]:
+  - @pie-element/shared-utils@0.1.11
+
 ## 2.0.3
 
 ### Patch Changes

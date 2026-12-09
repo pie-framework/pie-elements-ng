@@ -1,5 +1,16 @@
 # @pie-element/video-stimulus
 
+## 0.2.1
+
+### Patch Changes
+
+- [#797](https://github.com/pie-framework/pie-elements-ng/pull/797) [`3b21f11`](https://github.com/pie-framework/pie-elements-ng/commit/3b21f112740e280128b28a56503f4d2470e41ed7) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump @sveltejs/vite-plugin-svelte from 7.3.1 to 7.3.3
+
+- [#798](https://github.com/pie-framework/pie-elements-ng/pull/798) [`02f6cd6`](https://github.com/pie-framework/pie-elements-ng/commit/02f6cd6e67cf9bb83b85c51df6b76474874710c2) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump svelte from 5.57.3 to 5.60.2
+- Updated dependencies [[`ff6db22`](https://github.com/pie-framework/pie-elements-ng/commit/ff6db2279ac11d44fd8b5a701677879d252a7705)]:
+  - @pie-element/shared-i18n@0.2.1
+  - @pie-lib/delivery-events-svelte@0.2.7
+
 ## 0.2.0
 
 ### Minor Changes
