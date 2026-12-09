@@ -98,9 +98,11 @@ const isDeleteKey = (event) =>
  * Focus going anywhere else removes the caret and stops the typing.
  *
  * @param {HTMLElement} mathField A `<math-field>`.
+ * @param {function} [onLatexCompleted] Called after a typed Space, Enter or Escape finished a LaTeX
+ *   command, for a field that has to put its caret back where it can be typed into.
  * @returns {function} A function that removes the listeners and the caret.
  */
-export function keepCaretWhileKeypadFocused(mathField) {
+export function keepCaretWhileKeypadFocused(mathField, onLatexCompleted) {
   if (!mathField || typeof mathField.addEventListener !== 'function') {
     return () => {};
   }
@@ -165,6 +167,7 @@ export function keepCaretWhileKeypadFocused(mathField) {
       event.preventDefault();
       event.stopPropagation();
       mathField.executeCommand?.(completion);
+      onLatexCompleted?.();
     } else if (isTypedCharacter(event)) {
       event.preventDefault();
       event.stopPropagation();
