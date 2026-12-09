@@ -341,7 +341,9 @@ export default class DragInTheBlank extends React.Component {
   // and may shrink to nothing, and once that and the choices no longer fit side by side the choices take
   // a line of their own, after the markup or before it as the DOM orders them. The basis rather than the
   // markup's own width decides that, because text's own width is its longest line unwrapped and would
-  // stack the choices in any column. The gap spaces the two whether they share a line or not.
+  // stack the choices in any column; the pool likewise claims only its minimum width there (see
+  // Choices). Sharing a line, both grow up to their own one-row width and no further, so the choices
+  // sit beside the text as they did before. The gap spaces the two whether they share a line or not.
   isRow: any = (choicePosition) => choicePosition === 'left' || choicePosition === 'right';
 
   getPositionDirection: any = (choicePosition) =>
@@ -481,7 +483,9 @@ export default class DragInTheBlank extends React.Component {
           <Masked
             elementType="drag-in-the-blank"
             containerStyle={
-              this.isRow(choicePosition) ? { flex: `1 1 ${MARKUP_BASIS}`, minWidth: 0 } : undefined
+              this.isRow(choicePosition)
+                ? { flex: `1 1 ${MARKUP_BASIS}`, minWidth: 0, maxWidth: 'max-content' }
+                : undefined
             }
             markup={markup}
             layout={layout}

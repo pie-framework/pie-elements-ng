@@ -76,6 +76,75 @@ test.describe('drag-in-the-blank: choicesPosition', () => {
     expect(text.x + text.width).toBeLessThanOrEqual(pool.x);
   });
 
+  // A pool whose chips would make one row wider than the column beside the markup still sits beside
+  // it at desktop width, its chips wrapping into rows as they always did. A row that wrapped on the
+  // pool's one-row width would drop it below (or above) the markup in a column with room for both.
+  const MORE_CHOICES = ['Venus', 'Earth', 'Uranus', 'Neptune', 'Pluto', 'Ceres', 'Eris', 'Titan'];
+  for (const position of ['left', 'right'] as const) {
+    for (const [width, count] of [
+      [900, 8],
+      [900, 12],
+      [1248, 12],
+    ] as const) {
+      test(`${position} keeps ${count} choices beside the markup in a ${width}px column`, async ({
+        page,
+      }) => {
+        await page.goto('/drag-in-the-blank/source?demo=basic-sentence');
+        await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
+        const model = await getModelFromSource(page);
+        const extra = MORE_CHOICES.slice(0, count - model.choices.length).map((value, index) => ({
+          id: String(100 + index),
+          value,
+        }));
+        await updateModelInSource(page, {
+          ...model,
+          choices: [...model.choices, ...extra],
+          choicesPosition: position,
+        });
+        await switchTab(page, 'deliver');
+        const root = deliveryContainer(page);
+        await root.locator('.MuiChip-root', { hasText: extra[extra.length - 1].value }).waitFor();
+        await root.evaluate((element, w) => {
+          (element as HTMLElement).style.width = `${w}px`;
+        }, width);
+
+        // The pool and the markup are the two children of the row that hold the chips and the text.
+        const { pool, markup } = await root.evaluate((container) => {
+          const chip = [...container.querySelectorAll('.MuiChip-root')].find((node) =>
+            (node.textContent ?? '').includes('Jupiter')
+          ) as HTMLElement;
+          let poolNode: HTMLElement = chip;
+          while (
+            poolNode.parentElement &&
+            !(poolNode.parentElement.textContent ?? '').includes('is the largest planet')
+          ) {
+            poolNode = poolNode.parentElement;
+          }
+          const row = poolNode.parentElement as HTMLElement;
+          const markupNode = [...row.children].find(
+            (node) =>
+              node !== poolNode &&
+              getComputedStyle(node).position !== 'absolute' &&
+              (node.textContent ?? '').includes('is the largest planet')
+          ) as HTMLElement;
+          const rect = (node: HTMLElement) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return { x, y, width, height };
+          };
+          return { pool: rect(poolNode), markup: rect(markupNode) };
+        });
+
+        // On one line: the two overlap vertically, and the pool is on its own side of the markup.
+        expect(pool.y < markup.y + markup.height && markup.y < pool.y + pool.height).toBe(true);
+        if (position === 'left') {
+          expect(pool.x + pool.width).toBeLessThanOrEqual(markup.x);
+        } else {
+          expect(markup.x + markup.width).toBeLessThanOrEqual(pool.x);
+        }
+      });
+    }
+  }
+
   // Beside markup too wide for the column the choices take a line of their own, rather than being
   // pushed out of view or painted over by the markup (PIE-1773). The test above is the wide-column
   // control: there they stay beside it.

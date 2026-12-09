@@ -38,9 +38,15 @@ export default class Choices extends React.Component {
         };
 
       // Beside the markup the row's gap spaces the two, so it holds whether or not the row wraps.
+      // The pool claims only its minimum width when the row decides whether it fits beside the
+      // markup, then grows up to its chips' one-row width: a pool that claimed that width would
+      // drop onto a line of its own beside a short sentence at desktop width, where its chips
+      // fit in rows beside the markup (PIE-1773).
       default:
         return {
           margin: 0,
+          flex: '1 1 0',
+          maxWidth: 'max-content',
         };
     }
   };
