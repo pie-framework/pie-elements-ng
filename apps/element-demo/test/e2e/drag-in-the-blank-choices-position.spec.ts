@@ -1,5 +1,6 @@
 import { test, expect, type Locator } from '@playwright/test';
 import {
+  DND_DRAGGABLE,
   deliveryContainer,
   getModelFromSource,
   switchTab,
@@ -141,6 +142,71 @@ test.describe('drag-in-the-blank: choicesPosition', () => {
         } else {
           expect(markup.x + markup.width).toBeLessThanOrEqual(pool.x);
         }
+      });
+    }
+  }
+
+  // A choice can't wrap inside its chip, so beside the markup the pool is never narrower than its
+  // widest choice; where the markup and that choice no longer fit side by side, the row wraps instead.
+  // A pool narrower than a long word let the chip spill past both its sides and out of the column.
+  const LONG_CHOICES = [
+    'Electroencephalographically',
+    'Counterrevolutionaries',
+    'Photosynthesis',
+    'Characteristics',
+  ];
+  for (const position of ['left', 'right'] as const) {
+    for (const width of [720, 640, 480]) {
+      test(`${position} keeps long choices whole inside the pool in a ${width}px column`, async ({
+        page,
+      }) => {
+        await page.goto('/drag-in-the-blank/source?demo=basic-sentence');
+        await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
+        const model = await getModelFromSource(page);
+        await updateModelInSource(page, {
+          ...model,
+          choices: [
+            ...model.choices,
+            ...LONG_CHOICES.map((value, index) => ({ id: String(200 + index), value })),
+          ],
+          choicesPosition: position,
+        });
+        await switchTab(page, 'deliver');
+        const root = deliveryContainer(page);
+        await root.locator(DND_DRAGGABLE, { hasText: LONG_CHOICES[0] }).waitFor();
+        await root.evaluate((element, w) => {
+          (element as HTMLElement).style.width = `${w}px`;
+        }, width);
+
+        const { column, pool, chips } = await root.evaluate((container, draggable) => {
+          const rect = (node: Element) => {
+            const { left, right } = node.getBoundingClientRect();
+            return { left, right };
+          };
+          const tiles = [...container.querySelectorAll(draggable)];
+          let poolNode = tiles[0] as HTMLElement;
+          while (
+            poolNode.parentElement &&
+            !(poolNode.parentElement.textContent ?? '').includes('is the largest planet')
+          ) {
+            poolNode = poolNode.parentElement;
+          }
+          return {
+            column: rect(container),
+            pool: rect(poolNode),
+            chips: tiles
+              .filter((tile) => poolNode.contains(tile))
+              .map((tile) => ({ text: (tile.textContent ?? '').trim(), ...rect(tile) })),
+          };
+        }, DND_DRAGGABLE);
+
+        expect(chips.map((chip) => chip.text)).toEqual(expect.arrayContaining(LONG_CHOICES));
+        const outside = chips.filter(
+          (chip) =>
+            chip.left < Math.max(pool.left, column.left) - 0.5 ||
+            chip.right > Math.min(pool.right, column.right) + 0.5
+        );
+        expect(outside.map((chip) => chip.text)).toEqual([]);
       });
     }
   }
