@@ -166,6 +166,30 @@ function resolveHeadingProps(element) {
   };
 }
 
+/**
+ * What a choice's label reads as to assistive technology: its text without the
+ * subtrees hidden from it, and each image by its alt text. `textContent` also
+ * reads MathJax's `aria-hidden` glyphs beside its assistive MathML, naming
+ * `x = 2` as "𝑥 =2x=2".
+ */
+function spokenText(root) {
+  const parts = [];
+  const visit = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      parts.push(node.nodeValue ?? '');
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.getAttribute('aria-hidden') === 'true') return;
+    if (node.localName === 'img') {
+      parts.push(` ${node.getAttribute('alt') ?? ''} `);
+      return;
+    }
+    node.childNodes.forEach(visit);
+  };
+  visit(root);
+  return parts.join('').replace(/\s+/g, ' ').trim();
+}
+
 export default class MultipleChoice extends HTMLElement {
   /**
    * The AfA PNP 3.0 supports this element takes. A PIE toolkit offers the answer
@@ -389,7 +413,7 @@ export default class MultipleChoice extends HTMLElement {
       return [
         {
           id: value,
-          label: (content.querySelector('.prompt-label') ?? content).textContent.trim(),
+          label: spokenText(content.querySelector('.prompt-label') ?? content),
           container,
           content,
           isSelected: () => this._isChoiceSelected(value),

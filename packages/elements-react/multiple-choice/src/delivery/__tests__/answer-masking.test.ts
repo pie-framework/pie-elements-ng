@@ -74,6 +74,22 @@ describe('multiple-choice answer masking', () => {
     expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
   });
 
+  it('names a choice as assistive technology reads it, without hidden math glyphs', async () => {
+    // MathJax output as rendered: aria-hidden glyphs beside the assistive MathML.
+    const math =
+      '<mjx-container><mjx-math aria-hidden="true">𝑥 =2</mjx-math>' +
+      '<mjx-assistive-mml><math><mi>x</mi><mo>=</mo><mn>2</mn></math></mjx-assistive-mml></mjx-container>';
+    const element = await mount({
+      choices: [
+        { value: 'a', label: math },
+        { value: 'b', label: 'An <img src="apple.png" alt="apple"> a day' },
+        { value: 'c', label: 'Gamma' },
+      ],
+    });
+
+    expect(targets(element).map(({ label }) => label)).toEqual(['x=2', 'An apple a day', 'Gamma']);
+  });
+
   it('blocks selecting an eliminated choice until it is restored', async () => {
     const element = await mount();
 
