@@ -351,7 +351,7 @@ let instanceNumber = 0;
     /* Without a theme the border follows the inherited text. */
     border: 1px solid var(--pie-text, currentColor);
     border-radius: 0.5rem;
-    /* --pie-white stays white under a dark theme. Without a theme the text inherits, so the background does too. */
+    /* Without a theme the text inherits, so the background does too. */
     background: var(--pie-background, transparent);
     color: var(--pie-text);
     padding: 0.5rem 0.875rem;

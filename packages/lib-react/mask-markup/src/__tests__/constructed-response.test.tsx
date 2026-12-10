@@ -69,3 +69,27 @@ describe('ConstructedResponse', () => {
     });
   });
 });
+
+describe('ConstructedResponse response border', () => {
+  // The bordered wrapper around a response's editor.
+  const borderOf = async (vars: Record<string, string>) => {
+    for (const [name, value] of Object.entries(vars)) document.body.style.setProperty(name, value);
+    const { unmount } = renderResponses('<p>Water {{0}} at 0 °C.</p>');
+    const box = await screen.findByRole('textbox');
+    let el: HTMLElement | null = box;
+    while (el && getComputedStyle(el).borderTopStyle !== 'solid') el = el.parentElement;
+    const colour = el ? getComputedStyle(el).borderTopColor : null;
+    unmount();
+    for (const name of Object.keys(vars)) document.body.style.removeProperty(name);
+    return colour;
+  };
+
+  // Not --pie-black: the border is an edge on the page, which the theme's border-dark holds at 3:1.
+  it('takes the theme border colour', async () => {
+    expect(await borderOf({ '--pie-border-dark': '#9e9e9e', '--pie-black': '#e2e8f0' })).toBe('#9e9e9e');
+  });
+
+  it('keeps a dark grey border with no theme', async () => {
+    expect(await borderOf({})).toBe('#66686A');
+  });
+});

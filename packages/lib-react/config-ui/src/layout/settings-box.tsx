@@ -7,13 +7,11 @@ import { color } from '@pie-lib/render-ui';
 
 const StyledSettingsBox: any = styled('div')(() => ({
   /*
-   * Surface and stroke have to move together. `background.paper` is MUI's #fff
-   * regardless of scheme, so tokenising the stroke alone would put a scheme's
-   * border colour on a fixed white panel -- under white-on-black that is a white
-   * stroke on white. `--pie-white` inverts with the scheme, which is what the
-   * panel wanted from `background.paper` in the first place.
+   * Surface and stroke have to move together: a scheme's border colour on a fixed
+   * white panel is, under white-on-black, a white stroke on white. The panel takes
+   * the page colour, white with no theme.
    */
-  backgroundColor: color.white(),
+  backgroundColor: color.paper(),
   border: `2px solid ${color.border()}`,
   display: 'flex',
   flexDirection: 'column',

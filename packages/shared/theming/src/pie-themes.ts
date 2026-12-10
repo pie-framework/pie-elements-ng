@@ -14,6 +14,17 @@ import type { PieThemeExtended } from './types.js';
  */
 export const PIE_ORANGE = '#FF6F00';
 
+// Each preset's page colour and ink. --pie-white and --pie-black take them, as pie-players' themes
+// set them: --pie-white is the page colour and --pie-black the ink, in light and dark alike.
+const LIGHT_PAGE = '#ffffff';
+const LIGHT_INK = '#1a202c';
+const DARK_PAGE = '#1a202c';
+const DARK_INK = '#e2e8f0';
+
+// The light theme's primary: a darker orange than the brand's, so the page colour reads on it as ink
+// (5.2:1; the brand orange gives 2.8:1) and it stands 3:1 from the page as a selected or plotted mark.
+const LIGHT_PRIMARY = '#C2410C';
+
 /**
  * PIE Light Theme
  *
@@ -22,15 +33,15 @@ export const PIE_ORANGE = '#FF6F00';
  */
 export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
   // Core text and backgrounds
-  'base-content': '#1a202c', // Dark grey for text
-  'base-100': '#ffffff', // White background
+  'base-content': LIGHT_INK, // Dark grey for text
+  'base-100': LIGHT_PAGE, // White background
   'base-200': '#f7fafc', // Very light grey
   'base-300': '#e2e8f0', // Light grey for borders
 
   // PIE Brand colors (orange primary)
-  primary: PIE_ORANGE, // #FF6F00
+  primary: LIGHT_PRIMARY,
   'primary-light': '#FFA726',
-  'primary-dark': '#E65100',
+  'primary-dark': '#9A3412', // 7.3:1 under the page colour, for the hovered state of a primary fill
   'faded-primary': '#FFF3E0',
 
   // Secondary colors (blue)
@@ -85,13 +96,13 @@ export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
   'blue-grey-300': '#9094A0',
   'blue-grey-900': '#152452',
 
-  // Absolute colors
-  black: '#000000',
-  white: '#ffffff',
+  // Page colour and ink, which pie-players inverts with the theme
+  black: LIGHT_INK,
+  white: LIGHT_PAGE,
 
   // Component-specific
   'choice-input-color': '#1a202c',
-  'choice-input-selected-color': PIE_ORANGE,
+  'choice-input-selected-color': LIGHT_PRIMARY,
   'choice-input-disabled-color': '#9E9E9E',
   'feedback-correct-bg': '#E8F5E9',
   'feedback-incorrect-bg': '#FFEBEE',
@@ -99,7 +110,7 @@ export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
   'arrow-color': '#FB8C00',
   'tick-color': '#616161',
   'line-stroke': '#BDBDBD',
-  'point-fill': PIE_ORANGE,
+  'point-fill': LIGHT_PRIMARY,
   'point-stroke': '#ffffff',
   'correct-answer-toggle-label-color': '#1a202c',
   'primary-text': '#1a202c',
@@ -113,8 +124,8 @@ export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
  */
 export const PIE_DARK_THEME: Partial<PieThemeExtended> = {
   // Core text and backgrounds
-  'base-content': '#e2e8f0', // Light grey for text
-  'base-100': '#1a202c', // Dark blue-grey background
+  'base-content': DARK_INK, // Light grey for text
+  'base-100': DARK_PAGE, // Dark blue-grey background
   'base-200': '#2d3748', // Medium dark grey
   'base-300': '#4a5568', // Medium grey for borders
 
@@ -177,9 +188,9 @@ export const PIE_DARK_THEME: Partial<PieThemeExtended> = {
   'blue-grey-600': '#78909C',
   'blue-grey-900': '#ECEFF1',
 
-  // Absolute colors
-  black: '#000000',
-  white: '#ffffff',
+  // Page colour and ink, which pie-players inverts with the theme
+  black: DARK_INK,
+  white: DARK_PAGE,
 
   // Component-specific
   'choice-input-color': '#e2e8f0',

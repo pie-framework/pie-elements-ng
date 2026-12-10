@@ -25,7 +25,7 @@ const StyledChoice: any = styled('span')(({ theme, disabled, dragOverlay }) => (
 }));
 
 const StyledChip: any = styled(Chip)(({selected}) => ({
-  // --pie-white stays white under a dark theme; white keeps the chip opaque when no theme is set.
+  // White keeps the chip opaque when no theme is set.
   backgroundColor: color.v('pie')('background', color.defaults.WHITE),
   // The selected ring's second pixel is an outline inside the border, so selecting keeps the chip's
   // size, which a drag holds. An outline, unlike a box shadow, survives forced colours.
