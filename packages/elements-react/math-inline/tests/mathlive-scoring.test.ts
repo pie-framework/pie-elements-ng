@@ -54,3 +54,50 @@ describe('answers typed in MathLive score as their MathQuill form', () => {
     expect(await score(simple(fromMathLive('\\frac12'), 'symbolic'), { response: '0.5' })).toBe(1);
   });
 });
+
+/**
+ * The comparison keys (PIE-1789). Each pair is [what MathQuill stored, what MathLive 0.111 stored for
+ * the same key]. MathQuill turned the keypad's `\lt`, `\gt` and `\neq` into `<`, `>` and `\ne`;
+ * MathLive kept the command (recorded in Chrome: `insert('\\lt')`, then `getValue('latex')`), while
+ * typing `<` stored `<`. An answer of just the sign is not an expression the scorer parses, so only
+ * the exact text matched and the keypad answer scored as wrong.
+ */
+const KEYPAD: Array<[string, string]> = [
+  ['<', '\\lt'],
+  ['>', '\\gt'],
+  ['\\ne', '\\neq'],
+];
+
+const advanced = (answer: string, validation: string) =>
+  ({
+    responseType: 'Advanced Multi',
+    expression: '{{response}}',
+    responses: [{ id: '1', answer, validation, alternates: {} }],
+  }) as any;
+
+describe('a comparison sign entered with the keypad (PIE-1789)', () => {
+  describe.each(['literal', 'symbolic'])('%s validation', (validation) => {
+    it.each(KEYPAD)('a student pressing the %s key', async (stored, keypad) => {
+      expect(await score(simple(stored, validation), { response: fromMathLive(keypad) })).toBe(1);
+      expect(await score(advanced(stored, validation), { completeAnswer: fromMathLive(keypad) })).toBe(1);
+    });
+
+    // Sessions saved before the fix hold the command, and keep it when they are scored again.
+    it.each(KEYPAD)('a %s answer saved by the keypad before the fix', async (stored, keypad) => {
+      expect(await score(simple(stored, validation), { response: keypad })).toBe(1);
+      expect(await score(advanced(stored, validation), { completeAnswer: keypad })).toBe(1);
+    });
+
+    // Items authored with the MathLive keypad before the fix hold the command as the key.
+    it.each(KEYPAD)('a key the author entered with the %s key', async (stored, keypad) => {
+      expect(await score(simple(keypad, validation), { response: stored })).toBe(1);
+    });
+
+    it('still tells the signs apart', async () => {
+      expect(await score(simple('<', validation), { response: '\\gt' })).toBe(0);
+      expect(await score(simple('<', validation), { response: '>' })).toBe(0);
+      expect(await score(simple('\\lt', validation), { response: '\\le' })).toBe(0);
+      expect(await score(simple('\\ne', validation), { response: '=' })).toBe(0);
+    });
+  });
+});
