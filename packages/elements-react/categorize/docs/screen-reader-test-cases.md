@@ -8,7 +8,7 @@ Checks the delivery element against the screen reader announcement spec (rows 1�
 2. Turn on VoiceOver (Cmd+F5) and its caption panel (VO+F8, Speech tab, "Show caption panel"). Use Safari. Repeat on Windows with NVDA in Firefox or Chrome when you can.
 3. Keyboard only: **Tab**, **Shift+Tab**, **Enter** (or Space), **Esc**. Don't use the mouse except where a step says so.
 4. **Reload the page before each case** so every case starts with nothing placed.
-5. "Hear" means the sentence shows in the caption panel. After most keyboard moves the screen reader also reads the focused choice's name and "Press ENTER to select." — that is expected.
+5. "Hear" means the sentence shows in the caption panel. After most keyboard moves the screen reader also reads the focused choice's name and "Press ENTER to select." — that is expected. In Safari, VoiceOver may say "web content" just before the result of a keyboard drop — that is expected too.
 6. "Read down the page" means moving the reading cursor one line at a time: **Down arrow** in NVDA's browse mode, **VO+Right** in VoiceOver. Rows 1 and 2 are read right after the prompt. Rows 3 and 4 are read where each box is: a category's sentence just before the choices in it, and the pool's count just before its choices, with "End of …" after them. So the order follows the layout: when the pool shows above the categories, it is read first.
 
 ## The two demos

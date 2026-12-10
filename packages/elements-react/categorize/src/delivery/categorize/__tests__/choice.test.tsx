@@ -1,10 +1,10 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ThemeProvider } from '@mui/material/styles';
 import { defaultTheme } from '@pie-lib/test-utils';
 import { Layout } from '../choice';
-import DraggableChoice from '../choice';
+import DraggableChoice, { FOCUS_AFTER_DROP_MS } from '../choice';
 
 vi.mock('@pie-lib/render-ui', async (importOriginal) => ({
   // The shipped MUI theme, which test-utils hands the tests, stays real.
@@ -38,7 +38,9 @@ vi.mock('@dnd-kit/core', () => ({
 }));
 
 vi.mock('@pie-lib/drag', async (importOriginal) => ({
-  draggableAttributes: (await importOriginal<typeof import('@pie-lib/drag')>()).draggableAttributes,
+  ...(({ draggableAttributes, isWebKit }) => ({ draggableAttributes, isWebKit }))(
+    await importOriginal<typeof import('@pie-lib/drag')>(),
+  ),
   uid: {
     withUid: vi.fn((a) => a),
   },
@@ -388,6 +390,61 @@ describe('DraggableChoice tab stop', () => {
     const { container } = renderChoice({ selectedItem: null, disabled: true });
 
     expect(container.firstChild).not.toHaveAttribute('aria-describedby');
+  });
+});
+
+describe('DraggableChoice focus after a keyboard drop', () => {
+  const SAFARI =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
+  const CHROME =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+
+  const renderLanded = (userAgent: string) => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+
+    return render(
+      <ThemeProvider theme={theme}>
+        <DraggableChoice id="c1" content="Choice Content" categoryId="cat-1" choiceIndex={0} shouldFocus={() => true} />
+      </ThemeProvider>,
+    );
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('takes focus at once outside Safari, as before', () => {
+    const { container } = renderLanded(CHROME);
+
+    expect(document.activeElement).toBe(container.firstChild);
+  });
+
+  // VoiceOver in Safari often stays on the tile that is gone and says nothing when focus moves at once.
+  it('takes focus after FOCUS_AFTER_DROP_MS in Safari', () => {
+    vi.useFakeTimers();
+    const { container } = renderLanded(SAFARI);
+
+    expect(document.activeElement).not.toBe(container.firstChild);
+
+    act(() => {
+      vi.advanceTimersByTime(FOCUS_AFTER_DROP_MS);
+    });
+
+    expect(document.activeElement).toBe(container.firstChild);
+  });
+
+  it('does not take focus late in Safari once it is gone', () => {
+    vi.useFakeTimers();
+    const { unmount } = renderLanded(SAFARI);
+    const before = document.activeElement;
+
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(FOCUS_AFTER_DROP_MS);
+    });
+
+    expect(document.activeElement).toBe(before);
   });
 });
 

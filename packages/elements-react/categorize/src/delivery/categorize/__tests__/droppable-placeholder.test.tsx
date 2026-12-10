@@ -146,7 +146,6 @@ describe('DroppablePlaceholder', () => {
     });
 
     it('is a group, so the choices inside it stay exposed', () => {
-      droppable.active = { id: 'choice-c1-board' };
       render(
         <ThemeProvider theme={theme}>
           <div id="cat-1-label">Rational</div>
@@ -214,9 +213,19 @@ describe('DroppablePlaceholder', () => {
         expect(screen.getByRole('group', { name: 'Choices list' })).toBeInTheDocument();
       });
 
-      it('keeps its label during a live drag, which dnd-kit announces itself', () => {
+      // Focus stays on the choice being carried, and VoiceOver in Chrome read the name the box took as the drag began.
+      it('has no name during a live drag', () => {
         droppable.active = { id: 'choice-c1-board' };
-        renderLabelled({ selectedItem: selection });
+        const { container } = renderLabelled({ selectedItem: selection });
+        const outer = container.querySelector('[role="group"]') as Element;
+
+        expect(outer).not.toHaveAttribute('aria-label');
+        expect(outer).not.toHaveAttribute('aria-labelledby');
+      });
+
+      it('keeps its label during a live drag while disabled', () => {
+        droppable.active = { id: 'choice-c1-board' };
+        renderLabelled({ selectedItem: selection, disabled: true });
 
         expect(screen.getByRole('group', { name: 'Rational' })).toBeInTheDocument();
       });

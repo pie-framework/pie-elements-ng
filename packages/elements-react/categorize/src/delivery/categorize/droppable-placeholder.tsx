@@ -55,7 +55,7 @@ const DroppablePlaceholder = ({
   // then is it a tab stop — that's what makes "select a choice, Tab to a category, press
   // Enter" work. With nothing selected the tab path runs through the choices instead (see
   // choice.tsx), wherever they sit. The choices inside a target keep their own dnd-kit
-  // node, so the target is a group (named while it is a tab stop): a button would nest those choices,
+  // node, so the target is a group (named while it is a tab stop, see `name`): a button would nest those choices,
   // and a button's children are presentational to assistive technology.
   const isNativeTabStop = !disabled && hasSelection;
 
@@ -69,8 +69,10 @@ const DroppablePlaceholder = ({
   // choice was read after the category's label or the pool's, though its own name already says where it is
   // (rows 5, 6 and 12 to 14). It stays a group, which a focused target stays after a drop: a new role would
   // make a new object of it. In review (disabled) it keeps its name, as no choice inside it takes focus there
-  // (see choice.tsx) and the hidden summaries that say what each box holds are off.
-  const name = !isNativeTabStop && !disabled
+  // (see choice.tsx) and the hidden summaries that say what each box holds are off. Nor is it named while a
+  // choice is carried (a live drag): focus stays on that choice, and VoiceOver in Chrome read the name the box
+  // took then ("Choices list") before "Selected answer choice …".
+  const name = (!isNativeTabStop || isDragLive) && !disabled
     ? {}
     : targetLabel
       ? { 'aria-label': targetLabel }
