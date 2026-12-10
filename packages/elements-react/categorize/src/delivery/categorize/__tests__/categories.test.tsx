@@ -170,8 +170,10 @@ describe('Categories', () => {
         rowLabelsSaid: [true, false],
       });
 
-      expect(screen.getByText('Range')).toHaveAttribute('aria-hidden', 'true');
-      expect(screen.getByText('Unit')).not.toHaveAttribute('aria-hidden');
+      // The text can sit in a span of its own inside the label (wrapBareFlexText), so what counts is whether it is
+      // inside a hidden element.
+      expect(screen.getByText('Range').closest('[aria-hidden="true"]')).not.toBeNull();
+      expect(screen.getByText('Unit').closest('[aria-hidden]')).toBeNull();
     });
 
     it('keeps every label in the reading without summaries', () => {
