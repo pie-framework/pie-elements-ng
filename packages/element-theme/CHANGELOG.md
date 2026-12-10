@@ -1,5 +1,12 @@
 # @pie-element/element-theme
 
+## 0.1.10
+
+### Patch Changes
+
+- Updated dependencies [[`7894535`](https://github.com/pie-framework/pie-elements-ng/commit/78945354827de1d6ea32ab572aa9526246214f95)]:
+  - @pie-element/shared-theming@0.2.9
+
 ## 0.1.9
 
 ### Patch Changes

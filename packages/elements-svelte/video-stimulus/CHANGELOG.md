@@ -1,5 +1,11 @@
 # @pie-element/video-stimulus
 
+## 0.2.2
+
+### Patch Changes
+
+- [#808](https://github.com/pie-framework/pie-elements-ng/pull/808) [`caf652a`](https://github.com/pie-framework/pie-elements-ng/commit/caf652a908a5f1252fd2f7dfa0ca86a3b9eacb1c) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming,config-ui): set --pie-white to the page colour and --pie-black to the ink in the presets (PIE-1570)
+
 ## 0.2.1
 
 ### Patch Changes

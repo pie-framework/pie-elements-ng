@@ -1,5 +1,18 @@
 # @pie-lib/mask-markup
 
+## 4.2.3
+
+### Patch Changes
+
+- [#808](https://github.com/pie-framework/pie-elements-ng/pull/808) [`caf652a`](https://github.com/pie-framework/pie-elements-ng/commit/caf652a908a5f1252fd2f7dfa0ca86a3b9eacb1c) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming,config-ui): set --pie-white to the page colour and --pie-black to the ink in the presets (PIE-1570)
+
+- [#812](https://github.com/pie-framework/pie-elements-ng/pull/812) [`bfd2f99`](https://github.com/pie-framework/pie-elements-ng/commit/bfd2f99128f30dc944fabc4b97dc80aff0be9c99) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(mask-markup): keep a response area's size when a choice is first held over it after rendering hidden (PIE-1790)
+- Updated dependencies [[`7894535`](https://github.com/pie-framework/pie-elements-ng/commit/78945354827de1d6ea32ab572aa9526246214f95), [`a3d2e87`](https://github.com/pie-framework/pie-elements-ng/commit/a3d2e87497443f43e065859020066898ba4a64ae)]:
+  - @pie-lib/drag@5.0.13
+  - @pie-element/shared-utils@0.1.12
+  - @pie-lib/render-ui@8.1.2
+  - @pie-lib/editable-html-tip-tap@3.2.2
+
 ## 4.2.2
 
 ### Patch Changes

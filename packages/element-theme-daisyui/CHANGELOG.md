@@ -1,5 +1,14 @@
 # @pie-element/element-theme-daisyui
 
+## 0.1.10
+
+### Patch Changes
+
+- [#808](https://github.com/pie-framework/pie-elements-ng/pull/808) [`caf652a`](https://github.com/pie-framework/pie-elements-ng/commit/caf652a908a5f1252fd2f7dfa0ca86a3b9eacb1c) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming,config-ui): set --pie-white to the page colour and --pie-black to the ink in the presets (PIE-1570)
+- Updated dependencies [[`7894535`](https://github.com/pie-framework/pie-elements-ng/commit/78945354827de1d6ea32ab572aa9526246214f95)]:
+  - @pie-element/shared-theming@0.2.9
+  - @pie-element/element-theme@0.1.10
+
 ## 0.1.9
 
 ### Patch Changes
