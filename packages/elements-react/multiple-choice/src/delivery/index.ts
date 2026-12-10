@@ -11,7 +11,7 @@ import {
   createSessionNotifier,
   flushSessionNotifiers,
 } from '@pie-element/shared-player-events';
-import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
+import { renderMath, speakContent } from '@pie-element/shared-math-rendering-mathjax';
 import { EnableAudioAutoplayImage as EnableAudioAutoplayImageImport } from '@pie-lib/render-ui';
 import { PromptAudioTracker, PromptAudioWatcher, isComposingKeyEvent, promptAudioPending } from '@pie-element/shared-utils';
 
@@ -167,27 +167,14 @@ function resolveHeadingProps(element) {
 }
 
 /**
- * What a choice's label reads as to assistive technology: its text without the
- * subtrees hidden from it, and each image by its alt text. `textContent` also
- * reads MathJax's `aria-hidden` glyphs beside its assistive MathML, naming
- * `x = 2` as "𝑥 =2x=2".
+ * The key a choice holding math or a table is named by, as its control is, "A. Pick the answer
+ * below", so its math stays out of every name and reaches the student once, from the MathML
+ * (PIE-1244); empty for a choice named from its label.
  */
-function spokenText(root) {
-  const parts = [];
-  const visit = (node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      parts.push(node.nodeValue ?? '');
-      return;
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE || node.getAttribute('aria-hidden') === 'true') return;
-    if (node.localName === 'img') {
-      parts.push(` ${node.getAttribute('alt') ?? ''} `);
-      return;
-    }
-    node.childNodes.forEach(visit);
-  };
-  visit(root);
-  return parts.join('').replace(/\s+/g, ' ').trim();
+function choiceKey(choice, input) {
+  const [keyId] = input.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
+  const key = keyId ? choice.querySelector(`[id="${CSS.escape(keyId)}"]`) : null;
+  return key?.textContent?.trim().replace(/\.$/, '') ?? '';
 }
 
 export default class MultipleChoice extends HTMLElement {
@@ -413,7 +400,7 @@ export default class MultipleChoice extends HTMLElement {
       return [
         {
           id: value,
-          label: spokenText(content.querySelector('.prompt-label') ?? content),
+          label: choiceKey(choice, input) || speakContent(content.querySelector('.prompt-label') ?? content),
           container,
           content,
           isSelected: () => this._isChoiceSelected(value),

@@ -146,6 +146,8 @@ Browsers leave MathML out of the name a control takes from its content, so a but
 
 The built-in speaker, `speakMathml`, speaks school math in English: numbers, signs and operators, fences, fractions, roots, scripts, sums, integrals and limits, accents and tables. A fraction of two atoms reads "4 over 12", the formula as written. The trade is deliberate: no dependency and no worker, at the cost of English in every locale and of diverging from SRE's ClearSpeak rules. A host that wants SRE, another locale or ClearSpeak replaces the label on each container. An element with `role="button"` presents its children as text, so math inside it cannot be explored character by character; the name is the only access to it there.
 
+`speakContent(root)` gives the same speech for a name built from rendered content outside it, such as the answer eliminator's "Eliminate {choice}" for a select-text token: the text, each expression by its container's label or MathJax's speech node, else by `speakMathml`, each image by its alt text, and nothing hidden from assistive technology. An element whose control keeps math out of its name passes the same name instead: multiple-choice names a choice holding math by its key.
+
 ## Usage
 
 ### Element Developers
