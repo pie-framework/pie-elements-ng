@@ -1,5 +1,15 @@
 # @pie-element/ebsr
 
+## 15.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`7894535`](https://github.com/pie-framework/pie-elements-ng/commit/78945354827de1d6ea32ab572aa9526246214f95), [`a3d2e87`](https://github.com/pie-framework/pie-elements-ng/commit/a3d2e87497443f43e065859020066898ba4a64ae)]:
+  - @pie-lib/config-ui@14.0.13
+  - @pie-element/shared-utils@0.1.12
+  - @pie-lib/render-ui@8.1.2
+  - @pie-element/multiple-choice@14.1.2
+
 ## 15.1.1
 
 ### Patch Changes
