@@ -275,20 +275,21 @@ function BlankContent({
 
   useEffect(() => {
     if (!isOver && !isDragging) {
-      frozenRef.current = {
-        width: rootRef.current.offsetWidth,
-        height: rootRef.current.offsetHeight,
-      };
+      const { offsetWidth, offsetHeight } = rootRef.current;
+      // Rendered hidden (display: none), as Quiz Engine first renders an item, the blank measures 0.
+      // Saving that would collapse it the first time a choice is held over it, so keep no size and
+      // let the drag use the blank's own.
+      frozenRef.current = offsetWidth ? { width: offsetWidth, height: offsetHeight } : null;
     }
   }, [choice, isOver, isDragging]);
 
   const draggedLabel = dragItem && isOver && dragItem.choice && dragItem.choice.value;
   const label = choice && choice.value;
   const style =
-    isOver || isDragging
+    (isOver || isDragging) && frozenRef.current
       ? {
-          width: frozenRef.current?.width,
-          height: frozenRef.current?.height,
+          width: frozenRef.current.width,
+          height: frozenRef.current.height,
         }
       : getRootDimensions();
 
