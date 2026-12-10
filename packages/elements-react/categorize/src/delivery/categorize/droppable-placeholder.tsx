@@ -64,11 +64,13 @@ const DroppablePlaceholder = ({
   // for a keyboard drag (which is why a live drag leaves the name alone).
   const targetLabel = isNativeTabStop && !isDragLive ? getTargetLabel?.(selectedItem, id) : undefined;
 
-  // The target has a name only while it is a tab stop. Otherwise focus lands only on the choices inside it,
-  // and a screen reader says the name of a group as focus enters it, so each choice was read after the
-  // category's label or the pool's, though its own name already says where it is (rows 5, 6 and 12 to 14).
-  // It stays a group, which a focused target stays after a drop: a new role would make a new object of it.
-  const name = !isNativeTabStop
+  // While the item can be answered, the target has a name only while it is a tab stop. Otherwise focus lands
+  // only on the choices inside it, and a screen reader says the name of a group as focus enters it, so each
+  // choice was read after the category's label or the pool's, though its own name already says where it is
+  // (rows 5, 6 and 12 to 14). It stays a group, which a focused target stays after a drop: a new role would
+  // make a new object of it. In review (disabled) it keeps its name, as no choice inside it takes focus there
+  // (see choice.tsx) and the hidden summaries that say what each box holds are off.
+  const name = !isNativeTabStop && !disabled
     ? {}
     : targetLabel
       ? { 'aria-label': targetLabel }

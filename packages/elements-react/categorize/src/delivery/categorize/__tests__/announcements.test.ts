@@ -77,6 +77,13 @@ describe('plainText without a DOM (server rendering)', () => {
     expect(plainText('<p>A&#x42;&#67; &amp; D</p>')).toBe('ABC & D');
     expect(plainText('a &#99999999; b &#x110000;')).toBe('a &#99999999; b &#x110000;');
   });
+
+  it('reads a label that is a number as written', () => {
+    vi.stubGlobal('DOMParser', undefined);
+
+    expect(plainText(2020 as unknown as string)).toBe('2020');
+    expect(plainText(0 as unknown as string)).toBe('0');
+  });
 });
 
 describe('math', () => {
@@ -262,6 +269,51 @@ describe('rows 2 to 4', () => {
     expect(saysRowLabel(relabelled, 0)).toBe(true);
     expect(saysRowLabel(relabelled, 1)).toBe(false);
     expect(saysRowLabel(list(), 0)).toBe(false);
+  });
+
+  // The visible label is left out of what is read only where the summary's words say all of it.
+  it('row 3: keeps a visible label for a screen reader when its words do not say all of it', () => {
+    const labelled = (label: string) => summary(list({ categories: [{ id: 'x', label }] }), [], 'x').saysLabel;
+
+    // Formatting reads as its words.
+    expect(labelled('<div style="text-align:center;"><strong>2D Shapes</strong><br/><small>Area formulas</small></div>')).toBe(true);
+
+    // Math stays visible, even a fraction the summary says well: MathJax's drawing of it can take focus.
+    expect(labelled('Less than <math>  <mrow>   <mfrac>    <mn>1</mn>    <mn>2</mn>   </mfrac>     </mrow> </math>')).toBe(false);
+    expect(labelled('Area in <math><msup><mi>m</mi><mn>2</mn></msup></math>')).toBe(false);
+
+    // An image's alt text and a link would go unsaid, and so would a change of language.
+    expect(labelled('<p>Mammals <img src="whale.png" alt="a blue whale"></p>')).toBe(false);
+    expect(labelled('<p>Mammals <a href="#definition">(definition)</a></p>')).toBe(false);
+    expect(labelled('<span lang="es">Mamíferos</span>')).toBe(false);
+
+    // A row label likewise, in a matrix, and a cell's own label against its column's.
+    const pictured = matrix({ rowLabels: ['Range', '<img src="ruler.png" alt="a ruler"> Size'] });
+
+    expect(saysRowLabel(pictured, 0)).toBe(true);
+    expect(saysRowLabel(pictured, 1)).toBe(false);
+
+    const cell = matrix({
+      categories: ['Volume', 'Pitch', 'Volume <img src="ear.png" alt="an ear">', 'Pitch'].map((label, i) => ({ id: `c${i}`, label })),
+      rowLabels: ['Range', 'Unit of Measure'],
+    });
+
+    expect(summary(cell, [], 'c2').saysLabel).toBe(false);
+  });
+
+  // The model types labels as text, but an item from an importer or the API can carry a number.
+  it('row 3: says a label that is a number as written, in a list and as a row label', () => {
+    const numbered = list({ categories: [{ id: 'y', label: 2020 as unknown as string }] });
+
+    expect(summary(numbered, [], 'y')).toEqual({
+      before: 'Category 1 2020 contains 0 answer choices.',
+      saysLabel: true,
+    });
+
+    const rows = matrix({ rowLabels: ['Range', 7 as unknown as string, 'What is Measured'] });
+
+    expect(saysRowLabel(rows, 1)).toBe(true);
+    expect(summary(rows, [], 'c2').before).toBe('The category in row 7 and column Volume is empty.');
   });
 
   it('row 4: the pool says how many are left before them, and ends after them', () => {

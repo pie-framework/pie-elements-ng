@@ -123,14 +123,20 @@ const textOf = (html: string, i18n?: I18n) => {
 };
 
 /** The text of an HTML label: its words, else the alt text of its image. */
+// A label's markup as text. The model types a label as a string, but an item from an importer or the API can
+// carry a number (2020), which is said as written rather than taken apart as a string.
+const markupOf = (html: unknown) => (html === undefined || html === null ? '' : String(html));
+
 export const plainText = (html: string | undefined | null, i18n?: I18n) => {
-  if (!html) {
+  const markup = markupOf(html);
+
+  if (!markup) {
     return '';
   }
 
-  const text = textOf(html, i18n).replace(/\s+/g, ' ').trim();
+  const text = textOf(markup, i18n).replace(/\s+/g, ' ').trim();
 
-  return text || (/<img\b[^>]*\balt\s*=\s*["']([^"']*)["']/i.exec(html)?.[1] ?? '').trim();
+  return text || (/<img\b[^>]*\balt\s*=\s*["']([^"']*)["']/i.exec(markup)?.[1] ?? '').trim();
 };
 
 // Math in LaTeX and media that stripping the tags would read wrongly, or not at all. MathML is read by `speakMath`.
@@ -281,8 +287,26 @@ export interface CategorySummary extends Summary {
   saysLabel: boolean;
 }
 
-// Whether a label is read by its own words: math and media are read by their own content (`spoken`).
-const saysOwnWords = (html: string | undefined | null) => !hasRichContent(html) && plainText(html) !== '';
+// Markup that a label's words say in full: formatting only. Anything else carries more than the words: an
+// image's alt text, a link or other control, a change of language, or math. Math stays visible to a screen
+// reader even when the summary says it well (a fraction, as "1 over 2"): MathJax draws it, and its drawing can
+// be a tab stop (MathJax's "Include in Tab Order"), which a label hidden from a screen reader must not hold.
+const PLAIN_TAGS = new Set(['p', 'div', 'span', 'strong', 'b', 'em', 'i', 'u', 'small', 'big', 'br', 'font']);
+const MEANINGFUL_ATTRIBUTE = /\s(?:lang|xml:lang|role|aria-[\w-]+|tabindex|title|contenteditable)\s*=/i;
+const TAG = /<\/?([a-z][\w:-]*)([^>]*)>/gi;
+
+const isPlainMarkup = (html: string) =>
+  Array.from(html.matchAll(TAG)).every(
+    ([, tag, attributes]) => PLAIN_TAGS.has(tag.toLowerCase()) && !MEANINGFUL_ATTRIBUTE.test(attributes),
+  );
+
+// Whether a label is read in full by its own words, so the summaries can say it in place of the visible label.
+// Any other label stays visible to a screen reader as well, which then reads it as it is shown.
+const saysOwnWords = (label: unknown) => {
+  const html = markupOf(label);
+
+  return html !== '' && !hasRichContent(html) && isPlainMarkup(html) && plainText(html) !== '';
+};
 
 /** Whether the summaries in a matrix say this row's label in its own words. */
 export const saysRowLabel = (config: Config, row: number) => config.matrix && saysOwnWords(config.rowLabels[row]);
@@ -300,7 +324,7 @@ export const describeCategorySummary = (
   // A matrix names a cell by its column's heading, so the cell's own label is said only when it is the same.
   const heading = config.matrix ? config.categories[index % config.categoriesPerRow]?.label : label;
   const saysLabel =
-    saysOwnWords(heading) && !hasRichContent(label) && plainText(label, i18n) === plainText(heading, i18n);
+    saysOwnWords(heading) && saysOwnWords(label) && plainText(label, i18n) === plainText(heading, i18n);
 
   if (holdsMany(config)) {
     return {

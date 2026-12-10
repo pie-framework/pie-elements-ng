@@ -26,10 +26,11 @@ const { renderMath } = vi.hoisted(() => ({ renderMath: vi.fn() }));
 
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath }));
 
-// Hands back the tab stop it is given, the way dnd-kit's own attributes carry it.
+// Hands back the tab stop it is given, and the instructions it is described by, the way dnd-kit's own
+// attributes carry them.
 vi.mock('@dnd-kit/core', () => ({
   useDraggable: vi.fn(({ attributes }: any) => ({
-    attributes: { tabIndex: attributes?.tabIndex ?? 0 },
+    attributes: { tabIndex: attributes?.tabIndex ?? 0, 'aria-describedby': 'drag-instructions' },
     listeners: {},
     setNodeRef: vi.fn(),
     isDragging: false,
@@ -366,6 +367,27 @@ describe('DraggableChoice tab stop', () => {
     });
 
     expect((container.firstChild as Element).getAttribute('tabindex')).toBe('-1');
+  });
+
+  // In review nothing can be done with a choice, so focus never enters the named category or pool around it.
+  it('is no tab stop when disabled, in the pool or in a category', () => {
+    const inPool = renderChoice({ selectedItem: null, disabled: true });
+    const inCategory = renderChoice({ selectedItem: null, disabled: true, categoryId: 'cat-1', choiceIndex: 0 });
+
+    expect((inPool.container.firstChild as Element).getAttribute('tabindex')).toBe('-1');
+    expect((inCategory.container.firstChild as Element).getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('is told how to select it while it can be selected', () => {
+    const { container } = renderChoice({ selectedItem: null });
+
+    expect(container.firstChild).toHaveAttribute('aria-describedby', 'drag-instructions');
+  });
+
+  it('is not told to press ENTER to select when disabled, as it cannot be selected', () => {
+    const { container } = renderChoice({ selectedItem: null, disabled: true });
+
+    expect(container.firstChild).not.toHaveAttribute('aria-describedby');
   });
 });
 

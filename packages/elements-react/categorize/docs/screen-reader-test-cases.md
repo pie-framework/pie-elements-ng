@@ -331,8 +331,9 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-main-idea and r
 2. **Click** the Supporting Detail category. Q is placed; after a short pause **hear** "Placed answer choice American fans enjoy anime clubs and stores. in drop area for category Supporting Detail."
 
 ### MI-6 Evaluate mode (no intro)
-1. Switch the demo to **evaluate** mode (mode switch in the demo toolbar).
-2. Read the page. **Hear no** structure or keys intro, no "Category 1 … contains …" or "… available answer choices.", and no "Press ENTER to select." The category labels are read as shown.
+1. Place "Anime is an animated cartoon from Japan." in Main Idea, then click **Scorer** in the demo toolbar (evaluate mode).
+2. Read the page. **Hear no** structure or keys intro, no "Category 1 … contains …" or "… available answer choices.", and no "Press ENTER to select." The category labels are read as shown, and the boxes are named again: "Main Idea", "Supporting Detail" and "Choices list". The choices are dimmed.
+3. Press **Tab** from the demo's tabs through the item. **Hear** "Show correct answer" and "Show Rationale" only: no choice takes focus, so no box name is read before one.
 
 ---
 
@@ -346,9 +347,10 @@ Open http://localhost:5222/categorize/deliver?demo=screen-reader-fractions and r
 **Hear, in order:**
 - "The question has 3 categories, which can each hold any number of answer choices. There are 12 answer choices, which cannot be reused."
 - "Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel."
-- "Category 1 Less than 1 over 2 contains 0 answer choices."
-- "Category 2 Equal to 1 over 2 contains 0 answer choices."
-- "Category 3 Greater than 1 over 2 contains 0 answer choices."
+- The label "Less than ½" as your screen reader reads the math, then "Category 1 Less than 1 over 2 contains 0 answer choices."
+- The label "Equal to ½", then "Category 2 Equal to 1 over 2 contains 0 answer choices."
+- The label "Greater than ½", then "Category 3 Greater than 1 over 2 contains 0 answer choices."
+- A label that holds math is read as shown as well as in its category's sentence, as MathJax's drawing of it can take focus.
 - "12 available answer choices."
 - Each choice, one at a time: "Answer choice: 1 over 3", "Answer choice: 1 over 4", "Answer choice: 2 over 4", "Answer choice: 2 over 3", "Answer choice: 3 over 6", "Answer choice: 2 over 5", "Answer choice: 5 over 10", "Answer choice: 12 over 10", "Answer choice: 6 over 12", "Answer choice: 3 over 12", "Answer choice: 50 over 100", "Answer choice: 5 over 3".
 - "End of available answer choices. Use TAB to move to an answer choice."
