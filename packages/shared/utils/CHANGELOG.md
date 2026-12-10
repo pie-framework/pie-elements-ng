@@ -1,5 +1,11 @@
 # @pie-element/shared-utils
 
+## 0.1.12
+
+### Patch Changes
+
+- [#810](https://github.com/pie-framework/pie-elements-ng/pull/810) [`401a3c9`](https://github.com/pie-framework/pie-elements-ng/commit/401a3c928384997e2438242fff98b53c409e3b36) Thanks [@chillenious](https://github.com/chillenious)! - fix: paint read-aloud highlights on bare choice-label text in iPad Safari (PIE-1784)
+
 ## 0.1.11
 
 ### Patch Changes

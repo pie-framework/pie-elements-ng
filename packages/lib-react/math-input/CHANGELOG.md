@@ -1,5 +1,13 @@
 # @pie-lib/math-input
 
+## 9.0.13
+
+### Patch Changes
+
+- Updated dependencies [[`a3d2e87`](https://github.com/pie-framework/pie-elements-ng/commit/a3d2e87497443f43e065859020066898ba4a64ae)]:
+  - @pie-element/shared-utils@0.1.12
+  - @pie-lib/render-ui@8.1.2
+
 ## 9.0.12
 
 ### Patch Changes

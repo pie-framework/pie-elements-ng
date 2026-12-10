@@ -1,5 +1,13 @@
 # @pie-framework/math-validation
 
+## 2.0.5
+
+### Patch Changes
+
+- [#811](https://github.com/pie-framework/pie-elements-ng/pull/811) [`d7a7ebe`](https://github.com/pie-framework/pie-elements-ng/commit/d7a7ebeaf54b876aeb348b94a9b7633cf15c16dd) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - fix(math-input-mathlive): score keypad comparison signs like typed ones (PIE-1789)
+- Updated dependencies [[`a3d2e87`](https://github.com/pie-framework/pie-elements-ng/commit/a3d2e87497443f43e065859020066898ba4a64ae)]:
+  - @pie-element/shared-utils@0.1.12
+
 ## 2.0.4
 
 ### Patch Changes

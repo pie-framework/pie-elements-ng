@@ -1,5 +1,12 @@
 # @pie-element/simple-cloze
 
+## 0.1.17
+
+### Patch Changes
+
+- Updated dependencies [[`a3d2e87`](https://github.com/pie-framework/pie-elements-ng/commit/a3d2e87497443f43e065859020066898ba4a64ae)]:
+  - @pie-element/shared-utils@0.1.12
+
 ## 0.1.16
 
 ### Patch Changes
