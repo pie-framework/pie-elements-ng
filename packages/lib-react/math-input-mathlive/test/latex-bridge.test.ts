@@ -2,6 +2,8 @@ import { describe, it, test, expect } from 'vitest';
 import { divide } from '../src/keys/basic-operators';
 import { perpindicular as perpendicular } from '../src/keys/geometry';
 import { xOverBlank } from '../src/keys/fractions';
+import { lessThan, greaterThan } from '../src/keys/comparison';
+import { notEqual } from '../src/keys/misc';
 import {
   toMathLive,
   fromMathLive,
@@ -412,6 +414,41 @@ describe('latex-bridge', () => {
       // \divideontimes is a real AMS symbol and must survive.
       expect(toCanonicalCommands('a\\divideontimes b')).toEqual('a\\divideontimes b');
       expect(toCanonicalCommands('\\divide\\divide')).toEqual('\\div\\div');
+    });
+
+    // PIE-1789: MathQuill stored `<`, `>` and `\ne` for the `\lt`, `\gt` and `\neq` keys. MathLive
+    // keeps the command it is given, so the keypad stored `\lt` while the keyboard stored `<`. An
+    // answer of just `<` is not an expression the scorer can parse, so only the exact text matched
+    // and a keypad `<` scored as wrong.
+    it('the comparison keys insert the sign MathQuill stored', () => {
+      expect(keyToAction(lessThan)).toEqual({ type: 'insert', value: '<' });
+      expect(keyToAction(greaterThan)).toEqual({ type: 'insert', value: '>' });
+      expect(keyToAction(notEqual)).toEqual({ type: 'insert', value: '\\ne' });
+    });
+
+    it('stores the sign MathQuill stored for latex that still carries the command', () => {
+      // Pasted, or saved by the keypad before PIE-1789.
+      expect(fromMathLive('\\lt')).toEqual('<');
+      expect(fromMathLive('\\gt')).toEqual('>');
+      expect(fromMathLive('\\neq')).toEqual('\\ne');
+      expect(fromMathLive('x\\lt5')).toEqual('x<5');
+      expect(fromMathLive('2\\lt x\\gt-1')).toEqual('2< x>-1');
+      expect(fromMathLive('x\\neq y')).toEqual('x\\ne y');
+    });
+
+    it('leaves commands that only start with lt, gt or neq', () => {
+      expect(toCanonicalCommands('a\\ltimes b')).toEqual('a\\ltimes b');
+      expect(toCanonicalCommands('a\\gtrsim b')).toEqual('a\\gtrsim b');
+      expect(toCanonicalCommands('a\\neqq b')).toEqual('a\\neqq b');
+    });
+
+    it('does not read a row separator followed by letters as a command', () => {
+      // `\\` then the variables l and t, not `\` then `\lt`.
+      expect(toCanonicalCommands('\\begin{pmatrix}a\\\\lt\\end{pmatrix}')).toEqual(
+        '\\begin{pmatrix}a\\\\lt\\end{pmatrix}',
+      );
+      // A row separator before a real `\lt` still resolves it.
+      expect(toCanonicalCommands('a\\\\\\lt b')).toEqual('a\\\\< b');
     });
 
     // The double prime key: MathLive serialises `5''` as `5^{\doubleprime}`,
