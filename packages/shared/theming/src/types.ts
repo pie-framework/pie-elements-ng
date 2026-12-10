@@ -57,6 +57,21 @@ export interface PieThemeExtended extends PieTheme {
   black?: string;
   white?: string;
 
+  // Registry tokens pie-players' base themes set
+  'button-bg'?: string;
+  'button-color'?: string;
+  'button-border'?: string;
+  'button-hover-bg'?: string;
+  'button-hover-color'?: string;
+  'button-hover-border'?: string;
+  'button-active-bg'?: string;
+  'button-focus-outline'?: string;
+  'focus-keyboard-outline'?: string;
+  highlight?: string;
+  'content-emphasis'?: string;
+  scrim?: string;
+  'fixed-hue-collapse'?: string;
+
   // Component-specific colors (formerly ad-hoc, now formal)
   'choice-input-color'?: string;
   'choice-input-selected-color'?: string;
@@ -73,6 +88,7 @@ export interface PieThemeExtended extends PieTheme {
   'point-fill'?: string;
   'point-stroke'?: string;
   'correct-answer-toggle-label-color'?: string;
+  /** @deprecated No longer emitted: `--pie-primary-text` is not a registry token. Use `base-content`. */
   'primary-text'?: string;
 }
 
@@ -82,5 +98,5 @@ export interface PieThemeExtended extends PieTheme {
 export interface CssVariableMapping {
   variableName: string; // e.g., '--pie-text'
   themeKey: keyof PieThemeExtended;
-  fallback: string; // From PIE_COLOR_DEFAULTS
+  fallback?: string; // From PIE_COLOR_DEFAULTS; without one, the variable is emitted only when the theme sets it
 }

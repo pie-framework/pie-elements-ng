@@ -55,12 +55,8 @@ const StyledUiLayout: any = styled(UiLayout)(({ $colorContrast }) => ({
   }),
   ...($colorContrast === 'white_on_black' && {
     backgroundColor: 'black',
+    // The mode paints its own black fill, so the toggle label is a fixed white on it.
     '--correct-answer-toggle-label-color': 'white',
-    '--tick-color': 'white',
-    '--line-stroke': 'white',
-    '--arrow-color': 'white',
-    '--point-stroke': 'white',
-    '--point-fill': 'black',
   }),
 }));
 
@@ -74,11 +70,6 @@ const NumberLineContainer: any = styled('div')(({ $colorContrast }) => ({
   ...($colorContrast === 'white_on_black' && {
     backgroundColor: 'black',
     '--correct-answer-toggle-label-color': 'white',
-    '--tick-color': 'white',
-    '--line-stroke': 'white',
-    '--arrow-color': 'white',
-    '--point-stroke': 'white',
-    '--point-fill': 'black',
   }),
 }));
 

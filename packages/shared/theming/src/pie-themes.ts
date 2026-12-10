@@ -25,6 +25,14 @@ const DARK_INK = '#e2e8f0';
 // (5.2:1; the brand orange gives 2.8:1) and it stands 3:1 from the page as a selected or plotted mark.
 const LIGHT_PRIMARY = '#C2410C';
 
+// The surface, input edge and checked-focus border, which the button tokens reuse.
+const LIGHT_SURFACE = '#EBECF1';
+const LIGHT_BORDER_DARK = '#66686A';
+const LIGHT_FOCUS = '#1976D2';
+const DARK_SURFACE = '#2d3748';
+const DARK_BORDER_DARK = '#9E9E9E';
+const DARK_FOCUS = '#2196F3';
+
 /**
  * PIE Light Theme
  *
@@ -77,17 +85,17 @@ export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
   'background-dark': '#F5F5F5',
   'secondary-background': '#FAFAFA',
   'dropdown-background': '#ffffff',
-  surface: '#EBECF1',
+  surface: LIGHT_SURFACE,
 
   // Borders
   border: '#BDBDBD',
   'border-light': '#E0E0E0',
-  'border-dark': '#66686A',
+  'border-dark': LIGHT_BORDER_DARK,
   'border-gray': '#9E9E9E',
 
   // Focus states
   'focus-checked': '#BBDEFB',
-  'focus-checked-border': '#1976D2',
+  'focus-checked-border': LIGHT_FOCUS,
   'focus-unchecked': '#E0E0E0',
   'focus-unchecked-border': '#757575',
 
@@ -100,20 +108,22 @@ export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
   black: LIGHT_INK,
   white: LIGHT_PAGE,
 
-  // Component-specific
-  'choice-input-color': '#1a202c',
-  'choice-input-selected-color': LIGHT_PRIMARY,
-  'choice-input-disabled-color': '#9E9E9E',
-  'feedback-correct-bg': '#E8F5E9',
-  'feedback-incorrect-bg': '#FFEBEE',
-  'annotation-pointer-border-color': '#81C784',
-  'arrow-color': '#FB8C00',
-  'tick-color': '#616161',
-  'line-stroke': '#BDBDBD',
-  'point-fill': LIGHT_PRIMARY,
-  'point-stroke': '#ffffff',
-  'correct-answer-toggle-label-color': '#1a202c',
-  'primary-text': '#1a202c',
+  // Buttons: ink on the surface, a step darker on hover and press
+  'button-bg': LIGHT_SURFACE, // ink 13.8:1
+  'button-color': LIGHT_INK,
+  'button-border': LIGHT_BORDER_DARK, // 5.6:1 on the page
+  'button-hover-bg': '#DDE1E8', // ink 12.4:1
+  'button-hover-color': LIGHT_INK,
+  'button-hover-border': LIGHT_INK,
+  'button-active-bg': '#CBD5E0', // ink 11.0:1
+  'button-focus-outline': LIGHT_FOCUS, // 4.6:1 on the page
+
+  // The registry's other required tokens
+  'focus-keyboard-outline': '#0952c8', // 3.9:1 on a keypad key, where the focus ring above is 2.6:1
+  highlight: '#fef4ca', // ink 14.8:1
+  'content-emphasis': '#b00000', // 7.4:1 on the page
+  scrim: 'rgba(0, 0, 0, 0.3)',
+  'fixed-hue-collapse': '0%',
 };
 
 /**
@@ -168,17 +178,17 @@ export const PIE_DARK_THEME: Partial<PieThemeExtended> = {
   'background-dark': '#0f1419', // Very dark background
   'secondary-background': '#2d3748', // Medium dark background
   'dropdown-background': '#2d3748',
-  surface: '#2d3748',
+  surface: DARK_SURFACE,
 
   // Borders
   border: '#616161',
   'border-light': '#424242',
-  'border-dark': '#9E9E9E',
+  'border-dark': DARK_BORDER_DARK,
   'border-gray': '#757575',
 
   // Focus states
   'focus-checked': '#0D47A1',
-  'focus-checked-border': '#2196F3',
+  'focus-checked-border': DARK_FOCUS,
   'focus-unchecked': '#424242',
   'focus-unchecked-border': '#9E9E9E',
 
@@ -192,20 +202,22 @@ export const PIE_DARK_THEME: Partial<PieThemeExtended> = {
   black: DARK_INK,
   white: DARK_PAGE,
 
-  // Component-specific
-  'choice-input-color': '#e2e8f0',
-  'choice-input-selected-color': '#FF9800',
-  'choice-input-disabled-color': '#757575',
-  'feedback-correct-bg': '#1B5E2080',
-  'feedback-incorrect-bg': '#B71C1C80',
-  'annotation-pointer-border-color': '#43A047',
-  'arrow-color': '#FF9800',
-  'tick-color': '#E0E0E0',
-  'line-stroke': '#757575',
-  'point-fill': '#FF9800',
-  'point-stroke': '#212121',
-  'correct-answer-toggle-label-color': '#e2e8f0',
-  'primary-text': '#e2e8f0',
+  // Buttons: ink on the surface, a step lighter on hover and press
+  'button-bg': DARK_SURFACE, // ink 9.7:1
+  'button-color': DARK_INK,
+  'button-border': DARK_BORDER_DARK, // 6.1:1 on the page
+  'button-hover-bg': '#4a5568', // ink 6.1:1
+  'button-hover-color': DARK_INK,
+  'button-hover-border': DARK_INK,
+  'button-active-bg': '#5a6578', // ink 4.8:1
+  'button-focus-outline': DARK_FOCUS, // 5.2:1 on the page
+
+  // The registry's other required tokens
+  'focus-keyboard-outline': '#93c5fd', // 4.1:1 on a keypad key, where the focus ring above is 2.4:1
+  highlight: '#534600', // ink 7.6:1
+  'content-emphasis': '#ff6666', // 5.7:1 on the page
+  scrim: 'rgba(0, 0, 0, 0.3)',
+  'fixed-hue-collapse': '0%',
 };
 
 /**

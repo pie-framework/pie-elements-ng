@@ -710,7 +710,6 @@ const StyledMenuBar = (props) => {
     button: 'toolbarButton',
     active: 'active',
     disabled: 'disabled',
-    isActive: 'isActive',
     toolbar: 'toolbar',
     toolbarWithNoDone: 'toolbarWithNoDone',
     toolbarTop: 'toolbarTop',
@@ -785,10 +784,6 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
     '& :hover': {
       color: color.disabled(),
     },
-  },
-  '& .isActive': {
-    background: 'var(--purple)',
-    color: 'var(--white)',
   },
   '& .toolbar': {
     // Offset from its own in-flow position: no containing block and no static position to resolve,

@@ -63,7 +63,8 @@ export const defaults = {
   // these are used for the math keypad buttons
   KEYPAD_BUTTON: 'rgb(188, 194, 229)',
   KEYPAD_BUTTON_OPERATOR: 'rgb(255, 159, 192)',
-  KEYPAD_EMPTY_PLACEHOLDER: 'rgba(245, 0, 87, 0.4)',
+  // rgba(245, 0, 87, 0.4) over white, made opaque so it can be re-expressed over the background
+  KEYPAD_EMPTY_PLACEHOLDER: 'rgb(251, 153, 188)',
   KEYPAD_BUTTON_HOVER: 'rgb(214, 218, 239)',
   KEYPAD_BUTTON_OPERATOR_HOVER: 'rgb(255, 197, 217)',
   // the editable-html formatting toolbar
@@ -107,7 +108,8 @@ export const missingWithIcon = () => pv('missing-icon', defaults.MISSING_WITH_IC
 export const primary = () => pv('primary', defaults.PRIMARY);
 export const primaryLight = () => pv('primary-light', defaults.PRIMARY_LIGHT);
 export const primaryDark = () => pv('primary-dark', defaults.PRIMARY_DARK);
-export const primaryText = () => pv('primary-text', 'text', defaults.TEXT);
+// The registry has no primary-text token, so the primary text is the text.
+export const primaryText = () => text();
 export const fadedPrimary = () => pv('faded-primary', defaults.FADED_PRIMARY);
 
 export const secondary = () => pv('secondary', defaults.SECONDARY);
@@ -196,7 +198,7 @@ const overBackground = (literal, share) => {
 export const keypadButton = () => pv('keypad-button', overBackground(defaults.KEYPAD_BUTTON, 0.5));
 export const keypadButtonOperator = () =>
   pv('keypad-button-operator', overBackground(defaults.KEYPAD_BUTTON_OPERATOR, 0.5));
-export const keypadEmptyPlaceholder = () => pv('keypad-empty-placeholder', defaults.KEYPAD_EMPTY_PLACEHOLDER);
+export const keypadEmptyPlaceholder = () => pv('keypad-empty-placeholder', overBackground(defaults.KEYPAD_EMPTY_PLACEHOLDER, 0.5));
 export const keypadButtonHover = () => pv('keypad-button-hover', overBackground(defaults.KEYPAD_BUTTON_HOVER, 0.25));
 export const keypadButtonOperatorHover = () =>
   pv('keypad-button-operator-hover', overBackground(defaults.KEYPAD_BUTTON_OPERATOR_HOVER, 0.25));

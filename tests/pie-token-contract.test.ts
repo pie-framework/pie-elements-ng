@@ -114,11 +114,11 @@ const SVELTE_SOURCE_PACKAGES = [
  * while every accessor resolves to a name the registry owns.
  *
  * These names are not in that registry and no scheme can reach them directly.
- * `--pie-primary-text`, `--pie-secondary-text` and the three `--pie-table-*`
- * names chain through to a registered token, so they degrade to a themed value;
- * the keypad names do not, and fall back to a fixed literal under every scheme.
- * Closing the gap means a registry entry in `pie-players`, so they are recorded
- * here rather than silently tolerated.
+ * `--pie-secondary-text` and the three `--pie-table-*` names chain through to a
+ * registered token, and the keypad names end in a color-mix over
+ * `--pie-background`, so all of them degrade to a themed value. Closing the gap
+ * means a registry entry in `pie-players`, so they are recorded here rather than
+ * silently tolerated.
  *
  * The `--pie-table-*` trio arrived with the upstream `pie-lib` sync that added
  * `color.tableGrid()` / `tableGridLight()` / `tableStripe()` for authored tables.
@@ -130,7 +130,6 @@ const KNOWN_UNREGISTERED_TOKENS = new Set([
   '--pie-keypad-button-hover',
   '--pie-keypad-button-operator',
   '--pie-keypad-empty-placeholder',
-  '--pie-primary-text',
   '--pie-prompt-holder-max-width',
   '--pie-secondary-text',
   '--pie-table-grid',

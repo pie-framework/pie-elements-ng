@@ -55,7 +55,7 @@ const StyledCollapsible: any = styled(Collapsible)(({ theme }) => ({
 
 const Prompt: any = styled('div')(({ theme }) => ({
   verticalAlign: 'middle',
-  color: 'var(--pie-primary-text, var(--pie-text, #000000))',
+  color: color.text(),
   paddingBottom: theme.spacing(2),
 }));
 

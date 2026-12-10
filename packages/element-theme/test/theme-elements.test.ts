@@ -19,6 +19,61 @@ function appendAndConnect<T extends HTMLElement>(el: T): T {
   return el;
 }
 
+// The variables a theme wrapper sets on itself.
+function themeValues(theme: string) {
+  definePieElementTheme();
+  const wrapper = document.createElement('pie-element-theme');
+  wrapper.setAttribute('theme', theme);
+  appendAndConnect(wrapper);
+  return (name: string) => wrapper.style.getPropertyValue(name).trim();
+}
+
+// The keypad key as render-ui's keypadButton() paints it: rgb(188, 194, 229) re-expressed as a
+// half share of a hue over the page.
+const keypadKey = (page: string) =>
+  `#${[121, 133, 203]
+    .map((hue, i) => {
+      const channel = Number.parseInt(page.slice(1 + 2 * i, 3 + 2 * i), 16);
+      return Math.round(hue * 0.5 + channel * 0.5)
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+
+// The canonical tokens pie-players' registry requires and both its base themes set. The six
+// --pie-choice-* states are required too, but the base themes leave them unset.
+const REGISTRY_TOKENS = [
+  '--pie-button-bg',
+  '--pie-button-color',
+  '--pie-button-border',
+  '--pie-button-hover-bg',
+  '--pie-button-hover-color',
+  '--pie-button-hover-border',
+  '--pie-button-active-bg',
+  '--pie-button-focus-outline',
+  '--pie-focus-keyboard-outline',
+  '--pie-highlight',
+  '--pie-content-emphasis',
+  '--pie-scrim',
+  '--pie-fixed-hue-collapse',
+];
+
+const COMPONENT_COLOUR_HOOKS = [
+  '--choice-input-color',
+  '--choice-input-selected-color',
+  '--choice-input-disabled-color',
+  '--feedback-correct-bg-color',
+  '--feedback-incorrect-bg-color',
+  '--before-border-color',
+  '--arrow-color',
+  '--tick-color',
+  '--line-stroke',
+  '--point-fill',
+  '--point-stroke',
+  '--correct-answer-toggle-label-color',
+  '--pie-primary-text',
+];
+
 describe('pie-element-theme', () => {
   it('applies default light theme variables to itself', () => {
     definePieElementTheme();
@@ -83,6 +138,69 @@ describe('pie-element-theme', () => {
       );
       expect(
         contrast(value('--pie-missing'), value('--pie-background-dark'))
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  );
+
+  it.each(['light', 'dark'])(
+    'emits the registry tokens pie-players sets in its base themes under %s, and no choice state',
+    (theme) => {
+      const value = themeValues(theme);
+
+      for (const token of REGISTRY_TOKENS) {
+        expect(value(token), token).not.toBe('');
+      }
+      expect(value('--pie-choice-selected-bg')).toBe('');
+      expect(value('--pie-choice-hover-bg')).toBe('');
+    }
+  );
+
+  // No pie-players scheme sets these, so each reader falls back to its --pie-* role.
+  it.each(['light', 'dark'])('leaves the component colour hooks unset under %s', (theme) => {
+    const value = themeValues(theme);
+
+    for (const hook of COMPONENT_COLOUR_HOOKS) {
+      expect(value(hook), hook).toBe('');
+    }
+  });
+
+  it.each(['light', 'dark'])('keeps the %s button tokens legible', (theme) => {
+    const value = themeValues(theme);
+    const page = value('--pie-background');
+
+    for (const fill of ['--pie-button-bg', '--pie-button-hover-bg', '--pie-button-active-bg']) {
+      expect(contrast(value('--pie-button-color'), value(fill)), fill).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(
+      contrast(value('--pie-button-hover-color'), value('--pie-button-hover-bg'))
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(value('--pie-button-border'), page)).toBeGreaterThanOrEqual(3);
+    expect(contrast(value('--pie-button-hover-border'), page)).toBeGreaterThanOrEqual(3);
+    expect(contrast(value('--pie-button-focus-outline'), page)).toBeGreaterThanOrEqual(3);
+  });
+
+  // A keypad key is the control drawn on its own fill that --pie-focus-keyboard-outline is for.
+  it.each(['light', 'dark'])(
+    'keeps the %s keyboard focus ring at 3:1 on the page and on a keypad key',
+    (theme) => {
+      const value = themeValues(theme);
+      const page = value('--pie-background');
+
+      expect(contrast(value('--pie-focus-keyboard-outline'), page)).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(value('--pie-focus-keyboard-outline'), keypadKey(page))
+      ).toBeGreaterThanOrEqual(3);
+    }
+  );
+
+  it.each(['light', 'dark'])(
+    'keeps the %s ink readable on the highlight, and the emphasis on the page',
+    (theme) => {
+      const value = themeValues(theme);
+
+      expect(contrast(value('--pie-text'), value('--pie-highlight'))).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(value('--pie-content-emphasis'), value('--pie-background'))
       ).toBeGreaterThanOrEqual(4.5);
     }
   );

@@ -1,6 +1,6 @@
 import type { PieTheme } from '@pie-element/shared-types';
 import type { PieThemeExtended } from '@pie-element/shared-theming';
-import { darken, lighten, rgba } from './colors.js';
+import { darken, lighten, mix, rgba } from './colors.js';
 
 export function daisyUiToPieTheme(daisyTheme: PieTheme): PieThemeExtended {
   const pieTheme: PieThemeExtended = { ...daisyTheme };
@@ -24,15 +24,11 @@ export function daisyUiToPieTheme(daisyTheme: PieTheme): PieThemeExtended {
     pieTheme['correct-secondary'] = rgba(daisyTheme.success, 0.1);
     pieTheme['correct-tertiary'] = darken(daisyTheme.success, 0.1);
     pieTheme['correct-icon'] = darken(daisyTheme.success, 0.2);
-    pieTheme['feedback-correct-bg'] = rgba(daisyTheme.success, 0.1);
-    pieTheme['annotation-pointer-border-color'] = lighten(daisyTheme.success, 0.2);
   }
   if (daisyTheme.error) {
     pieTheme.incorrect = daisyTheme.error;
     pieTheme['incorrect-secondary'] = rgba(daisyTheme.error, 0.1);
     pieTheme['incorrect-icon'] = darken(daisyTheme.error, 0.2);
-    pieTheme['feedback-incorrect-bg'] = rgba(daisyTheme.error, 0.1);
-    pieTheme['arrow-color'] = daisyTheme.error;
   }
   if (daisyTheme.warning) {
     pieTheme.missing = daisyTheme.warning;
@@ -55,6 +51,11 @@ export function daisyUiToPieTheme(daisyTheme: PieTheme): PieThemeExtended {
     pieTheme['background-dark'] = daisyTheme['base-200'];
     pieTheme['dropdown-background'] = darken(daisyTheme['base-200'], 0.05);
     pieTheme['secondary-background'] = daisyTheme['base-200'];
+    pieTheme.surface = daisyTheme['base-200'];
+  }
+  // Dimmed ink that stays readable: 85% of base-content holds 4.5:1 on base-100 in all 35 DaisyUI themes.
+  if (daisyTheme['base-content'] && daisyTheme['base-100']) {
+    pieTheme['disabled-text'] = mix(daisyTheme['base-content'], daisyTheme['base-100'], 0.85);
   }
 
   if (daisyTheme.primary) {
@@ -75,17 +76,21 @@ export function daisyUiToPieTheme(daisyTheme: PieTheme): PieThemeExtended {
   pieTheme.black = daisyTheme['base-content'] || '#000000';
   pieTheme.white = daisyTheme['base-100'] || '#ffffff';
 
-  if (daisyTheme['base-content']) pieTheme['choice-input-color'] = daisyTheme['base-content'];
-  if (daisyTheme.primary) pieTheme['choice-input-selected-color'] = daisyTheme.primary;
-  if (pieTheme.disabled) pieTheme['choice-input-disabled-color'] = pieTheme.disabled;
-  if (daisyTheme.primary) pieTheme['point-fill'] = daisyTheme.primary;
-
-  const isDark = isDarkTheme(daisyTheme);
-  pieTheme['tick-color'] = isDark ? lighten(greyBase, 0.4) : darken(greyBase, 0.4);
-  pieTheme['line-stroke'] = isDark ? lighten(greyBase, 0.2) : greyBase;
-  pieTheme['point-stroke'] = isDark ? darken(greyBase, 0.5) : '#ffffff';
-  pieTheme['correct-answer-toggle-label-color'] = daisyTheme['base-content'] || '#000000';
-  if (daisyTheme['base-content']) pieTheme['primary-text'] = daisyTheme['base-content'];
+  // The button roles pie-players' DaisyUI mapping uses. Its edges are contrast-corrected there; here
+  // they take the ink, which holds the theme's text contrast against the page.
+  if (daisyTheme['base-100']) pieTheme['button-bg'] = daisyTheme['base-100'];
+  if (daisyTheme['base-200']) pieTheme['button-hover-bg'] = daisyTheme['base-200'];
+  if (daisyTheme['base-300']) pieTheme['button-active-bg'] = daisyTheme['base-300'];
+  if (daisyTheme['base-content']) {
+    pieTheme['button-color'] = daisyTheme['base-content'];
+    pieTheme['button-hover-color'] = daisyTheme['base-content'];
+    pieTheme['button-border'] = daisyTheme['base-content'];
+    pieTheme['button-hover-border'] = daisyTheme['base-content'];
+  }
+  if (pieTheme['focus-checked-border']) {
+    pieTheme['button-focus-outline'] = pieTheme['focus-checked-border'];
+    pieTheme['focus-keyboard-outline'] = pieTheme['focus-checked-border'];
+  }
 
   pieTheme['annotation-pointer-right'] = '100%';
   pieTheme['annotation-pointer-top'] = '5px';
