@@ -39,6 +39,35 @@ describe('pie-element-theme', () => {
     expect(wrapper.style.getPropertyValue('--pie-primary').trim()).toBe('#123456');
   });
 
+  // pie-players' convention: --pie-white is the page colour and --pie-black the ink, in every theme.
+  it.each(['light', 'dark'])(
+    'sets --pie-white to the %s page colour and --pie-black to its ink',
+    (theme) => {
+      definePieElementTheme();
+
+      const wrapper = document.createElement('pie-element-theme');
+      wrapper.setAttribute('theme', theme);
+      appendAndConnect(wrapper);
+      const value = (name: string) => wrapper.style.getPropertyValue(name).trim();
+
+      expect(value('--pie-white')).toBe(value('--pie-background'));
+      expect(value('--pie-black')).toBe(value('--pie-text'));
+    }
+  );
+
+  // The page colour is the ink on a primary fill and on its hovered state.
+  it.each(['light', 'dark'])('keeps --pie-white ink at 4.5:1 on the %s primary fills', (theme) => {
+    definePieElementTheme();
+
+    const wrapper = document.createElement('pie-element-theme');
+    wrapper.setAttribute('theme', theme);
+    appendAndConnect(wrapper);
+    const value = (name: string) => wrapper.style.getPropertyValue(name).trim();
+
+    expect(contrast(value('--pie-white'), value('--pie-primary'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(value('--pie-white'), value('--pie-primary-dark'))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each(['light', 'dark'])(
     'keeps --pie-missing text at 4.5:1 on the %s page and panel backgrounds',
     (theme) => {

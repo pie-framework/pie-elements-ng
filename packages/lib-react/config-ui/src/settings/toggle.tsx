@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import InputLabel from '@mui/material/InputLabel';
 import { styled } from '@mui/material/styles';
 import Switch from '@mui/material/Switch';
+import { color } from '@pie-lib/render-ui';
 
 const StyledToggle: any = styled('div')(() => ({
   display: 'flex',
@@ -13,14 +14,14 @@ const StyledToggle: any = styled('div')(() => ({
 }));
 
 const StyledInputLabel: any = styled(InputLabel)(({ theme }) => ({
-  color: 'rgba(0, 0, 0, 0.89)',
+  color: color.text(),
   fontSize: theme.typography.fontSize,
   paddingTop: theme.spacing(2),
 }));
 
 const StyledHelperText: any = styled('p')(({ theme }) => ({
   margin: 0,
-  color: 'rgba(0, 0, 0, 0.89)',
+  color: color.text(),
   fontSize: theme.typography.fontSize - 2,
 }));
 

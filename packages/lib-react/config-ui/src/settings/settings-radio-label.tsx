@@ -9,7 +9,7 @@ import { color } from '@pie-lib/render-ui';
 
 const StyledFormControlLabel: any = styled(FormControlLabel)(({ theme }) => ({
   '& .MuiFormControlLabel-label': {
-    color: 'rgba(0, 0, 0, 0.89)',
+    color: color.text(),
     fontSize: theme.typography.fontSize - 2,
     left: '-5px',
     position: 'relative',

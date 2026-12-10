@@ -650,6 +650,12 @@ export const toMathLive = (latex) => {
  * under its own name - so `\\divide` reached storage verbatim, where MathJax
  * (@pie-lib/math-rendering) has no such command and renders it as red text.
  *
+ * The comparison keys too: MathQuill stored `<`, `>` and `\\ne` for `\\lt`,
+ * `\\gt` and `\\neq`, while MathLive keeps the command it is given. Typing `<`
+ * stored `<`, but the keypad stored `\\lt`, and an answer of just the sign is not
+ * an expression the scorer parses: only the exact text matched, so a keypad `<`
+ * scored as wrong (PIE-1789).
+ *
  * Every other keypad command already matches what MathQuill stored (`\\degree`,
  * `\\nsim`, `\\ncong`, `\\nparallel`, `\\square`, `\\napprox`,
  * `\\parallelogram`), and MathJax understands those.
@@ -657,10 +663,15 @@ export const toMathLive = (latex) => {
 const MATHQUILL_ALIASES = {
   '\\divide': '\\div',
   '\\perpendicular': '\\perp',
+  '\\lt': '<',
+  '\\gt': '>',
+  '\\neq': '\\ne',
 };
 
-// Whole command names only: `\\divideontimes` is a real AMS symbol.
-const MATHQUILL_ALIAS_REGEX = /\\(divide|perpendicular)(?![a-zA-Z])/g;
+// Whole command names only: `\\divideontimes` and `\\ltimes` are real AMS
+// symbols. A `\\\\` row separator is matched first and kept, so the letters after
+// it (`\\\\lt`: the variables l and t) are not read as a command.
+const MATHQUILL_ALIAS_REGEX = /\\\\|\\(divide|perpendicular|lt|gt|neq)(?![a-zA-Z])/g;
 
 /**
  * Primes. MathLive turns a prime that follows a base into a superscript atom and
@@ -768,7 +779,7 @@ export const toCanonicalCommands = (latex) =>
   typeof latex === 'string'
     ? barePrimesToApostrophes(
         latex
-          .replace(MATHQUILL_ALIAS_REGEX, (m) => MATHQUILL_ALIASES[m])
+          .replace(MATHQUILL_ALIAS_REGEX, (m) => MATHQUILL_ALIASES[m] || m)
           .replace(PRIME_SUPERSCRIPT_REGEX, (_m, primes) => primesToApostrophes(primes)),
       )
     : latex;

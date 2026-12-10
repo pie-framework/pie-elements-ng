@@ -15,8 +15,7 @@ const StyledIconButton: any = styled(IconButton)(({ hideBackground }) => ({
   // Clears 3:1 on the editable-html toolbar and the math Correct Answer card in every scheme (WCAG 1.4.11).
   color: color.correctWithIcon(),
   ...(hideBackground && {
-    // `--pie-background` follows both the colour schemes and the dark theme; `--pie-white`
-    // stays white under the dark theme. White keeps the button opaque when no theme is set.
+    // White keeps the button opaque when no theme is set.
     backgroundColor: color.v('pie')('background', color.defaults.WHITE),
     '&:hover': {
       backgroundColor: color.backgroundDark(),

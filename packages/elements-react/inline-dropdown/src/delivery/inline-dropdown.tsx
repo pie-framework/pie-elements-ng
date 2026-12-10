@@ -38,7 +38,7 @@ const PreviewPrompt = unwrapReactInteropSymbol(PreviewPromptImport, 'PreviewProm
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { styled } from '@mui/material/styles';
-import { sanitizeModelHtml } from '@pie-element/shared-utils';
+import { sanitizeModelHtml, wrapBareFlexText } from '@pie-element/shared-utils';
 import { chromeLanguageAttributes } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
@@ -189,7 +189,12 @@ export class InlineDropdown extends React.Component {
                     <ChoiceRationale key={choice.label}>
                       <ChoiceRationaleLabel
                         correct={choice.correct}
-                        dangerouslySetInnerHTML={{ __html: `${sanitizeModelHtml(choice.label)}: ` }}
+                        dangerouslySetInnerHTML={{
+                          __html: wrapBareFlexText(
+                            `${sanitizeModelHtml(choice.label)}: `,
+                            'choice-rationale-label-text'
+                          ),
+                        }}
                       />
                       <PreviewPrompt prompt={choice.rationale} />
                     </ChoiceRationale>

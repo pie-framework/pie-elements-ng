@@ -20,7 +20,7 @@ const MenuItemWrapper: any = styled('div')(() => ({
   alignItems: 'flex-start',
   position: 'relative',
   // Surface and divider move together; see annotation-menu for why.
-  background: color.white(),
+  background: color.paper(),
   borderBottom: `1px solid ${color.border()}`,
 
   '&:last-child': {

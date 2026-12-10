@@ -24,15 +24,20 @@
 /* sel_r1-s3_plusggg/question.css does not set font-weight on distractors or
    cloze content-element, so they inherit 400 from the host root. The earlier
    font-weight:500 override caused PIE to render visibly heavier than the CQT for
-   the same author content. See CONTOOL-2571. */
+   the same author content. See CONTOOL-2571. The span wrapBareFlexText puts around
+   bare label text is skipped, so the em size does not compound; :where keeps the specificity. */
 .mc-populated-blank-root.variant-sel-r1-s3 .pie-choice-label,
-.mc-populated-blank-root.variant-sel-r1-s3 .pie-choice-label :is(span, p, div) {
+.mc-populated-blank-root.variant-sel-r1-s3
+  .pie-choice-label
+  :is(span, p, div):where(:not(.choice-html-text)) {
   font-size: 1.9em;
   line-height: 89px;
 }
 
 .mc-populated-blank-root.variant-sel-r1-s3 .pie-blank-value,
-.mc-populated-blank-root.variant-sel-r1-s3 .pie-blank-value :is(span, p, div) {
+.mc-populated-blank-root.variant-sel-r1-s3
+  .pie-blank-value
+  :is(span, p, div):where(:not(.cloze-marker-value-text)) {
   line-height: 1.1;
   white-space: nowrap;
 }

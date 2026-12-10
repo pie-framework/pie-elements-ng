@@ -7,7 +7,12 @@ import * as color from './color.js';
 import { catalogs } from './i18n/index.js';
 import { createUniqueId } from './unique-id.js';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
-import { PLAY_AUDIO_ATTR, autoplayAudioOn, sanitizeModelHtml } from '@pie-element/shared-utils';
+import {
+  PLAY_AUDIO_ATTR,
+  autoplayAudioOn,
+  sanitizeModelHtml,
+  wrapBareFlexText,
+} from '@pie-element/shared-utils';
 
 // Class hooks for the prompt's audio and its custom play button. Their ids are generated
 // per instance, and every lookup is scoped to this prompt's root, so each prompt on a
@@ -395,6 +400,10 @@ export class PreviewPrompt extends Component {
     // legend tag was added once with accessibility tasks, we need extra style to make it work with images alignment
     const legendClass = tagName === 'legend' ? 'legend' : '';
     const customClasses = `${className || ''} ${defaultClassName || ''} ${legendClass} ${PROMPT_CLASS}`.trim();
+    // A choice label is a flex column, where bare text needs a span to show read-aloud highlights.
+    const isFlexLabel = customClasses.split(/\s+/).includes('prompt-label');
+    const labelText = (html: string) =>
+      isFlexLabel ? wrapBareFlexText(html, 'prompt-label-text') : html;
 
     return (
       <StyledPromptContainer
@@ -404,7 +413,7 @@ export class PreviewPrompt extends Component {
         className={customClasses}
         tagName={tagName}
         dangerouslySetInnerHTML={{
-          __html: this.parsedText(prompt || '').replace(NEWLINE_BLOCK_REGEX, NEWLINE_LATEX),
+          __html: labelText(this.parsedText(prompt || '').replace(NEWLINE_BLOCK_REGEX, NEWLINE_LATEX)),
         }}
       />
     );

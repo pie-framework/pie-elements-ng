@@ -29,6 +29,22 @@ afterEach(() => {
   }
 });
 
+// iPad Safari paints no ::highlight() ranges on text that is an anonymous flex item, so
+// the read-aloud highlight needs label text inside an element child of the inline-flex label.
+const directText = (el: Element) =>
+  [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+
+describe('ChoiceRow — label text sits in an element inside the inline-flex label', () => {
+  for (const isHorizontal of [false, true]) {
+    it(`keeps bare label text off the flex box (isHorizontal=${isHorizontal})`, () => {
+      const target = mountRow({ ...BASE, isHorizontal, choice: { id: 'c', labelHtml: 'teapot' } });
+      const label = target.querySelector('.pie-choice-label') as HTMLElement;
+      expect(label.textContent).toBe('teapot');
+      expect(directText(label)).toEqual([]);
+    });
+  }
+});
+
 describe('ChoiceRow — inline layout (isHorizontal=false)', () => {
   it('renders a radio input and label for the choice', () => {
     const target = mountRow({ ...BASE });
