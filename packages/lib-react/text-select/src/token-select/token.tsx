@@ -9,7 +9,8 @@ import Close from '@mui/icons-material/Close';
 
 import { color } from '@pie-lib/render-ui';
 
-// we need to use a larger line height for the token to be more readable
+// we need to use a larger line height for the token to be more readable. The styles multiply through
+// theme.spacing: the element theme's spacing is a CSS variable, which parseFloat reads as NaN.
 const LINE_HEIGHT_MULTIPLIER = 3.2;
 // we need a bit more space for correctness indicators
 const CORRECTNESS_LINE_HEIGHT_MULTIPLIER = 3.4;
@@ -62,7 +63,7 @@ const StyledToken: any = styled('span')(({ theme }) => ({
   '&.selectedToken': {
     backgroundColor: color.blueGrey100(),
     color: color.text(),
-    lineHeight: `${parseFloat(theme.spacing(1)) * LINE_HEIGHT_MULTIPLIER}px`,
+    lineHeight: theme.spacing(LINE_HEIGHT_MULTIPLIER),
     border: `solid 2px ${color.blueGrey900()}`,
     borderRadius: '4px',
     '& > *': {
@@ -72,12 +73,12 @@ const StyledToken: any = styled('span')(({ theme }) => ({
   '&.highlight': {
     border: `dashed 2px ${color.blueGrey600()}`,
     borderRadius: '4px',
-    lineHeight: `${parseFloat(theme.spacing(1)) * LINE_HEIGHT_MULTIPLIER}px`,
+    lineHeight: theme.spacing(LINE_HEIGHT_MULTIPLIER),
   },
   '&.print': {
     border: `dashed 2px ${color.blueGrey600()}`,
     borderRadius: '4px',
-    lineHeight: `${parseFloat(theme.spacing(1)) * LINE_HEIGHT_MULTIPLIER}px`,
+    lineHeight: theme.spacing(LINE_HEIGHT_MULTIPLIER),
     color: color.text(),
   },
   '&.custom': {
@@ -89,7 +90,7 @@ const StyledCommonTokenStyle: any = styled('span')(({ theme }) => ({
   position: 'relative',
   borderRadius: '4px',
   color: color.text(),
-  lineHeight: `${parseFloat(theme.spacing(1)) * CORRECTNESS_LINE_HEIGHT_MULTIPLIER + CORRECTNESS_PADDING}px`,
+  lineHeight: `calc(${theme.spacing(CORRECTNESS_LINE_HEIGHT_MULTIPLIER)} + ${CORRECTNESS_PADDING}px)`,
   padding: `${CORRECTNESS_PADDING}px`,
 }));
 
