@@ -59,6 +59,7 @@ export const PIE_COLOR_DEFAULTS = {
   HIGHLIGHT: '#fef4ca',
   CONTENT_EMPHASIS: '#b00000',
   SCRIM: 'rgba(0, 0, 0, 0.3)',
+  SHADOW: '#000000',
   FIXED_HUE_COLLAPSE: '0%',
 
   // Component-specific colors (formerly ad-hoc, now formalized)
@@ -375,6 +376,11 @@ export const DEFAULT_CSS_MAPPINGS = [
     fallback: PIE_COLOR_DEFAULTS.CONTENT_EMPHASIS,
   },
   { variableName: '--pie-scrim', themeKey: 'scrim' as const, fallback: PIE_COLOR_DEFAULTS.SCRIM },
+  {
+    variableName: '--pie-shadow',
+    themeKey: 'shadow' as const,
+    fallback: PIE_COLOR_DEFAULTS.SHADOW,
+  },
   {
     variableName: '--pie-fixed-hue-collapse',
     themeKey: 'fixed-hue-collapse' as const,

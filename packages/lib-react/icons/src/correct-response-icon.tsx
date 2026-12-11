@@ -3,6 +3,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { styled } from '@mui/material/styles';
+import { outerShadow, innerShadow } from './shadow.js';
 
 // Open Icon
 const OpenIcon = ({ bgFill, fgFill }) => (
@@ -41,8 +42,7 @@ const CloseIcon = ({ bgFill, fgFill, borderFill }) => (
   >
     <path
       style={{
-        fill: '#D0CAC5',
-        stroke: '#E6E3E0',
+        ...outerShadow,
         strokeWidth: 0.75,
         strokeMiterlimit: 10,
       }}
@@ -51,8 +51,7 @@ const CloseIcon = ({ bgFill, fgFill, borderFill }) => (
     />
     <path
       style={{
-        fill: '#B3ABA4',
-        stroke: '#CDC7C2',
+        ...innerShadow,
         strokeWidth: 0.5,
         strokeMiterlimit: 10,
       }}

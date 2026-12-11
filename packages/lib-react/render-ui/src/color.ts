@@ -54,6 +54,9 @@ export const defaults = {
   BUTTON_FOCUS_OUTLINE: '#3B82F6',
   // this is used for select text tokens
   HIGHLIGHT: '#fff9c4',
+  // elevation shadows, mixed to each reader's strength, and MUI's modal backdrop
+  SHADOW: '#000000',
+  SCRIM: 'rgba(0, 0, 0, 0.5)',
   BLUE_GREY100: '#F3F5F7',
   BLUE_GREY300: '#81848F',
   BLUE_GREY600: '#7E8494',
@@ -177,6 +180,12 @@ export const blueGrey600 = () => pv('blue-grey-600', defaults.BLUE_GREY600);
 export const blueGrey900 = () => pv('blue-grey-900', defaults.BLUE_GREY900);
 // The fill behind marked text, such as select-text's predefined tokens; --pie-text holds 4.5:1 on it.
 export const highlight = () => pv('highlight', defaults.HIGHLIGHT);
+// The colour of an elevation shadow: menus, dialogs, toolbars, a lifted tile. Readers take it through
+// shadowAt, at the strength their fixed black had.
+export const shadow = () => pv('shadow', defaults.SHADOW);
+export const shadowAt = (share: number) => `color-mix(in srgb, ${shadow()} ${share}%, transparent)`;
+// The veil a modal dialog lays over the page.
+export const scrim = () => pv('scrim', defaults.SCRIM);
 
 const channels = (literal) => {
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(literal);

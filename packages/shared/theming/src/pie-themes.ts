@@ -123,6 +123,7 @@ export const PIE_LIGHT_THEME: Partial<PieThemeExtended> = {
   highlight: '#fef4ca', // ink 14.8:1
   'content-emphasis': '#b00000', // 7.4:1 on the page
   scrim: 'rgba(0, 0, 0, 0.3)',
+  shadow: '#000000',
   'fixed-hue-collapse': '0%',
 };
 
@@ -217,6 +218,7 @@ export const PIE_DARK_THEME: Partial<PieThemeExtended> = {
   highlight: '#534600', // ink 7.6:1
   'content-emphasis': '#ff6666', // 5.7:1 on the page
   scrim: 'rgba(0, 0, 0, 0.3)',
+  shadow: '#000000',
   'fixed-hue-collapse': '0%',
 };
 

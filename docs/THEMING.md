@@ -105,6 +105,13 @@ glyph on a correctness badge or text on `--pie-primary`. A page surface reads
 `--pie-background` (`color.paper()`), because a host that sets only
 `--pie-background` leaves `--pie-white` white.
 
+An elevation shadow takes its colour from `--pie-shadow`, black in every
+pie-players theme and scheme and in both presets. Each shadow mixes it to its own
+strength, `color.shadowAt(20)` in React and
+`color-mix(in srgb, var(--pie-shadow, #000) 20%, transparent)` in Svelte, rather
+than a fixed black, and the shared MUI theme builds its elevations the same way.
+The contract test fails on a literal colour in a `box-shadow`.
+
 `tests/pie-token-contract.test.ts` pins this for the Svelte element packages: it
 fails on any unregistered `--pie-*` read and on any `--pie-*` declaration
 besides those re-points.

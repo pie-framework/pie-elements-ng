@@ -14,7 +14,7 @@ const StyledContainer: any = styled('div')(({ theme }) => ({
   color: color.text(),
   padding: theme.spacing(2),
   width: '355px',
-  boxShadow: 'inset 0px 1px 5px 0px #9297A6',
+  boxShadow: `inset 0px 1px 5px 0px ${color.shadowAt(40)}`,
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',

@@ -1,8 +1,8 @@
 # Theme gap inventory
 
-Every colour, border, focus ring, shadow and surface in `pie-elements-ng` and `pie-players` that the `--pie-*` theme does not control, with the token each should take ([PIE-1195](https://illuminate.atlassian.net/browse/PIE-1195)). 291 entries: 273 across 61 pie-elements-ng packages and 18 across 36 pie-players packages.
+Every colour, border, focus ring, shadow and surface in `pie-elements-ng` and `pie-players` that the `--pie-*` theme does not control, with the token each should take ([PIE-1195](https://illuminate.atlassian.net/browse/PIE-1195)). 257 entries: 248 across 61 pie-elements-ng packages and 9 across 36 pie-players packages.
 
-Audited read-only at pie-elements-ng `f059cd93` and pie-players [`1bfe4103`](https://github.com/pie-framework/pie-players/tree/1bfe4103) (`develop`, 2026-10-03), and re-verified at pie-elements-ng `c70c18fb` and pie-players [`d38b00fc`](https://github.com/pie-framework/pie-players/tree/d38b00fc) (`develop`, 2026-11-23). Line numbers refer to the re-verified commits. The re-verification dropped 43 entries that were fixed or went with their package, merged the five audio-autoplay overlay entries into one for the shared prompt-audio toast, and swept the packages added since; of those, only `lib-react/math-input-mathlive` has gaps, its answer-block frames. The audit's total of 576 counted one `literal-border` entry too many. The fixes merged on 2026-11-23, through pie-elements-ng `23f2c388` and pie-players [`cb11d0f9`](https://github.com/pie-framework/pie-players/tree/cb11d0f9), closed a further 56 entries, 33 and 23; line numbers in the remaining entries stay those of the re-verified commits. The shared MUI theme ([PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568)) closed four more: ConfigLayout's palette, both layouts' contained buttons and UiLayout's disabled colour. It left the UiLayout palette entry only its elevation shadows, a `shadow` entry now. [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569) re-verified the per-component `mui-palette` entries against that theme. It closed the 117 whose role colour the theme now serves as proposed (error text and borders, tooltips, contained buttons, surfaces left only their elevation, and other role reads), and 19 more as it moved the direct `theme.palette.common`, numbered-shade and `@mui/material/colors` reads onto `color` helpers; four of those reads keep a gap, now under `shadow` and `svg-marks`, and hotspot's image frame stays a white plate on purpose (`intentional`). The `mui-palette` entries left get a token from the theme other than the one they propose, or render outside it. [PIE-1570](https://illuminate.atlassian.net/browse/PIE-1570) closed the 27 `absolute-white-black` entries and the four settings labels they hid: the elements-ng presets and DaisyUI converter now set `--pie-white` to the page colour and `--pie-black` to the ink, as pie-players does, and the surfaces that mean "page" read `--pie-background`. [PIE-1571](https://illuminate.atlassian.net/browse/PIE-1571) closed 9 of the 10 `private-hook-literal` entries, the 2 `preset-coverage` and 1 `unregistered-token` entries and the DaisyUI converter's `svg-marks` entry, and moved the tenth, number-line's `white_on_black` toggle label, to `intentional`: the presets emit the registry's required canonical tokens, the component colour hooks fall back to their `--pie-*` roles, editable-html-tip-tap no longer writes Tiptap's template variables onto `:root`, and the vendored NDS icon button falls back through `--pie-*` tokens. Entries added or rewritten since, by PIE-1664 and PIE-1694, cite the lines of the commit that changed them; PIE-1694 added one `intentional` entry. Paths prefixed `pie-players:` are in pie-players; the rest are in this repository.
+Audited read-only at pie-elements-ng `f059cd93` and pie-players [`1bfe4103`](https://github.com/pie-framework/pie-players/tree/1bfe4103) (`develop`, 2026-10-03), and re-verified at pie-elements-ng `c70c18fb` and pie-players [`d38b00fc`](https://github.com/pie-framework/pie-players/tree/d38b00fc) (`develop`, 2026-11-23). Line numbers refer to the re-verified commits. The re-verification dropped 43 entries that were fixed or went with their package, merged the five audio-autoplay overlay entries into one for the shared prompt-audio toast, and swept the packages added since; of those, only `lib-react/math-input-mathlive` has gaps, its answer-block frames. The audit's total of 576 counted one `literal-border` entry too many. The fixes merged on 2026-11-23, through pie-elements-ng `23f2c388` and pie-players [`cb11d0f9`](https://github.com/pie-framework/pie-players/tree/cb11d0f9), closed a further 56 entries, 33 and 23; line numbers in the remaining entries stay those of the re-verified commits. The shared MUI theme ([PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568)) closed four more: ConfigLayout's palette, both layouts' contained buttons and UiLayout's disabled colour. It left the UiLayout palette entry only its elevation shadows, a `shadow` entry now. [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569) re-verified the per-component `mui-palette` entries against that theme. It closed the 117 whose role colour the theme now serves as proposed (error text and borders, tooltips, contained buttons, surfaces left only their elevation, and other role reads), and 19 more as it moved the direct `theme.palette.common`, numbered-shade and `@mui/material/colors` reads onto `color` helpers; four of those reads keep a gap, now under `shadow` and `svg-marks`, and hotspot's image frame stays a white plate on purpose (`intentional`). The `mui-palette` entries left get a token from the theme other than the one they propose, or render outside it. [PIE-1570](https://illuminate.atlassian.net/browse/PIE-1570) closed the 27 `absolute-white-black` entries and the four settings labels they hid: the elements-ng presets and DaisyUI converter now set `--pie-white` to the page colour and `--pie-black` to the ink, as pie-players does, and the surfaces that mean "page" read `--pie-background`. [PIE-1571](https://illuminate.atlassian.net/browse/PIE-1571) closed 9 of the 10 `private-hook-literal` entries, the 2 `preset-coverage` and 1 `unregistered-token` entries and the DaisyUI converter's `svg-marks` entry, and moved the tenth, number-line's `white_on_black` toggle label, to `intentional`: the presets emit the registry's required canonical tokens, the component colour hooks fall back to their `--pie-*` roles, editable-html-tip-tap no longer writes Tiptap's template variables onto `:root`, and the vendored NDS icon button falls back through `--pie-*` tokens. [PIE-1572](https://illuminate.atlassian.net/browse/PIE-1572) closed the 34 `shadow` entries: pie-players registers `--pie-shadow`, black in every theme and scheme, and the literal box-shadows in both repositories, the MUI theme's 25 elevations, the `@pie-lib/icons` shadows and MathJax's region and context-menu shadows mix from it; the MUI theme's modal backdrop takes `--pie-scrim`. Entries added or rewritten since, by PIE-1664 and PIE-1694, cite the lines of the commit that changed them; PIE-1694 added one `intentional` entry. Paths prefixed `pie-players:` are in pie-players; the rest are in this repository.
 
 ## Scope
 
@@ -27,7 +27,7 @@ A gap is a colour-bearing property that renders the same under every colour sche
 
 **The elements-ng presets emit the registry's required canonical tokens.** Since PIE-1571 both presets set every canonical token pie-players' base themes set, the eight `--pie-button-*` and `--pie-focus-keyboard-outline` among them, and leave the six `--pie-choice-*` states unset as those base themes do. The component colour hooks (`--choice-input-*`, `--feedback-*-bg-color`, the number-line hooks) are emitted only when a theme sets them, so their readers fall back to `--pie-*` roles a scheme reaches.
 
-**No shadow token exists.** The 34 `shadow` rows, MUI's elevations among them, use literal black alphas. `pie-players:packages/tool-tts-inline` already reads an unregistered `--pie-shadow`.
+**Shadows take their colour from `--pie-shadow`.** Since PIE-1572 every elevation shadow mixes the registered `--pie-shadow`, black in every built-in, to its own strength, MUI's elevations included, and a contract test in each repository keeps literal colours out of `box-shadow`. The pie-players line reader, magnifier, item toolbar and overlay controls keep shadows mixed from the ink, which show as a halo on a dark page on purpose.
 
 **Accessibility failures found in the sweep.** The `@pie-lib/plot` root paints the graph and chart plane MUI `common.white` in every context (`packages/lib-react/plot/src/root.tsx:51-58`, since `08f827fb`), so the marks that keep `color.defaults` literals hold: graphing's `color.defaults.BLACK` strokes are 21:1. `23637af1` records the plane as transparent and those strokes at 1.00:1 under white-on-black; both are wrong. Graphing's at-rest curves, 1.00:1 under base dark and white-on-black at the audit, take `color.defaults.BLACK` since `b56f2c75` (PIE-1138). The failures that remain are the themed correctness marks, badges and labels in graphing, graphing-solution-set and charting, which fall as low as 1.05:1 once a scheme lightens `--pie-correct`, `--pie-incorrect`, `--pie-missing`, their `-icon` variants, `--pie-tertiary`, `--pie-primary-dark` or `--pie-disabled-text`.
 
@@ -46,7 +46,7 @@ One per cluster, in the recommended order. Follow-ups 1 and 2 are preset changes
 | 3 | Tie the layout themes' MUI palette to `--pie-*` | `mui-palette` (61) | pie-elements-ng | [PIE-1568](https://illuminate.atlassian.net/browse/PIE-1568), [PIE-1569](https://illuminate.atlassian.net/browse/PIE-1569) | PIE-1568: one theme in `render-ui/src/mui-theme.tsx` (CSS-variables mode, `nativeColor`), with the palette mapped to tokens, portals in the layout root, a ButtonBase and text-field focus ring, and tooltips drawn `--pie-background` on `--pie-text`. Checked switches and the author views' former `--pie-tertiary` accents take `--pie-primary`, and the dead `Mui-checked` selectors are gone; rows below that name a tertiary accent predate that. Still on MUI's defaults: match-list delivery, the drag overlays rendered after their layout (categorize, drag-in-the-blank, image-cloze-association, match-list), the multiple-choice author `AlertDialog` and editable-html's own-root dialogs. PIE-1569 moved the direct `theme.palette.*` and `@mui/material/colors` reads onto `color` helpers, behind a contract test, and closed the rows the theme serves. The rows left get a theme token other than the one they propose: mostly input borders, menu surfaces, hover halos and the switch track. |
 | 4 | Put focus indicators on the THEMING.md focus chain | `focus-ring` (3) | pie-elements-ng | [PIE-1564](https://illuminate.atlassian.net/browse/PIE-1564) | Math-toolbar's field and preview focus borders and the matrix number input. The Svelte editor and settings panel took the chain in [#739](https://github.com/pie-framework/pie-elements-ng/pull/739), and the pie-players rows in [#1045](https://github.com/pie-framework/pie-players/pull/1045) (PIE-1561). |
 | 5 | Replace literal fills, borders and text colours with registered tokens | `literal-surface` (29), `literal-border` (21), `literal-text` (18) | pie-elements-ng | [PIE-1573](https://illuminate.atlassian.net/browse/PIE-1573) | The biggest are the React editable-html editor, the config-ui settings and field chrome, the shared prompt-audio autoplay toast, the MathJax context menu and the MathLive answer-block frames. |
-| 6 | Register `--pie-shadow` and route elevation shadows through it | `shadow` (34) | both | [PIE-1572](https://illuminate.atlassian.net/browse/PIE-1572) | Registry and schemes in pie-players first. Then literal box-shadows, MUI elevations (with follow-up 3) and the shadows baked into the `@pie-lib/icons` SVGs. |
+| 6 | Register `--pie-shadow` and route elevation shadows through it | `shadow` (0) | both | [PIE-1572](https://illuminate.atlassian.net/browse/PIE-1572) | Done: pie-players registers `--pie-shadow` and sets it to `#000000` in both base themes and every scheme, and the elements-ng presets emit it. Each shadow mixes it at its former strength: the literal box-shadows in both repositories, the MUI theme's elevations (which `shadows` builds from MUI's own), the `@pie-lib/icons` drop shadows over the page and MathJax's region and context-menu shadows. The MUI modal backdrop takes `--pie-scrim`. |
 | 7 | Decide the graph-plane palette and theme chart, graph and icon marks | `svg-marks` (58) | pie-elements-ng | [PIE-1575](https://illuminate.atlassian.net/browse/PIE-1575) | The `@pie-lib/plot` root fixes the plane white (`plot/src/root.tsx:51-58`). Keep it and lock every mark on it to `color.defaults` literals (`BLACK`, `BORDER_GRAY`, `DISABLED_TEXT`, `PRIMARY_DARK`, `TERTIARY`, the `*_WITH_ICON` set), or theme the plane and every mark together; the plane-mark Should-takes below are the second option. Fixes since the audit take the first: graphing's curves (PIE-1138) and charting's labels and Actions menu text are pinned to `color.defaults`, the menu with a comment that theming does not apply in charting (PIE-1250). No decision is recorded. The themed correctness marks, badges and labels still fail. Fix charting's dead `.vx-axis-*` selectors and the `AXIS_TICK_COLOR` that `visualElementsColors` lacks, and replace `visualElementsColors` itself. Theme the correct-answer toggle icon; its three Svelte copies are themed since PIE-1203. |
 | 8 | Use the status tokens for correctness and error colours | `status-colours` (27) | pie-elements-ng | [PIE-1574](https://illuminate.atlassian.net/browse/PIE-1574) | Hotspot evaluation outlines and PNG icons, the `@pie-lib/icons` feedback set, the charting and graphing badges and legend swatches (graphing's swatches drift from the marks they label), math-toolbar, the text-select tokenizer and element-player. Unless follow-up 7 themes the plane, the badges on it take the `*_WITH_ICON` literals and the legend panels take the plane palette. |
 | 9 | Replace unregistered `--pie-*` reads with registered chains | `unregistered-token` (0) | pie-elements-ng | [PIE-1571](https://illuminate.atlassian.net/browse/PIE-1571) | Done: `--pie-keypad-empty-placeholder` ends in a color-mix over `--pie-background`, and `--pie-primary-text` is dropped. The `--pie-annotation-*-highlight` names are registered since [#1044](https://github.com/pie-framework/pie-players/pull/1044) (PIE-1577). |
@@ -75,7 +75,6 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 
 | Token | Role | Readers |
 | --- | --- | --- |
-| `--pie-shadow` | elevation shadow colour | the `shadow` rows and MUI elevations; already read, unregistered, by `pie-players:packages/tool-tts-inline` |
 | `--pie-chart-series-1` … `-12` | histogram bar fill and hover | charting bars; pie-players registers `--pie-calculator-series-1` … `-6` for the same role |
 | `--pie-tertiary-dark` | hovered chart mark | charting bars |
 
@@ -85,7 +84,6 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | --- | --- | --- | --- |
 | `mui-palette` | 61 | 0 | 61 |
 | `svg-marks` | 58 | 0 | 58 |
-| `shadow` | 25 | 9 | 34 |
 | `intentional` | 25 | 9 | 34 |
 | `literal-surface` | 29 | 0 | 29 |
 | `status-colours` | 27 | 0 | 27 |
@@ -94,7 +92,7 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 | `authored` | 5 | 0 | 5 |
 | `canvas` | 5 | 0 | 5 |
 | `focus-ring` | 3 | 0 | 3 |
-| **Total** | **273** | **18** | **291** |
+| **Total** | **248** | **9** | **257** |
 
 ## pie-elements-ng inventory
 
@@ -102,7 +100,6 @@ Tickets are filed only for gaps that fail a student-facing context in an element
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| choice card (MUI Card) | delivery | `packages/elements-react/categorize/src/delivery/categorize/choice.tsx:40-47` | box-shadow | Card default elevation (bg and text are themed) | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 | duplicated-category border | author | `packages/elements-react/categorize/src/author/design/categories/category.tsx:20` | border | `'1px solid red'` | `--pie-incorrect-icon` | status-colours |
 | drag handle icon | author | `packages/elements-react/categorize/src/author/design/choices/choice.tsx:129` | fill | `color="primary"` / `"disabled"` | `--pie-primary` / `--pie-disabled` | mui-palette |
 | choice label TextField (outlined) | author | `packages/elements-react/categorize/src/author/design/choices/config.tsx:35-44` | outline, focus outline, label | MUI defaults | `--pie-border-dark` / `--pie-primary` / `--pie-text` | mui-palette |
@@ -132,7 +129,7 @@ No gaps.
 | tool toolbar | delivery | `packages/elements-react/drawing-response/src/delivery/drawing-response/container.tsx:37` | border-bottom | `#E0E1E6` | `--pie-border-light` | literal-border |
 | drawing canvas (also the eraser at `drawable-eraser.tsx:64-68` and Konva Transformer defaults) | delivery | `packages/elements-react/drawing-response/src/delivery/drawing-response/container.tsx:29-34` | background | `#fff` | — ("canvas stays white in every scheme… a scorer reviews the drawing on the same white") | intentional |
 | drawing palette (paint/fill/outline swatches; black-swatch label `palette.background.paper` at `drawable-palette.tsx:59-61` pairs with the fixed swatch) | delivery | `packages/elements-react/drawing-response/src/delivery/drawing-response/container.tsx:48-51,75-86`, `drawable-palette.tsx:58-60,104,119` | swatch colours | ROYGBIV, lightblue/lightyellow, defaults white/black/red | — | authored |
-| fill/outline Select + Menu (standard, in render-ui `InputContainer`) | delivery | `packages/elements-react/drawing-response/src/delivery/drawing-response/drawable-palette.tsx:91-126` | value text, label, underline, arrow, focus underline, menu paper, menu shadow | MUI defaults: text `rgba(0,0,0,.87)`, `InputContainer` label `text.secondary`, underline `rgba(0,0,0,.42)`, arrow `action.active` | text and label `--pie-text`; underline and arrow `--pie-border-dark`; focus `--pie-primary`; menu `--pie-background`; shadow `--pie-shadow` (new) | mui-palette |
+| fill/outline Select + Menu (standard, in render-ui `InputContainer`) | delivery | `packages/elements-react/drawing-response/src/delivery/drawing-response/drawable-palette.tsx:91-126` | value text, label, underline, arrow, focus underline, menu paper | MUI defaults: text `rgba(0,0,0,.87)`, `InputContainer` label `text.secondary`, underline `rgba(0,0,0,.42)`, arrow `action.active` | text and label `--pie-text`; underline and arrow `--pie-border-dark`; focus `--pie-primary`; menu `--pie-background` | mui-palette |
 | tool icon | delivery | `packages/elements-react/drawing-response/src/delivery/drawing-response/icon.tsx:68` | fill | `#2B3963` | `--pie-button-color` | svg-marks |
 | background-image box | author | `packages/elements-react/drawing-response/src/author/image-container.tsx:21` | border | `#0032C2` (active) / `#E0E1E6` | `--pie-primary` / `--pie-border-light` | literal-border |
 | image resize handle | author | `packages/elements-react/drawing-response/src/author/image-container.tsx:48-49` | border | `#727272` | `--pie-border-dark` | literal-border |
@@ -161,8 +158,6 @@ Print renders the delivery `Main`, so the delivery rows cover print.
 | inline annotation label chip (its type text at `:416-419`, `:219-221`, `:254-256` must move with it) | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/annotation-editor.tsx:426` | background | `rgb(242, 242, 242)` | `--pie-background-dark` | literal-surface |
 | side-annotation label text | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/annotation-editor.tsx:382-419` | color | unset, inherits `--pie-text`, so light text on fixed `rgb(153,255,153)` / `rgb(255,204,238)` under dark | fixed dark text paired with the fixed fill, as `annotation-menu.tsx:75` does | literal-text |
 | side-annotation label | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/annotation-editor.tsx:398` | border | `#ffffff` | `--pie-background` | literal-border |
-| annotation menu popover | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/annotation-menu.tsx:111-116` | box-shadow | `elevation={5}` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
-| freeform editor popover | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/freeform-editor.tsx:188-190` | box-shadow | `elevation={2}` | `--pie-shadow` (new) | shadow |
 | freeform comment TextField (no `variant`, so outlined) | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/freeform-editor.tsx:206-219` | outline, focus outline | MUI outlined defaults `rgba(0,0,0,.23)` / `primary.main`; `InputProps.disableUnderline` is a no-op on the outlined input | `--pie-border-dark` / `--pie-primary`, or `variant="standard"`, which `disableUnderline` assumes | mui-palette |
 | annotation highlight fills, side-label fills and pointer, type label colours | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/annotation-editor.tsx:74,205-264,363-366,405-418,441-444` | background, border-color, color | `rgb(153,255,153)`, `rgb(255,204,238)`, `rgb(0,128,0)`, `rgb(204,0,136)` | — ("annotation fills stay light in every scheme", `annotation-menu.tsx:57`, `freeform-editor.tsx:79`) | intentional |
 | highlighted response text | delivery | `packages/elements-react/extended-text-entry/src/delivery/annotation/annotation-editor.tsx:205-248,363-366` | color | unset, inherits `--pie-text`, so light text over the fixed `rgb(51,255,51,.5/.7)` and `rgba(255,102,204,.4/.55)` highlights under dark (down to 1.81:1) | fixed dark text paired with the fixed fill, as `annotation-menu.tsx:75` does | literal-text |
@@ -187,7 +182,7 @@ The chart is `shared`: the author imports `FractionModelChart` for its correct-a
 | --- | --- | --- | --- | --- | --- | --- |
 | tool error text | author | `packages/elements-react/graphing/src/author/correct-response.tsx:185` | color | `'red'` | `--pie-incorrect-icon` | status-colours |
 | correct-answer graph error border | author | `packages/elements-react/graphing/src/author/correct-response.tsx:488` | border | `'2px solid red'` | `--pie-incorrect-icon` | status-colours |
-| default-tool Select menu (`disableUnderline`, text overridden) | author | `packages/elements-react/graphing/src/author/correct-response.tsx:160-172` | menu paper, menu shadow, selected item | MUI defaults | `--pie-background` / `--pie-shadow` (new) / `--pie-dropdown-background` | mui-palette |
+| default-tool Select menu (`disableUnderline`, text overridden) | author | `packages/elements-react/graphing/src/author/correct-response.tsx:160-172` | menu paper, selected item | MUI defaults | `--pie-background` / `--pie-dropdown-background` | mui-palette |
 | grid-config Select + Menu (OutlinedInput) | author | `packages/elements-react/graphing/src/author/graphing-config.tsx:246-257` | outline, focus outline, menu paper | MUI defaults | `--pie-border-dark` / `--pie-primary` / `--pie-background` | mui-palette |
 
 ### `packages/elements-react/graphing-solution-set`
@@ -236,7 +231,6 @@ The chart is `shared`: the author imports `FractionModelChart` for its correct-a
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| response toolbar | author | `packages/elements-react/inline-dropdown/src/author/inline-dropdown-toolbar.tsx:142` | box-shadow | `theme.shadows[2]` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 | editor text-colour classes (`extraCSSRules` `.red` / `.blue`) | author | `packages/elements-react/inline-dropdown/src/author/main.tsx:474-483,561-570` | color | authored CSS rules | — | authored |
 
 ### `packages/elements-react/likert`
@@ -271,7 +265,6 @@ Print renders `../delivery/main.js`, so the delivery rows also apply to print.
 | --- | --- | --- | --- | --- | --- | --- |
 | response block "R" label | delivery | `packages/elements-react/math-inline/src/delivery/main.tsx:911-913` | color | `grey` | `--pie-text` | literal-text |
 | Select and menu (outlined: no `variant` inside the render-ui `InputContainer` FormControl) | author | `packages/elements-react/math-inline/src/author/general-config-block.tsx:322-341,369-388` | text, outline, focus outline, menu paper, item hover/selected | MUI defaults, outline `rgba(0,0,0,.23)` | `--pie-text`, `--pie-border-dark`, `--pie-primary`, `--pie-background`, `--pie-dropdown-background` | mui-palette |
-| response Card | author | `packages/elements-react/math-inline/src/author/response.tsx:24-40,288` | box-shadow | elevation-1 shadow; the background follows the scheme | new token needed: `--pie-shadow`, for elevation shadows | shadow |
 | add/remove alternate buttons | author | `packages/elements-react/math-inline/src/author/response.tsx:107-119` | background (:hover) | `alpha(primary.main, 0.04)` | `--pie-button-hover-bg` | mui-palette |
 | Select and menu (outlined, as above) | author | `packages/elements-react/math-inline/src/author/response.tsx:34-40,295-304` | focus outline, menu paper, item hover/selected | MUI defaults; text, icon and resting outline follow the scheme | `--pie-primary`, `--pie-background`, `--pie-dropdown-background` | mui-palette |
 
@@ -285,7 +278,6 @@ Print renders `../delivery/main.js`, so the delivery rows also apply to print.
 | --- | --- | --- | --- | --- | --- | --- |
 | response block "R" label | delivery | `packages/elements-react/math-templated/src/delivery/main.tsx:151-153` | color | `grey` | `--pie-text` | literal-text |
 | StyledSelect and menu | author | `packages/elements-react/math-templated/src/author/design.tsx:97-99,475-494` | text, outline, focus, menu paper, item hover/selected | MUI defaults, outline `rgba(0,0,0,.23)` | `--pie-text`, `--pie-border-dark`, `--pie-primary`, `--pie-background`, `--pie-dropdown-background` | mui-palette |
-| response Card | author | `packages/elements-react/math-templated/src/author/response.tsx:22-39,306` | box-shadow | elevation shadow; the background follows the scheme | new token needed: `--pie-shadow` | shadow |
 | AlternateButton | author | `packages/elements-react/math-templated/src/author/response.tsx:72-75` | background (:hover) | `alpha(primary.main, 0.04)` | `--pie-button-hover-bg` | mui-palette |
 | RemoveAlternateButton IconButton | author | `packages/elements-react/math-templated/src/author/response.tsx:77-79,385-389` | color, background (:hover) | `action.active`, MUI halo, default | `--pie-text`, `--pie-button-hover-bg` | mui-palette |
 | Select and menu (outlined) | author | `packages/elements-react/math-templated/src/author/response.tsx:32-39,313-318` | focus outline, menu paper, item hover/selected | MUI defaults; text, icon and resting outline follow the scheme | `--pie-primary`, `--pie-background`, `--pie-dropdown-background` | mui-palette |
@@ -361,7 +353,6 @@ Delivery and author; there is no print view.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| tile drag/selected shadow | delivery | `packages/elements-react/placement-ordering/src/delivery/tile.tsx:83` | box-shadow | `0 8px 16px rgba(0,0,0,0.2)` | new token needed: `--pie-shadow`, for elevation shadows | shadow |
 | remove IconButton | author | `packages/elements-react/placement-ordering/src/author/choice-tile.tsx:51-53` | background (:hover) | MUI halo, `--pie-text` at 4%; the icon takes the button's `color.primary()` since PIE-1569 | `--pie-button-hover-bg` | mui-palette |
 
 ### `packages/elements-react/rubric`
@@ -404,11 +395,10 @@ The author view and `print/Print.svelte` have no gaps; both read only registered
 
 ### `packages/elements-svelte/venn-classification`
 
-Delivery and author; there is no print view. The author preview renders the delivery component. Delivery reads registered tokens with literal fallbacks everywhere except the tile shadows; the author view (`Author.svelte`, `RegionPicker.svelte`) does the same since [#737](https://github.com/pie-framework/pie-elements-ng/pull/737). The SVG mask fills (`black`/`white`, `VennClassification.svelte:615-630`) are luminance masks and are skipped.
+Delivery and author; there is no print view. The author preview renders the delivery component. Delivery reads registered tokens with literal fallbacks everywhere; the author view (`Author.svelte`, `RegionPicker.svelte`) does the same since [#737](https://github.com/pie-framework/pie-elements-ng/pull/737). The SVG mask fills (`black`/`white`, `VennClassification.svelte:615-630`) are luminance masks and are skipped.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| tile shadows | delivery | `packages/elements-svelte/venn-classification/src/delivery/Tile.svelte:122,138,148` | box-shadow | `rgba(15, 23, 42, 0.06/0.18/0.22)` | new token needed: `--pie-shadow`, for elevation shadows | shadow |
 
 ### `packages/elements-svelte/video-stimulus`
 
@@ -428,7 +418,6 @@ Consumer: the charting element. `Chart` renders in delivery (`delivery/main.tsx`
 | chart left-axis tick labels (charting) | shared | `packages/lib-react/charting/src/axes.tsx:434-467,718` | color | MathJax labels in a `foreignObject` pinned to `color.defaults.TEXT` (`black`) | `--pie-text` with a themed plane | svg-marks |
 | chart category labels drawn as SVG text (charting) | author | `packages/lib-react/charting/src/axes.tsx:307-344` | fill | unset (SVG default black) | `--pie-text` | svg-marks |
 | chart gridlines (charting) | shared | `packages/lib-react/charting/src/grid.tsx:12,72,76` | stroke | rows `GRIDLINES_COLOR` `#8E88EA` (:72); `GridColumns` gets no stroke and renders visx default `#eaf0f6` (:76), since visx's presentation attribute beats the group stroke at :12 | `--pie-border-light` | svg-marks |
-| chart key legend panel (charting) | delivery | `packages/lib-react/charting/src/key-legend.tsx:17` | box-shadow | `inset 0px 1px 5px 0px #9297A6` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | chart key legend correctness glyphs (charting) | delivery | `packages/lib-react/charting/src/key-legend.tsx:37-48` | color, background | `color.defaults.WHITE` glyphs on `color.correct()` / `color.incorrectWithIcon()` discs, on the themed legend panel (`:13-14`) | glyphs stay `color.defaults.WHITE`; fills `CORRECT_WITH_ICON` / `INCORRECT_WITH_ICON` (5.25:1, 6.42:1); the legend panel takes the plane palette | status-colours |
 | histogram bar fills (charting) | shared | `packages/lib-react/charting/src/bars/common/bars.tsx:19-46` | fill | 12 literal hues plus 12 hover hues; nine rest hues are under 3:1 on the white plane, `#F0E442` 1.32:1 to `#54A77B` 2.92:1 | darken those nine to 3:1 on white while the plane stays white; `new token needed: --pie-chart-series-1..12 — histogram bar fill and hover` with a themed plane | svg-marks |
 | hovered bar (charting) | shared | `packages/lib-react/charting/src/bars/common/bars.tsx:53` | fill | `ROLLOVER_FILL_BAR_COLOR` `#050F2D` | `new token needed: --pie-tertiary-dark — hovered chart mark` | svg-marks |
@@ -448,7 +437,7 @@ Consumer: the charting element. `Chart` renders in delivery (`delivery/main.tsx`
 | line chart point and hover target (charting) | shared | `packages/lib-react/charting/src/line/line-dot.tsx:15-17,50-57,80` | fill, stroke | point fill unset (SVG default black); hover rect `color.defaults.BORDER_GRAY` (:69) | `--pie-tertiary`; `--pie-border-gray` | svg-marks |
 | line-cross marks and hover target (charting) | shared | `packages/lib-react/charting/src/line/line-cross.tsx:17,28,32-33,103` | stroke | `color.defaults.TEXT`; `color.defaults.BLACK` once correctness is set; hover rect `BORDER_GRAY` (:81) | `--pie-text`; `--pie-border-gray` | svg-marks |
 | category label input under correctness (charting) | shared | `packages/lib-react/charting/src/mark-label.tsx:61-64,70-75` | color | math labels take `color.correct()` / `color.incorrect()` text under correctness, as low as 1.37:1 on the white plane (correct, base dark); disabled, math and editable labels are pinned to `color.defaults` | on the white plane `CORRECT_WITH_ICON` / `INCORRECT_WITH_ICON`; the `-icon` states with a themed plane | status-colours |
-| category actions menu (charting) | shared | `packages/lib-react/charting/src/actions-button.tsx:39-43,131-167` | background, box-shadow, hover | MUI `Menu` paper `background.paper` `#fff` with elevation shadow; MenuItem hover from MUI defaults; item text pinned to `color.defaults.TEXT` | `pieVar('background', color.defaults.WHITE)`, as the mask-markup menu does, with `--pie-text` items; `new token needed: --pie-shadow — elevation shadow colour`; `--pie-button-hover-bg` | mui-palette |
+| category actions menu (charting) | shared | `packages/lib-react/charting/src/actions-button.tsx:39-43,131-167` | background, hover | MUI `Menu` paper `background.paper` `#fff`; MenuItem hover from MUI defaults; item text pinned to `color.defaults.TEXT` | `pieVar('background', color.defaults.WHITE)`, as the mask-markup menu does, with `--pie-text` items; `--pie-button-hover-bg` | mui-palette |
 | dot-plot and line-plot correctness marks (charting) | shared | `packages/lib-react/charting/src/common/styles.ts:11-21`, read by `plot/common/plot.tsx`, `plot/dot.tsx`, `plot/line.tsx` | fill, stroke, border | `color.correct()` / `color.incorrect()` on the white plane: correct 1.37:1 under base dark and white-on-black, incorrect 1.57:1 under yellow-on-navy | `CORRECT_WITH_ICON` / `INCORRECT_WITH_ICON` | svg-marks |
 | chart type select (charting) | author | `packages/lib-react/charting/src/chart-type.tsx:29-46` | color, border, focus | MUI outlined Select defaults: `text.primary`, outline `rgba(0,0,0,.23)`, focus `primary.main` `#1976d2`, menu paper `#fff` | `--pie-text`; `--pie-border-dark`; `--pie-primary`; `--pie-dropdown-background` | mui-palette |
 
@@ -469,7 +458,7 @@ Author view, except `AlertDialog`, which also renders in delivery for categorize
 | stepper number field (charting chart setup, graphing and graphing-solution-set grid setup, number-line) | author | `packages/lib-react/config-ui/src/number-text-field-custom.tsx:14-30,271-321` | color, border, focus | MUI TextField defaults (standard and outlined) as above; step IconButtons `action.active` | `--pie-text`; `--pie-border-dark`; `--pie-primary` | mui-palette |
 | default-feedback text field (multiple-choice) | author | `packages/lib-react/config-ui/src/choice-configuration/index.tsx:105-108,122-127` | color, border, focus | MUI TextField defaults | `--pie-text`; `--pie-border-dark`; `--pie-primary` | mui-palette |
 | feedback menu trigger icon (multiple-choice) | author | `packages/lib-react/config-ui/src/choice-configuration/feedback-menu.tsx:106,111` | color | `color="primary"` or `"disabled"`: `#1976d2` or `action.disabled` | `--pie-primary`; `--pie-disabled` | mui-palette |
-| feedback menu (multiple-choice) | author | `packages/lib-react/config-ui/src/choice-configuration/feedback-menu.tsx:74-86` | background, color, box-shadow | Menu paper `#fff`, MenuItem `text.primary`, elevation-8 shadow | `--pie-dropdown-background`; `--pie-text` | mui-palette |
+| feedback menu (multiple-choice) | author | `packages/lib-react/config-ui/src/choice-configuration/feedback-menu.tsx:74-86` | background, color | Menu paper `#fff`, MenuItem `text.primary` | `--pie-dropdown-background`; `--pie-text` | mui-palette |
 | tags input chips (no element consumer) | author | `packages/lib-react/config-ui/src/tags-input/index.tsx:12-17` | background, color | MUI Chip defaults: fill `rgba(0,0,0,.08)`, `text.primary` | `--pie-secondary-background`; `--pie-text` | mui-palette |
 | language select (no element consumer) | author | `packages/lib-react/config-ui/src/langs.tsx:64-70` | color, border, background | Select, Input and MenuItem on MUI defaults | `--pie-text`; `--pie-border-dark`; `--pie-dropdown-background` | mui-palette |
 
@@ -494,19 +483,13 @@ Consumers: delivery in extended-text-entry (`delivery/main.tsx`, annotation edit
 | empty-editor placeholder (all hosts) | shared | `packages/lib-react/editable-html-tip-tap/src/components/EditableHtml.tsx:692` | color | `#9CA3AF` | `--pie-disabled-text` | literal-text |
 | paragraph mark ¶ (authors with `showParagraphs`) | author | `packages/lib-react/editable-html-tip-tap/src/components/EditableHtml.tsx:702` | color | `#146EB3` | `--pie-tertiary` | literal-text |
 | toolbar rest icons (all hosts) | shared | `packages/lib-react/editable-html-tip-tap/src/components/MenuBar.tsx:750` | color | `grey` | `--pie-text` | literal-text |
-| toolbar elevation (all hosts) | shared | `packages/lib-react/editable-html-tip-tap/src/components/MenuBar.tsx:805-806` | box-shadow | MUI elevation-1 `rgba(0,0,0,.2)`, `.14`, `.12` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | table toolbar icons (authors with the table plugin) | author | `packages/lib-react/editable-html-tip-tap/src/components/icons/TableIcons.tsx:6-11` | fill | `grey`; hover `black`, ignoring the button's themed `color` | `currentColor` (the button reads `--pie-text`/`--pie-disabled`) | svg-marks |
-| toolbar disclosure panel (text alignment and the other toolbar disclosures) | author | `packages/lib-react/editable-html-tip-tap/src/components/MenuBar.tsx:870` | box-shadow | `0px 1px 5px 0px rgba(0, 0, 0, 0.2)`; the fill takes `TOOLBAR_BACKGROUND` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 | special-character preview popper (same hosts) | shared | `packages/lib-react/editable-html-tip-tap/src/components/characters/custom-popper.tsx:9` | background | `#fff`, portalled to `document.body` | `--pie-background` | literal-surface |
 | image alt-text dialog (authors with images) | author | `packages/lib-react/editable-html-tip-tap/src/components/image/AltDialog.tsx:41-66` | background, color, focus, box-shadow | MUI Dialog paper `#fff`, `text.primary`, TextField underline and focus `primary.main`, Button primary text, elevation-24 shadow | `--pie-background`; `--pie-text`; `--pie-primary` | mui-palette |
 | image toolbar divider (authors with images) | author | `packages/lib-react/editable-html-tip-tap/src/components/image/ImageToolbar.tsx:27` | border-left | `1px solid grey` | `--pie-border` | literal-border |
 | image upload progress (authors with images) | author | `packages/lib-react/editable-html-tip-tap/src/extensions/image-component.tsx:19-30,279` | background | MUI LinearProgress primary bar and tinted track | `--pie-primary`; `--pie-primary-light` | mui-palette |
-| image toolbar elevation (authors with images) | author | `packages/lib-react/editable-html-tip-tap/src/extensions/image-component.tsx:304-305` | box-shadow | MUI elevation-1 `rgba(0,0,0,…)` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
-| response-area and image toolbar elevation (drag-in-the-blank, explicit-constructed-response, inline-dropdown authoring; images) | author | `packages/lib-react/editable-html-tip-tap/src/extensions/custom-toolbar-wrapper.tsx:21-22` | box-shadow | MUI elevation-1 `rgba(0,0,0,…)` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
-| math toolbar elevation (hosts with the math plugin) | shared | `packages/lib-react/editable-html-tip-tap/src/extensions/math.tsx:730-731` | box-shadow | MUI elevation-1 `rgba(0,0,0,…)` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | CSS class picker (authors with the css plugin) | author | `packages/lib-react/editable-html-tip-tap/src/extensions/css.tsx:98` | background | `white` | `--pie-background` | literal-surface |
 | media insert dialog (authors with video or audio) | author | `packages/lib-react/editable-html-tip-tap/src/components/media/MediaDialog.tsx:87-91,108-111,461,586-589` | background, color, indicator | Dialog paper `#fff` and text; Tabs `indicatorColor="primary"` and tab text; TextFields; Buttons `color="primary"`; error text `theme.palette.error.main` (:110) | `--pie-background`; `--pie-text`; `--pie-primary`; `--pie-incorrect-icon` | mui-palette |
-| media toolbar (authors with video or audio) | author | `packages/lib-react/editable-html-tip-tap/src/components/media/MediaToolbar.tsx:16` | box-shadow | `0px 4px 4px rgba(0, 0, 0, 0.25)`; the fill and divider read `color.paper()` and `color.borderDark()` since PIE-1569 | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 | response box (explicit-constructed-response authoring) | author | `packages/lib-react/editable-html-tip-tap/src/components/respArea/ExplicitConstructedResponse.tsx:85-86` | background, error border | `#FFF`; error `red`; text inherits the scheme ink, so light on white under dark | `--pie-background`; `--pie-incorrect-icon` | literal-surface |
 | response toolbar holder (explicit-constructed-response authoring) | author | `packages/lib-react/editable-html-tip-tap/src/components/respArea/ExplicitConstructedResponse.tsx:102` | background, box-shadow | Tailwind `bg-white shadow-lg`, effective only where the host page ships Tailwind utilities | `--pie-background` | literal-surface |
 | response box (inline-dropdown authoring) | author | `packages/lib-react/editable-html-tip-tap/src/components/respArea/InlineDropdown.tsx:168-169` | background | `#FFF` | `--pie-background` | literal-surface |
@@ -535,7 +518,6 @@ Consumer: the graphing element; `GraphContainer` renders in delivery (`delivery/
 | incorrect point glyph (graphing) | delivery | `packages/lib-react/graphing/src/tools/shared/icons/IncorrectSVG.tsx:12` | stroke | `#ffffff`, on a `--pie-incorrect-icon` disc | as the correct glyph, with `INCORRECT_WITH_ICON` (6.42:1) | status-colours |
 | missing point glyph (graphing) | delivery | `packages/lib-react/graphing/src/tools/shared/icons/MissingSVG.tsx:19` | fill | `white`, on a `--pie-missing-icon` disc | as the correct glyph, with `MISSING_WITH_ICON` (4.36:1) | status-colours |
 | coordinates hover label (graphing) | shared | `packages/lib-react/graphing/src/coordinates-label.tsx:16-17` | background, color | `color.defaults.WHITE`, fixed with the plane since PIE-1569; `color.defaults.PRIMARY_DARK`, the mark-label palette | `--pie-background`; `--pie-primary-dark`, only together with the plane (follow-up 7) | svg-marks |
-| key legend panel (graphing) | delivery | `packages/lib-react/graphing/src/key-legend.tsx:17` | box-shadow | `0px 1px 5px 0px #9297A6` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | key legend mark swatches (graphing) | delivery | `packages/lib-react/graphing/src/key-legend.tsx:68,71,73,92,95,97,120,121,124` | fill, stroke | `#6A78A1`, `#BF0D00`, `#0B7D38` with `white` glyphs, on the themed legend panel (`:12-18`), where they fall to 1.23–2.90:1 under light-gray-on-dark-gray, black-on-violet, yellow-on-blue and yellow-on-navy; the marks they describe read `--pie-missing-icon`/`--pie-incorrect-icon`/`--pie-correct-icon`, and `#0B7D38` also differs from `CORRECT_WITH_ICON` `#087D38` | the `*_WITH_ICON` literals the plane marks take, with the legend panel on the plane palette; `--pie-missing-icon`, `--pie-incorrect-icon`, `--pie-correct-icon` and `--pie-background` glyphs only with a themed plane | status-colours |
 | key legend label swatches (graphing) | delivery | `packages/lib-react/graphing/src/key-legend.tsx:53,80-81,104-105,132-133` | fill, stroke | `white` boxes with `#BF0D00`, `#6A78A1`, `#0B7D38` | — (match the mark labels' "fixed light palette in both schemes" (:11-12)) | intentional |
 | mark labels (graphing) | shared | `packages/lib-react/graphing/src/mark-label.tsx:26-81` | background, color, border | `color.defaults.WHITE`, `*_WITH_ICON`, `PRIMARY_DARK`, `SECONDARY` | — ("fixed light palette in both schemes" (`key-legend.tsx:11-12`)) | intentional |
@@ -582,24 +564,19 @@ Consumers: `CorrectResponse` renders inside correct-answer-toggle for categorize
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
 | correct-answer toggle icon (18 elements via correct-answer-toggle) | delivery | `packages/lib-react/icons/src/correct-response-icon.tsx:86-90` | fill | open: bg `#bce2ff`, fg `#1a9cff`; closed: bg `white`, fg `#1a9cff`, ring `#bce2ff` | fg `--pie-tertiary`; bg and ring `--pie-tertiary-light`; closed bg `--pie-background` | svg-marks |
-| correct-answer toggle icon shadow (same) | delivery | `packages/lib-react/icons/src/correct-response-icon.tsx:44-45,54-55` | fill, stroke | `#D0CAC5`/`#E6E3E0`; `#B3ABA4`/`#CDC7C2` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | feedback icon base defaults (number-line feedback) | delivery | `packages/lib-react/icons/src/icon-base.tsx:25-26` | fill | fg `#4aaf46`; bg `#f8ffe2` | `--pie-correct-icon`; `--pie-correct-secondary` | status-colours |
 | correct feedback icon (number-line feedback) | delivery | `packages/lib-react/icons/src/correct-icon.tsx:51-52` | fill | fg `#4aaf46`; bg `#f8ffe2` | `--pie-correct-icon`; `--pie-correct-secondary` | status-colours |
 | incorrect feedback icon (number-line feedback) | delivery | `packages/lib-react/icons/src/incorrect-icon.tsx:64-65` | fill | fg `#fcb733`; bg `#fbf2e3` | `--pie-incorrect-icon`; `--pie-incorrect-secondary` | status-colours |
 | partially-correct feedback icon (number-line feedback) | delivery | `packages/lib-react/icons/src/partially-correct-icon.tsx:53-54` | fill | fg `#4aaf46`; bg `#c1e1ac` | `--pie-correct-icon`; `--pie-correct-secondary` | status-colours |
 | nothing-submitted feedback icon (number-line feedback) | delivery | `packages/lib-react/icons/src/nothing-submitted-icon.tsx:43,134-135` | fill | fg `#464146`; bg `white` | `--pie-missing-icon`; `--pie-background` | status-colours |
 | show-rationale icon (number-line feedback) | delivery | `packages/lib-react/icons/src/show-rationale-icon.tsx:32,84,106,108,113,141-143` | fill | `#FFFFFF` disc and ring; fg `#1a9cff`, bg `#bce2ff`, ring `#bbe3fd` | `--pie-background`; `--pie-tertiary`; `--pie-tertiary-light` | svg-marks |
-| show-rationale icon shadow (number-line feedback) | delivery | `packages/lib-react/icons/src/show-rationale-icon.tsx:36-37,45-46` | fill, stroke | `#D0CAC5`/`#E6E3E0`; `#B3ABA4`/`#CDC7C2` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | learn-more icon (no element consumer) | delivery | `packages/lib-react/icons/src/learn-more-icon.tsx:32,36,39,73,77,80` | fill | `#BCE2FF`; `#1A9CFF`; `'1A9CFF'` at :80 lacks the `#`, so that glint renders black | `--pie-tertiary-light`; `--pie-tertiary` | svg-marks |
-| learn-more icon shadow (no element consumer) | delivery | `packages/lib-react/icons/src/learn-more-icon.tsx:48-49,54-55,60-61,67-68` | fill, stroke | `#D0CAC5`/`#E6E3E0`; `#B3ABA4`/`#CDC7C2` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 | instructions icon (no element consumer) | delivery | `packages/lib-react/icons/src/instructions-icon.tsx:9,90,92,152,154` | stroke, fill | `#BCE2FF`; `#7FABC6`; `#1A9CFF` | `--pie-tertiary-light`; `--pie-tertiary` | svg-marks |
-| instructions icon shadow (no element consumer) | delivery | `packages/lib-react/icons/src/instructions-icon.tsx:43-44,54-55,67-68,80-81,106-107,117-118,130-131,142-143` | fill, stroke | `#D0CAC5`/`#E6E3E0`; `#B3ABA4`/`#CDC7C2` | `new token needed: --pie-shadow — elevation shadow colour` | shadow |
 
 ### `packages/lib-react/mask-markup`
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| open dropdown listbox elevation: inline-dropdown | delivery | `packages/lib-react/mask-markup/src/components/dropdown.tsx:95-109` | box-shadow | MUI Menu paper elevation-8 `rgba(0,0,0,0.2/0.14/0.12)` (only the background is overridden) | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/lib-react/math-input-mathlive`
 
@@ -621,7 +598,7 @@ No gaps. It re-exports `@pie-element/shared-math-rendering-mathjax`.
 | focused math answer field: same elements | shared | `packages/lib-react/math-toolbar/src/editor-and-pad.tsx:31-36` | border (focus indicator) | `dotted 1px theme.palette.primary.main` (`#1976d2`), in a dead rule: `& > .mq-focused` matches nothing, for the same reason; the focused field shows MathLive's own focus styling | fix the selector; THEMING.md focus chain | focus-ring |
 | math answer field with an error: same elements | shared | `packages/lib-react/math-toolbar/src/editor-and-pad.tsx:188` | border | `2px solid red` | `--pie-incorrect-icon` | status-colours |
 | add answer block button: math-inline and math-templated authoring | author | `packages/lib-react/math-toolbar/src/editor-and-pad.tsx:202-207,496-503` | border; disabled color | `1px solid lightgrey`; MUI `action.disabled` | `--pie-border-light`; `--pie-disabled-text` | literal-border |
-| equation editor Select (controlledKeypadMode): math-inline and math-templated authoring | author | `packages/lib-react/math-toolbar/src/editor-and-pad.tsx:449-472` | underline, label, menu paper, selected item | MUI defaults: underline `rgba(0,0,0,0.42)`, focused underline `primary.main`, label `text.secondary`, paper `#fff` with elevation shadow, selected `primary` at 0.08 | `--pie-border-dark`, `--pie-primary`, `--pie-text`, `--pie-dropdown-background`, `--pie-faded-primary`; shadow `--pie-shadow` | mui-palette |
+| equation editor Select (controlledKeypadMode): math-inline and math-templated authoring | author | `packages/lib-react/math-toolbar/src/editor-and-pad.tsx:449-472` | underline, label, menu paper, selected item | MUI defaults: underline `rgba(0,0,0,0.42)`, focused underline `primary.main`, label `text.secondary`, paper `#fff`, selected `primary` at 0.08 | `--pie-border-dark`, `--pie-primary`, `--pie-text`, `--pie-dropdown-background`, `--pie-faded-primary` | mui-palette |
 | math node preview: editable-html-tip-tap in every element's authoring and in delivery editors that take math | shared | `packages/lib-react/math-toolbar/src/math-preview.tsx:24-27` | border | `solid 1px lightgrey`, on the MathLive markup's `.ML__latex` root | `--pie-border-light` | literal-border |
 | focused math node preview: same | shared | `packages/lib-react/math-toolbar/src/math-preview.tsx:28-33` | border (focus indicator) | `solid 1px black`, in a dead rule: `& > .mq-focused` matches nothing, because the preview renders MathLive markup | THEMING.md focus chain, on a selector that matches | focus-ring |
 
@@ -631,18 +608,16 @@ No gaps. It re-exports `@pie-element/shared-math-rendering-mathjax`.
 | --- | --- | --- | --- | --- | --- | --- |
 | graph and chart root container (the plane): charting, graphing, graphing-solution-set | shared | `packages/lib-react/plot/src/root.tsx:54-56` | color, background | `color.defaults.TEXT` (`black`), `color.defaults.WHITE` since PIE-1569, white in every context since `08f827fb` | `--pie-text`, `--pie-background`, only together with every plane mark's token: alone they leave every literal `BLACK` mark invisible under the dark schemes. Keeping the plane white and locking the marks is the alternative (follow-up 7) | svg-marks |
 | graph title and chart title: same elements | shared | `packages/lib-react/plot/src/root.tsx:83,100` | color | `color.defaults.TEXT` (`black`) | `--pie-text` | literal-text |
-| axis label editor box: same elements | author | `packages/lib-react/plot/src/label.tsx:61` | box-shadow | `0px 5px 8px rgba(0,0,0,0.15)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/lib-react/render-ui`
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| MUI theme elevations and the modal backdrop, wherever an MUI Paper, Card, Menu or Dialog inside UiLayout, PreviewLayout or ConfigLayout casts one: every React element | shared | `packages/lib-react/render-ui/src/mui-theme.tsx` | shadows, backdrop | MUI's 25 default elevation shadows, `rgba(0,0,0,…)`, and the Backdrop's `rgba(0,0,0,0.5)`; the palette reads tokens since PIE-1568 | new token needed: `--pie-shadow` — elevation shadow colour; the backdrop `--pie-scrim` | shadow |
 | chart and graph marks (`visualElementsColors`): charting axes, grid, dot, line, plot, bars; graphing shape tools (`lib-react/graphing/src/tools/shared/styles.ts:5`) | shared | `packages/lib-react/render-ui/src/color.ts:191-197` | SVG stroke, fill | `AXIS_LINE_COLOR #5A53C9`, `ROLLOVER_FILL_BAR_COLOR #050F2D`, `GRIDLINES_COLOR #8E88EA`, `PLOT_FILL_COLOR #1463B3`, `SHAPES_FILL_COLOR #7986cb` | axis `--pie-tertiary`, gridlines `--pie-tertiary-light`, rollover bar `--pie-text`, plot fill `--pie-tertiary`, shapes fill `--pie-tertiary-light` | svg-marks |
 | prompt custom audio play button: categorize, drag-in-the-blank, hotspot, image-cloze-association, multiple-choice | delivery | `packages/lib-react/render-ui/src/preview-prompt.tsx:221,285,292` | border (`element.style`) | `1px solid #326295` idle and paused, `1px solid #ccc` playing | `--pie-primary`; `--pie-border-light` | literal-border |
 | prompt custom audio play button plate: categorize, drag-in-the-blank, hotspot, image-cloze-association, multiple-choice | delivery | `packages/lib-react/render-ui/src/preview-prompt.tsx:35-42` | background-color | `#ffffff`, `#e2f1fe` on hover | — ("Fixed light plates, at rest and on hover, as mc-populated-blank's listen button has: the artwork's outlines and baked label are literals a background image cannot theme") | intentional |
 | undo/reset icon (withUndoReset: no element consumer in src) | shared | `packages/lib-react/render-ui/src/withUndoReset.tsx:24` | color | `gray` | `--pie-disabled-text` | literal-text |
-| InlineMenu paper: matrix and multi-trait-rubric authoring, config-ui feedback menu, rubric point menu; mask-markup dropdown overrides only the background | shared | `packages/lib-react/render-ui/src/inline-menu.tsx:34-57` | background, color, box-shadow | MUI Menu paper defaults: `background.paper #fff`, `text.primary`, elevation-8 shadow | `--pie-dropdown-background`, `--pie-text`; shadow: new token needed: `--pie-shadow` — elevation shadow colour | mui-palette |
+| InlineMenu paper: matrix and multi-trait-rubric authoring, config-ui feedback menu, rubric point menu; mask-markup dropdown overrides only the background | shared | `packages/lib-react/render-ui/src/inline-menu.tsx:34-57` | background, color | MUI Menu paper defaults: `background.paper #fff`, `text.primary` | `--pie-dropdown-background`, `--pie-text` | mui-palette |
 
 **color.ts check** (`packages/lib-react/render-ui/src/color.ts`):
 - Unregistered name, literal fallback: none since PIE-1571, which mixed `keypadEmptyPlaceholder` into `--pie-background` like the other keypad fills and made `primaryText` return `text()`.
@@ -653,7 +628,7 @@ No gaps. It re-exports `@pie-element/shared-math-rendering-mathjax`.
 - Registered, with a fallback that meets contrast, so no row: `defaults.CORRECT` `#208537` and `defaults.INCORRECT` `#a65f00`, the no-theme values of `correct()` and `incorrect()`, are 4.70:1 and 4.93:1 on white ([PIE-1199](https://illuminate.atlassian.net/browse/PIE-1199)). They reach the mask-markup blank, response-box and dropdown borders and the dropdown badge.
 - `background()` falls back to `rgba(255,255,255,0)`, so a `--pie-background` Should-take that replaces an opaque white uses `pieVar('background', defaults.WHITE)`, as mask-markup `dropdown.tsx:100` does.
 
-**createTheme check:** `mui-theme.tsx` is the one `createTheme` the layouts use since PIE-1568. Its palette, contained button and ButtonBase focus ring read tokens; its elevation shadows stay at the MUI default: first row above.
+**createTheme check:** `mui-theme.tsx` is the one `createTheme` the layouts use since PIE-1568. Its palette, contained button and ButtonBase focus ring read tokens, and since PIE-1572 its 25 elevation shadows mix `--pie-shadow` and its modal backdrop takes `--pie-scrim`.
 
 ### `packages/lib-react/rubric`
 
@@ -697,7 +672,6 @@ The row renders in the simple-cloze and venn-classification authoring editors. E
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| toolbar and align-menu elevation: simple-cloze, venn-classification | author | `packages/lib-svelte/editable-html-tiptap-svelte/src/EditableHtml.svelte:657-660,784-787` | box-shadow | `rgba(0, 0, 0, 0.2/0.14/0.12)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/lib-svelte/media-svelte`
 
@@ -707,8 +681,7 @@ No gaps. Transcript.svelte reads only registered tokens. Its focus chain (:100-1
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| MathJax context menu (right-click or menu key on rendered math): every element that renders math (nearly all React elements, simple-cloze, venn-classification, element-player) | shared | `packages/shared/math-rendering-mathjax/src/adapter.ts:278`; `src/engine/bundled/mathjax.ts:30,111,270` | background, color, border, box-shadow, hover | The bundled mj-context-menu stylesheet: `white` background, `black` text, `#CCCCCC` border, `0px 10px 20px #808080` shadow, hover `#606872` with `white` text. It switches only on `prefers-color-scheme: dark` | `--pie-dropdown-background`, `--pie-text`, `--pie-border-light`, hover `--pie-primary`/`--pie-background`; shadow `--pie-shadow` (a stylesheet override; the adapter passes no menu styling) | literal-surface |
-| MathJax speech, braille, magnifier and tooltip region shadows (after a student turns one on from the menu): same elements | shared | `@mathjax/src` 4.1.3 `mjs/a11y/explorer/Region.js:121,169,188,209,498,509` | box-shadow | `#888`; `#000` under `prefers-color-scheme: dark`. The explorer stylesheet (`src/explorer-styles.ts`) themes the highlight, selection outline and region colours and leaves the shadows | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
+| MathJax context menu (right-click or menu key on rendered math): every element that renders math (nearly all React elements, simple-cloze, venn-classification, element-player) | shared | `packages/shared/math-rendering-mathjax/src/adapter.ts:278`; `src/engine/bundled/mathjax.ts:30,111,270` | background, color, border, hover | The bundled mj-context-menu stylesheet: `white` background, `black` text, `#CCCCCC` border, hover `#606872` with `white` text. It switches only on `prefers-color-scheme: dark`. Its shadow takes `--pie-shadow` since PIE-1572, through the explorer stylesheet (`src/explorer-styles.ts`) | `--pie-dropdown-background`, `--pie-text`, `--pie-border-light`, hover `--pie-primary`/`--pie-background`, as overrides in the same stylesheet | literal-surface |
 
 ### `packages/shared/theming`
 
@@ -764,7 +737,6 @@ No gaps.
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
 | item error banner | delivery | `pie-players:packages/item-player/src/PieItemPlayer.svelte:2386-2409` | border, background, color | `color-mix(var(--pie-incorrect…) var(--pie-fixed-hue-collapse, 0%), #d32f2f)`; `#ffebee`; `#c62828` | — ("Fixed red encoding, folded into the palette once a scheme asks for one") | intentional |
-| session debugger panel | delivery | `pie-players:packages/item-player/src/ItemSessionDebugger.svelte:670` | box-shadow | `0 25px 50px -12px rgba(0, 0, 0, 0.25)` | `color-mix` over `--pie-black`, as the toolbar button shadow does (`ItemToolBar.svelte:2898`) | shadow |
 
 ### `packages/print-player`
 
@@ -802,7 +774,6 @@ No gaps. It renders only an unstyled audio-transcript region, and its toolbar ic
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| toolbar and swatch-hover elevation | delivery | `pie-players:packages/tool-annotation-toolbar/tool-annotation-toolbar.svelte:1084,1104` | box-shadow | `rgb(0 0 0 / 0.3)`, `rgb(0 0 0 / 0.15)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/tool-answer-eliminator`
 
@@ -812,7 +783,6 @@ No gaps. The strike reads the registered `--pie-answer-eliminator-strike-color`,
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| inline trigger hover elevation | delivery | `pie-players:packages/tool-calculator-shared/CalculatorInlineTool.svelte:249` | box-shadow | `rgb(0 0 0 / 10%)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/tool-calculator-desmos`
 
@@ -842,7 +812,6 @@ No gaps.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| scheme dropdown elevation | delivery | `pie-players:packages/tool-theme/tool-color-scheme.svelte:518` | box-shadow | `rgba(0, 0, 0, 0.15)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 | scheme preview swatches | delivery | `pie-players:packages/tool-theme/tool-color-scheme.svelte:337-340,385-388,555-592` | inline background, color, border | each scheme's own bg, text and primary from scheme data | — ("previews each scheme's own colours" (inline from scheme data; no comment)) | intentional |
 
 ### `packages/tool-dictionary`
@@ -890,7 +859,6 @@ No gaps. The video frame reads `--pie-blue-grey-900`; the caption's unregistered
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| trigger and speed-menu elevation | delivery | `pie-players:packages/tool-tts-inline/tool-tts-inline.svelte:1304,1482` | box-shadow | `color-mix(… var(--pie-shadow, #000) 14% …)`; `var(--pie-tts-menu-shadow, 0 1px 5px 0 rgba(0, 0, 0, 0.3))`; both tokens unregistered | register `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/tts`
 
@@ -900,19 +868,16 @@ No gaps. Client interfaces only; renders nothing.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| floating debug panel elevation | debug | `pie-players:packages/section-player-tools-shared/SharedFloatingPanel.svelte:279` | box-shadow | `rgba(0, 0, 0, 0.25)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/section-player-tools-session-debugger`
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| session panel elevation | debug | `pie-players:packages/section-player-tools-session-debugger/SectionSessionPanel.svelte:323` | box-shadow | `rgba(0, 0, 0, 0.25)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/section-player-tools-pnp-debugger`
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| PNP panel elevation | debug | `pie-players:packages/section-player-tools-pnp-debugger/PnpPanel.svelte:397` | box-shadow | `rgba(0, 0, 0, 0.25)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ### `packages/section-player-tools-event-debugger`
 
@@ -926,7 +891,6 @@ No gaps.
 
 | Surface | View | Location | Property | Current | Should take | Cluster |
 | --- | --- | --- | --- | --- | --- | --- |
-| dialog elevation | debug | `pie-players:packages/section-player-tools-tts-settings/TtsSettingsPanel.svelte:1972` | box-shadow | `rgba(0, 0, 0, 0.22)` | new token needed: `--pie-shadow` — elevation shadow colour | shadow |
 
 ## Defects found in passing
 

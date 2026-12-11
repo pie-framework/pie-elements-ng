@@ -55,6 +55,7 @@ const REGISTRY_TOKENS = [
   '--pie-highlight',
   '--pie-content-emphasis',
   '--pie-scrim',
+  '--pie-shadow',
   '--pie-fixed-hue-collapse',
 ];
 

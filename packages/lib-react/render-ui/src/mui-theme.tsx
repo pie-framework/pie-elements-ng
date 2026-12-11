@@ -20,6 +20,11 @@ const focusRing = { outline: `2px solid ${color.keyboardFocusOutline()}`, outlin
 // A text input matches `:focus-visible` on any focus, and a select's combobox on keyboard focus.
 const FOCUSED_INPUT = '&:has(> .MuiInputBase-input:focus-visible)';
 
+// MUI's own 25 elevations, with each layer's black re-expressed as the same share of --pie-shadow.
+const shadows = createTheme().shadows.map((shadow) =>
+  shadow.replace(/rgba\(0,\s*0,\s*0,\s*([\d.]+)\)/g, (_, alpha) => color.shadowAt(Math.round(Number(alpha) * 100))),
+);
+
 /**
  * The one MUI theme of the React elements (PIE-1568), with a palette of `var(--pie-*)` chains.
  * `nativeColor` derives colours with `color-mix()`, since MUI's `alpha` and siblings throw on
@@ -36,6 +41,7 @@ export const pieMuiTheme = createTheme({
   typography: {
     fontFamily: 'inherit',
   },
+  shadows,
   palette: {
     primary: role(color.primary(), color.primaryLight(), color.primaryDark()),
     secondary: role(color.secondary(), color.secondaryLight(), color.secondaryDark()),
@@ -109,6 +115,12 @@ export const pieMuiTheme = createTheme({
       styleOverrides: {
         tooltip: { backgroundColor: color.text(), color: color.paper() },
         arrow: { color: color.text() },
+      },
+    },
+    // A dialog's backdrop takes the scrim. The invisible one behind a menu or popover stays clear.
+    MuiBackdrop: {
+      styleOverrides: {
+        root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: color.scrim() } },
       },
     },
     // A switch, a tab strip and a menu clip their overflow, so their controls draw the ring inside.

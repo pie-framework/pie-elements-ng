@@ -58,7 +58,7 @@ const styles = {
     // The editor inside takes the theme's text; white keeps the box opaque when no theme is set.
     backgroundColor: color.v('pie')('background', 'white'),
     borderRadius: 4,
-    boxShadow: '0px 5px 8px rgba(0,0,0,0.15)',
+    boxShadow: `0px 5px 8px ${color.shadowAt(15)}`,
     zIndex: 10,
   },
   rotateLeftLabel: {
