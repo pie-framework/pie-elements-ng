@@ -105,8 +105,11 @@ const StyledPromptContainer: any = styled('div')(({ theme, tagName }) => ({
     verticalAlign: 'middle',
     color: color.text(),
   },
+  // Border-box keeps padding a host stylesheet gives `.prompt` inside the full width, so the
+  // Listen button's table, which spans the prompt, stays within the item.
   '&.legend': {
     width: '100%',
+    boxSizing: 'border-box',
     fontSize: 'inherit !important',
   },
   '&.rationale': {

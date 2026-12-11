@@ -33,12 +33,12 @@ const layoutTable = (otherCell: string) =>
 
 let root: Root | undefined;
 
-function mount(prompt: string, { wrapped = false, listen = true } = {}) {
+function mount(prompt: string, { wrapped = false, listen = true, className = undefined as string | undefined } = {}) {
   const host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
   const customAudioButton = listen ? LISTEN : undefined;
-  act(() => root?.render(React.createElement(PreviewPrompt as any, { prompt, customAudioButton })));
+  act(() => root?.render(React.createElement(PreviewPrompt as any, { prompt, customAudioButton, className })));
   const table = host.querySelector('table');
   // The item player wraps an authored table in `.pie-table-scroll` after the prompt renders.
   if (wrapped && table) {
@@ -72,6 +72,17 @@ describe('the Listen button in a layout table', () => {
     expect(style(cell).verticalAlign).toBe('top');
     expect(style(button).getPropertyValue('margin-inline-start')).toBe('auto');
     expect(style(button).marginTop).toBe('0px');
+  });
+
+  // Multiple choice renders its prompt as `.prompt.legend` at full width, and a host stylesheet
+  // can pad `.prompt`: border-box keeps that padding inside the width, where content-box pushed
+  // the table, and the button at its end, past the item's edge.
+  it('keeps host padding inside a full-width legend prompt', () => {
+    const host = mount(layoutTable(AUDIO), { className: 'prompt legend' });
+    const prompt = host.querySelector('.legend');
+
+    expect(style(prompt).width).toBe('100%');
+    expect(style(prompt).boxSizing).toBe('border-box');
   });
 
   // The text keeps its own alignment, so a one-line prompt stays level with the button.
