@@ -369,7 +369,9 @@ export default class MultipleChoice extends HTMLElement {
   }
 
   _onChange(data) {
-    if (data.selected && this._eliminatedChoices.has(String(data.value))) {
+    // An eliminated choice, and every choice while the eliminator's masking mode is on, keeps its
+    // selection either way: a keyboard shortcut reaches it where its control is disabled.
+    if (this._eliminatedChoices.has(String(data.value))) {
       return;
     }
     updateSessionValue(this._session, this._model.choiceMode, data);
@@ -400,7 +402,11 @@ export default class MultipleChoice extends HTMLElement {
       return [
         {
           id: value,
-          label: choiceKey(choice, input) || speakContent(content.querySelector('.prompt-label') ?? content),
+          label:
+            choiceKey(choice, input) ||
+            speakContent(content.querySelector('.prompt-label') ?? content) ||
+            // A label with no text and no image description names its control "Choice A".
+            (input.labels?.[0] ? speakContent(input.labels[0]) : ''),
           container,
           content,
           isSelected: () => this._isChoiceSelected(value),

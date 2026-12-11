@@ -116,6 +116,31 @@ describe('multiple-choice answer masking', () => {
     expect(element.session.value).toEqual(['b']);
   });
 
+  it('keeps a blocked choice selected, as the masking mode blocks every choice', async () => {
+    const element = await mount({ choiceMode: 'checkbox', keyboardEventsEnabled: true });
+    element._onChange({ value: 'a', selected: true, selector: 'Mouse' });
+    expect(element.session.value).toEqual(['a']);
+
+    target(element, 'a').setEliminated(true);
+    element._onChange({ value: 'a', selected: false, selector: 'Mouse' });
+    element.handleKeyDown({ key: '1' });
+    expect(element.session.value).toEqual(['a']);
+  });
+
+  it('names a choice with no text and no image description as its control is named', async () => {
+    const element = await mount({
+      choices: [
+        { value: 'a', label: '<img src="apple.png">' },
+        { value: 'b', label: 'Beta' },
+        { value: 'c', label: 'Gamma' },
+      ],
+    });
+
+    const [nameless] = targets(element);
+    expect(nameless.label).not.toBe('');
+    expect(nameless.label).toBe(input(element, 'a').labels?.[0]?.textContent?.trim());
+  });
+
   it('reports a selected choice, which cannot be eliminated', async () => {
     const element = await mount();
 

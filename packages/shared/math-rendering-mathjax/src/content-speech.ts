@@ -83,7 +83,7 @@ function speak(node: Node): string {
  * What a screen reader hears for rendered content, for a name built from it, such as a tool's
  * "Eliminate {choice}": its text, each typeset expression as MathJax's speech or the renderer
  * names it, else spoken from its MathML as the renderer names math in a control ("1 over 2" for
- * ½), each image by its alt text, and nothing hidden from assistive technology. Reading
+ * ½), each image by its alt text, and nothing marked `aria-hidden="true"` or `hidden`. Reading
  * `textContent` instead gets MathJax's glyphs and its hidden MathML together ("1212"), and the
  * MathML alone runs its symbols into another number ("12").
  */
