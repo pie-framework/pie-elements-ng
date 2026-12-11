@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 
 import Choice from './choice.js';
 import PlaceHolder from './droppable-placeholder.js';
+import SummaryText from './summary-text.js';
 
 export const CategoryType = {
   id: PropTypes.string.isRequired,
@@ -28,6 +29,8 @@ export class Category extends React.Component {
     getTargetLabel: PropTypes.func,
     shouldFocus: PropTypes.func,
     onChoiceBlur: PropTypes.func,
+    /** Row 3, said in place: `before` the choices and `after` them. */
+    summary: PropTypes.shape({ before: PropTypes.string, after: PropTypes.string }),
   };
 
   static defaultProps = {};
@@ -50,6 +53,7 @@ export class Category extends React.Component {
       getTargetLabel,
       shouldFocus,
       onChoiceBlur,
+      summary,
     } = this.props;
 
     return (
@@ -66,6 +70,7 @@ export class Category extends React.Component {
           onPlacementClick={onPlacementClick}
           getTargetLabel={getTargetLabel}
         >
+          {summary && <SummaryText>{summary.before}</SummaryText>}
           {choices.map((c, index) => (
             <Choice
               onRemoveChoice={onRemoveChoice}
@@ -81,6 +86,7 @@ export class Category extends React.Component {
               {...c}
             />
           ))}
+          {summary?.after && <SummaryText>{summary.after}</SummaryText>}
         </PlaceHolder>
       </StyledDiv>
     );

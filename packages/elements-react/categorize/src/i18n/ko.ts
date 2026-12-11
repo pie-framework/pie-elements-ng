@@ -40,12 +40,10 @@ export default {
   categoryContainsA11y: {
     other: '{subject}에 답안 선택지가 {count}개 있습니다.',
   },
-  categoryChoiceA11y: '답안 선택지 {choice}',
   categoryEndA11y: '답안 선택지의 끝입니다.',
   availableA11y: {
     other: '사용 가능한 답안 선택지 {count}개.',
   },
-  availableChoiceA11y: '답안 선택지: {choice}',
   availableEndA11y: '사용 가능한 답안 선택지의 끝입니다.',
   tabToChoicesA11y: '답안 선택지 중 하나로 이동하려면 TAB을 사용하세요.',
   categoryNamedA11y: '카테고리 {label}',

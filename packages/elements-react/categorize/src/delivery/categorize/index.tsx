@@ -8,7 +8,7 @@ import { DragOverlay } from '@dnd-kit/core';
 import {restrictToParentElement, restrictToWindowEdges} from '@dnd-kit/modifiers';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
 import { buildState, removeChoiceFromCategory, moveChoiceToCategory } from '@pie-lib/categorize';
-import { createDragCollision, DragProvider, motionSafeDropAnimation, uid } from '@pie-lib/drag';
+import { createDragCollision, DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, uid } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, Collapsible as CollapsibleImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -53,6 +53,8 @@ import { authoredOrDefault } from '@pie-element/shared-i18n';
 import { catalogs } from '../../i18n/index.js';
 import {
   buildConfig,
+  describeAvailable,
+  describeCategorySummary,
   describeChoiceTile,
   describeDeselection,
   describeFocusTarget,
@@ -61,8 +63,9 @@ import {
   describeSelection,
   choiceText,
   hasRichContent,
+  saysRowLabel,
 } from './announcements.js';
-import { visuallyHidden } from './visually-hidden.js';
+import { MATHJAX_IGNORE, visuallyHidden } from './visually-hidden.js';
 
 const log = debug('@pie-ui:categorize');
 
@@ -314,6 +317,19 @@ export class Categorize extends React.Component {
 
     const { rowLabels, categoriesPerRow, correctResponse, fontSizeFactor } = model;
     const nbOfRows = (categories && Math.ceil(categories.length / categoriesPerRow)) || 0;
+
+    // After the prompt a screen reader is told how the item is laid out and which keys to use (rows 1 and 2).
+    // What each category holds (row 3) and what is left in the pool (row 4) are said in place, where a
+    // screen reader reading down the page reaches each box, around the choices it holds.
+    const config = buildConfig(model);
+    const answers = session?.answers ?? [];
+    const spoken = !model.disabled;
+    const introParagraphs = spoken ? describeIntro(i18n, config) : [];
+    const categorySummaries = spoken
+      ? Object.fromEntries(config.categories.map((c) => [c.id, describeCategorySummary(i18n, config, answers, c.id)]))
+      : undefined;
+    const rowLabelsSaid = spoken ? config.rowLabels.map((_, row) => saysRowLabel(config, row)) : undefined;
+    const poolSummary = spoken ? describeAvailable(i18n, (choices ?? []).filter((c) => !c.empty).length) : undefined;
     const existAlternate = this.existAlternateResponse(correctResponse) || false;
     const displayNote =
       (showCorrect || (mode === 'view' && role === 'instructor')) && showNote && existAlternate;
@@ -341,6 +357,8 @@ export class Categorize extends React.Component {
           getTargetLabel={getTargetLabel}
           shouldFocus={shouldFocus}
           onChoiceBlur={onChoiceBlur}
+          summaries={categorySummaries}
+          rowLabelsSaid={rowLabelsSaid}
         />
       </div>
     );
@@ -361,18 +379,9 @@ export class Categorize extends React.Component {
         getTargetLabel={getTargetLabel}
         shouldFocus={shouldFocus}
         onChoiceBlur={onChoiceBlur}
+        summary={poolSummary}
       />
     );
-
-    // After the prompt a screen reader is told how the item is laid out and what each category holds.
-    const introParagraphs = model.disabled
-      ? []
-      : describeIntro(
-          i18n,
-          buildConfig(model),
-          session?.answers ?? [],
-          (choices ?? []).filter((c) => !c.empty),
-        );
 
     return (
       <StyledUiLayout extraCSSRules={extraCSSRules} id={this.mainContainerId} className="main-container" fontSizeFactor={fontSizeFactor}>
@@ -395,7 +404,7 @@ export class Categorize extends React.Component {
         )}
 
         {introParagraphs.map((text, i) => (
-          <div key={i} style={visuallyHidden} data-categorize-intro="">
+          <div key={i} className={MATHJAX_IGNORE} style={visuallyHidden} data-categorize-intro="">
             {text}
           </div>
         ))}
@@ -469,7 +478,7 @@ class CategorizeProvider extends React.Component {
       selectedItem: null,
       // Everything announced while selecting and placing. It is the only live region the element fills
       // (dnd-kit's own is left empty): two regions compete in JAWS and cut each other off.
-      resultMessage: '',
+      announcement: undefined,
       // What the tile a keyboard drop lands on says in its name, until focus leaves it.
       resultNote: null,
     };
@@ -513,14 +522,12 @@ class CategorizeProvider extends React.Component {
     return value;
   };
 
-  // A live region only announces a change, so the same message twice in a row differs by a trailing space.
+  // Each message is a new announcement, so the same words twice are said twice. The region empties itself
+  // once it has said one, so a screen reader reading down the page later does not find it there (PIE-1547).
   announce: any = (message, delay = 0) => {
     clearTimeout(this.announceTimer);
 
-    const show = () =>
-      this.setState((state) => ({
-        resultMessage: state.resultMessage === message ? `${message}\u00a0` : message,
-      }));
+    const show = () => this.setState({ announcement: nextAnnouncement(message) });
 
     if (delay) {
       this.announceTimer = setTimeout(show, delay);
@@ -958,9 +965,7 @@ class CategorizeProvider extends React.Component {
             onChoiceBlur={this.onChoiceBlur}
             onRegionKeyDown={this.onRegionKeyDown}
           />
-          <div style={visuallyHidden} role="status" aria-live="assertive" aria-atomic="true">
-            {this.state.resultMessage}
-          </div>
+          <LiveAnnouncer id={`categorize-${this.uid}-announcer`} announcement={this.state.announcement} />
           <DragOverlay dropAnimation={dropAnimation}>
             <DragPreviewWrapper>{this.renderDragOverlay()}</DragPreviewWrapper>
           </DragOverlay>

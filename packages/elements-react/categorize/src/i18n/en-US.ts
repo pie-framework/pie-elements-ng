@@ -47,7 +47,7 @@ export default {
   },
   /** Intro, row 2. */
   keyboardHelpA11y: 'Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel.',
-  /** Intro, row 3: each category and what it holds. The subject is one of the next three. */
+  /** Row 3, said where each category is, before its choices: what it holds. The subject is one of the next three. */
   categorySubjectA11y: 'Category {label}',
   categorySubjectIndexedA11y: 'Category {index} {label}',
   categorySubjectMatrixA11y: 'The category in row {row} and column {column}',
@@ -57,14 +57,12 @@ export default {
     one: '{subject} contains {count} answer choice.',
     other: '{subject} contains {count} answer choices.',
   },
-  categoryChoiceA11y: 'answer choice {choice}',
   categoryEndA11y: 'End of answer choices.',
-  /** Intro, row 4: the answer choices still in the pool. */
+  /** Row 4, said where the pool is, before and after its choices: how many are left in it. */
   availableA11y: {
     one: '{count} available answer choice.',
     other: '{count} available answer choices.',
   },
-  availableChoiceA11y: 'Answer choice: {choice}',
   availableEndA11y: 'End of available answer choices.',
   tabToChoicesA11y: 'Use TAB to move to an answer choice.',
   /** A category as the other messages name it: in a list, and in a matrix. */

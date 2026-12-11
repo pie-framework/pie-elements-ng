@@ -159,6 +159,28 @@ describe('Choices', () => {
     });
   });
 
+  // Row 4 is read where the pool is, after its own label (PIE-1023 review).
+  describe('summary', () => {
+    it('says how many choices are left before them, and ends after them', () => {
+      const { container } = renderChoices({
+        model: { categoriesPerRow: 1, choicesLabel: 'Pick one' },
+        choices: [{ id: 'a', content: 'A' }, { empty: true }, { id: 'b', content: 'B' }],
+        summary: { before: '2 available answer choices.', after: 'End of available answer choices.' },
+      });
+      const order = Array.from(
+        container.querySelectorAll('[id$="-choices-label"], [data-categorize-summary], [data-testid^="choice-"]'),
+      ).map((el) => el.getAttribute('data-testid') ?? el.textContent);
+
+      expect(order).toEqual(['Pick one', '2 available answer choices.', 'choice-a', 'choice-b', 'End of available answer choices.']);
+    });
+
+    it('says nothing without a summary', () => {
+      const { container } = renderChoices({ choices: [{ id: 'a', content: 'A' }] });
+
+      expect(container.querySelector('[data-categorize-summary]')).toBeNull();
+    });
+  });
+
   describe('selection props', () => {
     it('threads selectedItem, onSelectClick, and onPlacementClick to the pool droppable and each choice', () => {
       const selectedItem = { id: '1', type: 'choice' };

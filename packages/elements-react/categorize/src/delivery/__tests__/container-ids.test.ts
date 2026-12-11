@@ -79,10 +79,14 @@ describe('categorize container ids', () => {
 
   it('resolve every reference inside its own item', async () => {
     for (const el of [await mount(), await mount()]) {
-      expect(references(el).length).toBeGreaterThan(0);
-      for (const id of references(el)) {
-        expect(byId(el, id)).not.toBeNull();
-      }
+      // With nothing selected the choices' drag instructions are the references, which the drag provider
+      // may add a render after the choices.
+      await vi.waitFor(() => {
+        expect(references(el).length).toBeGreaterThan(0);
+        for (const id of references(el)) {
+          expect(byId(el, id)).not.toBeNull();
+        }
+      });
     }
   });
 

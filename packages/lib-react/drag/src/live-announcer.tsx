@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { isWebKit } from './webkit.js';
 
 /**
  * How long a message stays in a live region once it is there. A screen reader takes the message as it
@@ -7,6 +8,16 @@ import type { CSSProperties } from 'react';
  * no longer true (PIE-1547).
  */
 export const ANNOUNCEMENT_CLEAR_MS = 100;
+
+/**
+ * How long a message stays in Safari's engine (`isWebKit`). VoiceOver there reads the region only after it is
+ * told the region changed, so a message emptied 100 ms later was never said, where one kept 1 s was said in full
+ * (PIE-1023). The extra half second is for a VoiceOver that is busy when the message lands.
+ */
+export const WEBKIT_ANNOUNCEMENT_CLEAR_MS = 1500;
+
+/** How long a message stays in the browser the page runs in. */
+export const announcementClearMs = () => (isWebKit() ? WEBKIT_ANNOUNCEMENT_CLEAR_MS : ANNOUNCEMENT_CLEAR_MS);
 
 /** One message for a live region. A new `id` each time, so the same words twice are said twice. */
 export interface Announcement {
@@ -49,7 +60,7 @@ const MATHJAX_IGNORE = 'mathjax_ignore';
 export interface LiveAnnouncerProps {
   /**
    * What to say, made by `nextAnnouncement`. A change of `id` says its text, which is then cleared after
-   * `ANNOUNCEMENT_CLEAR_MS`; `undefined` empties the region at once.
+   * `announcementClearMs()`; `undefined` empties the region at once.
    */
   announcement?: Announcement;
   politeness?: 'polite' | 'assertive';
@@ -58,7 +69,7 @@ export interface LiveAnnouncerProps {
 
 /**
  * A visually hidden live region that says each announcement it is given and empties itself
- * `ANNOUNCEMENT_CLEAR_MS` later. The clock starts when the message reaches the region, so a message an
+ * `announcementClearMs()` later. The clock starts when the message reaches the region, so a message an
  * element holds back (until focus settles, say) is still said in full. Each message is a new node, which
  * a screen reader reads again even when the words repeat.
  */
@@ -72,7 +83,7 @@ export function LiveAnnouncer({ announcement, politeness = 'assertive', id }: Li
       return undefined;
     }
 
-    const timer = setTimeout(() => setClearedId(messageId), ANNOUNCEMENT_CLEAR_MS);
+    const timer = setTimeout(() => setClearedId(messageId), announcementClearMs());
 
     return () => clearTimeout(timer);
   }, [messageId, text]);

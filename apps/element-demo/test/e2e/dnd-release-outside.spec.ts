@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import {
+  categorizeTarget,
   deliveryContainer,
   getModelFromSource,
   getSessionState,
@@ -108,8 +109,7 @@ test.describe('categorize: releasing a choice outside the element', () => {
     return root;
   }
 
-  const category = (root: Locator, name: string | RegExp) =>
-    root.getByRole('group', { name, exact: true });
+  const category = categorizeTarget;
   const choiceIn = (group: Locator) => group.locator(CATEGORIZE_CHOICE).first();
 
   /** Drags the pool's first choice into `target` with the mouse and returns its id. */

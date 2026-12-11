@@ -5,7 +5,7 @@ import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { draggableAttributes, uid } from '@pie-lib/drag';
+import { draggableAttributes, isWebKit, uid } from '@pie-lib/drag';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import { color } from '@pie-lib/render-ui';
@@ -13,6 +13,9 @@ import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 
 const log = debug('@pie-ui:categorize:choice');
+
+/** How long after a keyboard drop the tile that landed takes focus in Safari's engine (see `wantsFocus`). */
+export const FOCUS_AFTER_DROP_MS = 150;
 
 export const ChoiceType = {
   content: PropTypes.string.isRequired,
@@ -145,13 +148,18 @@ const DraggableChoice = ({
   // places it can go, so no choice is a tab stop; with nothing selected every choice is, in
   // the pool or in a category, and the targets are not (see droppable-placeholder.tsx). A
   // keyboard drag moves between targets on Tab itself (keyboard-coordinates.ts), so this
-  // governs the path a click selection leaves.
+  // governs the path a click selection leaves. A disabled choice, in review, is no tab stop at
+  // all, as a disabled control is not: nothing can be done with it, and a screen reader reaches
+  // it by reading. Focus then never enters a category or the pool, which keep their names there.
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: draggableId,
     data: dragData,
     disabled,
-    attributes: { tabIndex: selectedItem ? -1 : 0 },
+    attributes: { tabIndex: disabled || selectedItem ? -1 : 0 },
   });
+
+  // A disabled choice cannot be selected, so it is not told how ("Press ENTER to select.").
+  const { 'aria-describedby': describedBy, ...tileAttributes } = draggableAttributes(attributes);
 
   const isSelected =
     !!selectedItem &&
@@ -166,10 +174,23 @@ const DraggableChoice = ({
   const nodeRef = React.useRef(null);
   const wantsFocus = !!shouldFocus?.({ id, categoryId, choiceIndex });
 
+  // In Safari's engine, after a short wait: the tile that had focus is gone, and VoiceOver there, given the new
+  // tile before it has noticed, often stays on the one that is gone and says nothing of the drop. Elsewhere the
+  // wait would only let a screen reader say the page ("web content") first, so focus moves at once.
   React.useEffect(() => {
-    if (wantsFocus) {
-      nodeRef.current?.focus();
+    if (!wantsFocus) {
+      return undefined;
     }
+
+    if (!isWebKit()) {
+      nodeRef.current?.focus();
+
+      return undefined;
+    }
+
+    const timer = setTimeout(() => nodeRef.current?.focus(), FOCUS_AFTER_DROP_MS);
+
+    return () => clearTimeout(timer);
   }, [wantsFocus]);
 
   const handleClick = (e) => {
@@ -210,7 +231,8 @@ const DraggableChoice = ({
       onClick={handleClick}
       onBlur={() => onChoiceBlur?.({ id, categoryId, choiceIndex })}
       {...listeners}
-      {...draggableAttributes(attributes)}
+      {...tileAttributes}
+      aria-describedby={disabled ? undefined : describedBy}
       // The name says what the tile is: "Answer choice: …", and after a keyboard drop what the drop did.
       aria-label={label}
     >

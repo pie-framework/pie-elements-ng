@@ -145,11 +145,11 @@ describe('DroppablePlaceholder', () => {
       expect(outer.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('is a group named by its label, so the choices inside it stay exposed', () => {
+    it('is a group, so the choices inside it stay exposed', () => {
       render(
         <ThemeProvider theme={theme}>
           <div id="cat-1-label">Rational</div>
-          <DroppablePlaceholder id="cat-1" labelId="cat-1-label">
+          <DroppablePlaceholder id="cat-1" labelId="cat-1-label" selectedItem={selection}>
             <div role="button">choice</div>
           </DroppablePlaceholder>
         </ThemeProvider>,
@@ -179,21 +179,53 @@ describe('DroppablePlaceholder', () => {
         expect(getTargetLabel).toHaveBeenCalledWith(selection, 'cat-1');
       });
 
-      it('keeps its label with nothing selected', () => {
-        renderLabelled({ selectedItem: null });
+      // Focus then lands only on the choices inside, and a screen reader would say a name as focus enters.
+      it('has no name with nothing selected', () => {
+        const { container } = renderLabelled({ selectedItem: null });
+        const outer = container.querySelector('[role="group"]') as Element;
+
+        expect(outer).not.toHaveAttribute('aria-label');
+        expect(outer).not.toHaveAttribute('aria-labelledby');
+      });
+
+      // In review no choice inside takes focus, so the name is never read before one, and nothing else names the box.
+      it('keeps its label while disabled, with nothing selected', () => {
+        renderLabelled({ selectedItem: null, disabled: true });
 
         expect(screen.getByRole('group', { name: 'Rational' })).toBeInTheDocument();
       });
 
-      it('keeps its label while disabled', () => {
+      it('keeps its label while disabled, not what ENTER would do, since ENTER does nothing there', () => {
         renderLabelled({ selectedItem: selection, disabled: true });
 
         expect(screen.getByRole('group', { name: 'Rational' })).toBeInTheDocument();
       });
 
-      it('keeps its label during a live drag, which dnd-kit announces itself', () => {
+      it('is named by its fallback while disabled when it has no label, as the pool is', () => {
+        render(
+          <ThemeProvider theme={theme}>
+            <DroppablePlaceholder id="board" ariaLabel="Choices list" disabled>
+              <span>choice</span>
+            </DroppablePlaceholder>
+          </ThemeProvider>,
+        );
+
+        expect(screen.getByRole('group', { name: 'Choices list' })).toBeInTheDocument();
+      });
+
+      // Focus stays on the choice being carried, and VoiceOver in Chrome read the name the box took as the drag began.
+      it('has no name during a live drag', () => {
         droppable.active = { id: 'choice-c1-board' };
-        renderLabelled({ selectedItem: selection });
+        const { container } = renderLabelled({ selectedItem: selection });
+        const outer = container.querySelector('[role="group"]') as Element;
+
+        expect(outer).not.toHaveAttribute('aria-label');
+        expect(outer).not.toHaveAttribute('aria-labelledby');
+      });
+
+      it('keeps its label during a live drag while disabled', () => {
+        droppable.active = { id: 'choice-c1-board' };
+        renderLabelled({ selectedItem: selection, disabled: true });
 
         expect(screen.getByRole('group', { name: 'Rational' })).toBeInTheDocument();
       });
