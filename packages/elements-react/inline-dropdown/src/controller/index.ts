@@ -1,5 +1,11 @@
 import { isEmpty, map, reduce } from '@pie-element/shared-lodash';
-import { contentLanguage, getShuffledChoices, lockChoices, partialScoring } from '@pie-element/shared-controller-utils';
+import {
+  contentLanguage,
+  getShuffledChoices,
+  lockChoices,
+  partialScoring,
+  withholdsCorrectResponse,
+} from '@pie-element/shared-controller-utils';
 import type { PieEnvironment, PieUpdateSession } from '@pie-element/shared-types';
 import defaults from './defaults.js';
 
@@ -164,8 +170,11 @@ export async function model(
   }
 
   // Which choice is correct reaches the browser only once it may show it; delivery reads the flag
-  // for the correct-answer view alone.
-  if (env.mode !== 'evaluate' && env.role !== 'instructor') {
+  // for the correct-answer view alone. Withheld in evaluate mode, it stays out as in gather, and
+  // each dropdown is marked from `feedback`.
+  const withheld = withholdsCorrectResponse(env);
+
+  if ((env.mode !== 'evaluate' && env.role !== 'instructor') || withheld) {
     choices = Object.fromEntries(
       Object.entries(choices).map(([key, area]) => [key, (area || []).map(({ correct: _correct, ...choice }) => choice)]),
     );
@@ -188,6 +197,8 @@ export async function model(
     // The content's language, for the host's `lang` and `dir`: the item's declared one, else the player's `env.locale`.
     contentLanguage: contentLanguage(normalizedQuestion, env),
     extraCSSRules: normalizedQuestion.extraCSSRules,
+    // Delivery offers the Show correct answer toggle in evaluate mode unless told it may not show.
+    ...(withheld && { showToggle: false as const }),
   };
 
   return out;

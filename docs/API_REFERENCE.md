@@ -27,6 +27,7 @@ interface PieEnvironment {
 
   // Optional configuration
   partialScoring?: boolean; // false disables partial credit scoring
+  revealCorrectResponse?: boolean; // false withholds the correct response from a student in evaluate mode
   '@pie-element'?: {
     lockChoiceOrder?: boolean; // true keeps the authored choice order
   };
@@ -45,6 +46,8 @@ Authoring uses a separate custom element, the author view ([Authoring Contract](
 
 - **`student`**: Standard learner view
 - **`instructor`**: May see additional information like rationales and answer keys
+
+A student sees the answer key in `evaluate` mode too, unless the env sets `revealCorrectResponse: false`: the elements that honour it then mark the student's own response and show nothing of the correct one ([Model, Session, and Environment](PIE_ELEMENT_CONTRACT.md#model-session-and-environment)).
 
 ### PieModel
 
