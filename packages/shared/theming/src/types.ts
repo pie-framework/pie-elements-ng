@@ -70,6 +70,7 @@ export interface PieThemeExtended extends PieTheme {
   highlight?: string;
   'content-emphasis'?: string;
   scrim?: string;
+  shadow?: string;
   'fixed-hue-collapse'?: string;
 
   // Component-specific colors (formerly ad-hoc, now formal)

@@ -14,7 +14,7 @@ const StyledContainer: any = styled('div')(() => ({
   color: color.text(),
   padding: '20px',
   width: '355px',
-  boxShadow: '0px 1px 5px 0px #9297A6',
+  boxShadow: `0px 1px 5px 0px ${color.shadowAt(40)}`,
 }));
 
 const StyledRow: any = styled('div')({

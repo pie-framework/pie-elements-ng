@@ -3,6 +3,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import Sized from './sized.js';
+import { outerShadow, innerShadow } from './shadow.js';
 
 const Glint = ({ fill }) => (
   <path
@@ -45,27 +46,23 @@ export class LearnMore extends React.Component {
         <Sized size={size}>
           <svg preserveAspectRatio="xMinYMin meet" viewBox="-135 129 16 31">
             <path
-              fill="#D0CAC5"
-              stroke="#E6E3E0"
+              style={outerShadow}
               className="st0"
               d="M-120.7,142.4c0-3.7-3.3-6.6-7.1-5.8c-2.4,0.5-4.3,2.4-4.7,4.8c-0.4,2.3,0.6,4.4,2.2,5.7c0.4,0.3,0.6,0.8,0.6,1.3v1.9h6.1v-1.9c0-0.5,0.2-1,0.6-1.3C-121.6,146-120.7,144.3-120.7,142.4z"
             />
             <path
-              fill="#D0CAC5"
-              stroke="#E6E3E0"
+              style={outerShadow}
               className="st0"
               d="M-124.4,154.3h-4.5c-0.4,0-0.8-0.4-0.8-0.8v-1.6h6.1v1.6C-123.6,153.9-123.9,154.3-124.4,154.3z"
             />
             <path
-              fill="#B3ABA4"
-              stroke="#CDC7C2"
+              style={innerShadow}
               className="st1"
               d="M-121.3,141.8c0-3.7-3.3-6.6-7.1-5.8c-2.4,0.5-4.3,2.4-4.7,4.8c-0.4,2.3,0.6,4.4,2.2,5.7c0.4,0.3,0.6,0.8,0.6,1.3v1.9h6.1v-1.9c0-0.5,0.2-1,0.6-1.3C-122.2,145.3-121.3,143.7-121.3,141.8z"
             />
             ,
             <path
-              fill="#B3ABA4"
-              stroke="#CDC7C2"
+              style={innerShadow}
               className="st1"
               d="M-125,153.7h-4.5c-0.4,0-0.8-0.4-0.8-0.8v-1.6h6.1v1.6C-124.2,153.3-124.6,153.7-125,153.7z"
             />
