@@ -147,6 +147,8 @@ export class MultipleChoice extends React.Component {
     hoverAnswerStrokeColor: PropTypes.string,
     hoverAnswerStrokeWidth: PropTypes.string,
     onShowCorrectToggle: PropTypes.func,
+    // `false` when the controller withholds the correct response; absent keeps the toggle's own rule.
+    showToggle: PropTypes.bool,
     isSelectionButtonBelow: PropTypes.bool,
     minSelections: PropTypes.number,
     maxSelections: PropTypes.number,
@@ -354,10 +356,11 @@ export class MultipleChoice extends React.Component {
       options,
       baseHeadingLevel,
       eliminatedChoices = [],
+      showToggle,
     } = this.props;
     const { showCorrect, maxSelectionsErrorState } = this.state;
     const isEvaluateMode = mode === 'evaluate';
-    const showCorrectAnswerToggle = isEvaluateMode && !responseCorrect;
+    const showCorrectAnswerToggle = isEvaluateMode && !responseCorrect && showToggle !== false;
     const columnsStyle = gridColumns > 1 ? { gridTemplateColumns: `repeat(${gridColumns}, 1fr)` } : undefined;
     const selections = (session.value && session.value.length) || 0;
 

@@ -85,8 +85,12 @@ A read-only rendering of the **Element** with no scoring feedback, used for prev
 _Avoid_: Preview mode, read-only
 
 **`evaluate` mode**:
-A read-only rendering that shows the learner's submitted **Session** alongside per-answer correctness and a correct-answer reveal.
+A read-only rendering that shows the learner's submitted **Session** alongside per-answer correctness and a correct-answer reveal, unless the correct response is **withheld**.
 _Avoid_: Feedback mode, scoring mode
+
+**Withheld correct response**:
+An `evaluate` rendering for a **Student** under `revealCorrectResponse: false`: the **ViewModel** marks the student's own response right or wrong and holds nothing of the correct one, and the element offers no correct-answer reveal. pie-players' item session control asks for it under `feedback: "correctness"`.
+_Avoid_: Hidden answer, masked key
 
 **Student**:
 The learner role; interacts with an **Element** in `gather` mode.

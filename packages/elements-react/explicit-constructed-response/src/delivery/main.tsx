@@ -95,6 +95,8 @@ export class Main extends React.Component {
     rationale: PropTypes.string,
     role: PropTypes.string,
     showNote: PropTypes.bool,
+    /** `false` when the controller withholds the correct response; absent keeps the toggle in evaluate mode. */
+    showToggle: PropTypes.bool,
     teacherInstructions: PropTypes.string,
     value: PropTypes.object,
     responseAreaInputConfiguration: PropTypes.object,
@@ -110,7 +112,8 @@ export class Main extends React.Component {
   };
 
   UNSAFE_componentWillReceiveProps(nextProps) {
-    if (isEmpty(nextProps.feedback)) {
+    // A withheld correct response takes the toggle away, and with it what it showed.
+    if (isEmpty(nextProps.feedback) || nextProps.showToggle === false) {
       this.setState({ showCorrectAnswer: false });
     }
 
@@ -148,6 +151,7 @@ export class Main extends React.Component {
       prompt,
       rationale,
       showNote,
+      showToggle,
       teacherInstructions,
       responseAreaInputConfiguration,
       model,
@@ -196,7 +200,7 @@ export class Main extends React.Component {
 
         {prompt && <PreviewPrompt prompt={prompt} />}
 
-        {!alwaysShowCorrect && mode === 'evaluate' && (
+        {!alwaysShowCorrect && mode === 'evaluate' && showToggle !== false && (
           <CorrectAnswerToggle
             show
             toggled={showCorrectAnswer}

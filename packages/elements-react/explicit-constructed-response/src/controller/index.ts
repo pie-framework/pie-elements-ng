@@ -1,7 +1,12 @@
 import { debug } from '@pie-element/shared-utils';
 import { find, isEmpty, map, reduce } from '@pie-element/shared-lodash';
 import { decode } from 'he';
-import { contentLanguage, normalizeResponse, partialScoring } from '@pie-element/shared-controller-utils';
+import {
+  contentLanguage,
+  normalizeResponse,
+  partialScoring,
+  withholdsCorrectResponse,
+} from '@pie-element/shared-controller-utils';
 import type { NormalizeOptions } from '@pie-element/shared-controller-utils';
 import type { PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
@@ -185,8 +190,10 @@ export async function model(
 
   // The accepted answers reach the browser only once it may show them; delivery reads them, and
   // `showNote`, for the correct-answer view alone. `maxLengthPerChoice` is sized from them, so it
-  // goes along only when it caps the input; uncapped, the input takes 25 characters.
-  const includeAnswers = env.mode === 'evaluate' || env.role === 'instructor';
+  // goes along only when it caps the input; uncapped, the input takes 25 characters. Withheld in
+  // evaluate mode, they stay out as in gather, and each blank is marked from `feedback`.
+  const withheld = withholdsCorrectResponse(env);
+  const includeAnswers = (env.mode === 'evaluate' && !withheld) || env.role === 'instructor';
 
   const out = {
     choices: includeAnswers ? choices : {},
@@ -202,7 +209,8 @@ export async function model(
     markup: normalizedQuestion.markup,
     maxLengthPerChoice: includeAnswers || maxLengthPerChoiceEnabled ? maxLengthPerChoice : [],
     maxLengthPerChoiceEnabled,
-    note,
+    // An authored note can restate the answer, so it goes along only with them.
+    note: includeAnswers ? note : undefined,
     // normalize's defaults cover a missing key, but a key present as undefined/null overwrites
     // them and would reach the editor as undefined, which enables spellcheck. See PIE-979.
     playerSpellCheckEnabled: normalizedQuestion.playerSpellCheckEnabled === true,
@@ -213,6 +221,8 @@ export async function model(
     teacherInstructions: defaults.teacherInstructions,
     responseAreaInputConfiguration: normalizedQuestion.responseAreaInputConfiguration,
     extraCSSRules: normalizedQuestion.extraCSSRules,
+    // Delivery offers the Show correct answer toggle in evaluate mode unless told it may not show.
+    ...(withheld && { showToggle: false as const }),
   };
 
   if (env.role === 'instructor' && (env.mode === 'view' || env.mode === 'evaluate')) {

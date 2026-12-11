@@ -1,5 +1,11 @@
 import defaults from './defaults.js';
-import { lockChoices, getShuffledChoices, messageKey, partialScoring } from '@pie-element/shared-controller-utils';
+import {
+  lockChoices,
+  getShuffledChoices,
+  messageKey,
+  partialScoring,
+  withholdsCorrectResponse,
+} from '@pie-element/shared-controller-utils';
 import { isResponseCorrect } from './utils.js';
 import { get, isEmpty } from '@pie-element/shared-lodash';
 import type { Choice, MultipleChoiceConfiguration, MultipleChoiceSession } from '@pie-element/multiple-choice';
@@ -35,13 +41,18 @@ type ChoiceView = {
 };
 
 /** A part as the delivery view receives it. */
-type PartView = Omit<EbsrPart, 'choices' | 'prompt' | 'teacherInstructions'> & {
+type PartView = Omit<EbsrPart, 'choices' | 'prompt' | 'rationale' | 'teacherInstructions'> & {
   choices: ChoiceView[] | undefined;
   disabled: boolean;
-  complete: { min: number };
+  /** The number of correct choices; absent when the correct response is withheld */
+  complete?: { min: number };
   responseCorrect: boolean | undefined;
   prompt?: string | null;
+  /** The part's own rationale, which an instructor gets in view and evaluate, as each choice's */
+  rationale?: string | null;
   teacherInstructions?: string | null;
+  /** `false` when the correct response is withheld: the part's view then offers no toggle */
+  showToggle?: false;
 };
 
 /** Errors `validate()` reports for each part, shaped as the multiple-choice part reports them. */
@@ -50,7 +61,9 @@ export type EbsrValidationErrors = {
   partB: MultipleChoiceValidationErrors;
 };
 
-const prepareChoice = (model: EbsrPart, env: PieEnvironment, defaultFeedback: DefaultFeedback) => (choice: Choice) => {
+const prepareChoice =
+  (model: EbsrPart, env: PieEnvironment, defaultFeedback: DefaultFeedback, selected: ReadonlyArray<string>) =>
+  (choice: Choice) => {
   const out: ChoiceView = {
     label: choice.label,
     value: choice.value,
@@ -62,7 +75,10 @@ const prepareChoice = (model: EbsrPart, env: PieEnvironment, defaultFeedback: De
     out.rationale = null;
   }
 
-  if (env.mode === 'evaluate') {
+  // Withheld, a choice the student did not pick says nothing of whether it is correct.
+  const marked = !withholdsCorrectResponse(env) || selected.includes(choice.value);
+
+  if (env.mode === 'evaluate' && marked) {
     out.correct = !!choice.correct;
 
     if (model.feedbackEnabled) {
@@ -91,16 +107,21 @@ const parsePart = (part: EbsrPart, key: PartKey, session: EbsrSession, env: PieE
     part.defaultFeedback,
   );
 
-  let choices = part.choices ? part.choices.map(prepareChoice(part, env, defaultFeedback)) : [];
+  const selected = session?.value?.[key]?.value || [];
+  let choices = part.choices ? part.choices.map(prepareChoice(part, env, defaultFeedback, selected)) : [];
+  const withheld = withholdsCorrectResponse(env);
+  const instructorView = env.role === 'instructor' && (env.mode === 'view' || env.mode === 'evaluate');
 
   return {
     ...part,
     choices,
     disabled: env.mode !== 'gather',
-    complete: {
-      min: part.choices.filter((c) => c.correct).length,
-    },
+    rationale: instructorView && part.rationaleEnabled ? part.rationale : null,
+    // Withheld, the count of correct choices is left out: next to one tick it would say one was missed.
+    ...(!withheld && { complete: { min: part.choices.filter((c) => c.correct).length } }),
     responseCorrect: env.mode === 'evaluate' ? isResponseCorrect(part, key, session) : undefined,
+    // The part's view keeps its own rule for the Show correct answer toggle unless told it may not show.
+    ...(withheld && { showToggle: false as const }),
   };
 };
 
