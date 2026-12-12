@@ -405,3 +405,39 @@ describe('MUI theme portals', () => {
     expect(second.current).toBe(layoutRoot());
   });
 });
+
+describe('elevation shadows and the modal backdrop (PIE-1572)', () => {
+  it('mixes the shadow token to a reader’s strength', () => {
+    expect(color.shadowAt(20)).toBe('color-mix(in srgb, var(--pie-shadow, #000000) 20%, transparent)');
+  });
+
+  it('casts MUI’s 25 elevations in the shadow token, at MUI’s own geometry and shares', () => {
+    expect(theme.shadows).toHaveLength(25);
+    expect(theme.shadows[0]).toBe('none');
+    for (const shadow of theme.shadows.slice(1)) {
+      expect(shadow).not.toMatch(/rgba\(0,\s*0,\s*0/);
+      expect(shadow).toContain('var(--pie-shadow');
+    }
+    expect(theme.shadows[1]).toBe(
+      `0px 2px 1px -1px ${color.shadowAt(20)},0px 1px 1px 0px ${color.shadowAt(14)},0px 1px 3px 0px ${color.shadowAt(12)}`,
+    );
+  });
+
+  it('veils the page behind a dialog with the scrim, and leaves a menu’s backdrop clear', () => {
+    const anchor = document.createElement('button');
+    document.body.appendChild(anchor);
+    render(
+      <Layout>
+        <Dialog open>Dialog</Dialog>
+        <Menu open anchorEl={anchor}>
+          <MenuItem>Item</MenuItem>
+        </Menu>
+      </Layout>,
+    );
+
+    expect(emittedCss()).toContain(':not(.MuiBackdrop-invisible){background-color:var(--pie-scrim');
+    const backdrops = [...document.querySelectorAll('.MuiBackdrop-root')];
+    expect(backdrops.filter((b) => b.classList.contains('MuiBackdrop-invisible'))).toHaveLength(1);
+    expect(backdrops.filter((b) => !b.classList.contains('MuiBackdrop-invisible'))).toHaveLength(1);
+  });
+});

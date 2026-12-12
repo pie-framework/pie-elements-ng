@@ -659,9 +659,9 @@ function handleDoneClick() {
     margin: 5px 0 0 0;
     padding: 2px;
     box-shadow:
-      0px 1px 5px 0px rgba(0, 0, 0, 0.2),
-      0px 2px 2px 0px rgba(0, 0, 0, 0.14),
-      0px 3px 1px -2px rgba(0, 0, 0, 0.12);
+      0px 1px 5px 0px color-mix(in srgb, var(--pie-shadow, #000) 20%, transparent),
+      0px 2px 2px 0px color-mix(in srgb, var(--pie-shadow, #000) 14%, transparent),
+      0px 3px 1px -2px color-mix(in srgb, var(--pie-shadow, #000) 12%, transparent);
     box-sizing: border-box;
     display: flex;
     opacity: 0;
@@ -792,9 +792,9 @@ function handleDoneClick() {
     flex-direction: row;
     padding: 2px;
     box-shadow:
-      0px 1px 5px 0px rgba(0, 0, 0, 0.2),
-      0px 2px 2px 0px rgba(0, 0, 0, 0.14),
-      0px 3px 1px -2px rgba(0, 0, 0, 0.12);
+      0px 1px 5px 0px color-mix(in srgb, var(--pie-shadow, #000) 20%, transparent),
+      0px 2px 2px 0px color-mix(in srgb, var(--pie-shadow, #000) 14%, transparent),
+      0px 3px 1px -2px color-mix(in srgb, var(--pie-shadow, #000) 12%, transparent);
     z-index: 30;
   }
 

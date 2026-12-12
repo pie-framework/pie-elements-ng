@@ -1924,6 +1924,7 @@
         "@mui/material": "^7.3.4",
         "@pie-element/shared-lodash": "workspace:*",
         "@pie-element/shared-utils": "workspace:*",
+        "@pie-lib/render-ui": "workspace:*",
         "@pie-lib/style-utils": "workspace:*",
         "prop-types": "^15.7.2",
       },

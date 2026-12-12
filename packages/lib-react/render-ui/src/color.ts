@@ -54,6 +54,9 @@ export const defaults = {
   BUTTON_FOCUS_OUTLINE: '#3B82F6',
   // this is used for select text tokens
   HIGHLIGHT: '#fff9c4',
+  // elevation shadows, mixed to each reader's strength, and MUI's modal backdrop
+  SHADOW: '#000000',
+  SCRIM: 'rgba(0, 0, 0, 0.5)',
   BLUE_GREY100: '#F3F5F7',
   BLUE_GREY300: '#81848F',
   BLUE_GREY600: '#7E8494',
@@ -63,7 +66,8 @@ export const defaults = {
   // these are used for the math keypad buttons
   KEYPAD_BUTTON: 'rgb(188, 194, 229)',
   KEYPAD_BUTTON_OPERATOR: 'rgb(255, 159, 192)',
-  KEYPAD_EMPTY_PLACEHOLDER: 'rgba(245, 0, 87, 0.4)',
+  // rgba(245, 0, 87, 0.4) over white, made opaque so it can be re-expressed over the background
+  KEYPAD_EMPTY_PLACEHOLDER: 'rgb(251, 153, 188)',
   KEYPAD_BUTTON_HOVER: 'rgb(214, 218, 239)',
   KEYPAD_BUTTON_OPERATOR_HOVER: 'rgb(255, 197, 217)',
   // the editable-html formatting toolbar
@@ -107,7 +111,8 @@ export const missingWithIcon = () => pv('missing-icon', defaults.MISSING_WITH_IC
 export const primary = () => pv('primary', defaults.PRIMARY);
 export const primaryLight = () => pv('primary-light', defaults.PRIMARY_LIGHT);
 export const primaryDark = () => pv('primary-dark', defaults.PRIMARY_DARK);
-export const primaryText = () => pv('primary-text', 'text', defaults.TEXT);
+// The registry has no primary-text token, so the primary text is the text.
+export const primaryText = () => text();
 export const fadedPrimary = () => pv('faded-primary', defaults.FADED_PRIMARY);
 
 export const secondary = () => pv('secondary', defaults.SECONDARY);
@@ -175,6 +180,12 @@ export const blueGrey600 = () => pv('blue-grey-600', defaults.BLUE_GREY600);
 export const blueGrey900 = () => pv('blue-grey-900', defaults.BLUE_GREY900);
 // The fill behind marked text, such as select-text's predefined tokens; --pie-text holds 4.5:1 on it.
 export const highlight = () => pv('highlight', defaults.HIGHLIGHT);
+// The colour of an elevation shadow: menus, dialogs, toolbars, a lifted tile. Readers take it through
+// shadowAt, at the strength their fixed black had.
+export const shadow = () => pv('shadow', defaults.SHADOW);
+export const shadowAt = (share: number) => `color-mix(in srgb, ${shadow()} ${share}%, transparent)`;
+// The veil a modal dialog lays over the page.
+export const scrim = () => pv('scrim', defaults.SCRIM);
 
 const channels = (literal) => {
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(literal);
@@ -196,7 +207,7 @@ const overBackground = (literal, share) => {
 export const keypadButton = () => pv('keypad-button', overBackground(defaults.KEYPAD_BUTTON, 0.5));
 export const keypadButtonOperator = () =>
   pv('keypad-button-operator', overBackground(defaults.KEYPAD_BUTTON_OPERATOR, 0.5));
-export const keypadEmptyPlaceholder = () => pv('keypad-empty-placeholder', defaults.KEYPAD_EMPTY_PLACEHOLDER);
+export const keypadEmptyPlaceholder = () => pv('keypad-empty-placeholder', overBackground(defaults.KEYPAD_EMPTY_PLACEHOLDER, 0.5));
 export const keypadButtonHover = () => pv('keypad-button-hover', overBackground(defaults.KEYPAD_BUTTON_HOVER, 0.25));
 export const keypadButtonOperatorHover = () =>
   pv('keypad-button-operator-hover', overBackground(defaults.KEYPAD_BUTTON_OPERATOR_HOVER, 0.25));

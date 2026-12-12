@@ -78,6 +78,17 @@ describe('MathJax explorer theme stylesheet', () => {
     );
   });
 
+  // MathJax's own geometry, with its #888 (and #000 under a dark OS) in the theme's shadow colour.
+  it('casts the regions and the context menu shadows in the shadow token', () => {
+    const shadow = 'color-mix(in srgb, var(--pie-shadow, #000) 50%, transparent)';
+    expect(declarations(':root .MJX_LiveRegion, :root .MJX_ToolTip')).toBe(
+      `box-shadow: 0px 5px 20px ${shadow} !important;`
+    );
+    expect(declarations(':root .MJX_HoverRegion, :root .CtxtMenu_Menu')).toBe(
+      `box-shadow: 0px 10px 20px ${shadow} !important;`
+    );
+  });
+
   it('is added by the first render that typesets, once across copies of the adapter', async () => {
     page.MathJax = {
       version: '4.1.3',

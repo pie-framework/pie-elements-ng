@@ -46,6 +46,22 @@ export const PIE_COLOR_DEFAULTS = {
   BLUE_GREY900: '#152452',
   FADED_PRIMARY: '#DCDAFB',
 
+  // Registry tokens, at pie-players' light base values
+  BUTTON_BG: '#ffffff',
+  BUTTON_COLOR: '#374151',
+  BUTTON_BORDER: '#8f8f8f',
+  BUTTON_HOVER_BG: '#f9fafb',
+  BUTTON_HOVER_COLOR: '#111827',
+  BUTTON_HOVER_BORDER: '#8b919c',
+  BUTTON_ACTIVE_BG: '#f3f4f6',
+  BUTTON_FOCUS_OUTLINE: '#3b82f6',
+  FOCUS_KEYBOARD_OUTLINE: '#0952c8',
+  HIGHLIGHT: '#fef4ca',
+  CONTENT_EMPHASIS: '#b00000',
+  SCRIM: 'rgba(0, 0, 0, 0.3)',
+  SHADOW: '#000000',
+  FIXED_HUE_COLLAPSE: '0%',
+
   // Component-specific colors (formerly ad-hoc, now formalized)
   // Choice inputs
   CHOICE_INPUT_COLOR: 'black', // References TEXT
@@ -64,11 +80,11 @@ export const PIE_COLOR_DEFAULTS = {
 
   // Number line / graphing
   ARROW_COLOR: '#FF9800',
-  TICK_COLOR: '#ffffff',
-  LINE_STROKE: '#ffffff',
+  TICK_COLOR: 'black', // References TEXT
+  LINE_STROKE: 'black', // References TEXT
   POINT_FILL: '#000000',
-  POINT_STROKE: '#ffffff',
-  CORRECT_ANSWER_TOGGLE_LABEL_COLOR: '#ffffff',
+  POINT_STROKE: 'black', // References TEXT
+  CORRECT_ANSWER_TOGGLE_LABEL_COLOR: 'black', // References TEXT
 
   // Utility
   PRIMARY_TEXT: 'black', // References TEXT
@@ -300,35 +316,94 @@ export const DEFAULT_CSS_MAPPINGS = [
   { variableName: '--pie-black', themeKey: 'black' as const, fallback: PIE_COLOR_DEFAULTS.BLACK },
   { variableName: '--pie-white', themeKey: 'white' as const, fallback: PIE_COLOR_DEFAULTS.WHITE },
 
-  // Component-specific variables (formerly ad-hoc, now formalized for comprehensive theming)
-  // Choice inputs (multiple-choice, likert, matrix)
+  // Buttons
   {
-    variableName: '--choice-input-color',
-    themeKey: 'choice-input-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.CHOICE_INPUT_COLOR,
+    variableName: '--pie-button-bg',
+    themeKey: 'button-bg' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_BG,
   },
+  {
+    variableName: '--pie-button-color',
+    themeKey: 'button-color' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_COLOR,
+  },
+  {
+    variableName: '--pie-button-border',
+    themeKey: 'button-border' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_BORDER,
+  },
+  {
+    variableName: '--pie-button-hover-bg',
+    themeKey: 'button-hover-bg' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_HOVER_BG,
+  },
+  {
+    variableName: '--pie-button-hover-color',
+    themeKey: 'button-hover-color' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_HOVER_COLOR,
+  },
+  {
+    variableName: '--pie-button-hover-border',
+    themeKey: 'button-hover-border' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_HOVER_BORDER,
+  },
+  {
+    variableName: '--pie-button-active-bg',
+    themeKey: 'button-active-bg' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_ACTIVE_BG,
+  },
+  {
+    variableName: '--pie-button-focus-outline',
+    themeKey: 'button-focus-outline' as const,
+    fallback: PIE_COLOR_DEFAULTS.BUTTON_FOCUS_OUTLINE,
+  },
+
+  // The rest of the registry's required canonical tokens. The six --pie-choice-* states stay unset,
+  // as in pie-players' base themes, so an item's authored state colours render as authored.
+  {
+    variableName: '--pie-focus-keyboard-outline',
+    themeKey: 'focus-keyboard-outline' as const,
+    fallback: PIE_COLOR_DEFAULTS.FOCUS_KEYBOARD_OUTLINE,
+  },
+  {
+    variableName: '--pie-highlight',
+    themeKey: 'highlight' as const,
+    fallback: PIE_COLOR_DEFAULTS.HIGHLIGHT,
+  },
+  {
+    variableName: '--pie-content-emphasis',
+    themeKey: 'content-emphasis' as const,
+    fallback: PIE_COLOR_DEFAULTS.CONTENT_EMPHASIS,
+  },
+  { variableName: '--pie-scrim', themeKey: 'scrim' as const, fallback: PIE_COLOR_DEFAULTS.SCRIM },
+  {
+    variableName: '--pie-shadow',
+    themeKey: 'shadow' as const,
+    fallback: PIE_COLOR_DEFAULTS.SHADOW,
+  },
+  {
+    variableName: '--pie-fixed-hue-collapse',
+    themeKey: 'fixed-hue-collapse' as const,
+    fallback: PIE_COLOR_DEFAULTS.FIXED_HUE_COLLAPSE,
+  },
+
+  // Component colour hooks. No pie-players scheme sets them, so they have no fallback: each is emitted
+  // only when a theme sets it, and otherwise its reader falls back to its --pie-* role. The annotation
+  // pointer's sizes keep theirs.
+  // Choice inputs (likert, matrix)
+  { variableName: '--choice-input-color', themeKey: 'choice-input-color' as const },
   {
     variableName: '--choice-input-selected-color',
     themeKey: 'choice-input-selected-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.CHOICE_INPUT_SELECTED_COLOR,
   },
   {
     variableName: '--choice-input-disabled-color',
     themeKey: 'choice-input-disabled-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.CHOICE_INPUT_DISABLED_COLOR,
   },
 
   // Feedback panel fills (render-ui Feedback)
-  {
-    variableName: '--feedback-correct-bg-color',
-    themeKey: 'feedback-correct-bg' as const,
-    fallback: PIE_COLOR_DEFAULTS.FEEDBACK_CORRECT_BG,
-  },
-  {
-    variableName: '--feedback-incorrect-bg-color',
-    themeKey: 'feedback-incorrect-bg' as const,
-    fallback: PIE_COLOR_DEFAULTS.FEEDBACK_INCORRECT_BG,
-  },
+  { variableName: '--feedback-correct-bg-color', themeKey: 'feedback-correct-bg' as const },
+  { variableName: '--feedback-incorrect-bg-color', themeKey: 'feedback-incorrect-bg' as const },
 
   // Annotations (extended-text-entry)
   {
@@ -346,48 +421,16 @@ export const DEFAULT_CSS_MAPPINGS = [
     themeKey: 'annotation-pointer-border-width' as const,
     fallback: PIE_COLOR_DEFAULTS.ANNOTATION_POINTER_BORDER_WIDTH,
   },
-  {
-    variableName: '--before-border-color',
-    themeKey: 'annotation-pointer-border-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.ANNOTATION_POINTER_BORDER_COLOR,
-  },
+  { variableName: '--before-border-color', themeKey: 'annotation-pointer-border-color' as const },
 
   // Number line / graphing (number-line)
-  {
-    variableName: '--arrow-color',
-    themeKey: 'arrow-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.ARROW_COLOR,
-  },
-  {
-    variableName: '--tick-color',
-    themeKey: 'tick-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.TICK_COLOR,
-  },
-  {
-    variableName: '--line-stroke',
-    themeKey: 'line-stroke' as const,
-    fallback: PIE_COLOR_DEFAULTS.LINE_STROKE,
-  },
-  {
-    variableName: '--point-fill',
-    themeKey: 'point-fill' as const,
-    fallback: PIE_COLOR_DEFAULTS.POINT_FILL,
-  },
-  {
-    variableName: '--point-stroke',
-    themeKey: 'point-stroke' as const,
-    fallback: PIE_COLOR_DEFAULTS.POINT_STROKE,
-  },
+  { variableName: '--arrow-color', themeKey: 'arrow-color' as const },
+  { variableName: '--tick-color', themeKey: 'tick-color' as const },
+  { variableName: '--line-stroke', themeKey: 'line-stroke' as const },
+  { variableName: '--point-fill', themeKey: 'point-fill' as const },
+  { variableName: '--point-stroke', themeKey: 'point-stroke' as const },
   {
     variableName: '--correct-answer-toggle-label-color',
     themeKey: 'correct-answer-toggle-label-color' as const,
-    fallback: PIE_COLOR_DEFAULTS.CORRECT_ANSWER_TOGGLE_LABEL_COLOR,
-  },
-
-  // Utility
-  {
-    variableName: '--pie-primary-text',
-    themeKey: 'primary-text' as const,
-    fallback: PIE_COLOR_DEFAULTS.PRIMARY_TEXT,
   },
 ] as const;
