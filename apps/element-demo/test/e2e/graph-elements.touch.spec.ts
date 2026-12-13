@@ -8,7 +8,14 @@ import {
   TWO_POINTS,
   tapGraph,
 } from './graph-helpers';
-import { assertTouchEnabled, centerOf, touchDragBy, touchDragCancelled } from './touch-helpers';
+import {
+  assertTouchEnabled,
+  centerOf,
+  realDeviceTag,
+  supportsTrustedTouch,
+  touchDragBy,
+  touchDragCancelled,
+} from './touch-helpers';
 
 /**
  * Can a finger actually operate the graph-style elements?
@@ -42,6 +49,8 @@ type TouchCase = {
    * line only has an x axis, so a vertical drag there is a no-op.
    */
   drag?: { x?: number; y?: number };
+  /** Runs its drag test on BrowserStack's devices too (docs/DEVICE_TESTING.md). */
+  realDevice?: true;
 };
 
 const DEFAULT_DRAG = { y: -120 };
@@ -50,7 +59,7 @@ const CASES: TouchCase[] = [
   // Charting renders its bars up front, so a handle is draggable immediately. It
   // has no place-a-mark test because a tap places nothing: a bar's value only
   // changes by drag or keyboard, so the drag test is its mark-setting coverage.
-  { element: 'charting' },
+  { element: 'charting', realDevice: true },
   { element: 'graphing', selectTool: true, seedTaps: CENTER },
   // The default tool is a solid line: one tap starts it, the second commits it.
   {
@@ -96,24 +105,31 @@ test.describe('graph elements under touch', () => {
       });
     }
 
-    test(`${title}: a finger can drag a handle`, async ({ page }) => {
-      const root = await openForTouch(page, item);
+    test(
+      `${title}: a finger can drag a handle`,
+      realDeviceTag(item.realDevice),
+      async ({ page }) => {
+        // A drag needs CDP's trusted touch, which only Chromium has: on BrowserStack, the Android
+        // tablet runs this and the iPad skips it.
+        test.skip(!supportsTrustedTouch(page), 'Playwright cannot send WebKit a touch drag');
+        const root = await openForTouch(page, item);
 
-      if (seedTaps) {
-        // Seeded with taps so there is something to drag; the drag itself is
-        // what this test asserts on.
-        await tapGraph(page, root, seedTaps);
-        await expect.poll(() => firstDragHandle(root), { timeout: 10_000 }).not.toBeNull();
+        if (seedTaps) {
+          // Seeded with taps so there is something to drag; the drag itself is
+          // what this test asserts on.
+          await tapGraph(page, root, seedTaps);
+          await expect.poll(() => firstDragHandle(root), { timeout: 10_000 }).not.toBeNull();
+        }
+
+        const handle = await firstDragHandle(root);
+        expect(handle, 'no visible drag handle found in the graph SVG').not.toBeNull();
+
+        const before = await sessionSignature(page);
+        await expectSessionToChange(page, before, () =>
+          touchDragBy(page, handle as Locator, item.drag ?? DEFAULT_DRAG)
+        );
       }
-
-      const handle = await firstDragHandle(root);
-      expect(handle, 'no visible drag handle found in the graph SVG').not.toBeNull();
-
-      const before = await sessionSignature(page);
-      await expectSessionToChange(page, before, () =>
-        touchDragBy(page, handle as Locator, item.drag ?? DEFAULT_DRAG)
-      );
-    });
+    );
   }
 
   // react-draggable ends a touch drag on `touchend` only. When the system cancels the touch (an edge

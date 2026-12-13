@@ -151,6 +151,8 @@ A change made only of documentation gets no Jira ticket and no branch or pull re
 - **Player evals**: Playwright suites in `apps/esm-player-test/tests/evals`
 - **Coverage**: HTML/JSON/text reports via the V8 provider (`bun run test:coverage`)
 
+**Real-device tests**: a Playwright test tagged `@real-device` also runs on BrowserStack's devices. Read [`docs/DEVICE_TESTING.md`](docs/DEVICE_TESTING.md) before tagging, untagging or changing one, because iOS supports less of Playwright than the local projects do. When a tagged test fails on one device only, report it as a device finding; never untag it to get a green run. BrowserStack credentials come from the environment: never print them, and never attach, upload or paste the SDK's `log/` directory, which holds the access key whenever the tunnel fails to start.
+
 **Test dimensions**, the coverage checklist the `pie-element-author` skill applies:
 
 1. Rendering accuracy

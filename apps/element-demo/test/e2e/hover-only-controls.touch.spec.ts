@@ -173,7 +173,7 @@ test.describe('hover-only controls under touch', () => {
       await expect.poll(changed).toBe(true);
     });
 
-    test('a tap on the icon shows its tooltip', async ({ page }) => {
+    test('a tap on the icon shows its tooltip', { tag: '@real-device' }, async ({ page }) => {
       const { icon, changed } = await openEvaluate(page);
 
       await touchTap(page, icon);

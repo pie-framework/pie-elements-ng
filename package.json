@@ -34,6 +34,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "bun run --cwd apps/element-demo test:e2e",
     "test:e2e:all": "turbo run test:e2e",
+    "test:e2e:browserstack": "PIE_DEMO_HOST=bs-local.com bun ./scripts/run-browserstack.mjs apps/element-demo/playwright.config.ts",
     "test:a11y": "bun run --cwd apps/element-a11y-demo test:a11y",
     "test:a11y:inventory": "bun run --cwd apps/element-a11y-demo test:a11y:inventory",
     "test:a11y:ui": "bun run --cwd apps/element-a11y-demo test:a11y:ui",

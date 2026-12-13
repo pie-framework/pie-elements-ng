@@ -31,6 +31,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 type Point = { x: number; y: number };
 
+/**
+ * The details for a test that also runs on BrowserStack's devices, for the cases
+ * of a parametrised spec that set it (docs/DEVICE_TESTING.md).
+ */
+export const realDeviceTag = (on?: boolean) => (on ? { tag: '@real-device' } : {});
+
 type CdpSession = Awaited<ReturnType<ReturnType<Page['context']>['newCDPSession']>>;
 
 const sessions = new WeakMap<Page, Promise<CdpSession>>();

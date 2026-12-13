@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { deliveryContainer, getSessionState, openDeliverRoute } from './test-helpers';
 import {
   assertTouchEnabled,
+  realDeviceTag,
   supportsTrustedTouch,
   touchDoubleTap,
   touchLongPress,
@@ -45,6 +46,8 @@ type TapCase = {
   look?: (target: Locator) => Locator;
   /** Set when the round-trip look is a confirmed touch defect; names the mechanism. */
   lookDefect?: string;
+  /** Runs its second-tap test on BrowserStack's devices too (docs/DEVICE_TESTING.md). */
+  realDevice?: true;
 };
 
 const visibleFirst = (root: Locator, selector: string) =>
@@ -66,6 +69,7 @@ const CASES: TapCase[] = [
     selections: (session) => session?.value?.length ?? 0,
     toggles: true,
     look: labelOf,
+    realDevice: true,
   },
   {
     element: 'select-text',
@@ -149,9 +153,12 @@ const CASES: TapCase[] = [
   },
 ];
 
-/** Counts the session changes the player reports, so a double toggle shows as two. */
+/**
+ * Counts the session changes the player reports, so a double toggle shows as two. Installed on the
+ * loaded page rather than by `addInitScript`, which ends a BrowserStack iOS session.
+ */
 async function countSessionChanges(page: Page) {
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     const w = window as unknown as { __sessionChanges: number };
     w.__sessionChanges = 0;
     document.addEventListener(
@@ -188,8 +195,8 @@ async function openForTouch(
   page: Page,
   item: TapCase
 ): Promise<{ root: Locator; target: Locator }> {
-  await countSessionChanges(page);
   await openDeliverRoute(page, item.element, item.demoId);
+  await countSessionChanges(page);
   await assertTouchEnabled(page);
   const root = deliveryContainer(page);
   await expect(root).toBeVisible();
@@ -233,7 +240,7 @@ test.describe('tap-operated elements under touch', () => {
     });
 
     if (item.toggles) {
-      test(`${title}: a second tap deselects`, async ({ page }) => {
+      test(`${title}: a second tap deselects`, realDeviceTag(item.realDevice), async ({ page }) => {
         const { root, target } = await openForTouch(page, item);
 
         await select(page, item, root, target);
