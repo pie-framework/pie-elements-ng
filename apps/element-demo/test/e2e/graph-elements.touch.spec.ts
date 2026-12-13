@@ -13,7 +13,7 @@ import {
   centerOf,
   realDeviceTag,
   supportsTrustedTouch,
-  touchDragBy,
+  touchDrag,
   touchDragCancelled,
 } from './touch-helpers';
 
@@ -49,6 +49,12 @@ type TouchCase = {
    * line only has an x axis, so a vertical drag there is a no-op.
    */
   drag?: { x?: number; y?: number };
+  /**
+   * Where the finger takes the handle, from the centre of its box. Charting's handle is an ellipse
+   * clipped to its top half (lib-react/charting/src/common/drag-handle.tsx), so that centre is the
+   * bottom edge of what a finger can grab, and a touch there lands on the bar at some pixel ratios.
+   */
+  grab?: { x?: number; y?: number };
   /** Runs its drag test on BrowserStack's devices too (docs/DEVICE_TESTING.md). */
   realDevice?: true;
 };
@@ -59,7 +65,7 @@ const CASES: TouchCase[] = [
   // Charting renders its bars up front, so a handle is draggable immediately. It
   // has no place-a-mark test because a tap places nothing: a bar's value only
   // changes by drag or keyboard, so the drag test is its mark-setting coverage.
-  { element: 'charting', realDevice: true },
+  { element: 'charting', grab: { y: -10 }, realDevice: true },
   { element: 'graphing', selectTool: true, seedTaps: CENTER },
   // The default tool is a solid line: one tap starts it, the second commits it.
   {
@@ -127,9 +133,12 @@ test.describe('graph elements under touch', () => {
         const handle = await firstDragHandle(root);
         expect(handle, 'no visible drag handle found in the graph SVG').not.toBeNull();
 
+        const center = await centerOf(handle as Locator);
+        const from = { x: center.x + (item.grab?.x ?? 0), y: center.y + (item.grab?.y ?? 0) };
+        const drag: { x?: number; y?: number } = item.drag ?? DEFAULT_DRAG;
         const before = await sessionSignature(page);
         await expectSessionToChange(page, before, () =>
-          touchDragBy(page, handle as Locator, item.drag ?? DEFAULT_DRAG)
+          touchDrag(page, from, { x: from.x + (drag.x ?? 0), y: from.y + (drag.y ?? 0) })
         );
       }
     );

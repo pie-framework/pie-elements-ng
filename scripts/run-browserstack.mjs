@@ -39,5 +39,9 @@ const args = browserstackPlaywrightArgs({
 });
 
 console.log(`[browserstack] ${specs} tests × ${platforms.length} platforms`);
-const run = spawnSync('bunx', [SDK, ...args], { stdio: 'inherit' });
+// Tells the specs they are on BrowserStack's devices (`tapsAreSynthetic` in touch-helpers.ts).
+const run = spawnSync('bunx', [SDK, ...args], {
+  stdio: 'inherit',
+  env: { ...process.env, PIE_BROWSERSTACK: '1' },
+});
 process.exit(run.status ?? 1);

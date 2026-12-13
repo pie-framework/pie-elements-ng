@@ -44,6 +44,20 @@ The SDK opens the Android context through Playwright's `_android` API, which
 gives it no `Browser` and no `hasTouch`, so `supportsTrustedTouch` reads the
 engine from the user agent there, and `page.touchscreen` does not work on it.
 
+On the iOS devices a tap is scripted: `page.touchscreen.tap` arrives as an
+untrusted `touchstart` and `touchend`, then mouse events and a `click`, with no
+pointer events, and the browser moves no focus. A `click` operates a choice, so
+the multiple-choice tap test runs there. An element that acts on pointer events
+(the hotspot stage) or on the focus a tap moves (the math keypad) does not
+respond, so those tests skip on BrowserStack through `tapsAreSynthetic` and run
+on the Android tablet, whose taps are trusted. Their failures there say nothing
+about iPads, whose taps are trusted too. `scripts/run-browserstack.mjs` sets
+`PIE_BROWSERSTACK=1` for the check.
+
+A drag grabs a handle where a finger can take it. Charting's handle is clipped
+to its top half, so its box centre is the edge of its hit area, and a touch there
+lands on the bar on the Galaxy Tab: the case sets `grab` to take it 10px higher.
+
 ## Runs and session budget
 
 The [BrowserStack workflow](../.github/workflows/browserstack.yml) runs nightly on

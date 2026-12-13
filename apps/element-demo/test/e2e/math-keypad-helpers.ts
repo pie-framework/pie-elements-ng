@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { deliveryContainer, getSessionState, openDeliverRoute } from './test-helpers';
-import { assertTouchEnabled, touchTap, waitForSettled } from './touch-helpers';
+import { assertTouchEnabled, tapsAreSynthetic, touchTap, waitForSettled } from './touch-helpers';
 
 /** Shared by the touch specs that enter math through `@pie-lib/math-input`'s on-screen keypad. */
 
@@ -64,6 +64,10 @@ export async function expectShown(response: Locator, expected: string): Promise<
 export async function openKeypad(page: Page, element: string, demoId?: string): Promise<Locator> {
   await assertTouchEnabled(page);
   await openDeliverRoute(page, element, demoId);
+  test.skip(
+    await tapsAreSynthetic(page),
+    'A scripted tap moves no focus, so the keypad inserts nothing (docs/DEVICE_TESTING.md)'
+  );
   const root = deliveryContainer(page);
   await expect(root).toBeVisible();
 

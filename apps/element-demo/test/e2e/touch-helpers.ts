@@ -101,6 +101,17 @@ export function supportsTrustedTouch(page: Page): Promise<boolean> {
 }
 
 /**
+ * Whether a tap reaches the page as script-dispatched events. BrowserStack's iOS devices answer
+ * `page.touchscreen.tap` with an untrusted `touchstart` and `touchend`, then mouse events and a
+ * `click`, and no pointer events (docs/DEVICE_TESTING.md). A `click` operates a choice; an element
+ * that acts on pointer events, or on the focus a real tap moves, does not respond.
+ * `scripts/run-browserstack.mjs` sets `PIE_BROWSERSTACK`.
+ */
+export async function tapsAreSynthetic(page: Page): Promise<boolean> {
+  return process.env.PIE_BROWSERSTACK === '1' && !(await supportsTrustedTouch(page));
+}
+
+/**
  * Tap a point or a locator.
  *
  * `holdMs` is how long the finger stays down. The default lifts it at once, which is enough for a

@@ -6,7 +6,13 @@ import {
   openDeliverRoute,
   waitForMathRendering,
 } from './test-helpers';
-import { assertTouchEnabled, centerOf, touchTap, waitForSettled } from './touch-helpers';
+import {
+  assertTouchEnabled,
+  centerOf,
+  tapsAreSynthetic,
+  touchTap,
+  waitForSettled,
+} from './touch-helpers';
 
 /**
  * Can a scorer reach a control that the desktop opens on hover, when the device has no hover?
@@ -125,6 +131,10 @@ test.describe('hover-only controls under touch', () => {
     async function openEvaluate(page: Page) {
       await assertTouchEnabled(page);
       await openDeliverRoute(page, 'hotspot');
+      test.skip(
+        await tapsAreSynthetic(page),
+        'A scripted tap sends no pointer events, which the hotspot stage acts on (docs/DEVICE_TESTING.md)'
+      );
       const root = deliveryContainer(page);
       const canvas = root.locator('canvas').first();
       await expect(canvas).toBeVisible();
