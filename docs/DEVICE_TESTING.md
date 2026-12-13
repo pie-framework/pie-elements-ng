@@ -35,6 +35,7 @@ Playwright than a local browser does. A tagged test:
 - listens for no requests beyond navigations, because `page.on('request')` fires
   only for those on iOS.
 - does not wait for `networkidle`, which iPadOS can miss on a rendered page.
+  `openDeliverRoute` skips it on BrowserStack and waits for the player instead.
 
 `touchTap` sends a tap through `page.touchscreen` in WebKit and through CDP in
 Chromium. The long-press, double-tap and drag helpers need CDP, so a test using
