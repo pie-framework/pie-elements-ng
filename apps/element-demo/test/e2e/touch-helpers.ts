@@ -31,6 +31,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 type Point = { x: number; y: number };
 
+/**
+ * The details for a test that also runs on BrowserStack's devices, for the cases
+ * of a parametrised spec that set it (docs/DEVICE_TESTING.md).
+ */
+export const realDeviceTag = (on?: boolean) => (on ? { tag: '@real-device' } : {});
+
 type CdpSession = Awaited<ReturnType<ReturnType<Page['context']>['newCDPSession']>>;
 
 const sessions = new WeakMap<Page, Promise<CdpSession>>();
@@ -72,9 +78,37 @@ export async function centerOf(target: Locator): Promise<Point> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** CDP is Chromium-only; WebKit gets only what `page.touchscreen` offers. */
-export function supportsTrustedTouch(page: Page): boolean {
-  return page.context().browser()?.browserType().name() === 'chromium';
+const chromiumPages = new WeakMap<Page, Promise<boolean>>();
+
+/**
+ * CDP is Chromium-only; WebKit gets only what `page.touchscreen` offers.
+ *
+ * A context Playwright opens on a device, as BrowserStack's SDK does on its Android tablets, has no
+ * `Browser` to ask, so the page's user agent says which engine it is. Probing CDP itself would send
+ * it to the iOS devices too, which have none (docs/DEVICE_TESTING.md).
+ */
+export function supportsTrustedTouch(page: Page): Promise<boolean> {
+  const browser = page.context().browser();
+  if (browser) {
+    return Promise.resolve(browser.browserType().name() === 'chromium');
+  }
+  let chromium = chromiumPages.get(page);
+  if (!chromium) {
+    chromium = page.evaluate(() => /Chrome\//.test(navigator.userAgent));
+    chromiumPages.set(page, chromium);
+  }
+  return chromium;
+}
+
+/**
+ * Whether a tap reaches the page as script-dispatched events. BrowserStack's iOS devices answer
+ * `page.touchscreen.tap` with an untrusted `touchstart` and `touchend`, then mouse events and a
+ * `click`, and no pointer events (docs/DEVICE_TESTING.md). A `click` operates a choice; an element
+ * that acts on pointer events, or on the focus a real tap moves, does not respond.
+ * `scripts/run-browserstack.mjs` sets `PIE_BROWSERSTACK`.
+ */
+export async function tapsAreSynthetic(page: Page): Promise<boolean> {
+  return process.env.PIE_BROWSERSTACK === '1' && !(await supportsTrustedTouch(page));
 }
 
 /**
@@ -96,7 +130,7 @@ export async function touchTap(
   { holdMs = 0, driftPx = 0 }: { holdMs?: number; driftPx?: number } = {}
 ): Promise<void> {
   const point = 'x' in target ? target : await centerOf(target);
-  if (!supportsTrustedTouch(page)) {
+  if (!(await supportsTrustedTouch(page))) {
     await page.touchscreen.tap(point.x, point.y);
     return;
   }
