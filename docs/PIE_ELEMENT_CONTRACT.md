@@ -113,7 +113,7 @@ Package `exports`, `main`, `module`, `types`, `unpkg`, and `jsdelivr` entries mu
 
 Every element package also exports `./package.json`, so a host reads the installed version from the package itself.
 
-Every publishable package carries a `LICENSE` beside its `package.json` that begins with the repository's root `LICENSE` text; npm packs it whatever `files` says. A package under further terms appends them after that text. When the root `LICENSE` changes, copy it into each package again.
+Every publishable package carries a `LICENSE` beside its `package.json` that begins with the repository's root `LICENSE`, a `---` line and the root `NOTICE`, which holds the ISC terms of the code ported from pie-elements, pie-lib and math-validation; npm packs it whatever `files` says. The root keeps them in two files so GitHub detects the repository's license as MIT. A package under further terms appends them after that text. When either root file changes, write both into each package again.
 
 Sourcemaps may be published, but they must include source content so consumers can debug without unpacked source files.
 

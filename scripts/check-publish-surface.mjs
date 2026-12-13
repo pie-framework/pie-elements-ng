@@ -1448,33 +1448,41 @@ export const collectPublishSurfaceViolations = (
 const LICENSE_FILE = /^licen[cs]e(?:\.[a-z]+)?$/i;
 const normalizeLicenseText = (text) => text.replaceAll('\r\n', '\n').trimEnd();
 
-/** The repository's root LICENSE, which every publishable package ships. */
-export const readRootLicense = (root = ROOT) => {
-  const file = path.join(root, 'LICENSE');
-  if (!existsSync(file)) throw new Error(`no LICENSE at the repository root (${file})`);
-  return readFileSync(file, 'utf8');
+/**
+ * The text every publishable package's license file begins with: the root LICENSE, a `---` line,
+ * and the root NOTICE, which holds the ISC terms of the code ported from pie-elements, pie-lib and
+ * math-validation. They are two files at the root so GitHub detects the repository's license as
+ * MIT; a package ships both in its one LICENSE.
+ */
+export const readPackageLicense = (root = ROOT) => {
+  const read = (name) => {
+    const file = path.join(root, name);
+    if (!existsSync(file)) throw new Error(`no ${name} at the repository root (${file})`);
+    return normalizeLicenseText(readFileSync(file, 'utf8'));
+  };
+  return `${read('LICENSE')}\n\n---\n\n${read('NOTICE')}\n`;
 };
 
 /**
- * A package packs a license file that begins with the root LICENSE text: MIT requires that text to
- * accompany every copy, and npm packs a license file at the package root whatever `files` says. A
- * package under further terms appends them after the root text.
+ * A package packs a license file that begins with the package license text: MIT and ISC both require
+ * their text to accompany every copy, and npm packs a license file at the package root whatever
+ * `files` says. A package under further terms appends them after that text.
  */
-export const collectLicenseViolations = ({ dir, packedFiles }, rootLicense) => {
+export const collectLicenseViolations = ({ dir, packedFiles }, packageLicense) => {
   // A snapshot without packed files is reported by collectPackViolations.
   if (!packedFiles) return [];
   const packed = [...packedFiles].filter((filePath) => LICENSE_FILE.test(filePath)).sort();
   if (packed.length === 0) {
-    return ['packs no LICENSE file: copy the root LICENSE into the package directory'];
+    return ['packs no LICENSE file: write the root LICENSE, `---` and NOTICE into one'];
   }
-  const expected = normalizeLicenseText(rootLicense);
+  const expected = normalizeLicenseText(packageLicense);
   const matches = packed.some((filePath) =>
     normalizeLicenseText(readFileSync(path.join(dir, filePath), 'utf8')).startsWith(expected)
   );
   return matches
     ? []
     : [
-        `${packed.join(', ')} does not begin with the root LICENSE text: copy the root LICENSE again`,
+        `${packed.join(', ')} does not begin with the root LICENSE and NOTICE: write them into it again`,
       ];
 };
 
@@ -1484,11 +1492,11 @@ export const collectPublishSurfaceFailures = ({
 } = {}) => {
   const failures = [];
   const context = { editorRuntime: findEditorRuntime(snapshots, root) };
-  const rootLicense = readRootLicense(root);
+  const packageLicense = readPackageLicense(root);
   for (const snapshot of snapshots) {
     const violations = [
       ...collectPublishSurfaceViolations(snapshot, context),
-      ...collectLicenseViolations(snapshot, rootLicense),
+      ...collectLicenseViolations(snapshot, packageLicense),
     ];
     if (violations.length > 0) {
       failures.push({

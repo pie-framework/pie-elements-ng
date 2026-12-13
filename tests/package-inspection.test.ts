@@ -8,6 +8,7 @@ import {
   collectPublishSurfaceViolations,
   collectSharedRuntimeDependencyViolations,
   collectSvelteLeakViolations,
+  readPackageLicense,
 } from '../scripts/check-publish-surface.mjs';
 import { createPackageSnapshots } from '../scripts/lib/package-inspection.mjs';
 import { runElementContractVerification } from '../scripts/verify-element-contracts.mjs';
@@ -84,14 +85,18 @@ async function makeWorkspaceFixture(): Promise<string> {
     'utf8'
   );
   await writeFile(join(root, 'tools', 'cli', 'dist', 'index.js'), 'export {};\n', 'utf8');
-  for (const dir of ['.', 'packages/published', 'tools/cli']) {
-    await writeFile(join(root, dir, 'LICENSE'), ROOT_LICENSE, 'utf8');
+  await writeFile(join(root, 'LICENSE'), ROOT_LICENSE, 'utf8');
+  await writeFile(join(root, 'NOTICE'), ROOT_NOTICE, 'utf8');
+  for (const dir of ['packages/published', 'tools/cli']) {
+    await writeFile(join(root, dir, 'LICENSE'), PACKAGE_LICENSE, 'utf8');
   }
 
   return root;
 }
 
 const ROOT_LICENSE = 'MIT License\n\nCopyright (c) 2026 Fixture contributors\n';
+const ROOT_NOTICE = 'ISC License\n\nCopyright (c) 2019 Fixture upstream\n';
+const PACKAGE_LICENSE = `${ROOT_LICENSE}\n---\n\n${ROOT_NOTICE}`;
 
 describe('package inspection quality-gate helpers', () => {
   it('discovers publishable package and tool workspaces and packs each once', async () => {
@@ -787,16 +792,23 @@ describe('package inspection quality-gate helpers', () => {
       expect(collectLicenseViolations(appended, ROOT_LICENSE)).toEqual([]);
     });
 
+    it('joins the root LICENSE and NOTICE into the package license text', async () => {
+      const root = await makeWorkspaceFixture();
+      expect(readPackageLicense(root)).toBe(PACKAGE_LICENSE);
+      await writeFile(join(root, 'NOTICE'), ROOT_NOTICE.replaceAll('\n', '\r\n'), 'utf8');
+      expect(readPackageLicense(root)).toBe(PACKAGE_LICENSE);
+    });
+
     it('reports a package that packs no license file, or one that drifted from the root LICENSE', async () => {
       const root = await makeWorkspaceFixture();
       const unlicensed = { dir: root, packedFiles: new Set(['package.json', 'dist/index.js']) };
 
       expect(collectLicenseViolations(unlicensed, ROOT_LICENSE)).toEqual([
-        'packs no LICENSE file: copy the root LICENSE into the package directory',
+        'packs no LICENSE file: write the root LICENSE, `---` and NOTICE into one',
       ]);
       const stale = await licensed({ LICENSE: 'MIT License\n\nCopyright (c) 2025 Someone else\n' });
       expect(collectLicenseViolations(stale, ROOT_LICENSE)).toEqual([
-        'LICENSE does not begin with the root LICENSE text: copy the root LICENSE again',
+        'LICENSE does not begin with the root LICENSE and NOTICE: write them into it again',
       ]);
     });
   });
