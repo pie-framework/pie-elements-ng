@@ -309,10 +309,12 @@ test.describe('tap-operated elements under touch', () => {
  * take the place of the choice responding; a double-tap is how it zooms.
  */
 test.describe('long-press and double-tap on tap-operated elements', () => {
-  test.skip(
-    ({ page }) => !supportsTrustedTouch(page),
-    'Playwright cannot send WebKit a long-press or a double-tap'
-  );
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      !(await supportsTrustedTouch(page)),
+      'Playwright cannot send WebKit a long-press or a double-tap'
+    );
+  });
 
   /** Records every `contextmenu` event and whether anything cancelled it. */
   async function watchContextMenu(page: Page) {
@@ -436,7 +438,7 @@ test.describe('extended-text-entry annotations under touch', () => {
   // touch, which gets no compatibility mouse events, so no `mouseup` arrives. The
   // annotation editor therefore also reads the selection once it settles.
   test('a touch selection opens the annotation menu', async ({ page }) => {
-    test.skip(!supportsTrustedTouch(page), 'touchSelect needs trusted touch input');
+    test.skip(!(await supportsTrustedTouch(page)), 'touchSelect needs trusted touch input');
     const response = await openAnnotations(page);
     const box = await response.boundingBox();
     if (!box) {

@@ -111,8 +111,11 @@ test.describe('graph elements under touch', () => {
       async ({ page }) => {
         // A drag needs CDP's trusted touch, which only Chromium has: on BrowserStack, the Android
         // tablet runs this and the iPad skips it.
-        test.skip(!supportsTrustedTouch(page), 'Playwright cannot send WebKit a touch drag');
         const root = await openForTouch(page, item);
+        test.skip(
+          !(await supportsTrustedTouch(page)),
+          'Playwright cannot send WebKit a touch drag'
+        );
 
         if (seedTaps) {
           // Seeded with taps so there is something to drag; the drag itself is

@@ -40,6 +40,9 @@ Playwright than a local browser does. A tagged test:
 Chromium. The long-press, double-tap and drag helpers need CDP, so a test using
 them skips when `supportsTrustedTouch` is false. On BrowserStack, the iPad skips
 it and the Android tablet runs it, because Chrome on Android is driven over CDP.
+The SDK opens the Android context through Playwright's `_android` API, which
+gives it no `Browser` and no `hasTouch`, so `supportsTrustedTouch` reads the
+engine from the user agent there, and `page.touchscreen` does not work on it.
 
 ## Runs and session budget
 
