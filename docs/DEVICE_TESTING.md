@@ -58,6 +58,12 @@ runner refuses to start when the tagged tests outnumber `parallelsPerPlatform`.
 The SDK replaces the Playwright config's projects with one per platform and drops
 their `grep`. That is why the runner passes `--grep @real-device` itself.
 
+The SDK loads Playwright from the root `node_modules/playwright`, and Bun's
+isolated linker links only declared packages there, so the root `package.json`
+declares `playwright` beside `@playwright/test`. Without it the SDK logs
+`playwright/lib/common/index.js doesn't exist` and hangs until the job's
+45-minute timeout.
+
 ## Running locally
 
 Build the workspace as for the other e2e runs (`bun run --cwd apps/element-demo
