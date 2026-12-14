@@ -383,8 +383,15 @@ export class PlacementOrdering extends React.Component {
     }
 
     const choice = ordering.choices.find((c) => c.id === id);
-
-    this.announce(movedInPlaceMessage(this.getI18n(), choice?.label, to + 1, ordering.response.length));
+    // A move takes focus away from the button just pressed and gives it back, and the screen reader reads the
+    // button that takes focus as it arrives, cutting off a message said before it. An object that reaches the
+    // first or last position loses that button, so focus moves to the other one (see `focusMoveButton`); one
+    // that moves later is itself re-inserted by React, the tiles being keyed by choice, which blurs its button
+    // and focuses it again in the same commit. So every move is said once focus has settled, as a drop is. It is
+    // the newest word on the answer, so it replaces one still held back, which would otherwise be said after it.
+    this.announce(movedInPlaceMessage(this.getI18n(), choice?.label, to + 1, ordering.response.length), {
+      afterFocus: true,
+    });
     onSessionChange({ ...session, value: push(ordering.response, from, to) });
     this.focusMoveButton(id, delta);
   };
@@ -542,12 +549,13 @@ export class PlacementOrdering extends React.Component {
     };
 
     if (afterFocus) {
-      // A newer result replaces one still waiting; an immediate message (a selection, a button move) leaves it,
-      // so a drop is never left unsaid by what is done right after it.
+      // A newer result replaces one still waiting; an immediate message (a selection) leaves it, so a drop is
+      // never left unsaid by what is done right after it.
       clearTimeout(this.announceTimer);
-      // A drop or a cancel moves focus to a tile (see `focusTile`), and the screen reader reads that tile as
-      // focus arrives. The result is said once focus has settled, so it is the last thing read and, the region
-      // being assertive, cuts that reading off instead of following it.
+      // A drop or a cancel moves focus to a tile (see `focusTile`), a button move to a move button (see
+      // `onMove`), and the screen reader reads what takes focus as it arrives. The result is said once focus
+      // has settled, so it is the last thing read and, the region being assertive, cuts that reading off
+      // instead of following it.
       this.announceTimer = setTimeout(say, AFTER_FOCUS_MS);
     } else {
       say();
