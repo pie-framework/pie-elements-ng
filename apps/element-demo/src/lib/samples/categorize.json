@@ -848,6 +848,83 @@
         "element": "categorize",
         "answers": []
       }
+    },
+    {
+      "id": "screen-reader-e225657",
+      "title": "Screen reader: structures of two texts",
+      "description": "Six phrases to sort into two columns, up to 2 in each, with the choices below (item E225657).",
+      "tags": ["screen-reader", "keyboard"],
+      "model": {
+        "id": "4028e4a24a553eda014abc609dde6cca",
+        "element": "categorize",
+        "prompt": "<p>Drag <span class=\"relative-emphasis\">TWO</span> phrases from below into each column to describe the main structures of the two texts.</p>",
+        "promptEnabled": true,
+        "categories": [
+          {
+            "id": "0",
+            "label": "Structure of &#8220;Say Yes to Solar Energy&#8221;"
+          },
+          {
+            "id": "1",
+            "label": "Structure of &#8220;Say No to Solar Energy&#8221;"
+          }
+        ],
+        "categoriesPerRow": 2,
+        "maxChoicesPerCategory": 2,
+        "choicesPosition": "below",
+        "choices": [
+          {
+            "categoryCount": 1,
+            "id": "0",
+            "content": "lists specifics between an introduction and conclusion"
+          },
+          {
+            "categoryCount": 1,
+            "id": "1",
+            "content": "identifies a problem and suggests a solution"
+          },
+          {
+            "categoryCount": 1,
+            "id": "2",
+            "content": "explains ideas with comparisons and contrasts"
+          },
+          {
+            "categoryCount": 1,
+            "id": "3",
+            "content": "highlights key points by grouping them together"
+          },
+          {
+            "categoryCount": 1,
+            "id": "4",
+            "content": "tells about events in time order"
+          },
+          {
+            "categoryCount": 1,
+            "id": "5",
+            "content": "gives main arguments supported by details"
+          }
+        ],
+        "correctResponse": [
+          {
+            "category": "0",
+            "choices": ["1", "5"]
+          },
+          {
+            "category": "1",
+            "choices": ["0", "3"]
+          }
+        ],
+        "lockChoiceOrder": true,
+        "partialScoring": true,
+        "allowMultiplePlacementsEnabled": "No",
+        "teacherInstructions": "",
+        "rationale": "<p><span class=\"passage-title\">Say Yes to Solar Energy</span></p><ul><li>Identifies a problem and suggests a solution: Paragraph 1 introduces the problem of hazardous fuels and materials harming the environment, and asks readers if they are willing to participate in a solution. The rest of the text outlines solar energy as a solution.</li><li>Gives a series of arguments supported by specific details: The text is structured as a series of points/arguments; each is introduced with a bold heading and is discussed and supported with details.</li></ul><p><span class=\"passage-title\">Say No to Solar Energy</span></p><ul><li>Gives specific details between a general introduction and conclusion: The text begins with a general introduction that states the&#160;thesis, and it concludes with a general conclusion that re-states the thesis. The specific details that support the argument are placed in the bulleted list in-between.</li><li>Highlights key points by grouping them together: The author makes the key points more powerful and more noticeable by structuring them as a bulleted list.</li></ul><p>Neither text is organized mainly by telling of past events in time order or by explaining ideas through comparisons and contrasts.</p>"
+      },
+      "session": {
+        "id": "1",
+        "element": "categorize",
+        "answers": []
+      }
     }
   ]
 }

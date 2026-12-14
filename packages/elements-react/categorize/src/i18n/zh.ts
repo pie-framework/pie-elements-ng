@@ -40,12 +40,10 @@ export default {
   categoryContainsA11y: {
     other: '{subject}包含 {count} 个答案选项。',
   },
-  categoryChoiceA11y: '答案选项 {choice}',
   categoryEndA11y: '答案选项到此结束。',
   availableA11y: {
     other: '有 {count} 个可用的答案选项。',
   },
-  availableChoiceA11y: '答案选项：{choice}',
   availableEndA11y: '可用答案选项到此结束。',
   tabToChoicesA11y: '使用 TAB 键移至某个答案选项。',
   categoryNamedA11y: '类别 {label}',

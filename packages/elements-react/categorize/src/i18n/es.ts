@@ -43,13 +43,11 @@ export default {
     one: '{subject} contiene {count} opción de respuesta.',
     other: '{subject} contiene {count} opciones de respuesta.',
   },
-  categoryChoiceA11y: 'opción de respuesta {choice}',
   categoryEndA11y: 'Fin de las opciones de respuesta.',
   availableA11y: {
     one: '{count} opción de respuesta disponible.',
     other: '{count} opciones de respuesta disponibles.',
   },
-  availableChoiceA11y: 'Opción de respuesta: {choice}',
   availableEndA11y: 'Fin de las opciones de respuesta disponibles.',
   tabToChoicesA11y: 'Usa TAB para ir a una opción de respuesta.',
   categoryNamedA11y: 'categoría {label}',

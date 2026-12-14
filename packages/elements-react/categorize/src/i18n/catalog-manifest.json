@@ -46,13 +46,11 @@
           "one": "{subject} contains {count} answer choice.",
           "other": "{subject} contains {count} answer choices."
         },
-        "categoryChoiceA11y": "answer choice {choice}",
         "categoryEndA11y": "End of answer choices.",
         "availableA11y": {
           "one": "{count} available answer choice.",
           "other": "{count} available answer choices."
         },
-        "availableChoiceA11y": "Answer choice: {choice}",
         "availableEndA11y": "End of available answer choices.",
         "tabToChoicesA11y": "Use TAB to move to an answer choice.",
         "categoryNamedA11y": "category {label}",
@@ -101,10 +99,8 @@
           "categoryEmptyA11y",
           "categoryHoldsA11y",
           "categoryContainsA11y",
-          "categoryChoiceA11y",
           "categoryEndA11y",
           "availableA11y",
-          "availableChoiceA11y",
           "availableEndA11y",
           "tabToChoicesA11y",
           "categoryNamedA11y",
@@ -127,91 +123,91 @@
     },
     "th-TH": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/th-TH.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "en-GB": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; delta locale per pie-players' briefs/en-GB.md, identical to en-US where no key carries a British form; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary; kept in English including {article}",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "en-AU": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; shares en-GB's values per pie-players' briefs/en-AU.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary; kept in English including {article}",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "fr": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/fr.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ar": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ar.md; plural groups carry all six CLDR categories; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "pt": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/pt.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ko": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ko.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ja": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ja.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "zh": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/zh.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "cy": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/cy.md; plural groups carry all six CLDR categories; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "sv": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/sv.md; maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "nl-NL": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/nl-NL.md (impersonal infinitive for labels, imperative for learner instructions); maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ro": {
       "status": "generated",
-      "sourceHash": "1ae5f9dff2d08accd9e99381621bf3db3cdce55ba67f68caacc6e20f34b247d2",
+      "sourceHash": "f699c9ff668d98e03244b97770c2dd295cfa143ab91b886513d64fc5a5ce5983",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ro.md (imperative on controls, comma-below diacritics, three CLDR plural forms with 'de' in other); maxChoicesPerCategoryRestriction added on 2026-11-10 by Claude (Anthropic) when the authoring alert moved off @pie-lib/translator; screen reader announcement keys (dragInstructionsA11y onward) added on 2026-11-26 by Claude (Anthropic), reusing image-cloze-association's vocabulary",
       "generatedAt": "2026-11-26",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"

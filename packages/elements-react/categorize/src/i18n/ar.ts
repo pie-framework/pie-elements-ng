@@ -55,7 +55,6 @@ export default {
     many: '{subject} تحتوي على {count} خيار إجابة.',
     other: '{subject} تحتوي على {count} خيار إجابة.',
   },
-  categoryChoiceA11y: 'خيار الإجابة {choice}',
   categoryEndA11y: 'نهاية خيارات الإجابة.',
   availableA11y: {
     zero: 'لا توجد خيارات إجابة متاحة ({count}).',
@@ -65,7 +64,6 @@ export default {
     many: '{count} خيار إجابة متاح.',
     other: '{count} خيار إجابة متاح.',
   },
-  availableChoiceA11y: 'خيار الإجابة: {choice}',
   availableEndA11y: 'نهاية خيارات الإجابة المتاحة.',
   tabToChoicesA11y: 'استخدم TAB للانتقال إلى أحد خيارات الإجابة.',
   categoryNamedA11y: 'الفئة {label}',

@@ -40,12 +40,10 @@ export default {
   categoryContainsA11y: {
     other: '{subject} มีตัวเลือกคำตอบ {count} รายการ',
   },
-  categoryChoiceA11y: 'ตัวเลือกคำตอบ {choice}',
   categoryEndA11y: 'สิ้นสุดตัวเลือกคำตอบ',
   availableA11y: {
     other: 'มีตัวเลือกคำตอบให้เลือก {count} รายการ',
   },
-  availableChoiceA11y: 'ตัวเลือกคำตอบ: {choice}',
   availableEndA11y: 'สิ้นสุดตัวเลือกคำตอบที่มีอยู่',
   tabToChoicesA11y: 'ใช้ TAB เพื่อไปยังตัวเลือกคำตอบรายการใดรายการหนึ่ง',
   categoryNamedA11y: 'หมวดหมู่ {label}',

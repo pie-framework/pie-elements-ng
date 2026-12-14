@@ -40,12 +40,10 @@ export default {
   categoryContainsA11y: {
     other: '{subject} には解答の選択肢が {count} 個あります。',
   },
-  categoryChoiceA11y: '解答の選択肢 {choice}',
   categoryEndA11y: '解答の選択肢は以上です。',
   availableA11y: {
     other: '利用可能な解答の選択肢は {count} 個です。',
   },
-  availableChoiceA11y: '解答の選択肢：{choice}',
   availableEndA11y: '利用可能な解答の選択肢は以上です。',
   tabToChoicesA11y: 'いずれかの解答の選択肢に移動するには TAB を使います。',
   categoryNamedA11y: 'カテゴリー {label}',
