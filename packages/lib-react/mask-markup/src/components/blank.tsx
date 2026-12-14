@@ -42,6 +42,8 @@ const StyledContent: any = styled('span')(({ dragged, over, selected, showsPoint
 const StyledDragHandle: any = styled('span')({
   display: 'inline-flex',
   touchAction: 'none',
+  // A placed answer the answer eliminator blocks cannot be moved.
+  '&[aria-disabled="true"]': { cursor: 'not-allowed' },
 });
 
 const StyledChip: any = styled(Chip)(() => ({

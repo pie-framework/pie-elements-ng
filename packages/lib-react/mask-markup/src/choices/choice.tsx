@@ -19,6 +19,8 @@ const StyledChoice: any = styled('span')(({ theme, disabled, dragOverlay }) => (
   margin: dragOverlay ? 0 : theme.spacing(0.5),
   transform: 'translate(0, 0)',
   display: 'inline-flex',
+  // A choice that cannot be dragged, such as one the answer eliminator blocks, says so to the pointer.
+  '&[aria-disabled="true"]': { cursor: 'not-allowed' },
   // A finger on the choice drags it; the board around it leaves the touch to the page. A choice
   // that cannot be dragged leaves it to the page too.
   touchAction: disabled ? 'auto' : 'none',
@@ -31,10 +33,10 @@ const StyledMaskContainer: any = styled('span')(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   margin: theme.spacing(0.5),
-  // Forced colours dash the eliminator's outline, which lands on the chip's solid border here, so the
+  // Forced colours dash the hatch's outline, which lands on the chip's solid border here, so the
   // border is dashed with it.
   '@media (forced-colors: active)': {
-    '&[data-pie-answer-eliminated="true"] .MuiChip-root': { borderStyle: 'dashed' },
+    '&.pie-answer-eliminator-hatched[data-pie-answer-eliminated="true"] .MuiChip-root': { borderStyle: 'dashed' },
   },
 }));
 

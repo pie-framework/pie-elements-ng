@@ -15,6 +15,8 @@ const TEXT_CHOICE_MARGIN = '4px 6px';
 
 const BaseContainer: any = styled('div')(() => ({
   position: 'relative',
+  // A tile that cannot be dragged, such as one the answer eliminator blocks, says so to the pointer.
+  '&[aria-disabled="true"], &[aria-disabled="true"] *': { cursor: 'not-allowed' },
   // White keeps the tile opaque when no theme is set.
   backgroundColor: color.v('pie')('background', color.defaults.WHITE),
   color: color.text(),
@@ -68,6 +70,13 @@ const BaseContainer: any = styled('div')(() => ({
 const MaskContainer: any = styled('div')({
   display: 'flex',
   alignItems: 'center',
+  // Forced colours dash the hatch's outline, which lands on the tile's solid border here, so the
+  // border is dashed with it.
+  '@media (forced-colors: active)': {
+    '&.pie-answer-eliminator-hatched[data-pie-answer-eliminated="true"] > [data-dnd-draggable]': {
+      borderStyle: 'dashed',
+    },
+  },
 });
 
 const StyledSpan: any = styled(StaticHTMLSpan)(() => ({
