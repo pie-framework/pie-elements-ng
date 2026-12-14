@@ -6,6 +6,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { styled } from '@mui/material/styles';
 import { color } from '@pie-lib/render-ui';
 import cx from 'clsx';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 import PossibleResponse from './possible-response.js';
 
@@ -52,6 +53,7 @@ const ImageDropTarget = ({
   selectedResponse,
   onSelectClick,
   onPlacementClick,
+  eliminatedChoices = [],
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [shouldHaveSmallPadding, setShouldHaveSmallPadding] = useState(false);
@@ -152,11 +154,15 @@ const ImageDropTarget = ({
             dropContainerResponsesHeightRef.current = ref?.getBoundingClientRect().height;
           }}
         >
-          {answers.map((answer) => (
+          {answers.map((answer) => {
+            const placedMaskId = placedAnswerMaskingId(index, answer.id);
+            return (
             <PossibleResponse
               key={answer.id}
               data={answer}
               canDrag={canDrag}
+              blocked={eliminatedChoices.includes(placedMaskId)}
+              placedMaskId={placedMaskId}
               getChoiceLabel={getChoiceLabel}
               onDragBegin={() => onDragAnswerBegin(answer)}
               onDragEnd={onDragAnswerEnd}
@@ -169,7 +175,8 @@ const ImageDropTarget = ({
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
             />
-          ))}
+            );
+          })}
         </AnswersContainer>
       ) : null}
     </ResponseContainer>
@@ -197,6 +204,8 @@ ImageDropTarget.propTypes = {
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  /** The answer-masking ids the answer eliminator blocks; a placed answer's comes from `placedAnswerMaskingId`. */
+  eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default ImageDropTarget;

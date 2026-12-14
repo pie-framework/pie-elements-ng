@@ -96,13 +96,56 @@ describe('image-cloze-association answer masking', () => {
     expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
   });
 
-  it('supplies no placed answer, and keeps the others at their positions', async () => {
+  it('supplies a placed answer by where it sits, which can never be eliminated, and keeps the others at their positions', async () => {
     const element = await mount([{ value: '<p>Sun</p>', containerIndex: 0 }]);
 
-    expect(targets(element).map(({ id, label }) => [id, label])).toEqual([
+    const supplied = targets(element);
+    const placedAnswer = supplied.find(({ id }) => id.startsWith('placed:0:')) as Target;
+
+    expect(supplied.filter((choice) => choice !== placedAnswer).map(({ id, label }) => [id, label])).toEqual([
       ['1', 'Moon'],
       ['2', 'Mars'],
     ]);
+    expect(placedAnswer.label).toBe('Sun');
+    expect(placedAnswer.isEliminable()).toBe(false);
+    expect(placedAnswer.isSelected()).toBe(false);
+  });
+
+  it('locks a placed answer while the masking mode blocks every choice, and frees it after', async () => {
+    const element = await mount([{ value: '<p>Sun</p>', containerIndex: 0 }]);
+    const block = (value: boolean) => targets(element).forEach((choice) => choice.setEliminated(value));
+    const placedTile = () => (targets(element).find(({ id }) => id.startsWith('placed:0:')) as Target).container;
+    const secondArea = () =>
+      screen.queryByRole('button', { name: /Response area 2 of 2/ }) ??
+      screen.getByRole('group', { name: /Response area 2 of 2/ });
+
+    block(true);
+    await waitFor(() => expect(placedTile().getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(placedTile());
+    fireEvent.click(secondArea());
+    expect(placed(element)).toEqual(['<p>Sun</p>@0']);
+
+    block(false);
+    await waitFor(() => expect(placedTile().getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(placedTile());
+    fireEvent.click(secondArea());
+    await waitFor(() => expect(placed(element)).toEqual(['<p>Sun</p>@1']));
+  });
+
+  it('puts down a selected placed answer when the masking mode blocks it', async () => {
+    const element = await mount([{ value: '<p>Sun</p>', containerIndex: 0 }]);
+    const placedAnswer = () => targets(element).find(({ id }) => id.startsWith('placed:0:')) as Target;
+
+    fireEvent.click(placedAnswer().container);
+    placedAnswer().setEliminated(true);
+    await waitFor(() => expect(placedAnswer().container.getAttribute('aria-disabled')).toBe('true'));
+    placedAnswer().setEliminated(false);
+    await waitFor(() => expect(placedAnswer().container.getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(
+      screen.queryByRole('button', { name: /Response area 2 of 2/ }) ??
+        screen.getByRole('group', { name: /Response area 2 of 2/ }),
+    );
+    expect(placed(element)).toEqual(['<p>Sun</p>@0']);
   });
 
   it('gives choices with the same content positions of their own', async () => {

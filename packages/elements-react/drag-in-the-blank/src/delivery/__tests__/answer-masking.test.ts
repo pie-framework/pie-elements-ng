@@ -92,16 +92,51 @@ describe('drag-in-the-blank answer masking', () => {
     expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
   });
 
-  it('supplies no placed answer', async () => {
+  it('supplies a placed answer by its blank, which can never be eliminated', async () => {
     const element = await mount({ '0': '0' }, 'gather', { duplicates: false });
 
-    expect(targets(element).map(({ id }) => id)).toEqual(['1', '2']);
+    expect(targets(element).map(({ id }) => id).sort()).toEqual(['1', '2', 'placed:0']);
+    const placedAnswer = target(element, 'placed:0');
+    expect(placedAnswer.label).toBe('Jupiter');
+    expect(placedAnswer.isEliminable()).toBe(false);
+    expect(placedAnswer.isSelected()).toBe(false);
   });
 
   it('supplies the pool copy of a reusable choice that is placed', async () => {
     const element = await mount({ '0': '0' }, 'gather', { duplicates: true });
 
-    expect(targets(element).map(({ id }) => id)).toEqual(['0', '1', '2']);
+    expect(targets(element).map(({ id }) => id).sort()).toEqual(['0', '1', '2', 'placed:0']);
+  });
+
+  it('locks a placed answer while the masking mode blocks every choice, and frees it after', async () => {
+    const element = await mount({ '0': '0' }, 'gather', { duplicates: false });
+    const block = (value: boolean) => targets(element).forEach((choice) => choice.setEliminated(value));
+    const placedTile = () => target(element, 'placed:0').content;
+    const emptyBlank = () => screen.getByRole('button', { name: 'Blank 2 is empty' });
+
+    block(true);
+    await waitFor(() => expect(placedTile().getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(placedTile());
+    fireEvent.click(emptyBlank());
+    expect(element.session.value).toEqual({ '0': '0' });
+
+    block(false);
+    await waitFor(() => expect(placedTile().getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(placedTile());
+    fireEvent.click(emptyBlank());
+    await waitFor(() => expect(element.session.value).toEqual({ '1': '0' }));
+  });
+
+  it('puts down a selected placed answer when the masking mode blocks it', async () => {
+    const element = await mount({ '0': '0' }, 'gather', { duplicates: false });
+
+    fireEvent.click(target(element, 'placed:0').content);
+    target(element, 'placed:0').setEliminated(true);
+    await waitFor(() => expect(target(element, 'placed:0').content.getAttribute('aria-disabled')).toBe('true'));
+    target(element, 'placed:0').setEliminated(false);
+    await waitFor(() => expect(target(element, 'placed:0').content.getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(screen.getByRole('button', { name: 'Blank 2 is empty' }));
+    expect(element.session.value).toEqual({ '0': '0' });
   });
 
   it('blocks dragging and selecting an eliminated choice until it is restored', async () => {

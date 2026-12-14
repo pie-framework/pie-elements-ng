@@ -7,7 +7,7 @@ import { restrictToWindowEdges  } from '@dnd-kit/modifiers';
 import { closestResponseArea } from './collision-detection.js';
 import { closestDroppableKeyboardCoordinates } from './keyboard-coordinates.js';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement } from '@pie-lib/drag';
+import { LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, placedAnswerMaskingId } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, PreviewPrompt as PreviewPromptImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -116,6 +116,12 @@ export class Main extends React.Component {
     prompt: PropTypes.string,
     /** The interface locale the custom element resolved; the chrome speaks it. */
     language: PropTypes.string,
+    /** The answer-masking ids the answer eliminator blocks: pool choices by id, placed answers by prompt. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  };
+
+  static defaultProps = {
+    eliminatedChoices: [],
   };
 
   constructor(props) {
@@ -140,6 +146,23 @@ export class Main extends React.Component {
     // Whether focus has left the place the drag started from; until then dnd-kit's initial
     // "over" event must not talk over the selection announcement (row 8).
     this.movedSinceStart = false;
+  }
+
+  // A tile picked up by a click and then blocked is put down, so no later click places or moves it.
+  componentDidUpdate(prevProps) {
+    const { eliminatedChoices } = this.props;
+    const { selectedAnswer } = this.state;
+
+    if (eliminatedChoices === prevProps.eliminatedChoices || !selectedAnswer) {
+      return;
+    }
+
+    const maskId =
+      selectedAnswer.promptId == null ? String(selectedAnswer.id) : placedAnswerMaskingId(selectedAnswer.promptId);
+
+    if (eliminatedChoices.includes(maskId)) {
+      this.cancelSelection();
+    }
   }
 
   // Each message is a new announcement, so the same text twice in a row is read twice.
@@ -402,7 +425,7 @@ export class Main extends React.Component {
 
   render() {
     const { showCorrectAnswer } = this.state;
-    const { model, session, language } = this.props;
+    const { model, session, language, eliminatedChoices } = this.props;
     const { config, mode } = model;
     const { prompt } = config;
     const i18n = catalogs.forLocale(language);
@@ -522,6 +545,7 @@ export class Main extends React.Component {
                 selectedAnswer={this.state.selectedAnswer}
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
+                eliminatedChoices={eliminatedChoices}
               />
 
               <ChoicesList
@@ -534,6 +558,7 @@ export class Main extends React.Component {
                 selectedAnswer={this.state.selectedAnswer}
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
+                eliminatedChoices={eliminatedChoices}
               />
             </InteractiveRegionContent>
           </InteractiveRegion>

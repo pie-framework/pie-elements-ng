@@ -37,6 +37,7 @@ class ImageContainer extends Component {
       selectedResponse,
       onSelectClick,
       onPlacementClick,
+      eliminatedChoices,
     } = this.props;
     const i18n = catalogs.forLocale(language);
 
@@ -88,6 +89,7 @@ class ImageContainer extends Component {
               selectedResponse={selectedResponse}
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
+              eliminatedChoices={eliminatedChoices}
             />
           );
         })}
@@ -117,6 +119,7 @@ ImageContainer.propTypes = {
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default ImageContainer;

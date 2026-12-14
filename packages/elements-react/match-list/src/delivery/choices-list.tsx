@@ -23,6 +23,8 @@ export class ChoicesList extends React.Component {
     onChoiceClick: PropTypes.func,
     onPlacementClick: PropTypes.func,
     t: PropTypes.func.isRequired,
+    /** The answer-masking ids the answer eliminator blocks: a pool choice's is its id. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   render() {
@@ -36,6 +38,7 @@ export class ChoicesList extends React.Component {
       onChoiceClick,
       onPlacementClick,
       t,
+      eliminatedChoices = [],
     } = this.props;
     const { config } = model;
     const value = session?.value || {};
@@ -51,6 +54,8 @@ export class ChoicesList extends React.Component {
           selectedAnswer={selectedAnswer}
           onSelectClick={onChoiceClick}
           ariaLabel={describeChoiceTile(t, config, answer.id)}
+          blocked={eliminatedChoices.includes(String(answer.id))}
+          maskId={String(answer.id)}
           {...answer}
         />
       ));

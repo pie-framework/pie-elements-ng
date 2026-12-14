@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, answerMaskingTargets } from '../answer-masking';
+import {
+  ANSWER_MASKING_CONTENT,
+  ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
+  answerMaskingTargets,
+  placedAnswerMaskingId,
+} from '../answer-masking';
 
 const root = (html: string) => {
   const element = document.createElement('div');
@@ -10,6 +16,9 @@ const root = (html: string) => {
 
 const tile = (id: string, content: string) =>
   `<span ${ANSWER_MASKING_ID}="${id}"><span role="button"><span ${ANSWER_MASKING_CONTENT}>${content}</span></span></span>`;
+
+const placedTile = (id: string, content: string) =>
+  `<span ${ANSWER_MASKING_PLACED}="${id}"><span ${ANSWER_MASKING_CONTENT}>${content}</span></span>`;
 
 describe('answerMaskingTargets', () => {
   afterEach(() => {
@@ -69,6 +78,34 @@ describe('answerMaskingTargets', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
 
     target.setEliminated(false);
+    target.setEliminated(false);
+    expect([...eliminated]).toEqual([]);
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('supplies placed answers after their marks, which can never be eliminated', () => {
+    const element = root(placedTile(placedAnswerMaskingId(0), 'Jupiter') + tile('b', 'Mercury'));
+
+    const targets = answerMaskingTargets(element, { eliminated: new Set(), isEliminable: () => true, onChange: vi.fn() });
+
+    expect(targets.map(({ id, label }) => [id, label])).toEqual([
+      ['placed:0', 'Jupiter'],
+      ['b', 'Mercury'],
+    ]);
+    expect(targets.map((target) => [target.isSelected(), target.isEliminable()])).toEqual([
+      [false, false],
+      [false, true],
+    ]);
+  });
+
+  it('keeps the masking mode block on a placed answer with the eliminated ids', () => {
+    const element = root(placedTile(placedAnswerMaskingId('cat', 1), 'Jupiter'));
+    const eliminated = new Set<string>();
+    const onChange = vi.fn();
+    const [target] = answerMaskingTargets(element, { eliminated, isEliminable: () => true, onChange });
+
+    target.setEliminated(true);
+    expect([...eliminated]).toEqual(['placed:cat:1']);
     target.setEliminated(false);
     expect([...eliminated]).toEqual([]);
     expect(onChange).toHaveBeenCalledTimes(2);

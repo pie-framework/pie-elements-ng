@@ -5,7 +5,7 @@ import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, draggableAttributes, uid } from '@pie-lib/drag';
+import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, ANSWER_MASKING_PLACED, draggableAttributes, uid } from '@pie-lib/drag';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import { color } from '@pie-lib/render-ui';
@@ -121,6 +121,7 @@ const DraggableChoice = ({
   disabled,
   blocked = false,
   maskId,
+  placedMaskId,
   correct,
   extraStyle,
   categoryId,
@@ -181,8 +182,9 @@ const DraggableChoice = ({
   const handleClick = (e) => {
     if (disabled) return;
 
-    // A choice the answer eliminator blocks cannot be picked up, by a click as by a drag. Only pool
-    // choices are blocked, and a click on a pool choice is never a placement.
+    // A choice the answer eliminator blocks cannot be picked up, by a click as by a drag. A placed
+    // choice is blocked only in the masking mode, which blocks every choice, so nothing is selected
+    // for the click to place.
     if (blocked) {
       e.stopPropagation();
       return;
@@ -225,6 +227,7 @@ const DraggableChoice = ({
         ...(!disabled && !blocked && { touchAction: 'none' }),
         ...(maskId === undefined && extraStyle),
       }}
+      {...(placedMaskId !== undefined && { [ANSWER_MASKING_PLACED]: placedMaskId })}
       onClick={handleClick}
       onBlur={() => onChoiceBlur?.({ id, categoryId, choiceIndex })}
       {...listeners}
@@ -261,6 +264,8 @@ DraggableChoice.propTypes = {
   blocked: PropTypes.bool,
   /** The choice's answer-masking id, for a choice in the pool. */
   maskId: PropTypes.string,
+  /** The answer-masking id of a choice placed in a category, from `placedAnswerMaskingId`. */
+  placedMaskId: PropTypes.string,
   categoryId: PropTypes.string,
   choiceIndex: PropTypes.number,
   onRemoveChoice: PropTypes.func,

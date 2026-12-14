@@ -8,7 +8,7 @@ import { DragOverlay } from '@dnd-kit/core';
 import {restrictToParentElement, restrictToWindowEdges} from '@dnd-kit/modifiers';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
 import { buildState, removeChoiceFromCategory, moveChoiceToCategory } from '@pie-lib/categorize';
-import { createDragCollision, DragProvider, motionSafeDropAnimation, uid } from '@pie-lib/drag';
+import { createDragCollision, DragProvider, motionSafeDropAnimation, placedAnswerMaskingId, uid } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, Collapsible as CollapsibleImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -344,6 +344,7 @@ export class Categorize extends React.Component {
           getTargetLabel={getTargetLabel}
           shouldFocus={shouldFocus}
           onChoiceBlur={onChoiceBlur}
+          eliminatedChoices={eliminatedChoices}
         />
       </div>
     );
@@ -471,14 +472,16 @@ class CategorizeProvider extends React.Component {
   };
 
   componentDidUpdate(prevProps) {
-    // A pool choice picked up by a click and then blocked is put down, so no later click places it.
+    // A choice picked up by a click and then blocked is put down, so no later click places or moves it.
     const { selectedItem } = this.state;
-    if (
-      prevProps.eliminatedChoices !== this.props.eliminatedChoices &&
-      selectedItem &&
-      selectedItem.categoryId === undefined &&
-      this.props.eliminatedChoices.includes(String(selectedItem.id))
-    ) {
+    if (prevProps.eliminatedChoices === this.props.eliminatedChoices || !selectedItem) {
+      return;
+    }
+    const maskId =
+      selectedItem.categoryId === undefined
+        ? String(selectedItem.id)
+        : placedAnswerMaskingId(selectedItem.categoryId, selectedItem.choiceIndex);
+    if (this.props.eliminatedChoices.includes(maskId)) {
       this.cancelSelection();
     }
   }

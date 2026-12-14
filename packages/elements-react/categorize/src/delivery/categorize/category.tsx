@@ -3,6 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 import Choice from './choice.js';
 import PlaceHolder from './droppable-placeholder.js';
@@ -28,6 +29,8 @@ export class Category extends React.Component {
     getTargetLabel: PropTypes.func,
     shouldFocus: PropTypes.func,
     onChoiceBlur: PropTypes.func,
+    /** The answer-masking ids the answer eliminator blocks; a placed choice's comes from `placedAnswerMaskingId`. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   static defaultProps = {};
@@ -50,6 +53,7 @@ export class Category extends React.Component {
       getTargetLabel,
       shouldFocus,
       onChoiceBlur,
+      eliminatedChoices = [],
     } = this.props;
 
     return (
@@ -66,21 +70,26 @@ export class Category extends React.Component {
           onPlacementClick={onPlacementClick}
           getTargetLabel={getTargetLabel}
         >
-          {choices.map((c, index) => (
-            <Choice
-              onRemoveChoice={onRemoveChoice}
-              disabled={disabled}
-              key={index}
-              choiceIndex={index}
-              categoryId={id}
-              selectedItem={selectedItem}
-              onSelectClick={onSelectClick}
-              getChoiceLabel={getChoiceLabel}
-              shouldFocus={shouldFocus}
-              onChoiceBlur={onChoiceBlur}
-              {...c}
-            />
-          ))}
+          {choices.map((c, index) => {
+            const placedMaskId = placedAnswerMaskingId(id, index);
+            return (
+              <Choice
+                onRemoveChoice={onRemoveChoice}
+                disabled={disabled}
+                blocked={eliminatedChoices.includes(placedMaskId)}
+                placedMaskId={placedMaskId}
+                key={index}
+                choiceIndex={index}
+                categoryId={id}
+                selectedItem={selectedItem}
+                onSelectClick={onSelectClick}
+                getChoiceLabel={getChoiceLabel}
+                shouldFocus={shouldFocus}
+                onChoiceBlur={onChoiceBlur}
+                {...c}
+              />
+            );
+          })}
         </PlaceHolder>
       </StyledDiv>
     );

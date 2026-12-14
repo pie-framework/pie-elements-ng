@@ -3,7 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { DragOverlay } from '@dnd-kit/core';
-import { DragProvider, motionSafeDropAnimation } from '@pie-lib/drag';
+import { DragProvider, motionSafeDropAnimation, placedAnswerMaskingId } from '@pie-lib/drag';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { color, createUniqueId, hasTextAlternative, Collapsible as CollapsibleImport, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport, hasText, hasMedia } from '@pie-lib/render-ui';
 
@@ -192,22 +192,20 @@ export class ImageClozeAssociationComponent extends React.Component {
     clearTimeout(this.noteTimer);
   }
 
-  // A pool tile the answer eliminator blocks while it is selected is put down: it can be neither
-  // dragged nor placed.
+  // A tile the answer eliminator blocks while it is selected is put down: it can be neither dragged,
+  // placed nor moved.
   componentDidUpdate(prevProps) {
     const { eliminatedChoices = [] } = this.props;
     const { selectedResponse, possibleResponses } = this.state;
 
-    if (
-      eliminatedChoices === prevProps.eliminatedChoices ||
-      !selectedResponse ||
-      selectedResponse.containerIndex !== undefined
-    ) {
+    if (eliminatedChoices === prevProps.eliminatedChoices || !selectedResponse) {
       return;
     }
 
-    const index = possibleResponses.findIndex((tile) => tile.id === selectedResponse.id);
-    const maskId = this.getMaskIds(possibleResponses)[index];
+    const maskId =
+      selectedResponse.containerIndex === undefined
+        ? this.getMaskIds(possibleResponses)[possibleResponses.findIndex((tile) => tile.id === selectedResponse.id)]
+        : placedAnswerMaskingId(selectedResponse.containerIndex, selectedResponse.id);
 
     if (maskId !== undefined && eliminatedChoices.includes(maskId)) {
       this.cancelSelection();
@@ -765,6 +763,7 @@ export class ImageClozeAssociationComponent extends React.Component {
       selectedResponse: this.state.selectedResponse,
       onSelectClick: this.onResponseClick,
       onPlacementClick: this.onPlacementClick,
+      eliminatedChoices: this.props.eliminatedChoices,
     };
 
     const renderImage = () => (

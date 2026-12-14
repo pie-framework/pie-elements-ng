@@ -14,7 +14,13 @@ import { createDragCollision } from './collision.js';
 import { motionSafeDropAnimation } from './drop-animation.js';
 import { ANNOUNCEMENT_CLEAR_MS, LiveAnnouncer, nextAnnouncement } from './live-announcer.js';
 import { DRAGGABLE_MARKER, draggableAttributes } from './draggable-attributes.js';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, answerMaskingTargets } from './answer-masking.js';
+import {
+  ANSWER_MASKING_CONTENT,
+  ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
+  answerMaskingTargets,
+  placedAnswerMaskingId,
+} from './answer-masking.js';
 
 export type {
   ContentNamer,
@@ -47,6 +53,8 @@ export {
   DRAGGABLE_MARKER,
   draggableAttributes,
   ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
   ANSWER_MASKING_CONTENT,
   answerMaskingTargets,
+  placedAnswerMaskingId,
 };

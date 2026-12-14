@@ -98,10 +98,46 @@ describe('categorize answer masking', () => {
     expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
   });
 
-  it('supplies no placed answer', async () => {
+  it('supplies a placed choice by where it sits, which can never be eliminated', async () => {
     const element = await mount([{ category: '0', choices: ['0'] }]);
 
-    expect(targets(element).map(({ id }) => id)).toEqual(['1', '2']);
+    const supplied = targets(element);
+
+    expect(supplied.map(({ id }) => id).sort()).toEqual(['1', '2', 'placed:0:0']);
+    const placedChoice = target(element, 'placed:0:0');
+    expect(placedChoice.label).toBe('Two');
+    expect(placedChoice.isEliminable()).toBe(false);
+    expect(placedChoice.isSelected()).toBe(false);
+  });
+
+  it('locks a placed choice while the masking mode blocks every choice, and frees it after', async () => {
+    const element = await mount([{ category: '0', choices: ['0'] }]);
+    const block = (value: boolean) => targets(element).forEach((choice) => choice.setEliminated(value));
+
+    block(true);
+    const placedTile = () => target(element, 'placed:0:0').container;
+    await waitFor(() => expect(placedTile().getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(placedTile());
+    fireEvent.click(oddCategory());
+    expect(placed(element)).toEqual(['0@0']);
+
+    block(false);
+    await waitFor(() => expect(placedTile().getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(placedTile());
+    fireEvent.click(oddCategory());
+    await waitFor(() => expect(placed(element)).toEqual(['0@1']));
+  });
+
+  it('puts down a selected placed choice when the masking mode blocks it', async () => {
+    const element = await mount([{ category: '0', choices: ['0'] }]);
+
+    fireEvent.click(target(element, 'placed:0:0').container);
+    target(element, 'placed:0:0').setEliminated(true);
+    await waitFor(() => expect(target(element, 'placed:0:0').container.getAttribute('aria-disabled')).toBe('true'));
+    target(element, 'placed:0:0').setEliminated(false);
+    await waitFor(() => expect(target(element, 'placed:0:0').container.getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(oddCategory());
+    expect(placed(element)).toEqual(['0@0']);
   });
 
   it('blocks dragging and selecting an eliminated choice until it is restored', async () => {

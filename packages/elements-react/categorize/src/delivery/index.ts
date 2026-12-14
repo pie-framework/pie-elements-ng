@@ -224,8 +224,9 @@ export default class Categorize extends HTMLElement {
   }
 
   /**
-   * The choices in the pool, for the `answer-masking` support this element
-   * declares. Each id is the choice's id; a choice placed in a category is no target.
+   * The choices in the pool and in the categories, for the `answer-masking`
+   * support this element declares. A pool choice's id is the choice's id; a
+   * choice placed in a category can never be eliminated.
    */
   pieSupportTargets(term) {
     if (term !== 'answer-masking') {

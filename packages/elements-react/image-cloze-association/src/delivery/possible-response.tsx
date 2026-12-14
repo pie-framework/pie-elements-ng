@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import classNames from 'clsx';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, draggableAttributes } from '@pie-lib/drag';
+import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, ANSWER_MASKING_PLACED, draggableAttributes } from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
 
 import EvaluationIcon from './evaluation-icon.js';
@@ -90,6 +90,7 @@ const PossibleResponse = ({
   canDrag,
   blocked = false,
   maskId,
+  placedMaskId,
   containerStyle = {},
   data,
   getChoiceLabel,
@@ -140,8 +141,9 @@ const PossibleResponse = ({
 
     e.stopPropagation();
 
-    // A choice the answer eliminator blocks cannot be picked up, by a click as by a drag. Only pool
-    // tiles are blocked, and a click on a pool tile is never a placement.
+    // A choice the answer eliminator blocks cannot be picked up, by a click as by a drag. A placed
+    // tile is blocked only in the masking mode, which blocks every tile, so nothing is selected for
+    // the click to place.
     if (blocked) return;
 
     const isPlaced = data.containerIndex !== undefined;
@@ -232,6 +234,7 @@ const PossibleResponse = ({
         rootRef.current = ref;
         setNodeRef(ref);
       }}
+      {...(placedMaskId !== undefined && !isOverlay && { [ANSWER_MASKING_PLACED]: placedMaskId })}
       onClick={handleClick}
       {...listeners}
       {...draggableAttributes(attributes)}
@@ -262,6 +265,8 @@ PossibleResponse.propTypes = {
   blocked: PropTypes.bool,
   /** The choice's answer-masking id, for a tile in the pool. */
   maskId: PropTypes.string,
+  /** The answer-masking id of a tile placed in a response area, from `placedAnswerMaskingId`. */
+  placedMaskId: PropTypes.string,
   containerStyle: PropTypes.object,
   data: PropTypes.object.isRequired,
   getChoiceLabel: PropTypes.func,

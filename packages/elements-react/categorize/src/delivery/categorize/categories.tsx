@@ -29,6 +29,7 @@ export class Categories extends React.Component {
     getTargetLabel: PropTypes.func,
     shouldFocus: PropTypes.func,
     onChoiceBlur: PropTypes.func,
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
     uid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   };
 
@@ -53,6 +54,7 @@ export class Categories extends React.Component {
       getTargetLabel,
       shouldFocus,
       onChoiceBlur,
+      eliminatedChoices,
       uid: instanceId,
     } = this.props;
     const { categoriesPerRow, minRowHeight } = model;
@@ -122,6 +124,7 @@ export class Categories extends React.Component {
                     getChoiceLabel={getChoiceLabel}
                     shouldFocus={shouldFocus}
                     onChoiceBlur={onChoiceBlur}
+                    eliminatedChoices={eliminatedChoices}
                     {...c}
                   />
                 </StyledCategoryWrapper>

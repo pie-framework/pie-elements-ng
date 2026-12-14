@@ -194,9 +194,9 @@ export default class ImageClozeAssociation extends HTMLElement {
   }
 
   /**
-   * The choices in the pool, for the `answer-masking` support this element
-   * declares. Each id is the choice's position in the model; a placed answer is
-   * no target.
+   * The choices in the pool and the answers placed in the image, for the
+   * `answer-masking` support this element declares. A pool choice's id is its
+   * position in the model; a placed answer can never be eliminated.
    */
   pieSupportTargets(term) {
     if (term !== 'answer-masking') {

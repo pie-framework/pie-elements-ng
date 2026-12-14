@@ -2,7 +2,13 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement } from '@pie-lib/drag';
+import {
+  DragProvider,
+  LiveAnnouncer,
+  motionSafeDropAnimation,
+  nextAnnouncement,
+  placedAnswerMaskingId,
+} from '@pie-lib/drag';
 import { DragOverlay } from '@dnd-kit/core';
 import Choices from './choices/index.js';
 import Choice from './choices/choice.js';
@@ -51,10 +57,13 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
       selectedItem,
       onSelectClick,
       onPlacementClick,
+      eliminatedChoices = [],
     } = props;
     const choiceId = showCorrectAnswer ? correctResponse[dataset.id] : data[dataset.id];
     // eslint-disable-next-line react/prop-types
     const choice = choiceId && props.choices.find((c) => c.id === choiceId);
+    // A filled blank is a placed answer: the answer eliminator's masking mode blocks it with the pool.
+    const maskId = choice ? placedAnswerMaskingId(dataset.id) : undefined;
 
     return (
       <Blank
@@ -81,6 +90,8 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
         selectedItem={selectedItem}
         onSelectClick={onSelectClick}
         onPlacementClick={onPlacementClick}
+        maskId={maskId}
+        blocked={maskId !== undefined && eliminatedChoices.includes(maskId)}
       />
     );
   }
@@ -121,7 +132,10 @@ export default class DragInTheBlank extends React.Component {
     emptyResponseAreaHeight: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     instanceId: PropTypes.string,
     language: PropTypes.string,
-    /** The ids of the choices the answer eliminator blocks: none of them can be dragged or selected. */
+    /**
+     * The answer-masking ids the answer eliminator blocks: pool choices it eliminated, and every choice
+     * and placed answer while its masking mode is on. None of them can be dragged or selected.
+     */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
@@ -131,13 +145,15 @@ export default class DragInTheBlank extends React.Component {
   };
 
   componentDidUpdate(prevProps) {
-    // A choice picked up by a click and then blocked is put down, so no later click places it.
+    // A choice or placed answer picked up by a click and then blocked is put down, so no later click
+    // places it.
     const { selectedItem } = this.state;
-    if (
-      prevProps.eliminatedChoices !== this.props.eliminatedChoices &&
-      selectedItem?.fromChoice &&
-      this.props.eliminatedChoices.includes(String(selectedItem.choice?.id))
-    ) {
+    if (prevProps.eliminatedChoices === this.props.eliminatedChoices || !selectedItem) {
+      return;
+    }
+
+    const maskId = selectedItem.fromChoice ? String(selectedItem.choice?.id) : placedAnswerMaskingId(selectedItem.id);
+    if (this.props.eliminatedChoices.includes(maskId)) {
       this.cancelSelection();
     }
   }
@@ -522,6 +538,7 @@ export default class DragInTheBlank extends React.Component {
             selectedItem={this.state.selectedItem}
             onSelectClick={this.onItemClick}
             onPlacementClick={this.onPlacementClick}
+            eliminatedChoices={eliminatedChoices}
           />
           {!choicesFirst && choicesPool}
           <DragOverlay style={{ pointerEvents: 'none' }} dropAnimation={motionSafeDropAnimation(this.state.dropAnimation)}>

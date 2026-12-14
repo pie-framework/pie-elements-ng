@@ -4,6 +4,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { debug } from '@pie-element/shared-utils';
 import Main from './main.js';
+import { answerMaskingTargets } from '@pie-lib/drag';
 
 import { SessionChangedEvent } from '@pie-element/shared-player-events';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
@@ -38,8 +39,17 @@ export const isComplete = (session, model) => {
 };
 
 export default class MatchList extends HTMLElement {
+  /**
+   * The AfA PNP 3.0 supports this element takes. A PIE toolkit offers the answer
+   * eliminator to an element declaring `answer-masking` and reads its choices
+   * from `pieSupportTargets`.
+   */
+  static pieSupports = Object.freeze(['answer-masking']);
+
   constructor() {
     super();
+    // The ids of the tiles the answer eliminator blocks; none can be dragged or selected.
+    this._eliminatedChoices = new Set();
     this._root = null;
     // The locale the player publishes, once it answers; until then the chrome
     // follows the item's declared language, else `en-US`.
@@ -59,6 +69,23 @@ export default class MatchList extends HTMLElement {
 
   get session() {
     return this._session;
+  }
+
+  /**
+   * The choices in the pool and the answers placed in the response areas, for the
+   * `answer-masking` support this element declares. A pool choice's id is the
+   * choice's id; a placed answer can never be eliminated.
+   */
+  pieSupportTargets(term) {
+    if (term !== 'answer-masking') {
+      return [];
+    }
+
+    return answerMaskingTargets(this, {
+      eliminated: this._eliminatedChoices,
+      isEliminable: () => this._model?.mode === 'gather',
+      onChange: () => this._render(),
+    });
   }
 
   sessionChanged(s) {
@@ -103,6 +130,7 @@ export default class MatchList extends HTMLElement {
       session: this._session,
       onSessionChange: this.sessionChanged.bind(this),
       language,
+      eliminatedChoices: [...this._eliminatedChoices],
     });
 
     if (!this._root) {

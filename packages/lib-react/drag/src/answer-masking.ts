@@ -6,8 +6,17 @@ import { speakContent } from '@pie-element/shared-math-rendering-mathjax';
  */
 export const ANSWER_MASKING_ID = 'data-answer-masking-id';
 
+/**
+ * Marks a placed answer, and is its id: a target that cannot be eliminated, so it takes no toggle, and
+ * the masking mode blocks it with the pool. The id comes from `placedAnswerMaskingId`.
+ */
+export const ANSWER_MASKING_PLACED = 'data-answer-masking-placed';
+
 /** Marks the choice's content inside that tile: what the eliminator paints. */
 export const ANSWER_MASKING_CONTENT = 'data-answer-masking-content';
+
+/** A placed answer's answer-masking id, from where it sits, so it is never a choice's id. */
+export const placedAnswerMaskingId = (...where: Array<string | number>): string => `placed:${where.join(':')}`;
 
 /** A choice as the answer eliminator reads it from `pieSupportTargets('answer-masking')`. */
 export interface AnswerMaskingTarget {
@@ -21,27 +30,31 @@ export interface AnswerMaskingTarget {
 }
 
 export interface AnswerMaskingOptions {
-  /** The ids of the choices the eliminator blocks, which the element keeps and renders from. */
+  /**
+   * The ids the eliminator blocks, which the element keeps and renders from: the pool tiles it
+   * eliminated, and every target while the masking mode is on.
+   */
   eliminated: Set<string>;
-  /** Whether the learner can eliminate a choice now: false outside gather and while disabled. */
+  /** Whether the learner can eliminate a pool tile now: false outside gather and while disabled. */
   isEliminable(): boolean;
   /** Told when `eliminated` changes, to render the blocks. */
   onChange(): void;
 }
 
 /**
- * The pool tiles under `root` the answer eliminator can mask, for a drag-and-drop element's
- * `pieSupportTargets('answer-masking')`. A pool tile is a choice the learner has not placed, so none
- * is selected. A placed answer is no target, so it stays movable while masking mode blocks the pool.
- * Learnosity's Response Masking blocks placed answers too; doing so here needs the eliminator to tell
- * an element its mode, which its contract does not. Each choice is named by what a screen reader
- * hears of it.
+ * The answer eliminator's targets under `root`, for a drag-and-drop element's
+ * `pieSupportTargets('answer-masking')`: the pool tiles, which the learner can mask, and the placed
+ * answers, which the learner cannot. Neither is selected. The masking mode blocks every target, so
+ * nothing can be dragged, placed or moved while it is on, as in Learnosity's Response Masking. Each
+ * target is named by what a screen reader hears of it.
  */
 export function answerMaskingTargets(root: Element, options: AnswerMaskingOptions): AnswerMaskingTarget[] {
   const { eliminated, isEliminable, onChange } = options;
+  const marked = root.querySelectorAll<HTMLElement>(`[${ANSWER_MASKING_ID}], [${ANSWER_MASKING_PLACED}]`);
 
-  return Array.from(root.querySelectorAll<HTMLElement>(`[${ANSWER_MASKING_ID}]`)).flatMap((container) => {
-    const id = container.getAttribute(ANSWER_MASKING_ID);
+  return Array.from(marked).flatMap((container) => {
+    const placed = !container.hasAttribute(ANSWER_MASKING_ID);
+    const id = container.getAttribute(placed ? ANSWER_MASKING_PLACED : ANSWER_MASKING_ID);
     const content = container.querySelector<HTMLElement>(`[${ANSWER_MASKING_CONTENT}]`);
     if (!id || !content) {
       return [];
@@ -54,7 +67,7 @@ export function answerMaskingTargets(root: Element, options: AnswerMaskingOption
         container,
         content,
         isSelected: () => false,
-        isEliminable,
+        isEliminable: placed ? () => false : isEliminable,
         setEliminated: (value: boolean) => {
           if (value === eliminated.has(id)) {
             return;

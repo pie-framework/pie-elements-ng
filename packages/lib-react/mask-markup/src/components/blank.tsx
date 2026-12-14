@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { debug } from '@pie-element/shared-utils';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { draggableAttributes } from '@pie-lib/drag';
+import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_PLACED, draggableAttributes } from '@pie-lib/drag';
 import { styled } from '@mui/material/styles';
 import Chip from '@mui/material/Chip';
 import classnames from 'clsx';
@@ -363,6 +363,8 @@ function DragDropBlank({
   selectedItem,
   onSelectClick,
   onPlacementClick,
+  blocked = false,
+  maskId,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   // Re-renders once the language's catalog lands, for an element that did not preload it.
@@ -384,7 +386,7 @@ function DragDropBlank({
     isDragging,
   } = useDraggable({
     id: `mask-blank-drag-${id}`,
-    disabled: disabled || !choice,
+    disabled: disabled || !choice || blocked,
     data: dragData,
     // dnd-kit's own `attributes` default tabIndex to 0 unconditionally, even when
     // `disabled` — so a non-draggable (empty) blank stays a native Tab stop of its own.
@@ -440,7 +442,9 @@ function DragDropBlank({
   const isSelected = !!selectedItem && selectedItem.fromChoice === false && selectedItem.id === id;
 
   const handleClick = () => {
-    if (disabled) return;
+    // The answer eliminator's masking mode blocks a placed answer: it can be neither picked up nor
+    // replaced until the mode is off.
+    if (disabled || blocked) return;
 
     if (isSelected) {
       // Clicking this blank's already-selected content again deselects it.
@@ -503,6 +507,7 @@ function DragDropBlank({
   return (
     <StyledContent
       ref={setDropNodeRef}
+      {...(maskId !== undefined && { [ANSWER_MASKING_PLACED]: maskId })}
       role={isNativeTabStop ? 'button' : 'group'}
       aria-label={blankName}
       tabIndex={isNativeTabStop ? 0 : -1}
@@ -517,6 +522,7 @@ function DragDropBlank({
     >
       <StyledDragHandle
         ref={setTileRef}
+        {...(maskId !== undefined && { [ANSWER_MASKING_CONTENT]: '' })}
         {...(isInnerDraggable ? { ...draggableAttributes(dragAttributes), ...tileA11y } : {})}
         {...dragListeners}
       >
@@ -552,6 +558,10 @@ DragDropBlank.propTypes = {
   selectedItem: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  /** Whether the answer eliminator's masking mode blocks the placed answer: it cannot be moved. */
+  blocked: PropTypes.bool,
+  /** The placed answer's answer-masking id, for a filled blank. */
+  maskId: PropTypes.string,
 };
 
 export default DragDropBlank;
