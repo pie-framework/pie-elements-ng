@@ -62,6 +62,8 @@ export class Main extends React.Component {
     onChange: PropTypes.func,
     /** The chrome language: the interface locale, else the item's declared language. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   static defaultProps = {
@@ -89,7 +91,7 @@ export class Main extends React.Component {
 
   render() {
     const { showCorrectAnswer } = this.state;
-    const { model, onChange, value, language } = this.props;
+    const { model, onChange, value, language, eliminatedChoices } = this.props;
     const { extraCSSRules, prompt, mode, fontSizeFactor, autoplayAudioEnabled, autoplayAudioHeld, customAudioButton } =
       model;
     const modelWithValue = { ...model, value };
@@ -135,6 +137,7 @@ export class Main extends React.Component {
           language={language}
           onChange={onChange}
           showCorrectAnswer={showCorrectAnswer}
+          eliminatedChoices={eliminatedChoices}
         />
 
         {showRationale && (

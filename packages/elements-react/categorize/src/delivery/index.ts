@@ -40,11 +40,21 @@ import {
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
+import { answerMaskingTargets } from '@pie-lib/drag';
 import CategorizeComponent from './categorize/index.js';
 
 export default class Categorize extends HTMLElement {
+  /**
+   * The AfA PNP 3.0 supports this element takes. A PIE toolkit offers the answer
+   * eliminator to an element declaring `answer-masking` and reads its choices
+   * from `pieSupportTargets`.
+   */
+  static pieSupports = Object.freeze(['answer-masking']);
+
   constructor() {
     super();
+    // The ids of the choices the answer eliminator blocks; none can be dragged or selected.
+    this._eliminatedChoices = new Set();
     this.promptAudio = new PromptAudioTracker({
       session: () => this._session,
       writeSession: (next) => this._session && Object.assign(this._session, next),
@@ -213,6 +223,22 @@ export default class Categorize extends HTMLElement {
     this.promptAudio.markPlayed(!!value);
   }
 
+  /**
+   * The choices in the pool, for the `answer-masking` support this element
+   * declares. Each id is the choice's id; a choice placed in a category is no target.
+   */
+  pieSupportTargets(term) {
+    if (term !== 'answer-masking') {
+      return [];
+    }
+
+    return answerMaskingTargets(this, {
+      eliminated: this._eliminatedChoices,
+      isEliminable: () => !!this._model && !this._model.disabled,
+      onChange: () => this.render(),
+    });
+  }
+
   eliminateBlindAnswersFromSession() {
     const { answers = [] } = this._session || {};
     const { choices = [] } = this._model || {};
@@ -295,6 +321,7 @@ export default class Categorize extends HTMLElement {
         pauseMathObserver: this.pauseMathObserver,
         resumeMathObserver: this.resumeMathObserver,
         language,
+        eliminatedChoices: [...this._eliminatedChoices],
       });
 
       if (!this._root) {

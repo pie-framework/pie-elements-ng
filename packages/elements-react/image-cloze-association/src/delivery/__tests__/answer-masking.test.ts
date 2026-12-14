@@ -1,0 +1,145 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+
+import { model as buildModel } from '../../controller/index';
+import type { PieEnvironment } from '@pie-element/shared-types';
+
+// The labels are spoken as the package speaks them; only typesetting is left out.
+vi.mock('@pie-element/shared-math-rendering-mathjax', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@pie-element/shared-math-rendering-mathjax')>()),
+  renderMath: () => {},
+}));
+
+const { default: ImageClozeAssociation } = await import('../index');
+
+const TAG = 'test-ica-answer-masking';
+if (!customElements.get(TAG)) {
+  customElements.define(TAG, ImageClozeAssociation as unknown as CustomElementConstructor);
+}
+
+interface Target {
+  id: string;
+  label: string;
+  container: HTMLElement;
+  content: Element;
+  isSelected(): boolean;
+  isEliminable(): boolean;
+  setEliminated(eliminated: boolean): void;
+}
+
+const question = {
+  id: '1',
+  element: 'image-cloze-association',
+  prompt: '<p>Place the sun.</p>',
+  image: { src: 'sky.png', width: 400, height: 200 },
+  possible_responses: ['<p>Sun</p>', '<p>Moon</p>', '<p>Mars</p>'],
+  response_containers: [
+    { x: 0, y: 0, width: '20%', height: '20%' },
+    { x: 50, y: 0, width: '20%', height: '20%' },
+  ],
+  validation: {
+    scoring_type: 'exactMatch',
+    valid_response: { score: 1, value: [{ images: ['<p>Sun</p>'] }, { images: ['<p>Moon</p>'] }] },
+  },
+};
+
+type Answers = { value: string; containerIndex: number }[];
+
+const mount = async (answers: Answers = [], mode = 'gather', extra: object = {}) => {
+  const element = document.createElement(TAG) as any;
+  document.body.appendChild(element);
+  element.model = await buildModel({ ...question, ...extra }, { answers }, { mode } as PieEnvironment, vi.fn());
+  element.session = { answers };
+  await waitFor(() => expect(element.querySelector('.main-container')).not.toBeNull());
+  return element;
+};
+
+const targets = (element: any): Target[] => element.pieSupportTargets('answer-masking');
+
+const target = (element: any, id: string) => targets(element).find((choice) => choice.id === id) as Target;
+
+const poolTile = (name: string) => screen.getByRole('button', { name: `Answer choice: ${name}` });
+
+// An area is a button while a choice is selected, which it can take, and a group otherwise.
+const firstArea = () =>
+  screen.queryByRole('button', { name: /Response area 1 of 2/ }) ??
+  screen.getByRole('group', { name: /Response area 1 of 2/ });
+
+const placed = (element: any) =>
+  ((element.session.answers ?? []) as Answers).map(({ value, containerIndex }) => `${value}@${containerIndex}`);
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('image-cloze-association answer masking', () => {
+  it('declares answer masking on its class', () => {
+    expect((ImageClozeAssociation as any).pieSupports).toEqual(['answer-masking']);
+  });
+
+  it('supplies each choice in the pool by its position, in a container beside its tile', async () => {
+    const element = await mount();
+
+    const supplied = targets(element);
+
+    expect(supplied.map(({ id, label }) => [id, label])).toEqual([
+      ['0', 'Sun'],
+      ['1', 'Moon'],
+      ['2', 'Mars'],
+    ]);
+    for (const { container, content } of supplied) {
+      expect(container.contains(content)).toBe(true);
+      expect(content).not.toBe(container);
+      expect(container.closest('[role="button"]')).toBeNull();
+    }
+    expect(supplied.every((choice) => !choice.isSelected() && choice.isEliminable())).toBe(true);
+    expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
+  });
+
+  it('supplies no placed answer, and keeps the others at their positions', async () => {
+    const element = await mount([{ value: '<p>Sun</p>', containerIndex: 0 }]);
+
+    expect(targets(element).map(({ id, label }) => [id, label])).toEqual([
+      ['1', 'Moon'],
+      ['2', 'Mars'],
+    ]);
+  });
+
+  it('gives choices with the same content positions of their own', async () => {
+    const element = await mount([], 'gather', { possible_responses: ['<p>Sun</p>', '<p>Sun</p>', '<p>Mars</p>'] });
+
+    expect(targets(element).map(({ id }) => id)).toEqual(['0', '1', '2']);
+  });
+
+  it('blocks dragging and selecting an eliminated choice until it is restored', async () => {
+    const element = await mount();
+
+    target(element, '2').setEliminated(true);
+    await waitFor(() => expect(poolTile('Mars').getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(poolTile('Mars'));
+    fireEvent.click(firstArea());
+    expect(placed(element)).toEqual([]);
+
+    target(element, '2').setEliminated(false);
+    await waitFor(() => expect(poolTile('Mars').getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(poolTile('Mars'));
+    fireEvent.click(firstArea());
+    await waitFor(() => expect(placed(element)).toEqual(['<p>Mars</p>@0']));
+  });
+
+  it('puts down a selected choice the eliminator blocks', async () => {
+    const element = await mount();
+
+    fireEvent.click(poolTile('Mars'));
+    target(element, '2').setEliminated(true);
+    await waitFor(() => expect(poolTile('Mars').getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(firstArea());
+    expect(placed(element)).toEqual([]);
+  });
+
+  it('offers no choice for elimination outside gather', async () => {
+    const element = await mount([], 'view');
+
+    expect(targets(element).map((choice) => choice.isEliminable())).toEqual([false, false, false]);
+  });
+});

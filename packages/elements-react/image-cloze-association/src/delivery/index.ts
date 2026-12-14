@@ -41,12 +41,22 @@ import {
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 
+import { answerMaskingTargets } from '@pie-lib/drag';
 import ImageClozeAssociationComponent from './root.js';
 
 export default class ImageClozeAssociation extends HTMLElement {
+  /**
+   * The AfA PNP 3.0 supports this element takes. A PIE toolkit offers the answer
+   * eliminator to an element declaring `answer-masking` and reads its choices
+   * from `pieSupportTargets`.
+   */
+  static pieSupports = Object.freeze(['answer-masking']);
+
   constructor() {
     super();
     this._root = null;
+    // The answer-masking ids of the choices the answer eliminator blocks; none can be dragged or selected.
+    this._eliminatedChoices = new Set();
     this.promptAudio = new PromptAudioTracker({
       session: () => this._session,
       writeSession: (next) => this._session && Object.assign(this._session, next),
@@ -183,6 +193,23 @@ export default class ImageClozeAssociation extends HTMLElement {
     }
   }
 
+  /**
+   * The choices in the pool, for the `answer-masking` support this element
+   * declares. Each id is the choice's position in the model; a placed answer is
+   * no target.
+   */
+  pieSupportTargets(term) {
+    if (term !== 'answer-masking') {
+      return [];
+    }
+
+    return answerMaskingTargets(this, {
+      eliminated: this._eliminatedChoices,
+      isEliminable: () => !!this._model && !this._model.disabled,
+      onChange: () => this._render(),
+    });
+  }
+
   _render() {
     if (this._model && this._session) {
       // The chrome speaks the locale the player publishes, else the item's
@@ -201,6 +228,7 @@ export default class ImageClozeAssociation extends HTMLElement {
         session: this._session,
         updateAnswer: this.updateAnswer.bind(this),
         language,
+        eliminatedChoices: [...this._eliminatedChoices],
       });
 
       if (!this._root) {

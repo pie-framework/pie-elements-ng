@@ -31,6 +31,8 @@ const PossibleResponses = ({
   onSelectClick,
   onPlacementClick,
   language,
+  maskIds = [],
+  eliminatedChoices = [],
 }) => {
   const handlePoolClick = () => {
     if (!canDrag) return;
@@ -67,9 +69,11 @@ const PossibleResponses = ({
       onKeyDown={isNativeTabStop ? handlePoolKeyDown : undefined}
     >
       <ICADroppablePlaceholder id="ica-board" disabled={!canDrag} isVerticalPool={isVertical} minHeight={minHeight}>
-        {(data || []).map((item) => (
+        {(data || []).map((item, index) => (
           <PossibleResponse
             canDrag={canDrag}
+            blocked={maskIds[index] !== undefined && eliminatedChoices.includes(maskIds[index])}
+            maskId={maskIds[index]}
             key={item.id}
             data={item}
             getChoiceLabel={getChoiceLabel}
@@ -101,6 +105,10 @@ PossibleResponses.propTypes = {
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
   language: PropTypes.string,
+  /** Each tile's answer-masking id, by its position in `data`. */
+  maskIds: PropTypes.arrayOf(PropTypes.string),
+  /** The answer-masking ids of the choices the answer eliminator blocks. */
+  eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default PossibleResponses;

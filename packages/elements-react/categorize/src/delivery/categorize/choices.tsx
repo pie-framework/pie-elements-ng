@@ -43,6 +43,8 @@ export class Choices extends React.Component {
     uid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The locale the pool's default name follows. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   static defaultProps = {
@@ -69,6 +71,7 @@ export class Choices extends React.Component {
       onChoiceBlur,
       uid: instanceId,
       language,
+      eliminatedChoices = [],
     } = this.props;
     const hasLabel = !!model.choicesLabel && model.choicesLabel !== '';
     const labelId = hasLabel ? `categorize-${instanceId}-choices-label` : undefined;
@@ -99,6 +102,8 @@ export class Choices extends React.Component {
             ) : (
               <Choice
                 disabled={disabled}
+                blocked={eliminatedChoices.includes(String(c.id))}
+                maskId={String(c.id)}
                 key={index}
                 extraStyle={{ maxWidth: `${95 / model.categoriesPerRow}%` }}
                 selectedItem={selectedItem}

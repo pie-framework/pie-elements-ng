@@ -5,7 +5,7 @@ import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { draggableAttributes, uid } from '@pie-lib/drag';
+import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, draggableAttributes, uid } from '@pie-lib/drag';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import { color } from '@pie-lib/render-ui';
@@ -104,7 +104,11 @@ export class Layout extends React.Component {
         isSelected={isSelected}
       >
         <StyledCard isSelected={isSelected}>
-          <StyledCardContent ref={this.contentRef} dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(content) }} />
+          <StyledCardContent
+            ref={this.contentRef}
+            {...{ [ANSWER_MASKING_CONTENT]: '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(content) }}
+          />
         </StyledCard>
       </ChoiceContainer>
     );
@@ -115,6 +119,8 @@ const DraggableChoice = ({
   id,
   content,
   disabled,
+  blocked = false,
+  maskId,
   correct,
   extraStyle,
   categoryId,
@@ -149,7 +155,7 @@ const DraggableChoice = ({
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: draggableId,
     data: dragData,
-    disabled,
+    disabled: disabled || blocked,
     attributes: { tabIndex: selectedItem ? -1 : 0 },
   });
 
@@ -174,6 +180,13 @@ const DraggableChoice = ({
 
   const handleClick = (e) => {
     if (disabled) return;
+
+    // A choice the answer eliminator blocks cannot be picked up, by a click as by a drag. Only pool
+    // choices are blocked, and a click on a pool choice is never a placement.
+    if (blocked) {
+      e.stopPropagation();
+      return;
+    }
 
     if (isSelected) {
       // Clicking the already-selected choice again deselects it.
@@ -200,13 +213,18 @@ const DraggableChoice = ({
   // claims the touch as a page pan and cancels the drag. The choice carries it, not the categories
   // or the pool around it, which never start a drag (see droppable-placeholder.tsx), so nothing
   // else supplies it. A disabled choice never drags and leaves the page its gestures.
-  return (
+  const tile = (
     <div
       ref={(node) => {
         nodeRef.current = node;
         setNodeRef(node);
       }}
-      style={{ margin: '4px', ...(!disabled && { touchAction: 'none' }), ...extraStyle }}
+      style={{
+        // A pool choice's container holds the margin, so a mask laid over it covers the tile alone.
+        margin: maskId === undefined ? '4px' : 0,
+        ...(!disabled && !blocked && { touchAction: 'none' }),
+        ...(maskId === undefined && extraStyle),
+      }}
       onClick={handleClick}
       onBlur={() => onChoiceBlur?.({ id, categoryId, choiceIndex })}
       {...listeners}
@@ -217,11 +235,21 @@ const DraggableChoice = ({
       <Layout
         id={id}
         content={content}
-        disabled={disabled}
+        disabled={disabled || blocked}
         correct={correct}
         isDragging={isDragging}
         isSelected={isSelected}
       />
+    </div>
+  );
+
+  // A pool choice, which the answer eliminator can mask, is found by its `maskId`, and its toggle goes
+  // beside the tile, which takes the width the pool gives each choice.
+  return maskId === undefined ? (
+    tile
+  ) : (
+    <div {...{ [ANSWER_MASKING_ID]: maskId }} style={{ display: 'flex', alignItems: 'center', margin: '4px', ...extraStyle }}>
+      {tile}
     </div>
   );
 };
@@ -229,6 +257,10 @@ const DraggableChoice = ({
 DraggableChoice.propTypes = {
   ...ChoiceType,
   extraStyle: PropTypes.object,
+  /** Whether the answer eliminator blocks the choice: it cannot be dragged or selected. */
+  blocked: PropTypes.bool,
+  /** The choice's answer-masking id, for a choice in the pool. */
+  maskId: PropTypes.string,
   categoryId: PropTypes.string,
   choiceIndex: PropTypes.number,
   onRemoveChoice: PropTypes.func,

@@ -40,6 +40,7 @@ import {
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
+import { answerMaskingTargets } from '@pie-lib/drag';
 import Main from './main.js';
 
 export const isComplete = (session, model, promptAudio, elementContext) => {
@@ -59,8 +60,17 @@ export const isComplete = (session, model, promptAudio, elementContext) => {
 };
 
 export default class DragInTheBlank extends HTMLElement {
+  /**
+   * The AfA PNP 3.0 supports this element takes. A PIE toolkit offers the answer
+   * eliminator to an element declaring `answer-masking` and reads its choices
+   * from `pieSupportTargets`.
+   */
+  static pieSupports = Object.freeze(['answer-masking']);
+
   constructor() {
     super();
+    // The ids of the choices the answer eliminator blocks; none can be dragged or selected.
+    this._eliminatedChoices = new Set();
     this.promptAudio = new PromptAudioTracker({
       session: () => this._session,
       writeSession: (next) => this._session && Object.assign(this._session, next),
@@ -115,6 +125,22 @@ export default class DragInTheBlank extends HTMLElement {
     this.promptAudio.markPlayed(!!value);
   }
 
+  /**
+   * The choices in the pool, for the `answer-masking` support this element
+   * declares. Each id is the choice's id; a placed answer is no target.
+   */
+  pieSupportTargets(term) {
+    if (term !== 'answer-masking') {
+      return [];
+    }
+
+    return answerMaskingTargets(this, {
+      eliminated: this._eliminatedChoices,
+      isEliminable: () => !!this._model && !this._model.disabled,
+      onChange: () => this._render(),
+    });
+  }
+
   _render: any = () => {
     if (this._model && this._session) {
       // Rendered once every catalog on the render path holds the chrome language, so no English
@@ -131,6 +157,7 @@ export default class DragInTheBlank extends HTMLElement {
         value: this._session.value,
         onChange: this.changeSession,
         language,
+        eliminatedChoices: [...this._eliminatedChoices],
       });
 
       if (!this._root) {

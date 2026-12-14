@@ -125,6 +125,8 @@ export class Categorize extends React.Component {
     onRegionKeyDown: PropTypes.func,
     /** The locale the chrome follows; the item's declared language when omitted. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   static defaultProps = {
@@ -280,6 +282,7 @@ export class Categorize extends React.Component {
       shouldFocus,
       onChoiceBlur,
       onRegionKeyDown,
+      eliminatedChoices,
     } = this.props;
     const { showCorrect, showMaxChoiceAlert } = this.state;
     const {
@@ -361,6 +364,7 @@ export class Categorize extends React.Component {
         getTargetLabel={getTargetLabel}
         shouldFocus={shouldFocus}
         onChoiceBlur={onChoiceBlur}
+        eliminatedChoices={eliminatedChoices}
       />
     );
 
@@ -458,7 +462,26 @@ class CategorizeProvider extends React.Component {
     resumeMathObserver: PropTypes.func,
     /** The locale the chrome follows; the item's declared language when omitted. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks: none of them can be dragged or selected. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
+
+  static defaultProps = {
+    eliminatedChoices: [],
+  };
+
+  componentDidUpdate(prevProps) {
+    // A pool choice picked up by a click and then blocked is put down, so no later click places it.
+    const { selectedItem } = this.state;
+    if (
+      prevProps.eliminatedChoices !== this.props.eliminatedChoices &&
+      selectedItem &&
+      selectedItem.categoryId === undefined &&
+      this.props.eliminatedChoices.includes(String(selectedItem.id))
+    ) {
+      this.cancelSelection();
+    }
+  }
 
   constructor(props) {
     super(props);

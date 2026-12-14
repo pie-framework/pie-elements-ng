@@ -1,0 +1,138 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+
+import { model as buildModel } from '../../controller/index';
+import type { PieEnvironment } from '@pie-element/shared-types';
+import type { CategorizeModel } from '../../types';
+
+// The labels are spoken as the package speaks them; only typesetting is left out.
+vi.mock('@pie-element/shared-math-rendering-mathjax', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@pie-element/shared-math-rendering-mathjax')>()),
+  renderMath: () => {},
+}));
+
+const { default: Categorize } = await import('../index');
+
+const TAG = 'test-categorize-answer-masking';
+if (!customElements.get(TAG)) {
+  customElements.define(TAG, Categorize as unknown as CustomElementConstructor);
+}
+
+interface Target {
+  id: string;
+  label: string;
+  container: HTMLElement;
+  content: Element;
+  isSelected(): boolean;
+  isEliminable(): boolean;
+  setEliminated(eliminated: boolean): void;
+}
+
+const question = {
+  prompt: '<p>Sort the numbers.</p>',
+  promptEnabled: true,
+  lockChoiceOrder: true,
+  categories: [
+    { id: '0', label: 'Even' },
+    { id: '1', label: 'Odd' },
+  ],
+  choices: [
+    { id: '0', content: 'Two', categoryCount: 1 },
+    { id: '1', content: 'Three', categoryCount: 1 },
+    { id: '2', content: 'Four', categoryCount: 1 },
+  ],
+  correctResponse: [
+    { category: '0', choices: ['0', '2'] },
+    { category: '1', choices: ['1'] },
+  ],
+};
+
+type Answers = { category: string; choices: string[] }[];
+
+const mount = async (answers: Answers = [], mode = 'gather') => {
+  const element = document.createElement(TAG) as any;
+  document.body.appendChild(element);
+  element.model = await buildModel(question as CategorizeModel, { answers }, { mode } as PieEnvironment, vi.fn());
+  element.session = { answers };
+  await waitFor(() => expect(element.querySelector('.main-container')).not.toBeNull());
+  return element;
+};
+
+const targets = (element: any): Target[] => element.pieSupportTargets('answer-masking');
+
+const target = (element: any, id: string) => targets(element).find((choice) => choice.id === id) as Target;
+
+const poolTile = (name: string) => screen.getByRole('button', { name: `Answer choice: ${name}` });
+
+// A category's name says where a selected choice would go once one is selected.
+const oddCategory = () => screen.getByRole('group', { name: /Odd/ });
+
+const placed = (element: any) =>
+  (element.session.answers as Answers).flatMap(({ category, choices }) => choices.map((id) => `${id}@${category}`));
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('categorize answer masking', () => {
+  it('declares answer masking on its class', () => {
+    expect((Categorize as any).pieSupports).toEqual(['answer-masking']);
+  });
+
+  it('supplies each choice in the pool by its id, in a container beside its tile', async () => {
+    const element = await mount();
+
+    const supplied = targets(element);
+
+    expect(supplied.map(({ id, label }) => [id, label])).toEqual([
+      ['0', 'Two'],
+      ['1', 'Three'],
+      ['2', 'Four'],
+    ]);
+    for (const { container, content } of supplied) {
+      expect(container.contains(content)).toBe(true);
+      expect(content).not.toBe(container);
+      expect(container.closest('[role="button"]')).toBeNull();
+    }
+    expect(supplied.every((choice) => !choice.isSelected() && choice.isEliminable())).toBe(true);
+    expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
+  });
+
+  it('supplies no placed answer', async () => {
+    const element = await mount([{ category: '0', choices: ['0'] }]);
+
+    expect(targets(element).map(({ id }) => id)).toEqual(['1', '2']);
+  });
+
+  it('blocks dragging and selecting an eliminated choice until it is restored', async () => {
+    const element = await mount();
+
+    target(element, '1').setEliminated(true);
+    await waitFor(() => expect(poolTile('Three').getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(poolTile('Three'));
+    fireEvent.click(oddCategory());
+    expect(placed(element)).toEqual([]);
+
+    target(element, '1').setEliminated(false);
+    await waitFor(() => expect(poolTile('Three').getAttribute('aria-disabled')).toBe('false'));
+    fireEvent.click(poolTile('Three'));
+    fireEvent.click(oddCategory());
+    await waitFor(() => expect(placed(element)).toEqual(['1@1']));
+  });
+
+  it('puts down a selected choice the eliminator blocks', async () => {
+    const element = await mount();
+
+    fireEvent.click(poolTile('Three'));
+    target(element, '1').setEliminated(true);
+    await waitFor(() => expect(poolTile('Three').getAttribute('aria-disabled')).toBe('true'));
+    fireEvent.click(oddCategory());
+    expect(placed(element)).toEqual([]);
+  });
+
+  it('offers no choice for elimination outside gather', async () => {
+    const element = await mount([], 'view');
+
+    expect(targets(element).map((choice) => choice.isEliminable())).toEqual([false, false, false]);
+  });
+});

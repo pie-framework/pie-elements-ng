@@ -5,11 +5,13 @@ import PropTypes from 'prop-types';
 import classNames from 'clsx';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { draggableAttributes } from '@pie-lib/drag';
+import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, draggableAttributes } from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
 
 import EvaluationIcon from './evaluation-icon.js';
 import StaticHTMLSpan from './static-html-span.js';
+
+const TEXT_CHOICE_MARGIN = '4px 6px';
 
 const BaseContainer: any = styled('div')(() => ({
   position: 'relative',
@@ -32,7 +34,11 @@ const BaseContainer: any = styled('div')(() => ({
   },
   '&.textAnswerChoiceStyle': {
     padding: '0 10px',
-    margin: '4px 6px !important',
+    margin: `${TEXT_CHOICE_MARGIN} !important`,
+  },
+  // A pool tile's container holds the margin, so a mask laid over it covers the tile alone.
+  '&.inMaskContainer': {
+    margin: '0 !important',
   },
   '&.answerChoiceTransparency': {
     border: 'none',
@@ -57,6 +63,13 @@ const BaseContainer: any = styled('div')(() => ({
   },
 }));
 
+// What the answer eliminator puts its toggle in, beside the draggable tile: inside the tile the
+// toggle would be part of what drags and selects.
+const MaskContainer: any = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+});
+
 const StyledSpan: any = styled(StaticHTMLSpan)(() => ({
   cursor: 'grab',
   backgroundColor: color.background(),
@@ -75,6 +88,8 @@ export const isResultTile = (note, tile) =>
 
 const PossibleResponse = ({
   canDrag,
+  blocked = false,
+  maskId,
   containerStyle = {},
   data,
   getChoiceLabel,
@@ -113,7 +128,7 @@ const PossibleResponse = ({
       value: data.value,
       containerIndex: data.containerIndex,
     },
-    disabled: !canDrag,
+    disabled: !canDrag || blocked,
     attributes: { tabIndex: selectedResponse ? -1 : 0 },
   });
 
@@ -124,6 +139,10 @@ const PossibleResponse = ({
     if (!canDrag) return;
 
     e.stopPropagation();
+
+    // A choice the answer eliminator blocks cannot be picked up, by a click as by a drag. Only pool
+    // tiles are blocked, and a click on a pool tile is never a placement.
+    if (blocked) return;
 
     const isPlaced = data.containerIndex !== undefined;
 
@@ -151,6 +170,9 @@ const PossibleResponse = ({
   };
 
   const handleTouchStart = (e) => {
+    // A blocked tile never drags, and leaves the touch to the page.
+    if (blocked) return;
+
     e.preventDefault();
     longPressTimer.current = setTimeout(() => {
       if (canDrag && rootRef.current) {
@@ -173,7 +195,7 @@ const PossibleResponse = ({
       node.removeEventListener('touchend', handleTouchEnd);
       node.removeEventListener('touchmove', handleTouchMove);
     };
-  }, [canDrag, data]);
+  }, [canDrag, blocked, data]);
 
   const { isCorrect } = data || {};
   const evaluationStyle = {
@@ -187,7 +209,10 @@ const PossibleResponse = ({
   const imgRegex = /<img[^>]+src="([^">]+)"/;
   const containsImage = imgRegex.test(data.value);
 
+  const masked = maskId !== undefined && !isOverlay;
+
   const containerClassNames = classNames({
+    inMaskContainer: masked,
     answerChoiceTransparency: answerChoiceTransparency && !isDragging,
     [correctnessClass]: !!correctnessClass,
     textAnswerChoiceStyle: !containsImage && !isOverlay,
@@ -196,13 +221,13 @@ const PossibleResponse = ({
 
   const promptClassNames = classNames({ hiddenSpan: data.hidden });
 
-  return (
+  const tile = (
     <BaseContainer
       className={containerClassNames}
       // A finger on a tile it can drag claims the touch, so the page does not pan under the drag even
       // when the `touchstart` below cannot be cancelled (during a momentum scroll), and in Safari; the
       // pool around the tiles leaves the touch to the page.
-      style={{ touchAction: canDrag ? 'none' : 'auto', ...containerStyle }}
+      style={{ touchAction: canDrag && !blocked ? 'none' : 'auto', ...containerStyle }}
       ref={(ref) => {
         rootRef.current = ref;
         setNodeRef(ref);
@@ -213,14 +238,30 @@ const PossibleResponse = ({
       // The name says what the tile is: "Answer choice: …", with the drop area it sits in.
       aria-label={label}
     >
-      <StyledSpan html={data.value} className={promptClassNames} />
+      <StyledSpan html={data.value} className={promptClassNames} {...{ [ANSWER_MASKING_CONTENT]: '' }} />
       <EvaluationIcon isCorrect={data.isCorrect} containerStyle={evaluationStyle} />
     </BaseContainer>
+  );
+
+  // A tile in the pool, which the answer eliminator can mask, is found by its `maskId`.
+  return masked ? (
+    <MaskContainer
+      {...{ [ANSWER_MASKING_ID]: maskId }}
+      style={{ margin: containsImage ? containerStyle.margin : TEXT_CHOICE_MARGIN }}
+    >
+      {tile}
+    </MaskContainer>
+  ) : (
+    tile
   );
 };
 
 PossibleResponse.propTypes = {
   canDrag: PropTypes.bool.isRequired,
+  /** Whether the answer eliminator blocks the choice: it cannot be dragged or selected. */
+  blocked: PropTypes.bool,
+  /** The choice's answer-masking id, for a tile in the pool. */
+  maskId: PropTypes.string,
   containerStyle: PropTypes.object,
   data: PropTypes.object.isRequired,
   getChoiceLabel: PropTypes.func,

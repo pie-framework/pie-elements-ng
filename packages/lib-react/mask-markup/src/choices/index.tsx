@@ -21,6 +21,8 @@ export default class Choices extends React.Component {
     onPlacementClick: PropTypes.func,
     markup: PropTypes.string,
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   getStyleForWrapper: any = () => {
@@ -75,7 +77,18 @@ export default class Choices extends React.Component {
   };
 
   render() {
-    const { disabled, duplicates, choices, value, instanceId, selectedItem, onSelectClick, language, markup } = this.props;
+    const {
+      disabled,
+      duplicates,
+      choices,
+      value,
+      instanceId,
+      selectedItem,
+      onSelectClick,
+      language,
+      markup,
+      eliminatedChoices = [],
+    } = this.props;
     const filteredChoices = choices.filter((c) => {
       if (duplicates === true) {
         return true;
@@ -100,6 +113,8 @@ export default class Choices extends React.Component {
           <Choice
             key={`${c.value}-${index}`}
             disabled={disabled}
+            blocked={eliminatedChoices.includes(String(c.id))}
+            maskId={String(c.id)}
             choice={c}
             instanceId={instanceId}
             selectedItem={selectedItem}

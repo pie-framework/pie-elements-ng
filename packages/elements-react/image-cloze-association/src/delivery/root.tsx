@@ -192,6 +192,48 @@ export class ImageClozeAssociationComponent extends React.Component {
     clearTimeout(this.noteTimer);
   }
 
+  // A pool tile the answer eliminator blocks while it is selected is put down: it can be neither
+  // dragged nor placed.
+  componentDidUpdate(prevProps) {
+    const { eliminatedChoices = [] } = this.props;
+    const { selectedResponse, possibleResponses } = this.state;
+
+    if (
+      eliminatedChoices === prevProps.eliminatedChoices ||
+      !selectedResponse ||
+      selectedResponse.containerIndex !== undefined
+    ) {
+      return;
+    }
+
+    const index = possibleResponses.findIndex((tile) => tile.id === selectedResponse.id);
+    const maskId = this.getMaskIds(possibleResponses)[index];
+
+    if (maskId !== undefined && eliminatedChoices.includes(maskId)) {
+      this.cancelSelection();
+    }
+  }
+
+  // Each pool tile's answer-masking id: the position of its value among the model's choices, so a
+  // choice keeps its id as it leaves the pool and comes back, where a tile's own id changes. Tiles
+  // with the same value take that value's positions in turn.
+  getMaskIds: any = (tiles) => {
+    const { possibleResponses = [] } = this.props.model;
+    const next = new Map();
+
+    return (tiles || []).map((tile) => {
+      const index = possibleResponses.indexOf(tile.value, next.get(tile.value) ?? 0);
+
+      if (index === -1) {
+        return undefined;
+      }
+
+      next.set(tile.value, index + 1);
+
+      return `${index}`;
+    });
+  };
+
   // The result of a keyboard drop that moves focus is read as part of the name of the tile that takes it: a
   // screen reader reads a newly focused element for sure, but drops a live region that updates while it does.
   // The note names the tile by id, value and area, and that tile takes focus (see possible-response.tsx).
@@ -759,6 +801,8 @@ export class ImageClozeAssociationComponent extends React.Component {
           onSelectClick={this.onResponseClick}
           onPlacementClick={this.onPlacementClick}
           language={language}
+          maskIds={this.getMaskIds(possibleResponses)}
+          eliminatedChoices={this.props.eliminatedChoices}
         />,
       ];
     };
@@ -925,6 +969,8 @@ ImageClozeAssociationComponent.propTypes = {
   updateAnswer: PropTypes.func.isRequired,
   /** The locale the chrome follows; the item's declared language when omitted. */
   language: PropTypes.string,
+  /** The answer-masking ids of the choices the answer eliminator blocks. */
+  eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
 };
 
 export default ImageClozeAssociationComponent;

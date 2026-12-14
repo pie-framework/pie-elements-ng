@@ -121,11 +121,26 @@ export default class DragInTheBlank extends React.Component {
     emptyResponseAreaHeight: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     instanceId: PropTypes.string,
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks: none of them can be dragged or selected. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
   };
 
   static defaultProps = {
     instanceId: 'drag-in-the-blank',
+    eliminatedChoices: [],
   };
+
+  componentDidUpdate(prevProps) {
+    // A choice picked up by a click and then blocked is put down, so no later click places it.
+    const { selectedItem } = this.state;
+    if (
+      prevProps.eliminatedChoices !== this.props.eliminatedChoices &&
+      selectedItem?.fromChoice &&
+      this.props.eliminatedChoices.includes(String(selectedItem.choice?.id))
+    ) {
+      this.cancelSelection();
+    }
+  }
 
   handleDragStart: any = (event) => {
     const { active } = event;
@@ -373,6 +388,7 @@ export default class DragInTheBlank extends React.Component {
       layout,
       instanceId,
       language,
+      eliminatedChoices,
     } = this.props;
 
     const { t, config: announcementConfig, value: announcementValue } = this.getAnnouncementContext();
@@ -452,6 +468,7 @@ export default class DragInTheBlank extends React.Component {
         onPlacementClick={this.onPlacementClick}
         markup={markup}
         language={language}
+        eliminatedChoices={eliminatedChoices}
       />
     );
     const choicesFirst = this.showsChoicesFirst(choicePosition);
