@@ -39,6 +39,10 @@ function resolveLocalBrowsersDir(): string | undefined {
 const localBrowsersDir = resolveLocalBrowsersDir();
 const runIifeE2e = process.env.RUN_IIFE_E2E === '1';
 const useExternalServer = process.env.PIE_IIFE_EXTERNAL_SERVER === '1';
+// BrowserStack runs serve the demo under this name, which its tunnel reaches
+// (scripts/run-browserstack.mjs, docs/DEVICE_TESTING.md).
+const demoHost = process.env.PIE_DEMO_HOST;
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://${demoHost ?? 'localhost'}:5222`;
 
 function resolveLocalChromium(): string | undefined {
   if (!localBrowsersDir || !existsSync(localBrowsersDir)) {
@@ -143,12 +147,13 @@ export default defineConfig({
     timeout: 10_000,
   },
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5222',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',
     actionTimeout: 10_000,
-    navigationTimeout: 15_000,
+    // A device loads the dev server's modules through the tunnel, far slower than loopback.
+    navigationTimeout: demoHost ? 60_000 : 15_000,
   },
   projects: [
     {
@@ -237,9 +242,11 @@ export default defineConfig({
   webServer: useExternalServer
     ? undefined
     : {
-        command: 'bun run dev',
-        url: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5222',
-        reuseExistingServer: true,
+        // `--host` also admits the name in Vite's allowed hosts. A server already on
+        // the port answers only localhost, so a BrowserStack run starts its own.
+        command: demoHost ? `bun run dev --host ${demoHost}` : 'bun run dev',
+        url: baseURL,
+        reuseExistingServer: !demoHost,
         timeout: 120_000,
       },
 });

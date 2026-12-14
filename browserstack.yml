@@ -1,0 +1,33 @@
+# Real-device runs of the element-demo Playwright tests tagged @real-device,
+# through browserstack-node-sdk (`bun run test:e2e:browserstack`), locally or
+# from .github/workflows/browserstack.yml.
+#
+# Credentials come from BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY in the
+# environment; never write them here.
+#
+# Which tests carry the @real-device tag, what they may use on iOS, and the
+# session budget: docs/DEVICE_TESTING.md.
+projectName: pie-elements-ng
+buildName: ${BROWSERSTACK_BUILD_NAME}
+buildIdentifier: "#${BUILD_NUMBER}"
+
+# Landscape tablets, as the `touch` project emulates (an iPad Air in landscape).
+platforms:
+  - browserName: safari
+    deviceName: iPad Pro 13 2024
+    osVersion: 27
+    deviceOrientation: landscape
+  - browserName: chrome
+    deviceName: Samsung Galaxy Tab S11
+    osVersion: "16.0"
+    deviceOrientation: landscape
+parallelsPerPlatform: 5
+
+# The demo's Vite server listens on loopback. iOS Safari reaches the tunnel only
+# as bs-local.com, which resolves to 127.0.0.1, so the script sets
+# PIE_DEMO_HOST=bs-local.com.
+browserstackLocal: true
+
+debug: false
+networkLogs: false
+consoleLogs: errors

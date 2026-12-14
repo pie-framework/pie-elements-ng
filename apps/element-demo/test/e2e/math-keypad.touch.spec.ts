@@ -8,7 +8,7 @@ import {
   openKeypad,
 } from './math-keypad-helpers';
 import { deliveryContainer } from './test-helpers';
-import { rotateTo, touchTap } from './touch-helpers';
+import { realDeviceTag, rotateTo, touchTap } from './touch-helpers';
 
 /**
  * Can a learner enter math by tapping the on-screen keypad?
@@ -39,9 +39,14 @@ import { rotateTo, touchTap } from './touch-helpers';
 type KeypadCase = {
   element: string;
   demoId?: string;
+  /** Runs its first-tap test on BrowserStack's devices too (docs/DEVICE_TESTING.md). */
+  realDevice?: true;
 };
 
-const CASES: KeypadCase[] = [{ element: 'math-inline' }, { element: 'math-templated' }];
+const CASES: KeypadCase[] = [
+  { element: 'math-inline', realDevice: true },
+  { element: 'math-templated' },
+];
 
 /** How the finger meets the key. */
 const FINGERS = [
@@ -58,13 +63,17 @@ test.describe('math keypad under touch', () => {
     const title = item.demoId ? `${item.element} [demo=${item.demoId}]` : item.element;
 
     // The key that follows opening the keypad.
-    test(`${title}: the first keypad tap registers once`, async ({ page }) => {
-      const response = await openKeypad(page, item.element, item.demoId);
+    test(
+      `${title}: the first keypad tap registers once`,
+      realDeviceTag(item.realDevice),
+      async ({ page }) => {
+        const response = await openKeypad(page, item.element, item.demoId);
 
-      await touchTap(page, key(page, '1'), { holdMs: 100 });
-      await expectShown(response, '1');
-      await expectSessionValue(page, '1');
-    });
+        await touchTap(page, key(page, '1'), { holdMs: 100 });
+        await expectShown(response, '1');
+        await expectSessionValue(page, '1');
+      }
+    );
 
     for (const finger of FINGERS) {
       test(`${title}: each keypad tap registers once, finger ${finger.name}`, async ({ page }) => {

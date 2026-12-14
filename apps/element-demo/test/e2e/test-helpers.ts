@@ -328,9 +328,14 @@ export async function openDeliverRoute(
   const layoutQuery = layout ? `&layout=${layout}` : '';
   await page.goto(`/${element}/deliver?mode=gather&role=student${demoQuery}${layoutQuery}`);
   await page.waitForLoadState('domcontentloaded');
-  await page.waitForLoadState('networkidle');
+  // iPadOS can miss `networkidle` on a rendered page (docs/DEVICE_TESTING.md), so on BrowserStack
+  // the player alone says the route is ready, given longer to come through the tunnel.
+  const onDevice = process.env.PIE_BROWSERSTACK === '1';
+  if (!onDevice) {
+    await page.waitForLoadState('networkidle');
+  }
   await page.waitForSelector('[data-testid="role-student"], pie-element-player[view="delivery"]', {
-    timeout: 20_000,
+    timeout: onDevice ? 30_000 : 20_000,
   });
 }
 
