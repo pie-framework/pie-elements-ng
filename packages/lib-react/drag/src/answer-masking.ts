@@ -32,8 +32,10 @@ export interface AnswerMaskingOptions {
 /**
  * The pool tiles under `root` the answer eliminator can mask, for a drag-and-drop element's
  * `pieSupportTargets('answer-masking')`. A pool tile is a choice the learner has not placed, so none
- * is selected. A placed answer is no target, as in Learnosity's Response Masking, which masks only
- * the possible responses still to place. Each choice is named by what a screen reader hears of it.
+ * is selected. A placed answer is no target, so it stays movable while masking mode blocks the pool.
+ * Learnosity's Response Masking blocks placed answers too; doing so here needs the eliminator to tell
+ * an element its mode, which its contract does not. Each choice is named by what a screen reader
+ * hears of it.
  */
 export function answerMaskingTargets(root: Element, options: AnswerMaskingOptions): AnswerMaskingTarget[] {
   const { eliminated, isEliminable, onChange } = options;
