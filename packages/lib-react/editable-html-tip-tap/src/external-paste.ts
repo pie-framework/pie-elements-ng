@@ -172,6 +172,48 @@ function externalContentOf(data: DataTransfer | null): { text: string; html: str
   return { text, html };
 }
 
+// The delimiters a math field's copy can hold its latex in. MathLive's default is `$$ … $$`.
+const MATH_DELIMITERS: [string, string][] = [
+  ['\\[', '\\]'],
+  ['\\(', '\\)'],
+  ['$$', '$$'],
+  ['$', '$'],
+];
+
+/**
+ * The LaTeX of math copied out of a MathLive math field, which marks its copy with
+ * `application/x-latex`, or null for any other copy. That type has the field's macros expanded,
+ * so the latex comes from the text: as pie saves it from a pie math field (PIE-1815), and inside
+ * `$$ … $$` from a field with MathLive's default copy.
+ */
+function copiedMathOf(data: DataTransfer | null): string | null {
+  if (!data || !Array.from(data.types).includes('application/x-latex') || data.getData('text/html')) {
+    return null;
+  }
+
+  const text = (data.getData('text/plain') || data.getData('application/x-latex')).trim();
+  const [open, close] = MATH_DELIMITERS.find(
+    ([start, end]) => text.length >= start.length + end.length && text.startsWith(start) && text.endsWith(end),
+  ) ?? ['', ''];
+
+  return text.slice(open.length, text.length - close.length).trim() || null;
+}
+
+/** Puts math in place of the selection, unless math cannot go there. */
+function insertMath(view: EditorView, latex: string): boolean {
+  const { state } = view;
+  const { math } = state.schema.nodes;
+
+  // A code block holds text only, and a selection of table cells takes a paste cell by cell.
+  if (!math || state.selection.$from.parent.type.spec.code || '$anchorCell' in state.selection) {
+    return false;
+  }
+
+  // Without the marks at the cursor, as the toolbar inserts math.
+  view.dispatch(state.tr.replaceSelectionWith(math.create({ latex }), false).scrollIntoView());
+  return true;
+}
+
 /** The pictures a paste keeps: the keys of the nodes it makes, and whether they upload. */
 type PastedPictures = { keys: string[]; upload: boolean };
 
@@ -397,8 +439,9 @@ function insertExternal(
  * headings, links and class names go, which TextStyleKit, TextAlign and CSSMark would otherwise keep
  * (PIE-1145). Word for Windows and Mac copies lists as styled paragraphs, which are rebuilt as
  * lists first. Word's pictures paste as image upload nodes when `formatting` has `image`, and
- * upload through `uploadImage`. With `plainText` set it pastes plain text. Copies from a PIE editor
- * and pasted image files are left to ProseMirror and the image upload handler.
+ * upload through `uploadImage`. With `plainText` set it pastes plain text. Math copied out of a math
+ * field pastes as math. Copies from a PIE editor and pasted image files are left to ProseMirror and
+ * the image upload handler.
  *
  * Mirrored in `packages/lib-svelte/editable-html-tiptap-svelte/src/external-paste.ts`.
  */
@@ -430,6 +473,13 @@ export const ExternalPaste = Extension.create<ExternalPasteOptions>({
           },
 
           handlePaste(view, event) {
+            // Math copied out of a math field stays math, whatever the paste settings.
+            const latex = copiedMathOf(event.clipboardData);
+
+            if (latex !== null && insertMath(view, latex)) {
+              return true;
+            }
+
             // pasteText and pasteHTML run handlePaste again with a synthetic event, whose clipboard
             // data is null, or empty in Firefox, so externalContentOf leaves that one alone.
             const content = externalContentOf(event.clipboardData);

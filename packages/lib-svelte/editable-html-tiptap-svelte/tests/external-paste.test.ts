@@ -166,6 +166,13 @@ const RENDERED_MATH = {
   'text/plain': 'Solve 𝑥2+1 now.\nNext line',
 };
 
+// A copy out of a MathLive math field: the latex as text and as MathLive's own type, and its atoms.
+const mathFieldCopy = (text: string, latex = text) => ({
+  'text/plain': text,
+  'application/x-latex': latex,
+  'application/json+mathlive': '[]',
+});
+
 const TABLES = [SemanticTable, TableRow, SemanticTableHeader, TableCell];
 
 const PLAIN_TEXT: ExternalPasteSettings = { plainText: true, formatting: [] };
@@ -618,6 +625,63 @@ describe.each([
 
   it('leaves a plain-text paste as it was', () => {
     expect(pasted({ 'text/plain': 'First\nSecond' })).toBe('<p>First</p><p>Second</p>');
+  });
+
+  // It went in as its text, `$$ <>= $$`, which only the student view showed as math (PIE-1815).
+  describe('math copied from a math field', () => {
+    // happy-dom leaves `<` and `>` unescaped in an attribute, where a browser writes `&lt;&gt;`.
+    it('pastes it as math', () => {
+      expect(pasted(mathFieldCopy('<>='), { extensions: [MathStub] })).toBe(
+        '<p><span data-latex="" data-raw="<>="></span></p>'
+      );
+    });
+
+    it("takes it out of the `$$ … $$` that MathLive's default copy wraps it in", () => {
+      expect(pasted(mathFieldCopy('$$ \\frac12 $$', '\\frac12'), { extensions: [MathStub] })).toBe(
+        '<p><span data-latex="" data-raw="\\frac12"></span></p>'
+      );
+    });
+
+    it('pastes it in place of the selection, in the line it lands in', () => {
+      const { editor } = createEditor({ content: '<p>Solve x now</p>', extensions: [MathStub] });
+      editor.commands.setTextSelection({ from: 7, to: 8 });
+
+      paste(editor, mathFieldCopy('x^2'));
+
+      expect(editor.getHTML()).toBe('<p>Solve <span data-latex="" data-raw="x^2"></span> now</p>');
+    });
+
+    it('pastes it as math with paste formatting off', () => {
+      expect(
+        pasted(mathFieldCopy('x^2'), { extensions: [MathStub], settings: () => PLAIN_TEXT })
+      ).toBe('<p><span data-latex="" data-raw="x^2"></span></p>');
+    });
+
+    it('pastes its text in an editor without math', () => {
+      expect(pasted(mathFieldCopy('x^2'))).toBe('<p>x^2</p>');
+    });
+
+    it('pastes its text in a code block', () => {
+      const { editor } = createEditor({
+        content: '<pre><code>y = </code></pre>',
+        extensions: [MathStub],
+      });
+      editor.commands.setTextSelection(5);
+
+      paste(editor, mathFieldCopy('x^2'));
+
+      // StarterKit's trailing node adds an empty paragraph after a code block that ends the document.
+      expect(editor.getHTML()).toBe('<pre><code>y = x^2</code></pre><p></p>');
+    });
+
+    it('leaves a copy that has HTML to the HTML paste', () => {
+      expect(
+        pasted(
+          { ...mathFieldCopy('x'), 'text/html': '<p><b>x</b></p>' },
+          { extensions: [MathStub] }
+        )
+      ).toBe('<p><strong>x</strong></p>');
+    });
   });
 });
 
