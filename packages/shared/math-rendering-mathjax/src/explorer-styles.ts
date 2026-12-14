@@ -1,7 +1,8 @@
 /**
  * Theme colours for the MathJax explorer: the highlight on the explored expression, the outline on
- * the current selection, and the speech, braille, magnifier and tooltip regions. MathJax paints
- * them from its own palette, which follows the OS colour scheme.
+ * the current selection, and the speech, braille, magnifier and tooltip regions, with the shadows
+ * under them and under the context menu. MathJax paints them from its own palette, which follows
+ * the OS colour scheme.
  *
  * Each rule is MathJax 4.1.3's own selector under `:root`, one pseudo-class above it, so it wins
  * over MathJax's `!important` declarations wherever either stylesheet loads. Deliberate trades:
@@ -20,6 +21,8 @@ const BORDER = 'var(--pie-border-dark, #66686A)';
 // The THEMING.md focus chain.
 const FOCUS =
   'var(--pie-focus-outline, var(--pie-button-focus-outline, var(--pie-focus-checked-border, #1565C0)))';
+// MathJax's #888 shadow on white, in the theme's shadow colour.
+const SHADOW = 'color-mix(in srgb, var(--pie-shadow, #000) 50%, transparent)';
 // 15% keeps the scheme text at 4.5:1 and the focus outline at 3:1 on the tint in every pie-players
 // scheme; the outline carries the selection.
 const TINT = `color-mix(in srgb, ${FOCUS} 15%, transparent)`;
@@ -58,6 +61,12 @@ export const EXPLORER_CSS = `
 :root .MJX_LiveRegion > div, :root .MJX_HoverRegion > div {
   color: ${TEXT} !important;
   background-color: ${TINT} !important;
+}
+:root .MJX_LiveRegion, :root .MJX_ToolTip {
+  box-shadow: 0px 5px 20px ${SHADOW} !important;
+}
+:root .MJX_HoverRegion, :root .CtxtMenu_Menu {
+  box-shadow: 0px 10px 20px ${SHADOW} !important;
 }
 `;
 

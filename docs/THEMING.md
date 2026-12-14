@@ -64,7 +64,15 @@ Use these first:
 - Status: `--pie-correct`, `--pie-incorrect`, `--pie-missing`
 - Focus: `--pie-focus-checked`, `--pie-focus-checked-border`
 
-Component-specific tokens still exist (e.g. `--choice-input-*`, `--feedback-*`) but should be optional refinements.
+The presets emit every required canonical token in the `pie-players` registry
+that its base themes set, the `--pie-button-*` set among them. Like those base
+themes, they leave the `--pie-choice-*` states unset, so an item's authored state
+colours render as authored.
+
+Component-specific hooks still exist (e.g. `--choice-input-*`, `--feedback-*`)
+as optional overrides. The presets don't set them, and a theme that sets one
+still emits it. Each reader falls back to its `--pie-*` role, so a `pie-players`
+scheme reaches it.
 
 ## Token Ownership
 
@@ -97,6 +105,13 @@ glyph on a correctness badge or text on `--pie-primary`. A page surface reads
 `--pie-background` (`color.paper()`), because a host that sets only
 `--pie-background` leaves `--pie-white` white.
 
+An elevation shadow takes its colour from `--pie-shadow`, black in every
+pie-players theme and scheme and in both presets. Each shadow mixes it to its own
+strength, `color.shadowAt(20)` in React and
+`color-mix(in srgb, var(--pie-shadow, #000) 20%, transparent)` in Svelte, rather
+than a fixed black, and the shared MUI theme builds its elevations the same way.
+The contract test fails on a literal colour in a `box-shadow`.
+
 `tests/pie-token-contract.test.ts` pins this for the Svelte element packages: it
 fails on any unregistered `--pie-*` read and on any `--pie-*` declaration
 besides those re-points.
@@ -111,13 +126,15 @@ outline: 2px solid
 
 `--pie-focus-outline` is `planned` in the registry and not yet defined by the
 theme, so the chain falls through to `--pie-button-focus-outline` (set by every
-`pie-players` scheme) and then `--pie-focus-checked-border` (also defined by
-`packages/shared/theming`).
+`pie-players` scheme and by both presets in `packages/shared/theming`) and then
+`--pie-focus-checked-border`.
 
-A control drawn on its own fill rather than the page, such as a keypad key, reads
-`--pie-focus-keyboard-outline` ahead of that chain (`color.keyboardFocusOutline()`):
-every `pie-players` scheme sets it to hold 3:1 against the page and that fill,
-where the button focus outline can fall under it.
+A control drawn on its own fill rather than the page, such as a key of the
+math-input keypad, reads `--pie-focus-keyboard-outline` ahead of that chain
+(`color.keyboardFocusOutline()`), and so does the shared MUI theme's focus ring.
+Every `pie-players` scheme and both presets set it to hold 3:1 against the page
+and that fill, where the button focus outline can fall under it. The MathLive
+keypad takes the chain above instead, backed inside by a `--pie-background` ring.
 
 ## MUI Theme (React Elements)
 

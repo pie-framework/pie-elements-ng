@@ -1,9 +1,11 @@
 // @ts-nocheck
 
+import { color } from '@pie-lib/render-ui';
 import { noSelect } from '@pie-lib/style-utils';
 
 export { noSelect };
 
-export const strokeColor = (theme) => `var(--ruler-stroke, ${theme.palette.primary.main})`;
+// The marks read --pie-* tokens, so the theme argument is unused.
+export const strokeColor = (_theme?) => `var(--ruler-stroke, ${color.primary()})`;
 
-export const fillColor = (theme) => `var(--ruler-bg, ${theme.palette.primary.contrastText})`;
+export const fillColor = (_theme?) => `var(--ruler-bg, ${color.paper()})`;

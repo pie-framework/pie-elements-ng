@@ -13,7 +13,7 @@ const StyledRoot: any = styled('span')(() => ({
   background: color.paper(),
   display: 'inline-flex',
   padding: '5px',
-  boxShadow: '0px 4px 4px rgba(0, 0, 0, 0.25)',
+  boxShadow: `0px 4px 4px ${color.shadowAt(25)}`,
 }));
 
 const StyledEditContainer: any = styled('span')(() => ({
