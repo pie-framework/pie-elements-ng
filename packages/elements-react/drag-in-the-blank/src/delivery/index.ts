@@ -165,7 +165,14 @@ export default class DragInTheBlank extends HTMLElement {
         this._root = createRoot(this);
       }
       this._root.render(elem);
-      setTimeout(() => renderMath(this), 0);
+      // One typesetting pass for a burst of renders, such as the answer eliminator blocking each choice in turn.
+      if (!this._mathRenderPending) {
+        this._mathRenderPending = true;
+        setTimeout(() => {
+          this._mathRenderPending = false;
+          renderMath(this);
+        }, 0);
+      }
     }
   };
 

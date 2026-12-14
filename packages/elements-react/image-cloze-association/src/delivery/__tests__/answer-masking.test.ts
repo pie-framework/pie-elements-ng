@@ -68,6 +68,13 @@ const firstArea = () =>
 const placed = (element: any) =>
   ((element.session.answers ?? []) as Answers).map(({ value, containerIndex }) => `${value}@${containerIndex}`);
 
+// What the element announced, in its own live region; dnd-kit's has an id of its own.
+const announced = () =>
+  Array.from(document.querySelectorAll('[role="status"]'))
+    .filter((region) => !region.id.startsWith('DndLiveRegion'))
+    .map((region) => region.textContent)
+    .join(' ');
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -170,12 +177,13 @@ describe('image-cloze-association answer masking', () => {
     await waitFor(() => expect(placed(element)).toEqual(['<p>Mars</p>@0']));
   });
 
-  it('puts down a selected choice the eliminator blocks', async () => {
+  it('puts down a selected choice the eliminator blocks, and says so', async () => {
     const element = await mount();
 
     fireEvent.click(poolTile('Mars'));
     target(element, '2').setEliminated(true);
     await waitFor(() => expect(poolTile('Mars').getAttribute('aria-disabled')).toBe('true'));
+    await waitFor(() => expect(announced()).toContain('Mars is no longer selected'));
     fireEvent.click(firstArea());
     expect(placed(element)).toEqual([]);
   });

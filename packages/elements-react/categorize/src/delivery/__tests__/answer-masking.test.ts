@@ -70,6 +70,13 @@ const oddCategory = () => screen.getByRole('group', { name: /Odd/ });
 const placed = (element: any) =>
   (element.session.answers as Answers).flatMap(({ category, choices }) => choices.map((id) => `${id}@${category}`));
 
+// What the element announced, in its own live region; dnd-kit's has an id of its own.
+const announced = () =>
+  Array.from(document.querySelectorAll('[role="status"]'))
+    .filter((region) => !region.id.startsWith('DndLiveRegion'))
+    .map((region) => region.textContent)
+    .join(' ');
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -156,12 +163,13 @@ describe('categorize answer masking', () => {
     await waitFor(() => expect(placed(element)).toEqual(['1@1']));
   });
 
-  it('puts down a selected choice the eliminator blocks', async () => {
+  it('puts down a selected choice the eliminator blocks, and says so', async () => {
     const element = await mount();
 
     fireEvent.click(poolTile('Three'));
     target(element, '1').setEliminated(true);
     await waitFor(() => expect(poolTile('Three').getAttribute('aria-disabled')).toBe('true'));
+    await waitFor(() => expect(announced()).toContain('Three is no longer selected'));
     fireEvent.click(oddCategory());
     expect(placed(element)).toEqual([]);
   });

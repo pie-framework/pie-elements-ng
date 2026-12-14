@@ -155,13 +155,14 @@ const ImageDropTarget = ({
           }}
         >
           {answers.map((answer) => {
-            const placedMaskId = placedAnswerMaskingId(index, answer.id);
+            // The correct answers a learner is shown carry no id, and are no target.
+            const placedMaskId = answer.id === undefined ? undefined : placedAnswerMaskingId(index, answer.id);
             return (
             <PossibleResponse
               key={answer.id}
               data={answer}
               canDrag={canDrag}
-              blocked={eliminatedChoices.includes(placedMaskId)}
+              blocked={placedMaskId !== undefined && eliminatedChoices.includes(placedMaskId)}
               placedMaskId={placedMaskId}
               getChoiceLabel={getChoiceLabel}
               onDragBegin={() => onDragAnswerBegin(answer)}

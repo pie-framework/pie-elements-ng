@@ -61,6 +61,13 @@ const placed = (element: any) =>
     .filter(([, answer]) => answer != null)
     .map(([prompt, answer]) => `${answer}@${prompt}`);
 
+// What the element announced, in its own live region; dnd-kit's has an id of its own.
+const announced = () =>
+  Array.from(document.querySelectorAll('[role="status"]'))
+    .filter((region) => !region.id.startsWith('DndLiveRegion'))
+    .map((region) => region.textContent)
+    .join(' ');
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -115,12 +122,13 @@ describe('match-list answer masking', () => {
     await waitFor(() => expect(placed(element)).toEqual(['5@1']));
   });
 
-  it('puts down a selected choice the eliminator blocks', async () => {
+  it('puts down a selected choice the eliminator blocks, and says so', async () => {
     const element = await mount();
 
     fireEvent.click(poolTile('1812'));
     target(element, '5').setEliminated(true);
     await waitFor(() => expect(poolTile('1812').getAttribute('aria-disabled')).toBe('true'));
+    await waitFor(() => expect(announced()).toContain('1812 is no longer selected'));
     fireEvent.click(area('Boston Tea Party'));
     expect(placed(element)).toEqual([]);
   });

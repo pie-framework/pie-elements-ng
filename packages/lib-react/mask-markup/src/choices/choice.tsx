@@ -31,6 +31,11 @@ const StyledMaskContainer: any = styled('span')(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   margin: theme.spacing(0.5),
+  // Forced colours dash the eliminator's outline, which lands on the chip's solid border here, so the
+  // border is dashed with it.
+  '@media (forced-colors: active)': {
+    '&[data-pie-answer-eliminated="true"] .MuiChip-root': { borderStyle: 'dashed' },
+  },
 }));
 
 const StyledChip: any = styled(Chip)(({selected}) => ({

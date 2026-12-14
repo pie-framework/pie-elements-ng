@@ -235,9 +235,14 @@ export default class ImageClozeAssociation extends HTMLElement {
         this._root = createRoot(this);
       }
       this._root.render(el);
-      queueMicrotask(() => {
-        renderMath(this);
-      });
+      // One typesetting pass for a burst of renders, such as the answer eliminator blocking each choice in turn.
+      if (!this._mathRenderPending) {
+        this._mathRenderPending = true;
+        queueMicrotask(() => {
+          this._mathRenderPending = false;
+          renderMath(this);
+        });
+      }
     }
   }
 }

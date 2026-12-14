@@ -150,20 +150,26 @@ export class Main extends React.Component {
 
   // A tile picked up by a click and then blocked is put down, so no later click places or moves it.
   componentDidUpdate(prevProps) {
-    const { eliminatedChoices } = this.props;
-    const { selectedAnswer } = this.state;
-
-    if (eliminatedChoices === prevProps.eliminatedChoices || !selectedAnswer) {
-      return;
-    }
-
-    const maskId =
-      selectedAnswer.promptId == null ? String(selectedAnswer.id) : placedAnswerMaskingId(selectedAnswer.promptId);
-
-    if (eliminatedChoices.includes(maskId)) {
+    // A tile picked up by a click and then blocked is put down, so no later click places it. A live drag
+    // says so when its drop is refused; a click selection is said so here.
+    const { selectedAnswer, draggingElement } = this.state;
+    if (this.props.eliminatedChoices !== prevProps.eliminatedChoices && this.isBlocked(selectedAnswer)) {
+      if (!draggingElement) {
+        const { t, config } = this.getAnnouncementContext();
+        this.announce(describeDeselection(t, config, selectedAnswer.id));
+      }
       this.cancelSelection();
     }
   }
+
+  // Whether the answer eliminator blocks a tile, in the pool or in a response area. A keyboard drag
+  // outlives the block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (tile) => {
+    if (!tile) return false;
+
+    const maskId = tile.promptId == null ? String(tile.id) : placedAnswerMaskingId(tile.promptId);
+    return this.props.eliminatedChoices.includes(maskId);
+  };
 
   // Each message is a new announcement, so the same text twice in a row is read twice.
   announce: any = (message) => {
@@ -260,7 +266,8 @@ export class Main extends React.Component {
     }
 
     const activeData = active.data.current;
-    const overData = over?.data.current;
+    // A blocked tile's drop goes nowhere, as a drop outside every target does.
+    const overData = this.isBlocked(activeData) ? undefined : over?.data.current;
 
     if (!activeData) {
       return;

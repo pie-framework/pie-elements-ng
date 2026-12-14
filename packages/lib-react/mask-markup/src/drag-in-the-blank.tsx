@@ -146,17 +146,29 @@ export default class DragInTheBlank extends React.Component {
 
   componentDidUpdate(prevProps) {
     // A choice or placed answer picked up by a click and then blocked is put down, so no later click
-    // places it.
-    const { selectedItem } = this.state;
-    if (prevProps.eliminatedChoices === this.props.eliminatedChoices || !selectedItem) {
-      return;
-    }
-
-    const maskId = selectedItem.fromChoice ? String(selectedItem.choice?.id) : placedAnswerMaskingId(selectedItem.id);
-    if (this.props.eliminatedChoices.includes(maskId)) {
-      this.cancelSelection();
+    // places it. A live drag says so when its drop is refused; a click selection is said so here.
+    const { selectedItem, activeDragItem } = this.state;
+    if (prevProps.eliminatedChoices !== this.props.eliminatedChoices && this.isBlocked(selectedItem)) {
+      if (activeDragItem) {
+        this.cancelSelection();
+      } else {
+        const { t, config } = this.getAnnouncementContext();
+        this.setState({
+          selectedItem: null,
+          announcement: nextAnnouncement(describeDeselection(t, config, selectedItem.choice?.id)),
+        });
+      }
     }
   }
+
+  // Whether the answer eliminator blocks a pool choice or a placed answer. A keyboard drag outlives the
+  // block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (item) => {
+    if (!item) return false;
+
+    const maskId = item.fromChoice ? String(item.choice?.id) : placedAnswerMaskingId(item.id);
+    return this.props.eliminatedChoices.includes(maskId);
+  };
 
   handleDragStart: any = (event) => {
     const { active } = event;
@@ -250,7 +262,11 @@ export default class DragInTheBlank extends React.Component {
     const dropData = over?.data?.current;
 
     const isValidDrop =
-      !!active && !!over && draggedData?.type === 'MaskBlank' && dropData?.accepts?.includes('MaskBlank');
+      !!active &&
+      !!over &&
+      draggedData?.type === 'MaskBlank' &&
+      dropData?.accepts?.includes('MaskBlank') &&
+      !this.isBlocked(draggedData);
 
     // Only animate back when drop is invalid
     this.setState({

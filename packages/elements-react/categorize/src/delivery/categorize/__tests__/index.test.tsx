@@ -30,6 +30,7 @@ vi.mock('@pie-lib/drag', () => ({
   },
   createDragCollision: vi.fn(() => dragCollision),
   motionSafeDropAnimation: (animation: unknown) => animation,
+  placedAnswerMaskingId: (...where: unknown[]) => `placed:${where.join(':')}`,
 }));
 
 vi.mock('@dnd-kit/core', () => ({
@@ -211,6 +212,7 @@ describe('categorize', () => {
         onAnswersChange: vi.fn(),
         onShowCorrectToggle: vi.fn(),
         resumeMathObserver: vi.fn(),
+        eliminatedChoices: [],
         ...extras,
       });
 
@@ -272,6 +274,22 @@ describe('categorize', () => {
 
       expect(provider.categorizeRef.removeChoice).toHaveBeenCalled();
       expect(provider.categorizeRef.dropChoice).not.toHaveBeenCalled();
+    });
+
+    // A keyboard drag outlives the block that disables its tile, so its drop is what has to be refused.
+    it('refuses the drop of a choice the answer eliminator blocks, in the pool or in a category', () => {
+      const poolTile = { id: 'c1', type: 'choice', value: 'v1', itemType: 'categorize' };
+      const pool = createProvider({ eliminatedChoices: ['c1'] });
+      pool.onDragEnd(dndEvent({ activeData: poolTile, overId: 'cat-2', overData: { itemType: 'categorize' } }));
+      expect(pool.categorizeRef.dropChoice).not.toHaveBeenCalled();
+
+      const placed = createProvider({ eliminatedChoices: ['placed:cat-1:0'] });
+      placed.onDragEnd(dndEvent({ activeData: { ...poolTile, categoryId: 'cat-1', choiceIndex: 0 } }));
+      expect(placed.categorizeRef.removeChoice).not.toHaveBeenCalled();
+
+      const free = createProvider({ eliminatedChoices: ['c2'] });
+      free.onDragEnd(dndEvent({ activeData: poolTile, overId: 'cat-2', overData: { itemType: 'categorize' } }));
+      expect(free.categorizeRef.dropChoice).toHaveBeenCalledWith('cat-2', expect.objectContaining({ id: 'c1' }));
     });
 
     it('drops choice into category when valid category target exists', () => {

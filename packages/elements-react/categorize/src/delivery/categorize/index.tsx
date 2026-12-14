@@ -473,18 +473,26 @@ class CategorizeProvider extends React.Component {
 
   componentDidUpdate(prevProps) {
     // A choice picked up by a click and then blocked is put down, so no later click places or moves it.
+    // A live drag says so when its drop is refused; a click selection is said so here.
     const { selectedItem } = this.state;
-    if (prevProps.eliminatedChoices === this.props.eliminatedChoices || !selectedItem) {
-      return;
-    }
-    const maskId =
-      selectedItem.categoryId === undefined
-        ? String(selectedItem.id)
-        : placedAnswerMaskingId(selectedItem.categoryId, selectedItem.choiceIndex);
-    if (this.props.eliminatedChoices.includes(maskId)) {
+    if (prevProps.eliminatedChoices !== this.props.eliminatedChoices && this.isBlocked(selectedItem)) {
+      if (!this.dragLive) {
+        const { i18n, config } = this.getAnnouncementContext();
+        this.announce(describeDeselection(i18n, config, selectedItem));
+      }
       this.cancelSelection();
     }
   }
+
+  // Whether the answer eliminator blocks a choice, in the pool or in a category. A keyboard drag outlives
+  // the block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (item) => {
+    if (!item) return false;
+
+    const maskId =
+      item.categoryId === undefined ? String(item.id) : placedAnswerMaskingId(item.categoryId, item.choiceIndex);
+    return this.props.eliminatedChoices.includes(maskId);
+  };
 
   constructor(props) {
     super(props);
@@ -759,8 +767,9 @@ class CategorizeProvider extends React.Component {
     };
 
     const targetId = over ? over.id : undefined;
+    const apply = this.isBlocked(choiceData) ? () => Placement.UNCHANGED : () => this.commitPlacement(choiceData, targetId);
 
-    this.announceResult(choiceData, targetId, () => this.commitPlacement(choiceData, targetId), viaTile);
+    this.announceResult(choiceData, targetId, apply, viaTile);
   };
 
   onDragCancel: any = () => {

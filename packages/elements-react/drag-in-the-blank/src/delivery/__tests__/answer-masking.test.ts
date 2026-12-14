@@ -64,6 +64,13 @@ const target = (element: any, id: string) => targets(element).find((choice) => c
 
 const poolTile = (name: string) => screen.getByRole('button', { name: `Answer choice: ${name}` });
 
+// What the element announced, in its own live region; dnd-kit's has an id of its own.
+const announced = () =>
+  Array.from(document.querySelectorAll('[role="status"]'))
+    .filter((region) => !region.id.startsWith('DndLiveRegion'))
+    .map((region) => region.textContent)
+    .join(' ');
+
 afterEach(() => {
   document.body.innerHTML = '';
 });
@@ -155,12 +162,13 @@ describe('drag-in-the-blank answer masking', () => {
     await waitFor(() => expect(element.session.value).toEqual({ '0': '2' }));
   });
 
-  it('puts down a selected choice the eliminator blocks', async () => {
+  it('puts down a selected choice the eliminator blocks, and says so', async () => {
     const element = await mount();
 
     fireEvent.click(poolTile('Mars'));
     target(element, '2').setEliminated(true);
     await waitFor(() => expect(poolTile('Mars').getAttribute('aria-disabled')).toBe('true'));
+    await waitFor(() => expect(announced()).toContain('Mars is no longer selected'));
     fireEvent.click(screen.getByRole('button', { name: 'Blank 1 is empty' }));
     expect(element.session.value).toEqual({});
   });

@@ -195,22 +195,32 @@ export class ImageClozeAssociationComponent extends React.Component {
   // A tile the answer eliminator blocks while it is selected is put down: it can be neither dragged,
   // placed nor moved.
   componentDidUpdate(prevProps) {
-    const { eliminatedChoices = [] } = this.props;
-    const { selectedResponse, possibleResponses } = this.state;
-
-    if (eliminatedChoices === prevProps.eliminatedChoices || !selectedResponse) {
-      return;
-    }
-
-    const maskId =
-      selectedResponse.containerIndex === undefined
-        ? this.getMaskIds(possibleResponses)[possibleResponses.findIndex((tile) => tile.id === selectedResponse.id)]
-        : placedAnswerMaskingId(selectedResponse.containerIndex, selectedResponse.id);
-
-    if (maskId !== undefined && eliminatedChoices.includes(maskId)) {
+    // A tile picked up by a click and then blocked is put down, so no later click places it. A live drag
+    // says so when its drop is refused; a click selection is said so here.
+    const { selectedResponse } = this.state;
+    if (this.props.eliminatedChoices !== prevProps.eliminatedChoices && this.isBlocked(selectedResponse)) {
+      if (!this.dragLive) {
+        const { i18n, config } = this.getAnnouncementContext();
+        this.announce(describeDeselection(i18n, config, selectedResponse));
+      }
       this.cancelSelection();
     }
   }
+
+  // Whether the answer eliminator blocks a tile, in the pool or in a response area. A keyboard drag
+  // outlives the block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (tile) => {
+    if (!tile) return false;
+
+    const { eliminatedChoices = [] } = this.props;
+    const { possibleResponses } = this.state;
+    const maskId =
+      tile.containerIndex === undefined
+        ? this.getMaskIds(possibleResponses)[possibleResponses.findIndex((pooled) => pooled.id === tile.id)]
+        : placedAnswerMaskingId(tile.containerIndex, tile.id);
+
+    return maskId !== undefined && eliminatedChoices.includes(maskId);
+  };
 
   // Each pool tile's answer-masking id: the position of its value among the model's choices, so a
   // choice keeps its id as it leaves the pool and comes back, where a tile's own id changes. Tiles
@@ -356,7 +366,7 @@ export class ImageClozeAssociationComponent extends React.Component {
       return;
     }
 
-    if (!over || !active) {
+    if (!over || !active || this.isBlocked(draggedItem)) {
       this.announceResult(draggedItem, draggedItem.containerIndex, () => Placement.UNCHANGED, viaTile);
       return;
     }
