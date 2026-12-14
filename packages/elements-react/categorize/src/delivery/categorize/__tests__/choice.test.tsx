@@ -37,10 +37,12 @@ vi.mock('@dnd-kit/core', () => ({
 }));
 
 vi.mock('@pie-lib/drag', async (importOriginal) => ({
-  ...(({ draggableAttributes, ANSWER_MASKING_ID, ANSWER_MASKING_CONTENT }: any) => ({
+  ...(({ draggableAttributes, ANSWER_MASKING_ID, ANSWER_MASKING_CONTENT, EliminatedText, withEliminatedText }: any) => ({
     draggableAttributes,
     ANSWER_MASKING_ID,
     ANSWER_MASKING_CONTENT,
+    EliminatedText,
+    withEliminatedText,
   }))(await importOriginal<typeof import('@pie-lib/drag')>()),
   uid: {
     withUid: vi.fn((a) => a),

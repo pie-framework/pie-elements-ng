@@ -366,6 +366,7 @@ function DragDropBlank({
   onSelectClick,
   onPlacementClick,
   blocked = false,
+  unavailable = false,
   maskId,
 }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -446,7 +447,7 @@ function DragDropBlank({
   const handleClick = () => {
     // The answer eliminator's masking mode blocks a placed answer: it can be neither picked up nor
     // replaced until the mode is off.
-    if (disabled || blocked) return;
+    if (disabled || blocked || unavailable) return;
 
     if (isSelected) {
       // Clicking this blank's already-selected content again deselects it.
@@ -512,6 +513,7 @@ function DragDropBlank({
       {...(maskId !== undefined && { [ANSWER_MASKING_PLACED]: maskId })}
       role={isNativeTabStop ? 'button' : 'group'}
       aria-label={blankName}
+      {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
@@ -562,6 +564,8 @@ DragDropBlank.propTypes = {
   onPlacementClick: PropTypes.func,
   /** Whether the answer eliminator's masking mode blocks the placed answer: it cannot be moved. */
   blocked: PropTypes.bool,
+  /** The blank takes no answer, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
   /** The placed answer's answer-masking id, for a filled blank. */
   maskId: PropTypes.string,
 };

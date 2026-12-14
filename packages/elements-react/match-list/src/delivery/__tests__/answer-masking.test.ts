@@ -22,6 +22,7 @@ interface Target {
   isSelected(): boolean;
   isEliminable(): boolean;
   setEliminated(eliminated: boolean): void;
+  setEliminatedText(text: string): void;
 }
 
 const config = {
@@ -167,5 +168,47 @@ describe('match-list answer masking', () => {
     const element = await mount({}, 'view');
 
     expect(targets(element).map((choice) => choice.isEliminable())).toEqual([false, false, false]);
+  });
+
+  it("names an eliminated choice's tile with the eliminator's wording, until it is restored", async () => {
+    const element = await mount();
+
+    target(element, '5').setEliminatedText('(masked)');
+    await waitFor(() => expect(poolTile('1812 (masked)')).toBeTruthy());
+    // The wording names the tile; the content the eliminator paints stays the choice.
+    expect(target(element, '5').content.textContent).toBe('1812');
+
+    target(element, '5').setEliminatedText('');
+    await waitFor(() => expect(poolTile('1812')).toBeTruthy());
+  });
+
+  it("adds the eliminator's wording to a tile named by its content", async () => {
+    const element = document.createElement(TAG) as any;
+    document.body.appendChild(element);
+    element.model = {
+      mode: 'gather',
+      config: { ...config, answers: [...config.answers, { id: 6, title: '<img src="m.png" alt="A map">' }] },
+    };
+    element.session = { value: {} };
+    await waitFor(() => expect(element.querySelector('.prompt')).not.toBeNull());
+
+    target(element, '6').setEliminatedText('(masked)');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'A map (masked)' })).toBeTruthy());
+    target(element, '6').setEliminatedText('');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'A map' })).toBeTruthy());
+  });
+
+  it('says an empty response area takes no answer while the masking mode is on', async () => {
+    const element = await mount({ 1: 3 });
+
+    expect(area('Declaration of Independence').hasAttribute('aria-disabled')).toBe(false);
+    element.pieSupportMode('text-to-speech', true);
+    element.pieSupportMode('answer-masking', true);
+    await waitFor(() => expect(area('Declaration of Independence').getAttribute('aria-disabled')).toBe('true'));
+    // An area holding an answer is told by the answer, which the masking mode blocks.
+    expect(area('Boston Tea Party').hasAttribute('aria-disabled')).toBe(false);
+
+    element.pieSupportMode('answer-masking', false);
+    await waitFor(() => expect(area('Declaration of Independence').hasAttribute('aria-disabled')).toBe(false));
   });
 });

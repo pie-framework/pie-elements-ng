@@ -29,6 +29,7 @@ interface Target {
   isSelected(): boolean;
   isEliminable(): boolean;
   setEliminated(eliminated: boolean): void;
+  setEliminatedText(text: string): void;
 }
 
 const question = {
@@ -177,5 +178,33 @@ describe('drag-in-the-blank answer masking', () => {
     const element = await mount({}, 'view');
 
     expect(targets(element).map((choice) => choice.isEliminable())).toEqual([false, false, false]);
+  });
+
+  it("names an eliminated choice's tile with the eliminator's wording, until it is restored", async () => {
+    const element = await mount();
+
+    target(element, '2').setEliminatedText('(masked)');
+    await waitFor(() => expect(poolTile('Mars (masked)')).toBeTruthy());
+    // The wording names the tile; the content the eliminator paints stays the choice.
+    expect(target(element, '2').content.textContent).toBe('Mars');
+
+    target(element, '2').setEliminatedText('');
+    await waitFor(() => expect(poolTile('Mars')).toBeTruthy());
+  });
+
+  it('says an empty blank takes no answer while the masking mode is on', async () => {
+    const element = await mount({ '0': '0' }, 'gather', { duplicates: false });
+    const emptyBlank = () => screen.getByRole('button', { name: 'Blank 2 is empty' });
+    const filledBlank = () => screen.getByRole('group', { name: /Blank 1/ });
+
+    expect(emptyBlank().hasAttribute('aria-disabled')).toBe(false);
+    element.pieSupportMode('text-to-speech', true);
+    element.pieSupportMode('answer-masking', true);
+    await waitFor(() => expect(emptyBlank().getAttribute('aria-disabled')).toBe('true'));
+    // A filled blank is told by its placed answer, which the masking mode blocks.
+    expect(filledBlank().hasAttribute('aria-disabled')).toBe(false);
+
+    element.pieSupportMode('answer-masking', false);
+    await waitFor(() => expect(emptyBlank().hasAttribute('aria-disabled')).toBe(false));
   });
 });

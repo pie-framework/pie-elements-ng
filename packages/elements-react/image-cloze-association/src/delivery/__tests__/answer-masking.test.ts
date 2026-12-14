@@ -25,6 +25,7 @@ interface Target {
   isSelected(): boolean;
   isEliminable(): boolean;
   setEliminated(eliminated: boolean): void;
+  setEliminatedText(text: string): void;
 }
 
 const question = {
@@ -192,5 +193,32 @@ describe('image-cloze-association answer masking', () => {
     const element = await mount([], 'view');
 
     expect(targets(element).map((choice) => choice.isEliminable())).toEqual([false, false, false]);
+  });
+
+  it("names an eliminated choice's tile with the eliminator's wording, until it is restored", async () => {
+    const element = await mount();
+
+    target(element, '2').setEliminatedText('(masked)');
+    await waitFor(() => expect(poolTile('Mars (masked)')).toBeTruthy());
+    // The wording names the tile; the content the eliminator paints stays the choice.
+    expect(target(element, '2').content.textContent).toBe('Mars');
+
+    target(element, '2').setEliminatedText('');
+    await waitFor(() => expect(poolTile('Mars')).toBeTruthy());
+  });
+
+  it('says an empty response area takes no choice while the masking mode is on', async () => {
+    const element = await mount([{ value: '<p>Sun</p>', containerIndex: 0 }]);
+    const secondArea = () => screen.getByRole('group', { name: 'Response area 2 of 2' });
+
+    expect(secondArea().hasAttribute('aria-disabled')).toBe(false);
+    element.pieSupportMode('text-to-speech', true);
+    element.pieSupportMode('answer-masking', true);
+    await waitFor(() => expect(secondArea().getAttribute('aria-disabled')).toBe('true'));
+    // An area holding an answer is told by the answer, which the masking mode blocks.
+    expect(screen.getByRole('group', { name: 'Response area 1 of 2' }).hasAttribute('aria-disabled')).toBe(false);
+
+    element.pieSupportMode('answer-masking', false);
+    await waitFor(() => expect(secondArea().hasAttribute('aria-disabled')).toBe(false));
   });
 });

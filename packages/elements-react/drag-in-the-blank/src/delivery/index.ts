@@ -71,6 +71,10 @@ export default class DragInTheBlank extends HTMLElement {
     super();
     // The ids of the choices the answer eliminator blocks; none can be dragged or selected.
     this._eliminatedChoices = new Set();
+    // The answer eliminator's wording for each eliminated choice, which names its tile.
+    this._eliminatedText = new Map();
+    // Whether the answer eliminator's masking mode is on, which leaves no blank taking an answer.
+    this._maskingMode = false;
     this.promptAudio = new PromptAudioTracker({
       session: () => this._session,
       writeSession: (next) => this._session && Object.assign(this._session, next),
@@ -137,9 +141,22 @@ export default class DragInTheBlank extends HTMLElement {
 
     return answerMaskingTargets(this, {
       eliminated: this._eliminatedChoices,
+      eliminatedText: this._eliminatedText,
       isEliminable: () => !!this._model && !this._model.disabled,
       onChange: () => this._render(),
     });
+  }
+
+  /**
+   * Told by the answer eliminator whether its masking mode is on, for the `answer-masking` support:
+   * while it is, an empty blank says it takes no answer. An eliminator that never tells leaves it off.
+   */
+  pieSupportMode(term, active) {
+    if (term !== 'answer-masking' || !!active === this._maskingMode) {
+      return;
+    }
+    this._maskingMode = !!active;
+    this._render();
   }
 
   _render: any = () => {
@@ -159,6 +176,8 @@ export default class DragInTheBlank extends HTMLElement {
         onChange: this.changeSession,
         language,
         eliminatedChoices: [...this._eliminatedChoices],
+        eliminatedText: Object.fromEntries(this._eliminatedText),
+        maskingMode: this._maskingMode,
       });
 
       if (!this._root) {

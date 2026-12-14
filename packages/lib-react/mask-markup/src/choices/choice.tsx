@@ -3,7 +3,13 @@
 import React, { useEffect, useReducer, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useDraggable } from '@dnd-kit/core';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, draggableAttributes } from '@pie-lib/drag';
+import {
+  ANSWER_MASKING_CONTENT,
+  ANSWER_MASKING_ID,
+  EliminatedText,
+  draggableAttributes,
+  withEliminatedText,
+} from '@pie-lib/drag';
 import { styled } from '@mui/material/styles';
 import Chip from '@mui/material/Chip';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
@@ -99,6 +105,7 @@ export default function Choice({
   choice,
   disabled,
   blocked = false,
+  eliminatedText,
   maskId,
   instanceId,
   selectedItem,
@@ -129,7 +136,7 @@ export default function Choice({
 
   // dnd-kit calls the focused tile "draggable"; it is an answer choice, named with its math spoken.
   const tileName = describeChoiceTile(translatorFor(language, relabel), choice);
-  const tileA11y = tileName && !disabled ? { 'aria-label': tileName } : {};
+  const tileA11y = tileName && !disabled ? { 'aria-label': withEliminatedText(tileName, eliminatedText) } : {};
 
   const isSelected = !!selectedItem && selectedItem.fromChoice === true && selectedItem.choice.id === choice.id;
 
@@ -177,6 +184,7 @@ export default function Choice({
           />
         }
       />
+      {!tileA11y['aria-label'] && <EliminatedText text={eliminatedText} />}
     </StyledChoice>
   );
 
@@ -189,6 +197,8 @@ Choice.propTypes = {
   disabled: PropTypes.bool,
   /** Whether the answer eliminator blocks the choice: it cannot be dragged or selected. */
   blocked: PropTypes.bool,
+  /** The answer eliminator's wording for the choice while it is eliminated, which names its tile. */
+  eliminatedText: PropTypes.string,
   /** The choice's answer-masking id, for a tile in the choices pool. */
   maskId: PropTypes.string,
   instanceId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

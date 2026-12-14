@@ -9,8 +9,10 @@ import {
   ANSWER_MASKING_CONTENT,
   ANSWER_MASKING_ID,
   ANSWER_MASKING_PLACED,
+  EliminatedText,
   PlaceHolder,
   draggableAttributes,
+  withEliminatedText,
 } from '@pie-lib/drag';
 import { isEmpty } from '@pie-element/shared-lodash';
 import { color } from '@pie-lib/render-ui';
@@ -220,13 +222,16 @@ function DragAndDropAnswer(props) {
     onPlacementClick,
     ariaLabel,
     blocked = false,
+    eliminatedText,
+    unavailable = false,
     maskId,
     placedMaskId,
   } = props;
 
   // The match-list spec reads a tile as the answer choice itself, so it is named after the choice.
   // dnd-kit's "draggable" role description is dropped where its attributes are spread.
-  const tileA11y = ariaLabel ? { 'aria-label': ariaLabel } : {};
+  const tileName = withEliminatedText(ariaLabel, eliminatedText);
+  const tileA11y = tileName ? { 'aria-label': tileName } : {};
 
   const dragId = buildDragId({ type, id, promptId });
   // droppable only if promptId exists
@@ -308,7 +313,7 @@ function DragAndDropAnswer(props) {
     const handleResponseAreaClick = () => {
       // A placed answer is blocked only in the answer eliminator's masking mode, which blocks every
       // tile, so nothing is selected to place here either.
-      if (disabled || blocked) return;
+      if (disabled || blocked || unavailable) return;
 
       if (isSelected) {
         // Clicking the already-selected placed answer again deselects it, same as
@@ -366,6 +371,7 @@ function DragAndDropAnswer(props) {
         ref={setDropRef}
         role={isNativeTabStop ? 'button' : 'group'}
         aria-labelledby={labelId}
+        {...(unavailable && { 'aria-disabled': true })}
         tabIndex={isNativeTabStop ? 0 : -1}
         onClick={handleResponseAreaClick}
         onKeyDown={isNativeTabStop ? handleResponseAreaKeyDown : undefined}
@@ -437,6 +443,7 @@ function DragAndDropAnswer(props) {
       }}
     >
       <Answer {...props} isDragging={isDragging} isSelected={isSelected} isOver={false} disabled={disabled || blocked} />
+      {!ariaLabel && <EliminatedText text={eliminatedText} />}
     </div>
   );
 
@@ -465,6 +472,10 @@ DragAndDropAnswer.propTypes = {
   ariaLabel: PropTypes.string,
   /** Whether the answer eliminator blocks the tile: it cannot be dragged or selected. */
   blocked: PropTypes.bool,
+  /** The answer eliminator's wording for a pool choice while it is eliminated, which names its tile. */
+  eliminatedText: PropTypes.string,
+  /** The response area takes no answer, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
   /** The choice's answer-masking id, for a choice in the pool. */
   maskId: PropTypes.string,
   /** The answer-masking id of an answer placed in a response area, from `placedAnswerMaskingId`. */

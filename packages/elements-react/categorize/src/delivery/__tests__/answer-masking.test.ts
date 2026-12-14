@@ -26,6 +26,7 @@ interface Target {
   isSelected(): boolean;
   isEliminable(): boolean;
   setEliminated(eliminated: boolean): void;
+  setEliminatedText(text: string): void;
 }
 
 const question = {
@@ -178,5 +179,32 @@ describe('categorize answer masking', () => {
     const element = await mount([], 'view');
 
     expect(targets(element).map((choice) => choice.isEliminable())).toEqual([false, false, false]);
+  });
+
+  it("names an eliminated choice's tile with the eliminator's wording, until it is restored", async () => {
+    const element = await mount();
+
+    target(element, '2').setEliminatedText('(masked)');
+    await waitFor(() => expect(poolTile('Four (masked)')).toBeTruthy());
+    // The wording names the tile; the content the eliminator paints stays the choice.
+    expect(target(element, '2').content.textContent).toBe('Four');
+
+    target(element, '2').setEliminatedText('');
+    await waitFor(() => expect(poolTile('Four')).toBeTruthy());
+  });
+
+  it('says an empty category takes no choice while the masking mode is on', async () => {
+    const element = await mount([{ category: '0', choices: ['0'] }]);
+    const evenCategory = () => screen.getByRole('group', { name: /Even/ });
+
+    expect(oddCategory().hasAttribute('aria-disabled')).toBe(false);
+    element.pieSupportMode('text-to-speech', true);
+    element.pieSupportMode('answer-masking', true);
+    await waitFor(() => expect(oddCategory().getAttribute('aria-disabled')).toBe('true'));
+    // A category holding a choice is told by the choice, which the masking mode blocks.
+    expect(evenCategory().hasAttribute('aria-disabled')).toBe(false);
+
+    element.pieSupportMode('answer-masking', false);
+    await waitFor(() => expect(oddCategory().hasAttribute('aria-disabled')).toBe(false));
   });
 });

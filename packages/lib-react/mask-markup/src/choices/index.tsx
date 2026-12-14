@@ -23,6 +23,8 @@ export default class Choices extends React.Component {
     language: PropTypes.string,
     /** The ids of the choices the answer eliminator blocks. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
   };
 
   getStyleForWrapper: any = () => {
@@ -88,6 +90,7 @@ export default class Choices extends React.Component {
       language,
       markup,
       eliminatedChoices = [],
+      eliminatedText = {},
     } = this.props;
     const filteredChoices = choices.filter((c) => {
       if (duplicates === true) {
@@ -114,6 +117,7 @@ export default class Choices extends React.Component {
             key={`${c.value}-${index}`}
             disabled={disabled}
             blocked={eliminatedChoices.includes(String(c.id))}
+            eliminatedText={eliminatedText[String(c.id)]}
             maskId={String(c.id)}
             choice={c}
             instanceId={instanceId}

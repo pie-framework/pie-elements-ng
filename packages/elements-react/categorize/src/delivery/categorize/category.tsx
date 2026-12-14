@@ -31,6 +31,8 @@ export class Category extends React.Component {
     onChoiceBlur: PropTypes.func,
     /** The answer-masking ids the answer eliminator blocks; a placed choice's comes from `placedAnswerMaskingId`. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: the category takes no choice, and says so while empty. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {};
@@ -54,6 +56,7 @@ export class Category extends React.Component {
       shouldFocus,
       onChoiceBlur,
       eliminatedChoices = [],
+      maskingMode = false,
     } = this.props;
 
     return (
@@ -69,6 +72,7 @@ export class Category extends React.Component {
           selectedItem={selectedItem}
           onPlacementClick={onPlacementClick}
           getTargetLabel={getTargetLabel}
+          unavailable={maskingMode && choices.length === 0}
         >
           {choices.map((c, index) => {
             const placedMaskId = placedAnswerMaskingId(id, index);

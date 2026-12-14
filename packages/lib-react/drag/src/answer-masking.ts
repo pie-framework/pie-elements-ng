@@ -27,6 +27,8 @@ export interface AnswerMaskingTarget {
   isSelected(): boolean;
   isEliminable(): boolean;
   setEliminated(eliminated: boolean): void;
+  /** Takes the eliminator's wording for the target's eliminated state, `""` once it is not eliminated. */
+  setEliminatedText(text: string): void;
 }
 
 export interface AnswerMaskingOptions {
@@ -35,6 +37,12 @@ export interface AnswerMaskingOptions {
    * eliminated, and every target while the masking mode is on.
    */
   eliminated: Set<string>;
+  /**
+   * The eliminator's wording for each eliminated target, which the element keeps and adds to the tile's
+   * accessible name (see `withEliminatedText`): an eliminator that has a target's wording leaves its
+   * content alone, and the tile's own name would hide wording put there.
+   */
+  eliminatedText: Map<string, string>;
   /** Whether the learner can eliminate a pool tile now: false outside gather and while disabled. */
   isEliminable(): boolean;
   /** Told when `eliminated` changes, to render the blocks. */
@@ -49,7 +57,7 @@ export interface AnswerMaskingOptions {
  * target is named by what a screen reader hears of it.
  */
 export function answerMaskingTargets(root: Element, options: AnswerMaskingOptions): AnswerMaskingTarget[] {
-  const { eliminated, isEliminable, onChange } = options;
+  const { eliminated, eliminatedText, isEliminable, onChange } = options;
   const marked = root.querySelectorAll<HTMLElement>(`[${ANSWER_MASKING_ID}], [${ANSWER_MASKING_PLACED}]`);
 
   return Array.from(marked).flatMap((container) => {
@@ -79,7 +87,26 @@ export function answerMaskingTargets(root: Element, options: AnswerMaskingOption
           }
           onChange();
         },
+        setEliminatedText: (text: string) => {
+          if (text === (eliminatedText.get(id) ?? '')) {
+            return;
+          }
+          if (text) {
+            eliminatedText.set(id, text);
+          } else {
+            eliminatedText.delete(id);
+          }
+          onChange();
+        },
       },
     ];
   });
 }
+
+/**
+ * A tile's accessible name with the eliminator's wording for its eliminated state after it, as an
+ * eliminated multiple-choice option is named. A tile without a name of its own, named by its content,
+ * takes the wording as `EliminatedText` instead.
+ */
+export const withEliminatedText = (name: string | undefined, text: string | undefined): string | undefined =>
+  name && text ? `${name} ${text}` : name;

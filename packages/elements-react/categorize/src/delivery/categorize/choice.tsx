@@ -5,7 +5,15 @@ import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, ANSWER_MASKING_PLACED, draggableAttributes, uid } from '@pie-lib/drag';
+import {
+  ANSWER_MASKING_CONTENT,
+  ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
+  EliminatedText,
+  draggableAttributes,
+  uid,
+  withEliminatedText,
+} from '@pie-lib/drag';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import { color } from '@pie-lib/render-ui';
@@ -120,6 +128,7 @@ const DraggableChoice = ({
   content,
   disabled,
   blocked = false,
+  eliminatedText,
   maskId,
   placedMaskId,
   correct,
@@ -233,7 +242,7 @@ const DraggableChoice = ({
       {...listeners}
       {...draggableAttributes(attributes)}
       // The name says what the tile is: "Answer choice: …", and after a keyboard drop what the drop did.
-      aria-label={label}
+      aria-label={withEliminatedText(label, eliminatedText)}
     >
       <Layout
         id={id}
@@ -243,6 +252,7 @@ const DraggableChoice = ({
         isDragging={isDragging}
         isSelected={isSelected}
       />
+      {!label && <EliminatedText text={eliminatedText} />}
     </div>
   );
 
@@ -262,6 +272,8 @@ DraggableChoice.propTypes = {
   extraStyle: PropTypes.object,
   /** Whether the answer eliminator blocks the choice: it cannot be dragged or selected. */
   blocked: PropTypes.bool,
+  /** The answer eliminator's wording for the choice while it is eliminated, which names its tile. */
+  eliminatedText: PropTypes.string,
   /** The choice's answer-masking id, for a choice in the pool. */
   maskId: PropTypes.string,
   /** The answer-masking id of a choice placed in a category, from `placedAnswerMaskingId`. */

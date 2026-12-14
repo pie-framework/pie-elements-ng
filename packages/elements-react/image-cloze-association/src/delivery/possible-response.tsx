@@ -5,7 +5,14 @@ import PropTypes from 'prop-types';
 import classNames from 'clsx';
 import { styled } from '@mui/material/styles';
 import { useDraggable } from '@dnd-kit/core';
-import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_ID, ANSWER_MASKING_PLACED, draggableAttributes } from '@pie-lib/drag';
+import {
+  ANSWER_MASKING_CONTENT,
+  ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
+  EliminatedText,
+  draggableAttributes,
+  withEliminatedText,
+} from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
 
 import EvaluationIcon from './evaluation-icon.js';
@@ -98,6 +105,7 @@ export const isResultTile = (note, tile) =>
 const PossibleResponse = ({
   canDrag,
   blocked = false,
+  eliminatedText,
   maskId,
   placedMaskId,
   containerStyle = {},
@@ -248,10 +256,11 @@ const PossibleResponse = ({
       {...listeners}
       {...draggableAttributes(attributes)}
       // The name says what the tile is: "Answer choice: …", with the drop area it sits in.
-      aria-label={label}
+      aria-label={withEliminatedText(label, eliminatedText)}
     >
       <StyledSpan html={data.value} className={promptClassNames} {...{ [ANSWER_MASKING_CONTENT]: '' }} />
       <EvaluationIcon isCorrect={data.isCorrect} containerStyle={evaluationStyle} />
+      {!label && <EliminatedText text={eliminatedText} />}
     </BaseContainer>
   );
 
@@ -272,6 +281,8 @@ PossibleResponse.propTypes = {
   canDrag: PropTypes.bool.isRequired,
   /** Whether the answer eliminator blocks the choice: it cannot be dragged or selected. */
   blocked: PropTypes.bool,
+  /** The answer eliminator's wording for the choice while it is eliminated, which names its tile. */
+  eliminatedText: PropTypes.string,
   /** The choice's answer-masking id, for a tile in the pool. */
   maskId: PropTypes.string,
   /** The answer-masking id of a tile placed in a response area, from `placedAnswerMaskingId`. */

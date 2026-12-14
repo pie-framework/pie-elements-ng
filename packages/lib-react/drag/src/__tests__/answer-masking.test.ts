@@ -5,6 +5,7 @@ import {
   ANSWER_MASKING_PLACED,
   answerMaskingTargets,
   placedAnswerMaskingId,
+  withEliminatedText,
 } from '../answer-masking';
 
 const root = (html: string) => {
@@ -28,7 +29,7 @@ describe('answerMaskingTargets', () => {
   it('supplies each marked container by its id, named by its content', () => {
     const element = root(tile('a', 'Jupiter') + tile('b', '<img src="m.png" alt="Mercury">'));
 
-    const targets = answerMaskingTargets(element, { eliminated: new Set(), isEliminable: () => true, onChange: vi.fn() });
+    const targets = answerMaskingTargets(element, { eliminated: new Set(), eliminatedText: new Map(), isEliminable: () => true, onChange: vi.fn() });
 
     expect(targets.map(({ id, label }) => [id, label])).toEqual([
       ['a', 'Jupiter'],
@@ -45,7 +46,7 @@ describe('answerMaskingTargets', () => {
   it('leaves out a container without content', () => {
     const element = root(`<span ${ANSWER_MASKING_ID}="a">Jupiter</span>${tile('b', 'Mercury')}`);
 
-    const targets = answerMaskingTargets(element, { eliminated: new Set(), isEliminable: () => true, onChange: vi.fn() });
+    const targets = answerMaskingTargets(element, { eliminated: new Set(), eliminatedText: new Map(), isEliminable: () => true, onChange: vi.fn() });
 
     expect(targets.map(({ id }) => id)).toEqual(['b']);
   });
@@ -56,6 +57,7 @@ describe('answerMaskingTargets', () => {
 
     const [target] = answerMaskingTargets(element, {
       eliminated: new Set(),
+      eliminatedText: new Map(),
       isEliminable: () => eliminable,
       onChange: vi.fn(),
     });
@@ -70,7 +72,7 @@ describe('answerMaskingTargets', () => {
     const element = root(tile('a', 'Jupiter'));
     const eliminated = new Set<string>();
     const onChange = vi.fn();
-    const [target] = answerMaskingTargets(element, { eliminated, isEliminable: () => true, onChange });
+    const [target] = answerMaskingTargets(element, { eliminated, eliminatedText: new Map(), isEliminable: () => true, onChange });
 
     target.setEliminated(true);
     target.setEliminated(true);
@@ -86,7 +88,7 @@ describe('answerMaskingTargets', () => {
   it('supplies placed answers after their marks, which can never be eliminated', () => {
     const element = root(placedTile(placedAnswerMaskingId(0), 'Jupiter') + tile('b', 'Mercury'));
 
-    const targets = answerMaskingTargets(element, { eliminated: new Set(), isEliminable: () => true, onChange: vi.fn() });
+    const targets = answerMaskingTargets(element, { eliminated: new Set(), eliminatedText: new Map(), isEliminable: () => true, onChange: vi.fn() });
 
     expect(targets.map(({ id, label }) => [id, label])).toEqual([
       ['placed:0', 'Jupiter'],
@@ -102,12 +104,40 @@ describe('answerMaskingTargets', () => {
     const element = root(placedTile(placedAnswerMaskingId('cat', 1), 'Jupiter'));
     const eliminated = new Set<string>();
     const onChange = vi.fn();
-    const [target] = answerMaskingTargets(element, { eliminated, isEliminable: () => true, onChange });
+    const [target] = answerMaskingTargets(element, { eliminated, eliminatedText: new Map(), isEliminable: () => true, onChange });
 
     target.setEliminated(true);
     expect([...eliminated]).toEqual(['placed:cat:1']);
     target.setEliminated(false);
     expect([...eliminated]).toEqual([]);
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the eliminator's wording for a target, and reports a change only when it changes", () => {
+    const element = root(tile('a', 'Jupiter'));
+    const eliminatedText = new Map<string, string>();
+    const onChange = vi.fn();
+    const [target] = answerMaskingTargets(element, { eliminated: new Set(), eliminatedText, isEliminable: () => true, onChange });
+
+    target.setEliminatedText('(masked)');
+    target.setEliminatedText('(masked)');
+    expect([...eliminatedText]).toEqual([['a', '(masked)']]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    target.setEliminatedText('');
+    target.setEliminatedText('');
+    expect([...eliminatedText]).toEqual([]);
+    expect(onChange).toHaveBeenCalledTimes(2);
+    // The wording leaves the content as it is.
+    expect(target.content.textContent).toBe('Jupiter');
+  });
+});
+
+describe('withEliminatedText', () => {
+  it("adds the eliminator's wording to a tile's name, and leaves an unnamed tile unnamed", () => {
+    expect(withEliminatedText('Answer choice: Mars', '(masked)')).toBe('Answer choice: Mars (masked)');
+    expect(withEliminatedText('Answer choice: Mars', '')).toBe('Answer choice: Mars');
+    expect(withEliminatedText('Answer choice: Mars', undefined)).toBe('Answer choice: Mars');
+    expect(withEliminatedText(undefined, '(masked)')).toBeUndefined();
   });
 });

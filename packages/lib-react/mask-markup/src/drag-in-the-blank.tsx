@@ -58,6 +58,7 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
       onSelectClick,
       onPlacementClick,
       eliminatedChoices = [],
+      maskingMode = false,
     } = props;
     const choiceId = showCorrectAnswer ? correctResponse[dataset.id] : data[dataset.id];
     // eslint-disable-next-line react/prop-types
@@ -92,6 +93,7 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
         onPlacementClick={onPlacementClick}
         maskId={maskId}
         blocked={maskId !== undefined && eliminatedChoices.includes(maskId)}
+        unavailable={maskingMode && !choice}
       />
     );
   }
@@ -137,11 +139,20 @@ export default class DragInTheBlank extends React.Component {
      * and placed answer while its masking mode is on. None of them can be dragged or selected.
      */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /**
+     * The answer eliminator's wording for each eliminated pool choice, by answer-masking id, which the
+     * choice's tile is named with.
+     */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: no blank takes an answer, and an empty one says so. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {
     instanceId: 'drag-in-the-blank',
     eliminatedChoices: [],
+    eliminatedText: {},
+    maskingMode: false,
   };
 
   componentDidUpdate(prevProps) {
@@ -421,6 +432,8 @@ export default class DragInTheBlank extends React.Component {
       instanceId,
       language,
       eliminatedChoices,
+      eliminatedText,
+      maskingMode,
     } = this.props;
 
     const { t, config: announcementConfig, value: announcementValue } = this.getAnnouncementContext();
@@ -501,6 +514,7 @@ export default class DragInTheBlank extends React.Component {
         markup={markup}
         language={language}
         eliminatedChoices={eliminatedChoices}
+        eliminatedText={eliminatedText}
       />
     );
     const choicesFirst = this.showsChoicesFirst(choicePosition);
@@ -555,6 +569,7 @@ export default class DragInTheBlank extends React.Component {
             onSelectClick={this.onItemClick}
             onPlacementClick={this.onPlacementClick}
             eliminatedChoices={eliminatedChoices}
+            maskingMode={maskingMode}
           />
           {!choicesFirst && choicesPool}
           <DragOverlay style={{ pointerEvents: 'none' }} dropAnimation={motionSafeDropAnimation(this.state.dropAnimation)}>

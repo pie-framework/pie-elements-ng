@@ -30,6 +30,8 @@ export class Categories extends React.Component {
     shouldFocus: PropTypes.func,
     onChoiceBlur: PropTypes.func,
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on. */
+    maskingMode: PropTypes.bool,
     uid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   };
 
@@ -55,6 +57,7 @@ export class Categories extends React.Component {
       shouldFocus,
       onChoiceBlur,
       eliminatedChoices,
+      maskingMode,
       uid: instanceId,
     } = this.props;
     const { categoriesPerRow, minRowHeight } = model;
@@ -125,6 +128,7 @@ export class Categories extends React.Component {
                     shouldFocus={shouldFocus}
                     onChoiceBlur={onChoiceBlur}
                     eliminatedChoices={eliminatedChoices}
+                    maskingMode={maskingMode}
                     {...c}
                   />
                 </StyledCategoryWrapper>

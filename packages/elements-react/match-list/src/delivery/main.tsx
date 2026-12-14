@@ -118,10 +118,16 @@ export class Main extends React.Component {
     language: PropTypes.string,
     /** The answer-masking ids the answer eliminator blocks: pool choices by id, placed answers by prompt. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated pool choice, by id, which names its tile. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: no response area takes an answer, and an empty one says so. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {
     eliminatedChoices: [],
+    eliminatedText: {},
+    maskingMode: false,
   };
 
   constructor(props) {
@@ -432,7 +438,7 @@ export class Main extends React.Component {
 
   render() {
     const { showCorrectAnswer } = this.state;
-    const { model, session, language, eliminatedChoices } = this.props;
+    const { model, session, language, eliminatedChoices, eliminatedText, maskingMode } = this.props;
     const { config, mode } = model;
     const { prompt } = config;
     const i18n = catalogs.forLocale(language);
@@ -553,6 +559,7 @@ export class Main extends React.Component {
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
                 eliminatedChoices={eliminatedChoices}
+                maskingMode={maskingMode}
               />
 
               <ChoicesList
@@ -566,6 +573,7 @@ export class Main extends React.Component {
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
                 eliminatedChoices={eliminatedChoices}
+                eliminatedText={eliminatedText}
               />
             </InteractiveRegionContent>
           </InteractiveRegion>

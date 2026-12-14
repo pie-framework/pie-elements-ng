@@ -33,6 +33,7 @@ const PossibleResponses = ({
   language,
   maskIds = [],
   eliminatedChoices = [],
+  eliminatedText = {},
 }) => {
   const handlePoolClick = () => {
     if (!canDrag) return;
@@ -74,6 +75,7 @@ const PossibleResponses = ({
             canDrag={canDrag}
             blocked={maskIds[index] !== undefined && eliminatedChoices.includes(maskIds[index])}
             maskId={maskIds[index]}
+            eliminatedText={maskIds[index] === undefined ? undefined : eliminatedText[maskIds[index]]}
             key={item.id}
             data={item}
             getChoiceLabel={getChoiceLabel}
@@ -109,6 +111,8 @@ PossibleResponses.propTypes = {
   maskIds: PropTypes.arrayOf(PropTypes.string),
   /** The answer-masking ids of the choices the answer eliminator blocks. */
   eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  /** The answer eliminator's wording for each eliminated choice, by answer-masking id. */
+  eliminatedText: PropTypes.objectOf(PropTypes.string),
 };
 
 export default PossibleResponses;

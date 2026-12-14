@@ -774,6 +774,7 @@ export class ImageClozeAssociationComponent extends React.Component {
       onSelectClick: this.onResponseClick,
       onPlacementClick: this.onPlacementClick,
       eliminatedChoices: this.props.eliminatedChoices,
+      maskingMode: this.props.maskingMode,
     };
 
     const renderImage = () => (
@@ -812,6 +813,7 @@ export class ImageClozeAssociationComponent extends React.Component {
           language={language}
           maskIds={this.getMaskIds(possibleResponses)}
           eliminatedChoices={this.props.eliminatedChoices}
+          eliminatedText={this.props.eliminatedText}
         />,
       ];
     };
@@ -980,6 +982,10 @@ ImageClozeAssociationComponent.propTypes = {
   language: PropTypes.string,
   /** The answer-masking ids of the choices the answer eliminator blocks. */
   eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  /** The answer eliminator's wording for each eliminated choice, by answer-masking id, which names its tile. */
+  eliminatedText: PropTypes.objectOf(PropTypes.string),
+  /** Whether the answer eliminator's masking mode is on: no response area takes a choice, and an empty one says so. */
+  maskingMode: PropTypes.bool,
 };
 
 export default ImageClozeAssociationComponent;

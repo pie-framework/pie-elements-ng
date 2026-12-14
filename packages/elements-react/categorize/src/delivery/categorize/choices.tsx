@@ -45,6 +45,8 @@ export class Choices extends React.Component {
     language: PropTypes.string,
     /** The ids of the choices the answer eliminator blocks. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
   };
 
   static defaultProps = {
@@ -72,6 +74,7 @@ export class Choices extends React.Component {
       uid: instanceId,
       language,
       eliminatedChoices = [],
+      eliminatedText = {},
     } = this.props;
     const hasLabel = !!model.choicesLabel && model.choicesLabel !== '';
     const labelId = hasLabel ? `categorize-${instanceId}-choices-label` : undefined;
@@ -103,6 +106,7 @@ export class Choices extends React.Component {
               <Choice
                 disabled={disabled}
                 blocked={eliminatedChoices.includes(String(c.id))}
+                eliminatedText={eliminatedText[String(c.id)]}
                 maskId={String(c.id)}
                 key={index}
                 extraStyle={{ maxWidth: `${95 / model.categoriesPerRow}%` }}

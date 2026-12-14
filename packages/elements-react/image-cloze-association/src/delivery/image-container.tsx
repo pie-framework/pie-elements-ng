@@ -38,6 +38,7 @@ class ImageContainer extends Component {
       onSelectClick,
       onPlacementClick,
       eliminatedChoices,
+      maskingMode = false,
     } = this.props;
     const i18n = catalogs.forLocale(language);
 
@@ -90,6 +91,7 @@ class ImageContainer extends Component {
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
               eliminatedChoices={eliminatedChoices}
+              unavailable={maskingMode && answersParsed.length === 0}
             />
           );
         })}
@@ -120,6 +122,8 @@ ImageContainer.propTypes = {
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
   eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  /** Whether the answer eliminator's masking mode is on. */
+  maskingMode: PropTypes.bool,
 };
 
 export default ImageContainer;

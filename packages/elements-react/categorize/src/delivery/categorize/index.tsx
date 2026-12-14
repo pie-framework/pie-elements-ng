@@ -127,6 +127,10 @@ export class Categorize extends React.Component {
     language: PropTypes.string,
     /** The ids of the choices the answer eliminator blocks. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id, which names its tile. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: no category takes a choice, and an empty one says so. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -283,6 +287,8 @@ export class Categorize extends React.Component {
       onChoiceBlur,
       onRegionKeyDown,
       eliminatedChoices,
+      eliminatedText,
+      maskingMode,
     } = this.props;
     const { showCorrect, showMaxChoiceAlert } = this.state;
     const {
@@ -345,6 +351,7 @@ export class Categorize extends React.Component {
           shouldFocus={shouldFocus}
           onChoiceBlur={onChoiceBlur}
           eliminatedChoices={eliminatedChoices}
+          maskingMode={maskingMode}
         />
       </div>
     );
@@ -366,6 +373,7 @@ export class Categorize extends React.Component {
         shouldFocus={shouldFocus}
         onChoiceBlur={onChoiceBlur}
         eliminatedChoices={eliminatedChoices}
+        eliminatedText={eliminatedText}
       />
     );
 

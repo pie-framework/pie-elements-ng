@@ -64,6 +64,10 @@ export class Main extends React.Component {
     language: PropTypes.string,
     /** The ids of the choices the answer eliminator blocks. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -91,7 +95,7 @@ export class Main extends React.Component {
 
   render() {
     const { showCorrectAnswer } = this.state;
-    const { model, onChange, value, language, eliminatedChoices } = this.props;
+    const { model, onChange, value, language, eliminatedChoices, eliminatedText, maskingMode } = this.props;
     const { extraCSSRules, prompt, mode, fontSizeFactor, autoplayAudioEnabled, autoplayAudioHeld, customAudioButton } =
       model;
     const modelWithValue = { ...model, value };
@@ -138,6 +142,8 @@ export class Main extends React.Component {
           onChange={onChange}
           showCorrectAnswer={showCorrectAnswer}
           eliminatedChoices={eliminatedChoices}
+          eliminatedText={eliminatedText}
+          maskingMode={maskingMode}
         />
 
         {showRationale && (

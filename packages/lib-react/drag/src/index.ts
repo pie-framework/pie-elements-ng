@@ -20,7 +20,9 @@ import {
   ANSWER_MASKING_PLACED,
   answerMaskingTargets,
   placedAnswerMaskingId,
+  withEliminatedText,
 } from './answer-masking.js';
+import { EliminatedText } from './eliminated-text.js';
 
 export type {
   ContentNamer,
@@ -57,4 +59,6 @@ export {
   ANSWER_MASKING_CONTENT,
   answerMaskingTargets,
   placedAnswerMaskingId,
+  withEliminatedText,
+  EliminatedText,
 };

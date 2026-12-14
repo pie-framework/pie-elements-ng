@@ -54,6 +54,7 @@ const ImageDropTarget = ({
   onSelectClick,
   onPlacementClick,
   eliminatedChoices = [],
+  unavailable = false,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [shouldHaveSmallPadding, setShouldHaveSmallPadding] = useState(false);
@@ -102,7 +103,7 @@ const ImageDropTarget = ({
   };
 
   const handleContainerClick = () => {
-    if (!canDrag) return;
+    if (!canDrag || unavailable) return;
 
     if (selectedResponse) {
       onPlacementClick?.(index);
@@ -142,6 +143,7 @@ const ImageDropTarget = ({
       style={updatedContainerStyle}
       role={role}
       aria-label={label}
+      {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleContainerClick}
       onKeyDown={isNativeTabStop ? handleContainerKeyDown : undefined}
@@ -207,6 +209,8 @@ ImageDropTarget.propTypes = {
   onPlacementClick: PropTypes.func,
   /** The answer-masking ids the answer eliminator blocks; a placed answer's comes from `placedAnswerMaskingId`. */
   eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  /** The area takes no choice, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
 };
 
 export default ImageDropTarget;
