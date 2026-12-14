@@ -31,7 +31,7 @@
     "@tiptap/pm": "3.35.1",
     "@tiptap/starter-kit": "3.35.1",
     "prosemirror-state": "^1.4.4",
-    "vite": "^8.4.0"
+    "vite": "^8.4.2"
   },
   "pie": {
     "browserModules": {
