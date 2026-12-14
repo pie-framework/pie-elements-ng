@@ -101,6 +101,8 @@ export class InlineDropdown extends React.Component {
     feedback: PropTypes.object,
     onChange: PropTypes.func,
     language: PropTypes.string,
+    /** `false` when the controller withholds the correct response; absent keeps the toggle in evaluate mode. */
+    showToggle: PropTypes.bool,
   };
 
   containerRef = React.createRef<HTMLElement>();
@@ -114,7 +116,8 @@ export class InlineDropdown extends React.Component {
   };
 
   UNSAFE_componentWillReceiveProps(nextProps) {
-    if (isEmpty(nextProps.feedback)) {
+    // A withheld correct response takes the toggle away, and with it what it showed.
+    if (isEmpty(nextProps.feedback) || nextProps.showToggle === false) {
       this.setState({ showCorrectAnswer: false });
     }
   }
@@ -132,12 +135,12 @@ export class InlineDropdown extends React.Component {
 
   render() {
     const { showCorrectAnswer } = this.state;
-    const { prompt, mode, model, rationale, teacherInstructions, choices, displayType, language } = this.props;
+    const { prompt, mode, model, rationale, teacherInstructions, choices, displayType, language, showToggle } = this.props;
     const { extraCSSRules } = model || {};
     const i18n = catalogs.forLocale(language);
     // The `lang` and `dir` of the chrome this renders, which sits inside a host carrying the content language.
     const chromeLanguage = chromeLanguageAttributes(i18n, language);
-    const showCorrectAnswerToggle = mode === 'evaluate';
+    const showCorrectAnswerToggle = mode === 'evaluate' && showToggle !== false;
     let choiceRationalesHaveText = false;
     const showRationale = rationale && (hasText(rationale) || hasMedia(rationale));
     const showTeacherInstructions =

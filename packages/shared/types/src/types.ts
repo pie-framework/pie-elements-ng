@@ -271,6 +271,14 @@ export interface PieEnvironment {
   lockChoiceOrder?: boolean;
   partialScoring?: boolean;
   /**
+   * `false` withholds the correct response in `evaluate` mode from a student: the element marks the
+   * student's own response right or wrong and shows nothing of the correct one. Absent or `true`
+   * keeps evaluate's correct-answer view, and an instructor always gets it. pie-players' item
+   * session control sets it under `feedback: "correctness"`. `withholdsCorrectResponse` in
+   * `@pie-element/shared-controller-utils` reads it.
+   */
+  revealCorrectResponse?: boolean;
+  /**
    * Content language of the item as a BCP 47 tag, as the player stamps it.
    * An element's own `model.language` takes precedence.
    */
