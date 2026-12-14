@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { renderToString } from 'react-dom/server';
+import { ThemeContext } from '@emotion/react';
 import PropTypes from 'prop-types';
 import Token, { TokenTypes } from './token.js';
 import { styled } from '@mui/material/styles';
@@ -64,6 +65,9 @@ const SEQUENCE_SELECTOR = '[data-indexkey][tabindex]';
 const indexOf = (el) => (el ? Number(el.dataset.indexkey) : undefined);
 
 export class TokenSelect extends React.Component {
+  // The string-rendered tokens get the theme the primer styles with, so they hash to its classes.
+  static contextType = ThemeContext;
+
   static propTypes = {
     tokens: PropTypes.arrayOf(PropTypes.shape(TokenTypes)).isRequired,
     className: PropTypes.string,
@@ -271,8 +275,8 @@ export class TokenSelect extends React.Component {
    * Build an HTML string so that non-selectable token text (which may contain arbitrary or even
    * *partial* HTML — e.g. just an opening <table><tbody><tr><td> in one token and the matching
    * closing tags in another) is preserved exactly as-is.  Selectable Token components are
-   * serialised via renderToString; their Emotion class names are stable hashes so they match the
-   * CSS that the HiddenCssPrimer forces Emotion to inject into the document.
+   * serialised via renderToString; their Emotion class names are hashes of their styles, so under
+   * the primer's theme they match the CSS that the HiddenCssPrimer forces Emotion to inject.
    *
    * Returns the descriptions the tokens reference alongside the HTML.
    */
@@ -334,18 +338,20 @@ export class TokenSelect extends React.Component {
           accumulator +
           `<span data-token-start="${t.start}" data-token-end="${t.end}">` +
           renderToString(
-            <Token
-              key={index}
-              disabled={disabled}
-              index={index}
-              {...t}
-              text={normalizeSelectableText(t.text)}
-              selectable={selectable}
-              highlight={highlightChoices}
-              animationsDisabled={animationsDisabled}
-              operable={sequenced}
-              describedBy={describedBy}
-            />,
+            <ThemeContext.Provider value={this.context}>
+              <Token
+                key={index}
+                disabled={disabled}
+                index={index}
+                {...t}
+                text={normalizeSelectableText(t.text)}
+                selectable={selectable}
+                highlight={highlightChoices}
+                animationsDisabled={animationsDisabled}
+                operable={sequenced}
+                describedBy={describedBy}
+              />
+            </ThemeContext.Provider>,
           ) +
           '</span>'
         );
