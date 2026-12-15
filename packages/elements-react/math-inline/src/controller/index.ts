@@ -141,7 +141,10 @@ const getResponseCorrectness = (
  */
 const trimLatex = (latex: string): string => {
   const trimmed = latex.trim();
-  const backslashes = trimmed.length - trimmed.replace(/\\+$/, '').length;
+  // Counted from the end rather than matched with `/\\+$/`, which takes quadratic time on a long
+  // run of backslashes that does not end the string.
+  let backslashes = 0;
+  while (trimmed.charAt(trimmed.length - 1 - backslashes) === '\\') backslashes++;
 
   return backslashes % 2 === 1 && /\s$/.test(latex) ? `${trimmed} ` : trimmed;
 };

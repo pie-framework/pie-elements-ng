@@ -145,6 +145,17 @@ describe('an Advanced Multi answer saved with the spaces around its box (PIE-182
     expect(await score(advanced('x\\ ', 'literal'), { completeAnswer: ' x\\ ' })).toBe(1);
   });
 
+  // The session holds whatever was sent as the answer, so its length has no bound.
+  it('scores a long run of backslashes without slowing down', async () => {
+    const answer = `${'\\'.repeat(20_000)}x `;
+    const start = performance.now();
+
+    expect(await score(advanced('x', 'literal'), { completeAnswer: answer })).toBe(0);
+    expect(await score(simple('x', 'literal'), { response: answer })).toBe(0);
+
+    expect(performance.now() - start).toBeLessThan(1_000);
+  }, 60_000);
+
   it('marks an empty box as unanswered, as when the expression has no space', async () => {
     const question = advancedIn(' {{response}}', '=-6.07', 'literal');
     const session = { id: '1', completeAnswer: saved(' {{response}}', '') };
