@@ -345,9 +345,11 @@ for every merged PR, and `latest` from `master` through a "Version Packages" PR 
   Private packages and `.changeset/config.json`'s `ignore` list are never selected.
 - **Selective publish only**: publish only selected packages and changeset-propagated
   dependents, never all unpublished packages.
-- **Manual npm publish command**: always `sh scripts/publish-with-env-token.sh --packages <pkg1,pkg2>`
-  (single package: `--packages @pie-element/<name>`), never a raw `npm publish`, so package
-  selection and token auth are handled consistently.
+- **npm auth is OIDC only**: CI publishes through trusted publishing and no npm token exists. A
+  manual publish of an existing package is a `release.yml` dispatch with `release_intent=publish`
+  and `release_packages`. Only a brand-new name is published locally, once, from an `npm login`
+  session: `bun run release:publish:packages -- --packages @pie-element/<name>`, never a raw
+  `npm publish`.
 - **Independent versions (current policy)**: packages version independently, with no
   workspace-wide lockstep assumption.
 

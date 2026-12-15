@@ -104,8 +104,8 @@ bun run trusted-publishers -- --apply --only @pie-element/new-package
 A brand-new name has to be published once by hand first, because npm only accepts a trusted
 publisher for a package that already exists. Commit the ledger change with the package.
 
-A manual dispatch with `publish_auth=token` still publishes with the `NPM_TOKEN` secret, as a
-rollback while that secret exists.
+There is no token fallback: the `NPM_TOKEN` secret and `release.yml`'s token mode are gone, so
+a package without a working record cannot be published from CI until its record is fixed.
 
 `bun run trusted-publishers -- --verify` reads each package's record from npm and classifies it
 as configured, wrong target (a record bound to another repository, which occupies the one
@@ -123,13 +123,14 @@ curl -s https://registry.npmjs.org/@pie-lib%2Frender-ui | jq '.versions["6.1.3"]
 
 ## Manual Publish Runbook (Step-by-Step)
 
-Full checklist for cutting a one-off manual release of a single package, from a clean local branch.
+A package that already exists on npm is republished or recovered through CI, which keeps OIDC and provenance: dispatch `release.yml` with `release_intent=publish`, `release_packages=<pkg1,pkg2>` and, when version-bump detection is false, `force_publish`.
+
+The local runbook below is for the one publish CI cannot make: the first version of a brand-new name, before it has a trusted publisher. It authenticates with your own `npm login` session and its 2FA prompts; no npm token is used.
 
 ### 0. One-time environment setup
 
-- Install `dotenvx` (e.g. `npm install -g @dotenvx/dotenvx`).
-- Create a `.env` file at the repo root containing `NPM_TOKEN=<npm token with publish access to @pie-element>`. Never commit `.env`.
-- **Gotcha**: `dotenvx` does not override a variable that is already exported in your shell. If your shell profile (`~/.zshrc`, `~/.bash_profile`, etc.) already exports a stale `NPM_TOKEN`, the publish script will silently use that instead of `.env` and fail with `401 Unauthorized`. If you hit that, run `unset NPM_TOKEN` in the current shell before retrying.
+- `npm login --registry=https://registry.npmjs.org/`, then confirm with `npm whoami`. Your account needs publish access to the package's scope.
+- Unset any `NPM_TOKEN` or `NODE_AUTH_TOKEN` exported by your shell profile, so npm uses the login session.
 
 ### 1. Confirm clean state
 
@@ -177,17 +178,19 @@ The pre-commit hook re-runs the dependency-integrity check; it must pass.
 
 ### 5. Publish
 
-Use the approved manual publish script — never raw `npm publish`:
+Use the approved manual publish script — never raw `npm publish`. npm asks for 2FA per package:
 
 ```bash
-sh scripts/publish-with-env-token.sh --packages @pie-element/extended-text-entry
+bun run release:publish:packages -- --packages @pie-element/new-package
 ```
 
 Optional channel override:
 
 ```bash
-sh scripts/publish-with-env-token.sh --packages @pie-element/extended-text-entry --channel next
+bun run release:publish:packages -- --packages @pie-element/new-package --channel next
 ```
+
+Then claim its trusted publisher (`bun run trusted-publishers -- --apply --only @pie-element/new-package`) and commit the ledger, so every later version publishes from CI.
 
 Supported channel values:
 
@@ -199,8 +202,8 @@ Supported channel values:
 ### 6. Verify the publish
 
 ```bash
-npm view @pie-element/extended-text-entry version
-npm view @pie-element/extended-text-entry dist-tags --json
+npm view @pie-element/new-package version
+npm view @pie-element/new-package dist-tags --json
 ```
 
 ### 7. Push
