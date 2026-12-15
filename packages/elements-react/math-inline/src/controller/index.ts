@@ -103,7 +103,8 @@ const getResponseCorrectness = (
   const correctResponses = model.responses as MathInlineResponse[];
   const isAdvanced = model.responseType === ResponseTypes.advanced;
 
-  if (!answerItem) {
+  // An empty box in an expression with spaces saves only those spaces.
+  if (!answerItem || (typeof answerItem === 'string' && !trimLatex(answerItem))) {
     return {
       correctness: 'unanswered',
       score: isOutcome ? 0 : '0%',
@@ -133,11 +134,24 @@ const getResponseCorrectness = (
 };
 
 /**
- * LaTeX with every decimal digit folded to 0–9 and its numbers written with the
- * marks math-validation computes on: `٫` and, in a decimal-comma region, `,` become `.`.
+ * LaTeX without the whitespace at its ends (PIE-1826). The MathLive editor saves an Advanced Multi
+ * answer as the expression with each response box replaced by its answer, so an expression of
+ * ` {{response}}` saves ` =-6.07`, which the comparison reads as text and tells apart from `=-6.07`.
+ * A TeX control space `\ ` at the end stays, so that no dangling `\` is left.
+ */
+const trimLatex = (latex: string): string => {
+  const trimmed = latex.trim();
+  const backslashes = trimmed.length - trimmed.replace(/\\+$/, '').length;
+
+  return backslashes % 2 === 1 && /\s$/.test(latex) ? `${trimmed} ` : trimmed;
+};
+
+/**
+ * LaTeX without the whitespace at its ends, with every decimal digit folded to 0–9 and its numbers
+ * written with the marks math-validation computes on: `٫` and, in a decimal-comma region, `,` become `.`.
  */
 const comparableLatex = <T>(latex: T, language: string | undefined): T =>
-  typeof latex === 'string' ? (normalizeResponse(latex, { language, latexNumbers: true }) as T) : latex;
+  typeof latex === 'string' ? (normalizeResponse(trimLatex(latex), { language, latexNumbers: true }) as T) : latex;
 
 function getIsAnswerCorrect(
   correctResponseItems: MathInlineResponse[] | undefined,
@@ -232,7 +246,7 @@ export const getLogTrace = (
   const isAdvanced = responseType === ResponseTypes.advanced;
   const studentAnswer = isAdvanced ? session.completeAnswer : session.response;
 
-  const cleanStudentAnswer = studentAnswer ? studentAnswer.replace(/\\/g, '') : '';
+  const cleanStudentAnswer = studentAnswer ? trimLatex(studentAnswer).replace(/\\/g, '') : '';
 
   if (!cleanStudentAnswer) {
     traceLog.push('Student entered a response, but then it was removed.');
