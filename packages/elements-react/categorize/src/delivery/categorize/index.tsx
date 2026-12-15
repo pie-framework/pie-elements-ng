@@ -8,7 +8,7 @@ import { DragOverlay } from '@dnd-kit/core';
 import {restrictToParentElement, restrictToWindowEdges} from '@dnd-kit/modifiers';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
 import { buildState, removeChoiceFromCategory, moveChoiceToCategory } from '@pie-lib/categorize';
-import { createDragCollision, DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, uid } from '@pie-lib/drag';
+import { createDragCollision, DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, placedAnswerMaskingId, uid } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, Collapsible as CollapsibleImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -128,6 +128,12 @@ export class Categorize extends React.Component {
     onRegionKeyDown: PropTypes.func,
     /** The locale the chrome follows; the item's declared language when omitted. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id, which names its tile. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: no category takes a choice, and an empty one says so. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {
@@ -283,6 +289,9 @@ export class Categorize extends React.Component {
       shouldFocus,
       onChoiceBlur,
       onRegionKeyDown,
+      eliminatedChoices,
+      eliminatedText,
+      maskingMode,
     } = this.props;
     const { showCorrect, showMaxChoiceAlert } = this.state;
     const {
@@ -357,6 +366,8 @@ export class Categorize extends React.Component {
           getTargetLabel={getTargetLabel}
           shouldFocus={shouldFocus}
           onChoiceBlur={onChoiceBlur}
+          eliminatedChoices={eliminatedChoices}
+          maskingMode={maskingMode}
           summaries={categorySummaries}
           rowLabelsSaid={rowLabelsSaid}
         />
@@ -379,6 +390,8 @@ export class Categorize extends React.Component {
         getTargetLabel={getTargetLabel}
         shouldFocus={shouldFocus}
         onChoiceBlur={onChoiceBlur}
+        eliminatedChoices={eliminatedChoices}
+        eliminatedText={eliminatedText}
         summary={poolSummary}
       />
     );
@@ -467,6 +480,35 @@ class CategorizeProvider extends React.Component {
     resumeMathObserver: PropTypes.func,
     /** The locale the chrome follows; the item's declared language when omitted. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks: none of them can be dragged or selected. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  };
+
+  static defaultProps = {
+    eliminatedChoices: [],
+  };
+
+  componentDidUpdate(prevProps) {
+    // A choice picked up by a click and then blocked is put down, so no later click places or moves it.
+    // A live drag says so when its drop is refused; a click selection is said so here.
+    const { selectedItem } = this.state;
+    if (prevProps.eliminatedChoices !== this.props.eliminatedChoices && this.isBlocked(selectedItem)) {
+      if (!this.dragLive) {
+        const { i18n, config } = this.getAnnouncementContext();
+        this.announce(describeDeselection(i18n, config, selectedItem));
+      }
+      this.cancelSelection();
+    }
+  }
+
+  // Whether the answer eliminator blocks a choice, in the pool or in a category. A keyboard drag outlives
+  // the block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (item) => {
+    if (!item) return false;
+
+    const maskId =
+      item.categoryId === undefined ? String(item.id) : placedAnswerMaskingId(item.categoryId, item.choiceIndex);
+    return this.props.eliminatedChoices.includes(maskId);
   };
 
   constructor(props) {
@@ -740,8 +782,9 @@ class CategorizeProvider extends React.Component {
     };
 
     const targetId = over ? over.id : undefined;
+    const apply = this.isBlocked(choiceData) ? () => Placement.UNCHANGED : () => this.commitPlacement(choiceData, targetId);
 
-    this.announceResult(choiceData, targetId, () => this.commitPlacement(choiceData, targetId), viaTile);
+    this.announceResult(choiceData, targetId, apply, viaTile);
   };
 
   onDragCancel: any = () => {

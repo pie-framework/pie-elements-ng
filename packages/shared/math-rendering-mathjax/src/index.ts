@@ -24,6 +24,7 @@ export { NO_ASSET_ROOT_EVENT } from './assets.js';
 export type { NoAssetRootDetail, NoAssetRootEffect } from './assets.js';
 
 export { speakMathml } from './math-speech.js';
+export { speakContent } from './content-speech.js';
 
 // Legacy @pie-lib/math-rendering API for backward compatibility
 export { renderMath, wrapMath, unWrapMath, mmlToLatex, latexToMml } from './render-math.js';

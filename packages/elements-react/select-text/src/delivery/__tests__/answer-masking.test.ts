@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
+// The labels are spoken as the package speaks them; only typesetting is left out.
+vi.mock('@pie-element/shared-math-rendering-mathjax', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@pie-element/shared-math-rendering-mathjax')>()),
+  renderMath: () => {},
+}));
 
 const { default: SelectText } = await import('../index.js');
 
@@ -66,6 +70,13 @@ describe('select-text answer masking', () => {
       expect(container.closest('[role="button"]')).toBeNull();
     }
     expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
+  });
+
+  it('names a token by what it says, an image by its alt text', async () => {
+    const text = 'See <img src="cloud.png" alt="a storm cloud"> now.';
+    const element = await mount({ text, tokens: [{ text: '<img src="cloud.png" alt="a storm cloud">', start: 4, end: 45 }] });
+
+    expect(targets(element).map(({ label }) => label)).toEqual(['a storm cloud']);
   });
 
   it('blocks selecting an eliminated token until it is restored', async () => {

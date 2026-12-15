@@ -2,7 +2,13 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement } from '@pie-lib/drag';
+import {
+  DragProvider,
+  LiveAnnouncer,
+  motionSafeDropAnimation,
+  nextAnnouncement,
+  placedAnswerMaskingId,
+} from '@pie-lib/drag';
 import { DragOverlay } from '@dnd-kit/core';
 import Choices from './choices/index.js';
 import Choice from './choices/choice.js';
@@ -51,10 +57,14 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
       selectedItem,
       onSelectClick,
       onPlacementClick,
+      eliminatedChoices = [],
+      maskingMode = false,
     } = props;
     const choiceId = showCorrectAnswer ? correctResponse[dataset.id] : data[dataset.id];
     // eslint-disable-next-line react/prop-types
     const choice = choiceId && props.choices.find((c) => c.id === choiceId);
+    // A filled blank is a placed answer: the answer eliminator's masking mode blocks it with the pool.
+    const maskId = choice ? placedAnswerMaskingId(dataset.id) : undefined;
 
     return (
       <Blank
@@ -81,6 +91,9 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
         selectedItem={selectedItem}
         onSelectClick={onSelectClick}
         onPlacementClick={onPlacementClick}
+        maskId={maskId}
+        blocked={maskId !== undefined && eliminatedChoices.includes(maskId)}
+        unavailable={maskingMode && !choice}
       />
     );
   }
@@ -121,10 +134,51 @@ export default class DragInTheBlank extends React.Component {
     emptyResponseAreaHeight: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     instanceId: PropTypes.string,
     language: PropTypes.string,
+    /**
+     * The answer-masking ids the answer eliminator blocks: pool choices it eliminated, and every choice
+     * and placed answer while its masking mode is on. None of them can be dragged or selected.
+     */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /**
+     * The answer eliminator's wording for each eliminated pool choice, by answer-masking id, which the
+     * choice's tile is named with.
+     */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: no blank takes an answer, and an empty one says so. */
+    maskingMode: PropTypes.bool,
   };
 
   static defaultProps = {
     instanceId: 'drag-in-the-blank',
+    eliminatedChoices: [],
+    eliminatedText: {},
+    maskingMode: false,
+  };
+
+  componentDidUpdate(prevProps) {
+    // A choice or placed answer picked up by a click and then blocked is put down, so no later click
+    // places it. A live drag says so when its drop is refused; a click selection is said so here.
+    const { selectedItem, activeDragItem } = this.state;
+    if (prevProps.eliminatedChoices !== this.props.eliminatedChoices && this.isBlocked(selectedItem)) {
+      if (activeDragItem) {
+        this.cancelSelection();
+      } else {
+        const { t, config } = this.getAnnouncementContext();
+        this.setState({
+          selectedItem: null,
+          announcement: nextAnnouncement(describeDeselection(t, config, selectedItem.choice?.id)),
+        });
+      }
+    }
+  }
+
+  // Whether the answer eliminator blocks a pool choice or a placed answer. A keyboard drag outlives the
+  // block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (item) => {
+    if (!item) return false;
+
+    const maskId = item.fromChoice ? String(item.choice?.id) : placedAnswerMaskingId(item.id);
+    return this.props.eliminatedChoices.includes(maskId);
   };
 
   handleDragStart: any = (event) => {
@@ -219,7 +273,11 @@ export default class DragInTheBlank extends React.Component {
     const dropData = over?.data?.current;
 
     const isValidDrop =
-      !!active && !!over && draggedData?.type === 'MaskBlank' && dropData?.accepts?.includes('MaskBlank');
+      !!active &&
+      !!over &&
+      draggedData?.type === 'MaskBlank' &&
+      dropData?.accepts?.includes('MaskBlank') &&
+      !this.isBlocked(draggedData);
 
     // Only animate back when drop is invalid
     this.setState({
@@ -373,6 +431,9 @@ export default class DragInTheBlank extends React.Component {
       layout,
       instanceId,
       language,
+      eliminatedChoices,
+      eliminatedText,
+      maskingMode,
     } = this.props;
 
     const { t, config: announcementConfig, value: announcementValue } = this.getAnnouncementContext();
@@ -452,6 +513,8 @@ export default class DragInTheBlank extends React.Component {
         onPlacementClick={this.onPlacementClick}
         markup={markup}
         language={language}
+        eliminatedChoices={eliminatedChoices}
+        eliminatedText={eliminatedText}
       />
     );
     const choicesFirst = this.showsChoicesFirst(choicePosition);
@@ -505,6 +568,8 @@ export default class DragInTheBlank extends React.Component {
             selectedItem={this.state.selectedItem}
             onSelectClick={this.onItemClick}
             onPlacementClick={this.onPlacementClick}
+            eliminatedChoices={eliminatedChoices}
+            maskingMode={maskingMode}
           />
           {!choicesFirst && choicesPool}
           <DragOverlay style={{ pointerEvents: 'none' }} dropAnimation={motionSafeDropAnimation(this.state.dropAnimation)}>

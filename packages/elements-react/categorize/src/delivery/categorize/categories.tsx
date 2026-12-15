@@ -29,6 +29,9 @@ export class Categories extends React.Component {
     getTargetLabel: PropTypes.func,
     shouldFocus: PropTypes.func,
     onChoiceBlur: PropTypes.func,
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on. */
+    maskingMode: PropTypes.bool,
     /** Row 3 for each category, by id, said in place around its choices; omitted when nothing is said. */
     summaries: PropTypes.object,
     /** For each row of a matrix, whether the summaries say its label, so the visible one is not read too. */
@@ -57,6 +60,8 @@ export class Categories extends React.Component {
       getTargetLabel,
       shouldFocus,
       onChoiceBlur,
+      eliminatedChoices,
+      maskingMode,
       summaries,
       rowLabelsSaid,
       uid: instanceId,
@@ -133,6 +138,8 @@ export class Categories extends React.Component {
                     getChoiceLabel={getChoiceLabel}
                     shouldFocus={shouldFocus}
                     onChoiceBlur={onChoiceBlur}
+                    eliminatedChoices={eliminatedChoices}
+                    maskingMode={maskingMode}
                     summary={summary}
                     {...c}
                   />

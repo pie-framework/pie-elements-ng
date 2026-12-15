@@ -3,6 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 import Choice from './choice.js';
 import PlaceHolder from './droppable-placeholder.js';
@@ -29,6 +30,10 @@ export class Category extends React.Component {
     getTargetLabel: PropTypes.func,
     shouldFocus: PropTypes.func,
     onChoiceBlur: PropTypes.func,
+    /** The answer-masking ids the answer eliminator blocks; a placed choice's comes from `placedAnswerMaskingId`. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: the category takes no choice, and says so while empty. */
+    maskingMode: PropTypes.bool,
     /** Row 3, said in place: `before` the choices and `after` them. */
     summary: PropTypes.shape({ before: PropTypes.string, after: PropTypes.string }),
   };
@@ -53,6 +58,8 @@ export class Category extends React.Component {
       getTargetLabel,
       shouldFocus,
       onChoiceBlur,
+      eliminatedChoices = [],
+      maskingMode = false,
       summary,
     } = this.props;
 
@@ -69,23 +76,29 @@ export class Category extends React.Component {
           selectedItem={selectedItem}
           onPlacementClick={onPlacementClick}
           getTargetLabel={getTargetLabel}
+          unavailable={maskingMode && choices.length === 0}
         >
           {summary && <SummaryText>{summary.before}</SummaryText>}
-          {choices.map((c, index) => (
-            <Choice
-              onRemoveChoice={onRemoveChoice}
-              disabled={disabled}
-              key={index}
-              choiceIndex={index}
-              categoryId={id}
-              selectedItem={selectedItem}
-              onSelectClick={onSelectClick}
-              getChoiceLabel={getChoiceLabel}
-              shouldFocus={shouldFocus}
-              onChoiceBlur={onChoiceBlur}
-              {...c}
-            />
-          ))}
+          {choices.map((c, index) => {
+            const placedMaskId = placedAnswerMaskingId(id, index);
+            return (
+              <Choice
+                onRemoveChoice={onRemoveChoice}
+                disabled={disabled}
+                blocked={eliminatedChoices.includes(placedMaskId)}
+                placedMaskId={placedMaskId}
+                key={index}
+                choiceIndex={index}
+                categoryId={id}
+                selectedItem={selectedItem}
+                onSelectClick={onSelectClick}
+                getChoiceLabel={getChoiceLabel}
+                shouldFocus={shouldFocus}
+                onChoiceBlur={onChoiceBlur}
+                {...c}
+              />
+            );
+          })}
           {summary?.after && <SummaryText>{summary.after}</SummaryText>}
         </PlaceHolder>
       </StyledDiv>

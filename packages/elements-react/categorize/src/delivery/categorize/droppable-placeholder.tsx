@@ -23,6 +23,7 @@ const DroppablePlaceholder = ({
   selectedItem,
   onPlacementClick,
   getTargetLabel,
+  unavailable = false,
 }) => {
   const theme = useTheme();
   const [isHovered, setIsHovered] = useState(false);
@@ -81,7 +82,7 @@ const DroppablePlaceholder = ({
         : { 'aria-label': ariaLabel };
 
   const handleClick = () => {
-    if (disabled || !selectedItem) return;
+    if (disabled || unavailable || !selectedItem) return;
 
     onPlacementClick?.(id);
   };
@@ -134,6 +135,7 @@ const DroppablePlaceholder = ({
       ref={setNodeRef}
       role="group"
       {...name}
+      {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
@@ -180,6 +182,8 @@ DroppablePlaceholder.propTypes = {
   onPlacementClick: PropTypes.func,
   /** Names the target while a choice is selected, from `(selectedItem, id)`; undefined keeps its label. */
   getTargetLabel: PropTypes.func,
+  /** The target takes no choice, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
 };
 
 export default DroppablePlaceholder;

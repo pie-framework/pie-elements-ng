@@ -489,5 +489,31 @@ describe('mathlive-instance', () => {
 
       expect(instance.createMathField({ MathfieldElement })).toBeInstanceOf(MathfieldElement);
     });
+
+    // MathLive's default export wraps a copy in `$$ … $$`, which pasted into a rich-text field as
+    // text (PIE-1815).
+    it("copies the selection's latex as pie saves it, without MathLive's `$$ … $$`", () => {
+      class MathfieldElement {
+        getValue = vi.fn((range, format) => (format === 'latex' && range[1] === 3 ? '\\frac12<\\gt' : ''));
+      }
+
+      vi.stubGlobal('customElements', { get: () => undefined });
+      const field = instance.createMathField({ MathfieldElement });
+
+      expect(field.onExport(field, '\\frac12<\\gt', [0, 3])).toEqual('\\frac{1}{2}<>');
+    });
+
+    it('copies the pie macros that MathLive expands in the latex it hands the hook', () => {
+      class MathfieldElement {
+        getValue = vi.fn((_range, format) => (format === 'latex' ? '\\parallelogram ABCD' : ''));
+      }
+
+      vi.stubGlobal('customElements', { get: () => undefined });
+      const field = instance.createMathField({ MathfieldElement });
+
+      expect(field.onExport(field, '\\htmlData{pie-macro=parallelogram}{\\unicode{"25B1}}ABCD', [0, 5])).toEqual(
+        '\\parallelogram ABCD',
+      );
+    });
   });
 });

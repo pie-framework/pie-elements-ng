@@ -166,3 +166,32 @@ describe('variant CSS', () => {
     expect(document.head.querySelectorAll('style[data-mpb-variant="sel-vic"]')).toHaveLength(1);
   });
 });
+
+describe('sentence template', () => {
+  const templateLine = (el: HTMLElement) => el.querySelector('.pie-template-line') as HTMLElement;
+
+  it('keeps punctuation that touches the blank on the blank line, with no space between', async () => {
+    const el = await mount({
+      layoutProfile: 'inline_sentence',
+      template: '<p>and wild {{blank}} .</p>',
+    });
+    const glue = el.querySelector('.pie-blank-glue') as HTMLElement;
+    const blank = glue.querySelector(':scope > .pie-blank-slot')?.textContent ?? '';
+
+    expect(glue.textContent).toBe(`${blank}.`);
+    expect(getComputedStyle(glue).whiteSpace).toBe('nowrap');
+    expect(templateLine(el).textContent).toBe(`and wild\u00a0${blank}.`);
+  });
+
+  it('renders the blank alone between words', async () => {
+    const el = await mount({ layoutProfile: 'inline_sentence' });
+
+    const blank = templateLine(el).querySelector(':scope > .pie-blank-slot')?.textContent;
+
+    expect(el.querySelector('.pie-blank-glue')).toBeNull();
+    // happy-dom drops a leading no-break space from parsed HTML; browsers keep it.
+    expect([`I\u00a0${blank}\u00a0at it.`, `I\u00a0${blank}at it.`]).toContain(
+      templateLine(el).textContent
+    );
+  });
+});

@@ -11,7 +11,7 @@ import {
   createSessionNotifier,
   flushSessionNotifiers,
 } from '@pie-element/shared-player-events';
-import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
+import { renderMath, speakContent } from '@pie-element/shared-math-rendering-mathjax';
 import { EnableAudioAutoplayImage as EnableAudioAutoplayImageImport } from '@pie-lib/render-ui';
 import { PromptAudioTracker, PromptAudioWatcher, isComposingKeyEvent, promptAudioPending } from '@pie-element/shared-utils';
 
@@ -164,6 +164,17 @@ function resolveHeadingProps(element) {
     baseHeadingLevel: element._baseHeadingLevel !== undefined ? element._baseHeadingLevel : fromPlayer.baseHeadingLevel,
     includeSrHeading: element._includeSrHeading !== undefined ? element._includeSrHeading : fromPlayer.includeSrHeading,
   };
+}
+
+/**
+ * The key a choice holding math or a table is named by, as its control is, "A. Pick the answer
+ * below", so its math stays out of every name and reaches the student once, from the MathML
+ * (PIE-1244); empty for a choice named from its label.
+ */
+function choiceKey(choice, input) {
+  const [keyId] = input.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
+  const key = keyId ? choice.querySelector(`[id="${CSS.escape(keyId)}"]`) : null;
+  return key?.textContent?.trim().replace(/\.$/, '') ?? '';
 }
 
 export default class MultipleChoice extends HTMLElement {
@@ -358,7 +369,9 @@ export default class MultipleChoice extends HTMLElement {
   }
 
   _onChange(data) {
-    if (data.selected && this._eliminatedChoices.has(String(data.value))) {
+    // An eliminated choice, and every choice while the eliminator's masking mode is on, keeps its
+    // selection either way: a keyboard shortcut reaches it where its control is disabled.
+    if (this._eliminatedChoices.has(String(data.value))) {
       return;
     }
     updateSessionValue(this._session, this._model.choiceMode, data);
@@ -389,7 +402,11 @@ export default class MultipleChoice extends HTMLElement {
       return [
         {
           id: value,
-          label: (content.querySelector('.prompt-label') ?? content).textContent.trim(),
+          label:
+            choiceKey(choice, input) ||
+            speakContent(content.querySelector('.prompt-label') ?? content) ||
+            // A label with no text and no image description names its control "Choice A".
+            (input.labels?.[0] ? speakContent(input.labels[0]) : ''),
           container,
           content,
           isSelected: () => this._isChoiceSelected(value),

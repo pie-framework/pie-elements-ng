@@ -21,6 +21,15 @@ import {
 } from './live-announcer.js';
 import { isWebKit } from './webkit.js';
 import { DRAGGABLE_MARKER, draggableAttributes } from './draggable-attributes.js';
+import {
+  ANSWER_MASKING_CONTENT,
+  ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
+  answerMaskingTargets,
+  placedAnswerMaskingId,
+  withEliminatedText,
+} from './answer-masking.js';
+import { EliminatedText } from './eliminated-text.js';
 
 export type {
   ContentNamer,
@@ -32,6 +41,7 @@ export type { DropTarget, DropTargetOptions, DropTargetProps } from './drop-targ
 export type { DragCollision, DragCollisionOptions, PointerCoordinates } from './collision.js';
 export type { Announcement, LiveAnnouncerProps } from './live-announcer.js';
 export type { MarkedDraggableAttributes } from './draggable-attributes.js';
+export type { AnswerMaskingOptions, AnswerMaskingTarget } from './answer-masking.js';
 
 export {
   PlaceHolder,
@@ -54,4 +64,11 @@ export {
   nextAnnouncement,
   DRAGGABLE_MARKER,
   draggableAttributes,
+  ANSWER_MASKING_ID,
+  ANSWER_MASKING_PLACED,
+  ANSWER_MASKING_CONTENT,
+  answerMaskingTargets,
+  placedAnswerMaskingId,
+  withEliminatedText,
+  EliminatedText,
 };

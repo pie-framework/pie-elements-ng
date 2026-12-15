@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
+// The labels are spoken as the package speaks them; only typesetting is left out.
+vi.mock('@pie-element/shared-math-rendering-mathjax', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@pie-element/shared-math-rendering-mathjax')>()),
+  renderMath: () => {},
+}));
 
 const { default: MultipleChoice } = await import('../index.js');
 
@@ -74,6 +78,27 @@ describe('multiple-choice answer masking', () => {
     expect(element.pieSupportTargets('text-to-speech')).toEqual([]);
   });
 
+  it('names a choice holding math by its key, as its control is, and the rest by their text', async () => {
+    // MathJax's CHTML output for \frac{1}{2}: aria-hidden glyphs beside the assistive MathML.
+    const half =
+      '<mjx-container class="MathJax" jax="CHTML"><mjx-math aria-hidden="true"><mjx-mfrac><mjx-frac>' +
+      '<mjx-num><mjx-mn><mjx-c>1</mjx-c></mjx-mn></mjx-num><mjx-dbox><mjx-dtable><mjx-line></mjx-line>' +
+      '<mjx-row><mjx-den><mjx-mn><mjx-c>2</mjx-c></mjx-mn></mjx-den></mjx-row></mjx-dtable></mjx-dbox>' +
+      '</mjx-frac></mjx-mfrac></mjx-math><mjx-assistive-mml unselectable="on" display="inline">' +
+      '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math></mjx-assistive-mml></mjx-container>';
+    const element = await mount({
+      choices: [
+        { value: 'a', label: `${half} cup` },
+        { value: 'b', label: 'An <img src="apple.png" alt="apple"> a day' },
+        { value: 'c', label: 'Gamma' },
+      ],
+    });
+
+    // The math reaches the student from the MathML, never as generated speech (PIE-1244); a
+    // choice shown without a key is keyed by its position, as its control is.
+    expect(targets(element).map(({ label }) => label)).toEqual(['1', 'An apple a day', 'Gamma']);
+  });
+
   it('blocks selecting an eliminated choice until it is restored', async () => {
     const element = await mount();
 
@@ -89,6 +114,31 @@ describe('multiple-choice answer masking', () => {
     await vi.waitFor(() => expect(input(element, 'b').disabled).toBe(false));
     element._onChange({ value: 'b', selected: true, selector: 'Mouse' });
     expect(element.session.value).toEqual(['b']);
+  });
+
+  it('keeps a blocked choice selected, as the masking mode blocks every choice', async () => {
+    const element = await mount({ choiceMode: 'checkbox', keyboardEventsEnabled: true });
+    element._onChange({ value: 'a', selected: true, selector: 'Mouse' });
+    expect(element.session.value).toEqual(['a']);
+
+    target(element, 'a').setEliminated(true);
+    element._onChange({ value: 'a', selected: false, selector: 'Mouse' });
+    element.handleKeyDown({ key: '1' });
+    expect(element.session.value).toEqual(['a']);
+  });
+
+  it('names a choice with no text and no image description as its control is named', async () => {
+    const element = await mount({
+      choices: [
+        { value: 'a', label: '<img src="apple.png">' },
+        { value: 'b', label: 'Beta' },
+        { value: 'c', label: 'Gamma' },
+      ],
+    });
+
+    const [nameless] = targets(element);
+    expect(nameless.label).not.toBe('');
+    expect(nameless.label).toBe(input(element, 'a').labels?.[0]?.textContent?.trim());
   });
 
   it('reports a selected choice, which cannot be eliminated', async () => {
