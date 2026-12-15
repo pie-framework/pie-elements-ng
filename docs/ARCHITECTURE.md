@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a modern implementation of the PIE (Platform Independent Elements) specification, built with TypeScript, ESM, and contemporary tooling. The React-based elements were ported from the legacy [pie-elements](https://github.com/PieLabs/pie-elements) repository and are now owned here, with modern ESM packaging, Vite builds, and improved developer experience.
+This is a modern implementation of the PIE (Platform Independent Elements) specification, built with TypeScript, ESM, and contemporary tooling. The React-based elements were ported from the legacy [pie-elements](https://github.com/pie-framework/pie-elements) repository and are now owned here, with modern ESM packaging, Vite builds, and improved developer experience.
 
 **Current Status**:
 
@@ -13,11 +13,11 @@ This is a modern implementation of the PIE (Platform Independent Elements) speci
 
 ### Why This New Project?
 
-This is a **completely new project**, not a refactor of the original pie-elements. The legacy pie-elements project remains available for backwards compatibility, while this project provides a modern foundation for future development.
+This is a **completely new project**, not a refactor of the original pie-elements. The legacy pie-elements repository was archived on 2026-11-25, and this project is the foundation for element development.
 
 **Key reasons for a new project:**
 
-- **Backwards compatibility**: Legacy consumers can continue using pie-elements without disruption
+- **Backwards compatibility**: Legacy consumers kept using pie-elements undisturbed while this project was built, and the ported packages keep its package names and version lines
 - **ESM enablement**: The PIE team's work on library updates (React, MUI) and migration from Slate to Tiptap now allows full ESM adoption
 - **Modern tooling**: Clean slate enables use of Vite, Bun, and contemporary build tools
 - **Unified player architecture**: ESM makes it possible to have a single player for all views (delivery, authoring, print)
@@ -27,7 +27,7 @@ This is a **completely new project**, not a refactor of the original pie-element
 This project differs fundamentally from the legacy pie-elements in eight key ways:
 
 1. **Framework Flexibility**: Legacy was React-only; this project is framework-agnostic via web components
-2. **Module System**: CommonJS → ESM-first with browser-managed dependencies
+2. **Module System**: CommonJS → ESM-first, one module entry per view
 3. **Build Tooling**: Bespoke tools (webpack, pie-shared-lib-builder) → Standard tools (Vite, Bun, Turbo)
 4. **Bundle Strategy**: IIFE with all dependencies → ESM with on-demand loading
 5. **Player Architecture**: Separate players per view → Unified player for all views
@@ -60,12 +60,11 @@ This architectural flexibility will allow choosing the right framework for each 
 - Vite for fast builds with Hot Module Replacement (HMR)
 - Bun as package manager (3-5x faster than npm)
 - Turbo for monorepo orchestration with intelligent caching
-- **External dependencies**: Not bundled, loaded by browser on-demand
+- **Browser builds**: each element's `./browser/*` views bundle every dependency except React and React DOM, the only externals in `tools/vite/browser-esm-policy.json`
 
 **Benefits of ESM**:
 
-- Better browser caching (shared dependencies across elements)
-- Smaller initial bundle sizes (tree-shaking)
+- Hosts bundle and tree-shake elements as ordinary npm dependencies
 - Faster development (native ESM in browsers, instant HMR)
 - Standards-based (no custom module system)
 
@@ -88,7 +87,7 @@ This was enabled by the PIE team's work updating the legacy libraries (React 18,
 - `<pie-element-player>` - Unified delivery, authoring, and print views
 - **Package**: `@pie-element/element-player`
 - **Use for**: Element development, testing, documentation, and optional composable embedding
-- **Positioning**: Not the default production orchestration path; production usage typically relies on the standard players in the `pie-elements` and `pie-players` projects
+- **Positioning**: Not a production orchestration path; production uses the `pie-players` players
 
 **Item-Level Players** (pie-players repository):
 
@@ -110,11 +109,11 @@ Cross-element shared contracts such as host event projections, section score rol
 - `controller/` - Business logic
 - `print/` - Print view (custom element)
 
-**Why ESM enables this**: Dependencies are loaded on-demand, so we can have specialized players without worrying about bundle sizes. Element-level players load single elements via import maps. Item-level players dynamically load and orchestrate multiple element types from CDN.
+**Why ESM enables this**: Each view is its own module entry, so a player loads only the views it renders. The element-level player loads single elements for development. Production hosts bundle the elements' browser views and register them with the item-level players ([Host Integration](#host-integration)).
 
 **Print architecture key insight**: Print components are self-contained. Each element's print export handles its own transformations (`preparePrintModel`), role-based visibility, and rendering. Players simply load and orchestrate them - element-level for development, item-level for production.
 
-**View-based architecture**: ESM's module system enables a powerful pattern - **UI variants through subpaths**. Instead of duplicating entire elements for different use cases (mobile, accessibility, branding, complexity levels), elements can provide multiple UI implementations that share the same controller logic. The ESM player loads the appropriate view on-demand with automatic fallback support.
+**View-based architecture**: Each view is a subpath export, and every view of an element shares its controller. Alternative views of one element, such as a touch-optimized delivery, are an unbuilt idea: browser builds discover only the `delivery`, `author`, `print` and `controller` views.
 
 ### 4. Symmetric Directory Organization
 
@@ -140,72 +139,6 @@ src/
 - Each view is a peer (no implicit hierarchy)
 - Easy to add new views (`listview/`, `mini/`, etc.) as additional peers
 - Predictable package structure across all elements
-
-#### UI Variants: A Game-Changing Capability
-
-The symmetric peer-folder structure combined with ESM's module system enables a powerful pattern: **multiple UI implementations sharing a single controller**.
-
-##### Example: Multiple UI variants for the same element
-
-```text
-packages/multiple-choice/
-├── delivery/              # Standard UI
-├── delivery-mobile/       # Touch-optimized UI (larger tap targets)
-├── delivery-a11y/         # Accessibility-optimized UI
-├── delivery-simple/       # Simplified UI for younger students
-├── delivery-branded/      # Custom district branding
-├── author/                # Configuration UI
-├── controller/            # Shared business logic (scoring, validation)
-└── print/                 # Print view
-```
-
-##### Loading specific variants
-
-```typescript
-// Load mobile-optimized view with automatic fallback
-await esmLoader.load(config, document, {
-  view: 'delivery-mobile',
-  fallback: 'delivery',
-  loadControllers: true,
-});
-
-// Load accessibility-optimized view
-await esmLoader.load(config, document, {
-  view: 'delivery-a11y',
-  fallback: 'delivery',
-  loadControllers: true,
-});
-```
-
-##### Benefits over separate elements
-
-✅ **Single source of truth** - Controller logic (scoring, validation, outcomes) maintained in one place
-✅ **Consistent behavior** - All variants use the same business logic, ensuring consistent assessment results
-✅ **Easy maintenance** - Bug fixes and feature updates benefit all UI variants simultaneously
-✅ **Reduced duplication** - No need to copy-paste controller code across multiple element packages
-✅ **Flexible deployment** - Districts/users can choose their preferred UI without forking elements
-✅ **Graceful fallback** - If a specialized view doesn't exist, automatically fall back to standard view
-
-##### Use cases
-
-1. **Device optimization** - Mobile vs desktop vs tablet layouts
-2. **Accessibility** - Screen reader optimized, high contrast, simplified visuals
-3. **Age/grade adaptation** - Simplified UI for younger students, advanced for older
-4. **Branding** - District-specific themes without forking elements
-5. **Language/cultural adaptation** - RTL layouts, culturally appropriate imagery
-6. **Performance** - Lightweight variants for low-bandwidth environments
-
-##### Legacy limitation
-
-In the old system, supporting these variations required either:
-
-- ❌ Duplicating entire elements (e.g., `multiple-choice-mobile`, `multiple-choice-a11y`)
-- ❌ Complex conditional rendering in a single monolithic component
-- ❌ Custom build configurations per variant
-
-##### Modern solution
-
-Each variant is simply a peer folder with its own implementation, loaded on-demand via ESM subpath imports. The ESM player handles view selection, fallback logic, and lazy loading automatically.
 
 ### 5. Modern Standard Tooling
 
@@ -300,8 +233,8 @@ versions.
   public surface changes or when Changesets dependency propagation requires it.
 - **Default bump policy** is `patch` unless a user explicitly requests `minor` or
   `major`.
-- **Manual publishing** must use the repository publish scripts so package
-  selection and token handling remain explicit.
+- **Manual publishing** follows [PUBLISHING.md](PUBLISHING.md), so package
+  selection remains explicit.
 
 This differs from earlier design notes that proposed workspace-wide lockstep
 versions. Release labels provide coordination; package versions remain
@@ -717,7 +650,6 @@ Svelte 5 runes provide fine-grained reactivity:
 3. **Integration Tests** - Multi-package workflows
 4. **E2E Tests** - Full browser automation with Playwright
 5. **Accessibility Tests** - axe-core scans
-6. **Evaluation Tests** - YAML-driven comprehensive scenarios
 
 See `CLAUDE.md` for the full testing strategy.
 
@@ -806,13 +738,14 @@ http://localhost:5222/hotspot
 
 **Modern (ESM + Vite)**:
 
-- External dependencies loaded by browser
-- Small element bundles (~15-40KB per element)
-- Browser caches shared dependencies
+- One module entry per view: `./browser/delivery`, `./browser/author`, `./browser/print` and `./browser/controller`
+- Each browser build bundles every dependency except React and React DOM, the only externals in `tools/vite/browser-esm-policy.json`, so each element carries a private MathJax copy and, where it edits math, MathLive
+- The policy caps each package's browser JS at 6,291,456 bytes; `@pie-element/multiple-choice` 14.1.2 ships about 5.2 MB of browser JS, its editor-runtime variant aside
+- Hosts bundle the browser views from npm and register them with `registerPreloadedElements` ([Preloaded](PIE_ELEMENT_CONTRACT.md#preloaded))
 - Tree-shaking works naturally
 - Standards-based module loading
 
-This ESM-first approach is what enables the unified player architecture - the browser manages dependency loading, so we don't need separate bundles for each view.
+This ESM-first approach is what enables the unified player architecture: each view is its own module entry, so one player loads whichever view it renders.
 
 ### Development Build
 
@@ -839,7 +772,7 @@ bun run build
 
 ### Build Output
 
-**ESM** (ES Modules) format for modern bundlers:
+**ESM** (ES Modules) format for Node tools and package builders:
 
 ```javascript
 // dist/index.js
@@ -847,18 +780,19 @@ export { default as MultipleChoice } from './MultipleChoice.js';
 export { model, outcome } from './controller.js';
 ```
 
-**IIFE** (Immediately Invoked Function Expression) format for CDN deployment:
+**Browser ESM** (`dist/browser/<view>/index.js`, exported as `./browser/<view>`): the views hosts bundle and register under `strategy="preloaded"`, and that the `esm` strategy loads from a CDN for testing. The shape is the [Browser ESM Packaging](PIE_ELEMENT_CONTRACT.md#browser-esm-packaging) contract.
+
+**IIFE** (Immediately Invoked Function Expression), a legacy format that remains supported:
 
 ```javascript
 // dist/index.iife.js
 (function () {
   // Self-contained bundle with all dependencies (React, etc.)
   // Auto-registers custom element: <multiple-choice-element>
-  // Size: ~1.2MB / 400KB gzipped
 })();
 ```
 
-**Key difference from original pie-elements**: The original `@pie-element/*` packages do NOT include IIFE builds. They only publish CommonJS (`lib/index.js`) and ESM source (`src/index.js`). This project adds IIFE builds to enable zero-config CDN deployment via `<script>` tags.
+**Key difference from original pie-elements**: The original `@pie-element/*` packages do NOT include IIFE builds. They only publish CommonJS (`lib/index.js`) and ESM source (`src/index.js`). This project adds IIFE builds so a page can load an element with a `<script>` tag.
 
 **Types**: TypeScript definitions generated:
 
@@ -892,12 +826,11 @@ See [WCAG 2.2 Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
 ## Performance
 
-### Bundle Size Targets
+### Bundle Size Budget
 
-- **Element (Svelte)**: < 15KB gzipped
-- **Element (React)**: < 40KB gzipped (includes React runtime)
-- **Shared libraries**: < 30KB gzipped each
-- **Total for typical assessment**: < 200KB gzipped
+`tools/vite/browser-esm-policy.json` caps each package's browser JS at 6,291,456 bytes
+(`maxBrowserJsBytesPerPackage`), and the publish check enforces it. Each element bundles its own
+MathJax, a deliberate trade described in [MATH-RENDERING.md](MATH-RENDERING.md#builds).
 
 ### Optimization Techniques
 
@@ -905,7 +838,7 @@ See [WCAG 2.2 Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 2. **Code splitting**: Load elements on-demand
 3. **Dynamic imports**: Lazy-load heavy dependencies (MathLive, etc.)
 4. **Svelte compilation**: No runtime overhead
-5. **Shared dependencies**: Deduplicate common libraries
+5. **Shared dependencies**: React and React DOM, the policy's only browser externals
 
 ### Performance Monitoring
 
@@ -923,15 +856,18 @@ See [WCAG 2.2 Quick Reference](https://www.w3.org/WAI/WCAG22/quickref/)
 
 ### Content Security Policy
 
-Elements should work with strict CSP:
+Elements work under this strict policy. Its `font-src` lists `https://unpkg.com`, from which a
+MathLive math input loads its fonts ([MATH-RENDERING.md](MATH-RENDERING.md#mathlive-fonts)):
 
 ```text
 default-src 'self';
 script-src 'self';
 style-src 'self' 'unsafe-inline';
+font-src 'self' https://unpkg.com;
 ```
 
-Note: `'unsafe-inline'` for styles is required for Svelte scoped styles.
+`'unsafe-inline'` for styles is required for Svelte scoped styles. MathJax's fonts load from its
+[asset root](MATH-RENDERING.md#assets), which `font-src` also lists when it is another origin.
 
 ## Deployment
 
@@ -1001,14 +937,24 @@ Workspace builds and contract checks ensure compatible package surfaces before
 publish. External consumers install the specific `@pie-element/*` packages they
 need.
 
-### CDN Distribution
+### Host Integration
 
-Players load the static browser ESM files straight from a CDN, for example
-`https://cdn.jsdelivr.net/npm/@pie-element/multiple-choice@<version>/dist/browser/delivery/index.js`.
-Those files import React and React DOM as bare specifiers, so the page supplies an
-import map; `pie-players` generates it from the shared dependencies in
-`tools/vite/browser-esm-policy.json`. CDN package transforms such as esm.sh or
-jsDelivr `+esm` are not a supported entry point ([PUBLISHING.md](PUBLISHING.md)).
+Hosts install the `@pie-element/*` packages from npm, bundle their `./browser/delivery`
+views, with `./browser/controller` when the player is not hosted, and register them through
+`registerPreloadedElements` from `@pie-players/pie-item-player/preloaded` under
+`strategy="preloaded"` ([Preloaded](PIE_ELEMENT_CONTRACT.md#preloaded)). A hosted player, whose
+models the server processes, is the recommended production deployment.
+
+### CDN Loading For Testing
+
+The item players' runtime `esm` strategy loads the static browser ESM files from a CDN, for
+example
+`https://cdn.jsdelivr.net/npm/@pie-element/multiple-choice@<version>/dist/browser/delivery/index.js`,
+for testing, chiefly through PIEOneer. Those files import React and React DOM as bare
+specifiers, so the page supplies an import map; `pie-players` generates it from the shared
+dependencies in `tools/vite/browser-esm-policy.json`. CDN package transforms such as esm.sh or
+jsDelivr `+esm` are not a supported entry point ([PUBLISHING.md](PUBLISHING.md)). IIFE is a
+legacy strategy but remains supported.
 
 ## Extension Points
 
@@ -1026,17 +972,14 @@ Key requirements:
 
 ### Custom Themes
 
-Elements use CSS variables for theming:
+Elements read the `--pie-*` tokens that `pie-players` owns ([THEMING.md](THEMING.md)). Hosts
+set them through `pie-players`' `<pie-theme>`, whose `palette` carries the host's brand colours:
 
-```css
-:root {
-  --color-primary: #3b82f6;
-  --color-base-100: #ffffff;
-  --color-base-content: #1f2937;
-}
+```html
+<pie-theme palette='{"--pie-primary":"#3b82f6","--pie-background":"#ffffff","--pie-text":"#1f2937"}'>
+  <!-- the item or section player -->
+</pie-theme>
 ```
-
-Consumers can override variables to match their brand.
 
 ### Plugin System (Future)
 
@@ -1080,7 +1023,7 @@ Use `$bindable` only for true bidirectional flow:
 
 1. **Multi-Framework Support**
    - Add native implementations in additional frameworks as needed
-   - Svelte 5 elements for smaller bundles (~15KB vs ~40KB)
+   - Svelte 5 elements for smaller bundles
    - Angular elements for Angular-native consumers
    - Vue elements for Vue-native consumers
    - All developed directly in this repository

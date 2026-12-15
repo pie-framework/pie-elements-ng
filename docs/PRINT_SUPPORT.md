@@ -262,12 +262,13 @@ Example:
 The element-demo app uses the element-level player:
 
 ```svelte
-<!-- apps/element-demo/src/lib/element-player/components/PrintView.svelte -->
+<!-- apps/element-demo/src/routes/[element]/print/+page.svelte -->
 <pie-element-player
   view="print"
-  element-name={elementName}
-  role={role}
-  model={model}
+  element-name={data.elementName}
+  package-name={data.packageName}
+  role={$role}
+  model={$model}
 ></pie-element-player>
 ```
 
@@ -434,7 +435,6 @@ or element-level player.
 
 - [Element-Level Print Player README](../packages/element-player/README_PRINT_PLAYER.md)
 - [Item-Level Print Player README](https://github.com/pie-framework/pie-players/blob/develop/packages/print-player/README.md) in the `pie-players` repository
-- [Item-Level Print Player Usage Examples](https://github.com/pie-framework/pie-players/blob/develop/packages/print-player/USAGE_EXAMPLE.md) in the `pie-players` repository
 - [PieElementPlayer Source](../packages/element-player/src/players/PieElementPlayer.svelte)
 
 ## Summary
