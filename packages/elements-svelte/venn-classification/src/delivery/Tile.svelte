@@ -119,7 +119,7 @@ const showText = $derived(!!(label ?? '').replace(/<[^>]*>/g, '').trim());
     color: var(--pie-text, #0f172a);
     font-size: 14px;
     font-weight: 500;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--pie-shadow, #000) 6%, transparent);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -135,7 +135,7 @@ const showText = $derived(!!(label ?? '').replace(/<[^>]*>/g, '').trim());
   }
   .venn-tile.held {
     cursor: grabbing;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--pie-shadow, #000) 18%, transparent);
     transform: translateY(-1px);
     background: var(--pie-faded-primary, #eef2ff);
   }
@@ -145,7 +145,7 @@ const showText = $derived(!!(label ?? '').replace(/<[^>]*>/g, '').trim());
   .venn-tile.ghost {
     pointer-events: none;
     cursor: grabbing;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--pie-shadow, #000) 22%, transparent);
     transform: rotate(-1.5deg);
     background: var(--pie-background, #ffffff);
     opacity: 0.96;

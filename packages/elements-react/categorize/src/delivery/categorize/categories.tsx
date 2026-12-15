@@ -32,6 +32,10 @@ export class Categories extends React.Component {
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
     /** Whether the answer eliminator's masking mode is on. */
     maskingMode: PropTypes.bool,
+    /** Row 3 for each category, by id, said in place around its choices; omitted when nothing is said. */
+    summaries: PropTypes.object,
+    /** For each row of a matrix, whether the summaries say its label, so the visible one is not read too. */
+    rowLabelsSaid: PropTypes.arrayOf(PropTypes.bool),
     uid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   };
 
@@ -58,6 +62,8 @@ export class Categories extends React.Component {
       onChoiceBlur,
       eliminatedChoices,
       maskingMode,
+      summaries,
+      rowLabelsSaid,
       uid: instanceId,
     } = this.props;
     const { categoriesPerRow, minRowHeight } = model;
@@ -95,12 +101,15 @@ export class Categories extends React.Component {
           // first cell of row has to be the row label
           cat.forEach((c, columnIndex) => {
             const labelId = `categorize-${instanceId}-category-label-${rowIndex}-${columnIndex}`;
+            const summary = summaries?.[c.id];
 
             items.push(
               <div style={{ display: 'flex' }}>
                 {columnIndex === 0 && hasNonEmptyString(rowLabels) ? (
                   <StyledRowLabel
                     key={rowIndex}
+                    // The summary of each cell in the row says the row label, so it is not read twice.
+                    aria-hidden={rowLabelsSaid?.[rowIndex] || undefined}
                     dangerouslySetInnerHTML={{
                       __html: wrapBareFlexText(sanitizeModelHtml(rowLabels[rowIndex]), 'row-label-text'),
                     }}
@@ -110,6 +119,8 @@ export class Categories extends React.Component {
                   <StyledLabel
                     key={`category-label-${rowIndex}-${columnIndex}`}
                     id={labelId}
+                    // The category's summary says its label; the target still takes its name from here.
+                    aria-hidden={summary?.saysLabel || undefined}
                     dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(c.label) }}
                   />
 
@@ -129,6 +140,7 @@ export class Categories extends React.Component {
                     onChoiceBlur={onChoiceBlur}
                     eliminatedChoices={eliminatedChoices}
                     maskingMode={maskingMode}
+                    summary={summary}
                     {...c}
                   />
                 </StyledCategoryWrapper>

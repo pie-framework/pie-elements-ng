@@ -65,8 +65,16 @@ const target = (element: any, id: string) => targets(element).find((choice) => c
 
 const poolTile = (name: string) => screen.getByRole('button', { name: `Answer choice: ${name}` });
 
-// A category's name says where a selected choice would go once one is selected.
-const oddCategory = () => screen.getByRole('group', { name: /Odd/ });
+// A category's target is named only while it is a tab stop (see droppable-placeholder.tsx), which it is not
+// while nothing is selected, so it is found beside the label it takes that name from.
+const category = (label: string) => {
+  const labelElement = Array.from(document.querySelectorAll('[id*="-category-label-"]')).find(
+    (element) => element.textContent === label,
+  );
+  return labelElement?.parentElement?.querySelector('[role="group"]') as HTMLElement;
+};
+
+const oddCategory = () => category('Odd');
 
 const placed = (element: any) =>
   (element.session.answers as Answers).flatMap(({ category, choices }) => choices.map((id) => `${id}@${category}`));
@@ -195,7 +203,7 @@ describe('categorize answer masking', () => {
 
   it('says an empty category takes no choice while the masking mode is on', async () => {
     const element = await mount([{ category: '0', choices: ['0'] }]);
-    const evenCategory = () => screen.getByRole('group', { name: /Even/ });
+    const evenCategory = () => category('Even');
 
     expect(oddCategory().hasAttribute('aria-disabled')).toBe(false);
     element.pieSupportMode('text-to-speech', true);

@@ -3,7 +3,7 @@
 import React from 'react';
 import IconButton from '@mui/material/IconButton';
 import Delete from '@mui/icons-material/Delete';
-import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND } from '../constants.js';
+import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
 import { styled } from '@mui/material/styles';
 import { DoneButton } from '../components/common/done-button.js';
 
@@ -18,8 +18,7 @@ const StyledToolbar: any = styled('div', {
   minWidth: showDone ? '280px' : '265px',
   margin: '5px 0 0 0',
   padding: '2px',
-  boxShadow:
-    '0px 1px 5px 0px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 3px 1px -2px rgba(0, 0, 0, 0.12)',
+  boxShadow: TOOLBAR_SHADOW,
   boxSizing: 'border-box',
   display: 'flex',
   opacity: 1,

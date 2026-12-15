@@ -10,7 +10,7 @@ import { latexToMml, unWrapMath, wrapMath } from '@pie-element/shared-math-rende
 import { inlineSideOfArrow, isRightToLeft } from '@pie-element/shared-utils';
 import { convertMathMlToLatex } from '../utils/mathml-to-latex.js';
 import { setToolbarOpened } from '../utils/toolbar.js';
-import { TOOLBAR_BACKGROUND } from '../constants.js';
+import { TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
 
 export { convertMathMlToLatex };
 
@@ -731,8 +731,7 @@ export const MathNodeView = (props) => {
               left: `${position.left}px`,
               zIndex: 1000,
               background: TOOLBAR_BACKGROUND,
-              boxShadow:
-                '0px 1px 5px 0px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 3px 1px -2px rgba(0, 0, 0, 0.12)',
+              boxShadow: TOOLBAR_SHADOW,
             }}
           >
             <MathToolbar

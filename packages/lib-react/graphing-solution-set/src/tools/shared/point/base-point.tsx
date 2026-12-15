@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { types } from '@pie-lib/plot';
 import CoordinatesLabel from '../../../coordinates-label.js';
 import ReactDOM from 'react-dom';
-import { thinnerShapesNeeded } from '../../../utils.js';
+import { getPointHitRadius, thinnerShapesNeeded } from '../../../utils.js';
 import { color } from '@pie-lib/render-ui';
 import { styled } from '@mui/material/styles';
 import { correct, disabled as disabledStyle, incorrect, missing } from '../styles.js';
@@ -81,7 +81,7 @@ export class RawBp extends React.Component {
       <>
         <circle
           style={{ fill: 'transparent', cursor: 'pointer', pointerEvents: 'all' }}
-          r={r * 3}
+          r={getPointHitRadius(graphProps, r)}
           cx={scale.x(x)}
           cy={scale.y(y)}
           onMouseEnter={() => this.setState({ showCoordinates: true })}

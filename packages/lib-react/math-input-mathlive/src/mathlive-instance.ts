@@ -1,7 +1,7 @@
 // @ts-nocheck
 
 import { debug } from '@pie-element/shared-utils';
-import { NEWLINE_EMBED, toAccessibleLatex, toMathLive, withVisibleEmptySlots } from './latex-bridge.js';
+import { fromMathLive, NEWLINE_EMBED, toAccessibleLatex, toMathLive, withVisibleEmptySlots } from './latex-bridge.js';
 import { ROOT_INDEX_CSS, PARALLEL_CSS } from './mf/common-styles.js';
 import { fixLongDivisionWhenReady } from './longdiv.js';
 import { KEYPAD_CARET_CSS } from './mf/inactive-caret.js';
@@ -677,7 +677,19 @@ export function latexToMathMl(latex) {
 }
 
 /**
- * A new `<math-field>`, configured with the pie macros.
+ * The `onExport` hook of a pie math field: the text that a copy or a cut out of it puts on the
+ * clipboard. That is the selection's latex in the form pie saves it, as the MathQuill editor
+ * copied it. MathLive's default wraps the latex in `$$ … $$`, which a rich-text field took in as
+ * text (PIE-1815). The latex MathLive hands the hook has the pie macros expanded, so the field's
+ * own latex is read instead. The `application/x-latex` and `application/json+mathlive` copies,
+ * which a paste into a math field reads first, stay MathLive's.
+ *
+ * @param {HTMLElement} mathField
+ */
+const exportLatex = (mathField) => (_mathfield, _latex, range) => fromMathLive(mathField.getValue(range, 'latex'));
+
+/**
+ * A new `<math-field>`, configured with the pie macros and pie's clipboard text.
  *
  * Built through the registry, not with `new MathfieldElement()`: every IIFE
  * bundle carries its own MathLive, and only the first one to load registers
@@ -692,6 +704,7 @@ export function createMathField(ml) {
   const mathField = registered ? document.createElement('math-field') : new ml.MathfieldElement();
 
   mathField.macros = getMacros();
+  mathField.onExport = exportLatex(mathField);
 
   return mathField;
 }

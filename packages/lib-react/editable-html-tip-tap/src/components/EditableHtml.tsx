@@ -96,28 +96,6 @@ const PASTED_FORMATTING_BY_PLUGIN = {
   image: 'image',
 };
 
-const cssVariables = {
-  '--white': '#fff',
-  '--black': '#2e2b29',
-  '--black-contrast': '#110f0e',
-  '--gray-1': 'rgba(61, 37, 20, .05)',
-  '--gray-2': 'rgba(61, 37, 20, .08)',
-  '--gray-3': 'rgba(61, 37, 20, .12)',
-  '--gray-4': 'rgba(53, 38, 28, .3)',
-  '--gray-5': 'rgba(28, 25, 23, .6)',
-  '--green': '#22c55e',
-  '--purple': '#6a00f5',
-  '--purple-contrast': '#5800cc',
-  '--purple-light': 'rgba(88, 5, 255, .05)',
-  '--yellow-contrast': '#facc15',
-  '--yellow': 'rgba(250, 204, 21, .4)',
-  '--yellow-light': '#fffae5',
-  '--red': '#ff5c33',
-  '--red-light': '#ffebe5',
-  '--shadow': `0px 12px 33px 0px rgba(0, 0, 0, .06),
-               0px 3.618px 9.949px 0px rgba(0, 0, 0, .04)`,
-};
-
 // Attributes PIE puts on the editor's contenteditable element.
 //
 // ProseMirror rebuilds the element's attribute set from editorProps.attributes on every view
@@ -591,12 +569,6 @@ export const EditableHtml = (props) => {
       editor.commands.setContent(nextMarkup, { emitUpdate: false });
     }
   }, [props.markup, editor]);
-
-  useEffect(() => {
-    Object.entries(cssVariables).forEach(([key, value]) => {
-      document.documentElement.style.setProperty(key, value);
-    });
-  }, []);
 
   const editorState = useEditorState({
     editor,

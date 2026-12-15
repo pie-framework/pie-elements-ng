@@ -15,7 +15,13 @@ import { ResponseTypes, acceptedAnswers, alternateLatex } from './utils.js';
 import defaults from './defaults.js';
 
 import * as mv from '@pie-framework/math-validation';
-import { contentLanguage, mathContentLanguage, messageKey, normalizeResponse } from '@pie-element/shared-controller-utils';
+import {
+  contentLanguage,
+  mathContentLanguage,
+  messageKey,
+  normalizeResponse,
+  withholdsCorrectResponse,
+} from '@pie-element/shared-controller-utils';
 
 const log = debug('@pie-element:math-inline:controller');
 
@@ -32,8 +38,10 @@ type NormalizedQuestion = ReturnType<typeof normalize>;
 /** The model as the delivery view receives it. */
 type MathInlineViewConfig = Omit<
   NormalizedQuestion,
-  'extraCSSRules' | 'responses' | 'language' | 'prompt' | 'rationale' | 'teacherInstructions'
+  'extraCSSRules' | 'responses' | 'language' | 'prompt' | 'rationale' | 'teacherInstructions' | 'feedback'
 > & {
+  /** The authored feedback; delivery renders the computed `feedback` of the view model */
+  feedback?: NormalizedQuestion['feedback'];
   responses?: MathInlineResponse[];
   prompt?: string | null;
   rationale?: string | null;
@@ -62,6 +70,11 @@ type MathInlineViewModel = {
   language?: string;
   /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
   contentLanguage?: string;
+  /**
+   * `false` when the correct response is withheld: delivery offers no toggle, and marks the answer
+   * from `correctness` without `config.responses`
+   */
+  showToggle?: false;
 };
 
 type MathInlineOutcome = {
@@ -372,13 +385,27 @@ export const model = (question: MathInlineModel, session: MathInlineSession | un
         (response) => response.validation === 'symbolic' || response.compareNumbersByValue || Object.keys(response.alternates || {}).length > 0,
       );
 
-    if (env.mode === 'evaluate') {
+    const withheld = withholdsCorrectResponse(env);
+
+    if (env.mode === 'evaluate' && !withheld) {
       out.correctResponse = {};
       out.config.showNote = showNote;
       out.config.note = note;
     } else {
+      // Without the responses nothing else of the correct response goes along: an authored note or
+      // feedback level can restate the answer, `defaultResponse` and the nested `config` hold it,
+      // and delivery reads none of them here. Evaluate marks the answer from `correctness`, and the
+      // feedback that applies comes computed in `feedback`.
       out.config.responses = [];
       out.config.showNote = false;
+      delete out.config.feedback;
+      delete out.config.note;
+      delete out.config.defaultResponse;
+      delete out.config.config;
+    }
+
+    if (withheld) {
+      out.showToggle = false;
     }
 
     if (env.role === 'instructor' && (env.mode === 'view' || env.mode === 'evaluate')) {

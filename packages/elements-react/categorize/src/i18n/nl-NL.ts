@@ -43,13 +43,11 @@ export default {
     one: '{subject} bevat {count} antwoordkeuze.',
     other: '{subject} bevat {count} antwoordkeuzes.',
   },
-  categoryChoiceA11y: 'antwoordkeuze {choice}',
   categoryEndA11y: 'Einde van de antwoordkeuzes.',
   availableA11y: {
     one: '{count} beschikbare antwoordkeuze.',
     other: '{count} beschikbare antwoordkeuzes.',
   },
-  availableChoiceA11y: 'Antwoordkeuze: {choice}',
   availableEndA11y: 'Einde van de beschikbare antwoordkeuzes.',
   tabToChoicesA11y: 'Gebruik TAB om naar een antwoordkeuze te gaan.',
   categoryNamedA11y: 'categorie {label}',

@@ -3,6 +3,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import Sized from './sized.js';
+import { outerShadow, innerShadow } from './shadow.js';
 const Lines = () => {
   const style = {
     fill: 'none',
@@ -40,8 +41,7 @@ const GreyInfo = () => {
         x="-123.9"
         y="135.3"
         style={{
-          fill: '#D0CAC5',
-          stroke: '#E6E3E0',
+          ...outerShadow,
           strokeWidth: 0.75,
           strokeLinejoin: 'round',
           strokeMiterlimit: 10,
@@ -51,8 +51,7 @@ const GreyInfo = () => {
       />
       <polygon
         style={{
-          fill: '#D0CAC5',
-          stroke: '#E6E3E0',
+          ...outerShadow,
           strokeWidth: 0.75,
           strokeLinejoin: 'round',
           strokeMiterlimit: 10,
@@ -64,8 +63,7 @@ const GreyInfo = () => {
         x="-124.7"
         y="134.7"
         style={{
-          fill: '#B3ABA4',
-          stroke: '#CDC7C2',
+          ...innerShadow,
           strokeWidth: 0.5,
           strokeLinecap: 'round',
           strokeLinejoin: 'round',
@@ -77,8 +75,7 @@ const GreyInfo = () => {
 
       <polygon
         style={{
-          fill: '#B3ABA4',
-          stroke: '#CDC7C2',
+          ...innerShadow,
           strokeWidth: 0.5,
           strokeLinecap: 'round',
           strokeLinejoin: 'round',
@@ -103,8 +100,7 @@ const BlueInfo = () => (
       x="-123.9"
       y="135.3"
       style={{
-        fill: '#D0CAC5',
-        stroke: '#E6E3E0',
+        ...outerShadow,
         strokeWidth: 0.75,
         strokeLinejoin: 'round',
         strokeMiterlimit: 10,
@@ -114,8 +110,7 @@ const BlueInfo = () => (
     />
     <polygon
       style={{
-        fill: '#D0CAC5',
-        stroke: '#E6E3E0',
+        ...outerShadow,
         strokeWidth: 0.75,
         strokeLinejoin: 'round',
         strokeMiterlimit: 10,
@@ -127,8 +122,7 @@ const BlueInfo = () => (
       x="-124.7"
       y="134.7"
       style={{
-        fill: '#B3ABA4',
-        stroke: '#CDC7C2',
+        ...innerShadow,
         strokeWidth: 0.5,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
@@ -139,8 +133,7 @@ const BlueInfo = () => (
     />
     <polygon
       style={{
-        fill: '#B3ABA4',
-        stroke: '#CDC7C2',
+        ...innerShadow,
         strokeWidth: 0.5,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',

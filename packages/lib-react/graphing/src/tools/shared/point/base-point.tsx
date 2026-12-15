@@ -7,7 +7,7 @@ import ReactDOM from 'react-dom';
 import { styled } from '@mui/material/styles';
 
 import CoordinatesLabel from '../../../coordinates-label.js';
-import { thinnerShapesNeeded } from '../../../utils.js';
+import { getPointHitRadius, thinnerShapesNeeded } from '../../../utils.js';
 import MissingSVG from '../icons/MissingSVG.js';
 import CorrectSVG from '../icons/CorrectSVG.js';
 import IncorrectSVG from '../icons/IncorrectSVG.js';
@@ -92,7 +92,7 @@ export class RawBp extends React.Component {
         {/* Outer invisible circle for easier touch/click */}
         <circle
           style={{ fill: 'transparent', cursor: 'pointer', pointerEvents: 'all' }}
-          r={r * 3}
+          r={getPointHitRadius(graphProps, r)}
           cx={scale.x(x)}
           cy={scale.y(y)}
           onMouseEnter={() => this.setState({ showCoordinates: true })}

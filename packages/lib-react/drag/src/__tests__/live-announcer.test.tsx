@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
 import { useDraggable } from '@dnd-kit/core';
 
-import { ANNOUNCEMENT_CLEAR_MS, LiveAnnouncer, nextAnnouncement } from '../live-announcer';
+import { ANNOUNCEMENT_CLEAR_MS, LiveAnnouncer, WEBKIT_ANNOUNCEMENT_CLEAR_MS, nextAnnouncement } from '../live-announcer';
 import { DragProvider } from '../drag-provider';
 import { draggableAttributes } from '../draggable-attributes';
 
@@ -18,6 +18,29 @@ afterEach(() => {
 const region = (container: HTMLElement) => container.querySelector('[role="status"]') as HTMLElement;
 
 describe('LiveAnnouncer', () => {
+  // VoiceOver in Safari reads the region only after it is told it changed: emptied after 100 ms, it said nothing.
+  it('keeps a message for WEBKIT_ANNOUNCEMENT_CLEAR_MS in Safari, and empties it then', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+    );
+
+    try {
+      const { container } = render(<LiveAnnouncer announcement={nextAnnouncement('Placed Lemon.')} />);
+
+      act(() => {
+        vi.advanceTimersByTime(WEBKIT_ANNOUNCEMENT_CLEAR_MS - 1);
+      });
+      expect(region(container)).toHaveTextContent('Placed Lemon.');
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(region(container).textContent).toBe('');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('says a message and empties itself after ANNOUNCEMENT_CLEAR_MS', () => {
     const { container } = render(<LiveAnnouncer announcement={nextAnnouncement('Placed Lemon.')} />);
 

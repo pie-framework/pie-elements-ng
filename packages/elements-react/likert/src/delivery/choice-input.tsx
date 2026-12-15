@@ -16,7 +16,7 @@ export const RadioStyled: any = styled(Radio)({
     color: `var(--choice-input-selected-color, ${color.primary()})`,
   },
   '&.Mui-disabled': {
-    color: `var(--choice-input-disabled-color, ${color.defaults.DISABLED})`,
+    color: `var(--choice-input-disabled-color, ${color.disabled()})`,
   },
 });
 

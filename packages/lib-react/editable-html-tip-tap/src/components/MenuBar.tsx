@@ -31,7 +31,7 @@ import TranslateIcon from '@mui/icons-material/Translate';
 import { useEditorState } from '@tiptap/react';
 import { inlineSideOfArrow } from '@pie-element/shared-utils';
 
-import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND } from '../constants.js';
+import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
 import { ToolbarIcon } from './respArea/ToolbarIcon.js';
 import { logicalAlignment, selectionDirection } from '../extensions/text-direction.js';
 import { writtenLanguage } from '../utils/content-languages.js';
@@ -710,7 +710,6 @@ const StyledMenuBar = (props) => {
     button: 'toolbarButton',
     active: 'active',
     disabled: 'disabled',
-    isActive: 'isActive',
     toolbar: 'toolbar',
     toolbarWithNoDone: 'toolbarWithNoDone',
     toolbarTop: 'toolbarTop',
@@ -786,10 +785,6 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
       color: color.disabled(),
     },
   },
-  '& .isActive': {
-    background: 'var(--purple)',
-    color: 'var(--white)',
-  },
   '& .toolbar': {
     // Offset from its own in-flow position: no containing block and no static position to resolve,
     // either of which a lockdown browser extension can get wrong as the editor grows.
@@ -802,8 +797,7 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
     minWidth: '280px',
     margin: 0,
     padding: '2px',
-    boxShadow:
-      '0px 1px 5px 0px rgba(0, 0, 0, 0.2), 0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 3px 1px -2px rgba(0, 0, 0, 0.12)',
+    boxShadow: TOOLBAR_SHADOW,
     boxSizing: 'border-box',
     display: 'flex',
     opacity: 0,
@@ -867,7 +861,7 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
     insetInlineStart: 0,
     display: 'flex',
     background: TOOLBAR_BACKGROUND,
-    boxShadow: '0px 1px 5px 0px rgba(0, 0, 0, 0.2)',
+    boxShadow: `0px 1px 5px 0px ${color.shadowAt(20)}`,
     '&[hidden]': {
       display: 'none',
     },

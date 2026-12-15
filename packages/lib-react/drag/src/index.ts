@@ -12,7 +12,14 @@ import { useDraggableControl } from './draggable-control.js';
 import { useDropTarget } from './drop-target.js';
 import { createDragCollision } from './collision.js';
 import { motionSafeDropAnimation } from './drop-animation.js';
-import { ANNOUNCEMENT_CLEAR_MS, LiveAnnouncer, nextAnnouncement } from './live-announcer.js';
+import {
+  ANNOUNCEMENT_CLEAR_MS,
+  WEBKIT_ANNOUNCEMENT_CLEAR_MS,
+  announcementClearMs,
+  LiveAnnouncer,
+  nextAnnouncement,
+} from './live-announcer.js';
+import { isWebKit } from './webkit.js';
 import { DRAGGABLE_MARKER, draggableAttributes } from './draggable-attributes.js';
 import {
   ANSWER_MASKING_CONTENT,
@@ -50,6 +57,9 @@ export {
   createDragCollision,
   motionSafeDropAnimation,
   ANNOUNCEMENT_CLEAR_MS,
+  WEBKIT_ANNOUNCEMENT_CLEAR_MS,
+  announcementClearMs,
+  isWebKit,
   LiveAnnouncer,
   nextAnnouncement,
   DRAGGABLE_MARKER,

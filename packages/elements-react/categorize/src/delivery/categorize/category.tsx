@@ -7,6 +7,7 @@ import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 import Choice from './choice.js';
 import PlaceHolder from './droppable-placeholder.js';
+import SummaryText from './summary-text.js';
 
 export const CategoryType = {
   id: PropTypes.string.isRequired,
@@ -33,6 +34,8 @@ export class Category extends React.Component {
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
     /** Whether the answer eliminator's masking mode is on: the category takes no choice, and says so while empty. */
     maskingMode: PropTypes.bool,
+    /** Row 3, said in place: `before` the choices and `after` them. */
+    summary: PropTypes.shape({ before: PropTypes.string, after: PropTypes.string }),
   };
 
   static defaultProps = {};
@@ -57,6 +60,7 @@ export class Category extends React.Component {
       onChoiceBlur,
       eliminatedChoices = [],
       maskingMode = false,
+      summary,
     } = this.props;
 
     return (
@@ -74,6 +78,7 @@ export class Category extends React.Component {
           getTargetLabel={getTargetLabel}
           unavailable={maskingMode && choices.length === 0}
         >
+          {summary && <SummaryText>{summary.before}</SummaryText>}
           {choices.map((c, index) => {
             const placedMaskId = placedAnswerMaskingId(id, index);
             return (
@@ -94,6 +99,7 @@ export class Category extends React.Component {
               />
             );
           })}
+          {summary?.after && <SummaryText>{summary.after}</SummaryText>}
         </PlaceHolder>
       </StyledDiv>
     );
