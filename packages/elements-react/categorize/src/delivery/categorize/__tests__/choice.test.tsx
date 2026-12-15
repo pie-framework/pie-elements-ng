@@ -38,9 +38,14 @@ vi.mock('@dnd-kit/core', () => ({
 }));
 
 vi.mock('@pie-lib/drag', async (importOriginal) => ({
-  ...(({ draggableAttributes, isWebKit }) => ({ draggableAttributes, isWebKit }))(
-    await importOriginal<typeof import('@pie-lib/drag')>(),
-  ),
+  ...(({ draggableAttributes, isWebKit, ANSWER_MASKING_ID, ANSWER_MASKING_CONTENT, EliminatedText, withEliminatedText }: any) => ({
+    draggableAttributes,
+    isWebKit,
+    ANSWER_MASKING_ID,
+    ANSWER_MASKING_CONTENT,
+    EliminatedText,
+    withEliminatedText,
+  }))(await importOriginal<typeof import('@pie-lib/drag')>()),
   uid: {
     withUid: vi.fn((a) => a),
   },

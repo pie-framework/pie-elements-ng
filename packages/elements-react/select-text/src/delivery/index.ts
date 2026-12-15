@@ -10,7 +10,7 @@ import {
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 import Main from './main.js';
-import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
+import { renderMath, speakContent } from '@pie-element/shared-math-rendering-mathjax';
 import generateModel from './utils.js';
 
 // The token spans `@pie-lib/text-select` renders, by start and end offset.
@@ -119,7 +119,7 @@ export default class SelectText extends HTMLElement {
       return [
         {
           id: tokenKey(token),
-          label: content.textContent.trim(),
+          label: speakContent(content),
           container,
           content,
           isSelected: () => this._isTokenSelected(token),

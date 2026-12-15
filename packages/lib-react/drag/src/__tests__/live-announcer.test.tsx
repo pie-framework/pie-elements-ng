@@ -138,9 +138,28 @@ describe('draggableAttributes', () => {
       'data-dnd-draggable': '',
     });
   });
+
+  it('leaves a disabled draggable undescribed by the instructions for picking it up', () => {
+    const attributes = {
+      role: 'button',
+      tabIndex: 0,
+      'aria-disabled': true,
+      'aria-pressed': undefined,
+      'aria-roledescription': 'draggable',
+      'aria-describedby': 'drag-instructions-1',
+    };
+
+    expect(draggableAttributes(attributes)).toEqual({
+      role: 'button',
+      tabIndex: 0,
+      'aria-disabled': true,
+      'aria-pressed': undefined,
+      'data-dnd-draggable': '',
+    });
+  });
 });
 
-const Tile = ({ id }: { id: string }) => {
+const Tile =({ id }: { id: string }) => {
   const { attributes, listeners, setNodeRef } = useDraggable({ id });
 
   return (

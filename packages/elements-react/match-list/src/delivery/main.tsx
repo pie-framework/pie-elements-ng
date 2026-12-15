@@ -7,7 +7,7 @@ import { restrictToWindowEdges  } from '@dnd-kit/modifiers';
 import { closestResponseArea } from './collision-detection.js';
 import { closestDroppableKeyboardCoordinates } from './keyboard-coordinates.js';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement } from '@pie-lib/drag';
+import { LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, placedAnswerMaskingId } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, PreviewPrompt as PreviewPromptImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -116,6 +116,18 @@ export class Main extends React.Component {
     prompt: PropTypes.string,
     /** The interface locale the custom element resolved; the chrome speaks it. */
     language: PropTypes.string,
+    /** The answer-masking ids the answer eliminator blocks: pool choices by id, placed answers by prompt. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated pool choice, by id, which names its tile. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on: no response area takes an answer, and an empty one says so. */
+    maskingMode: PropTypes.bool,
+  };
+
+  static defaultProps = {
+    eliminatedChoices: [],
+    eliminatedText: {},
+    maskingMode: false,
   };
 
   constructor(props) {
@@ -141,6 +153,29 @@ export class Main extends React.Component {
     // "over" event must not talk over the selection announcement (row 8).
     this.movedSinceStart = false;
   }
+
+  // A tile picked up by a click and then blocked is put down, so no later click places or moves it.
+  componentDidUpdate(prevProps) {
+    // A tile picked up by a click and then blocked is put down, so no later click places it. A live drag
+    // says so when its drop is refused; a click selection is said so here.
+    const { selectedAnswer, draggingElement } = this.state;
+    if (this.props.eliminatedChoices !== prevProps.eliminatedChoices && this.isBlocked(selectedAnswer)) {
+      if (!draggingElement) {
+        const { t, config } = this.getAnnouncementContext();
+        this.announce(describeDeselection(t, config, selectedAnswer.id));
+      }
+      this.cancelSelection();
+    }
+  }
+
+  // Whether the answer eliminator blocks a tile, in the pool or in a response area. A keyboard drag
+  // outlives the block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (tile) => {
+    if (!tile) return false;
+
+    const maskId = tile.promptId == null ? String(tile.id) : placedAnswerMaskingId(tile.promptId);
+    return this.props.eliminatedChoices.includes(maskId);
+  };
 
   // Each message is a new announcement, so the same text twice in a row is read twice.
   announce: any = (message) => {
@@ -237,7 +272,8 @@ export class Main extends React.Component {
     }
 
     const activeData = active.data.current;
-    const overData = over?.data.current;
+    // A blocked tile's drop goes nowhere, as a drop outside every target does.
+    const overData = this.isBlocked(activeData) ? undefined : over?.data.current;
 
     if (!activeData) {
       return;
@@ -402,7 +438,7 @@ export class Main extends React.Component {
 
   render() {
     const { showCorrectAnswer } = this.state;
-    const { model, session, language } = this.props;
+    const { model, session, language, eliminatedChoices, eliminatedText, maskingMode } = this.props;
     const { config, mode } = model;
     const { prompt } = config;
     const i18n = catalogs.forLocale(language);
@@ -522,6 +558,8 @@ export class Main extends React.Component {
                 selectedAnswer={this.state.selectedAnswer}
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
+                eliminatedChoices={eliminatedChoices}
+                maskingMode={maskingMode}
               />
 
               <ChoicesList
@@ -534,6 +572,8 @@ export class Main extends React.Component {
                 selectedAnswer={this.state.selectedAnswer}
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
+                eliminatedChoices={eliminatedChoices}
+                eliminatedText={eliminatedText}
               />
             </InteractiveRegionContent>
           </InteractiveRegion>

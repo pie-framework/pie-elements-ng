@@ -3,7 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { DragOverlay } from '@dnd-kit/core';
-import { DragProvider, motionSafeDropAnimation } from '@pie-lib/drag';
+import { DragProvider, motionSafeDropAnimation, placedAnswerMaskingId } from '@pie-lib/drag';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { color, createUniqueId, hasTextAlternative, Collapsible as CollapsibleImport, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport, hasText, hasMedia } from '@pie-lib/render-ui';
 
@@ -192,6 +192,56 @@ export class ImageClozeAssociationComponent extends React.Component {
     clearTimeout(this.noteTimer);
   }
 
+  // A tile the answer eliminator blocks while it is selected is put down: it can be neither dragged,
+  // placed nor moved.
+  componentDidUpdate(prevProps) {
+    // A tile picked up by a click and then blocked is put down, so no later click places it. A live drag
+    // says so when its drop is refused; a click selection is said so here.
+    const { selectedResponse } = this.state;
+    if (this.props.eliminatedChoices !== prevProps.eliminatedChoices && this.isBlocked(selectedResponse)) {
+      if (!this.dragLive) {
+        const { i18n, config } = this.getAnnouncementContext();
+        this.announce(describeDeselection(i18n, config, selectedResponse));
+      }
+      this.cancelSelection();
+    }
+  }
+
+  // Whether the answer eliminator blocks a tile, in the pool or in a response area. A keyboard drag
+  // outlives the block that disables its tile, so its drop is refused here as well.
+  isBlocked: any = (tile) => {
+    if (!tile) return false;
+
+    const { eliminatedChoices = [] } = this.props;
+    const { possibleResponses } = this.state;
+    const maskId =
+      tile.containerIndex === undefined
+        ? this.getMaskIds(possibleResponses)[possibleResponses.findIndex((pooled) => pooled.id === tile.id)]
+        : placedAnswerMaskingId(tile.containerIndex, tile.id);
+
+    return maskId !== undefined && eliminatedChoices.includes(maskId);
+  };
+
+  // Each pool tile's answer-masking id: the position of its value among the model's choices, so a
+  // choice keeps its id as it leaves the pool and comes back, where a tile's own id changes. Tiles
+  // with the same value take that value's positions in turn.
+  getMaskIds: any = (tiles) => {
+    const { possibleResponses = [] } = this.props.model;
+    const next = new Map();
+
+    return (tiles || []).map((tile) => {
+      const index = possibleResponses.indexOf(tile.value, next.get(tile.value) ?? 0);
+
+      if (index === -1) {
+        return undefined;
+      }
+
+      next.set(tile.value, index + 1);
+
+      return `${index}`;
+    });
+  };
+
   // The result of a keyboard drop that moves focus is read as part of the name of the tile that takes it: a
   // screen reader reads a newly focused element for sure, but drops a live region that updates while it does.
   // The note names the tile by id, value and area, and that tile takes focus (see possible-response.tsx).
@@ -316,7 +366,7 @@ export class ImageClozeAssociationComponent extends React.Component {
       return;
     }
 
-    if (!over || !active) {
+    if (!over || !active || this.isBlocked(draggedItem)) {
       this.announceResult(draggedItem, draggedItem.containerIndex, () => Placement.UNCHANGED, viaTile);
       return;
     }
@@ -723,6 +773,8 @@ export class ImageClozeAssociationComponent extends React.Component {
       selectedResponse: this.state.selectedResponse,
       onSelectClick: this.onResponseClick,
       onPlacementClick: this.onPlacementClick,
+      eliminatedChoices: this.props.eliminatedChoices,
+      maskingMode: this.props.maskingMode,
     };
 
     const renderImage = () => (
@@ -759,6 +811,9 @@ export class ImageClozeAssociationComponent extends React.Component {
           onSelectClick={this.onResponseClick}
           onPlacementClick={this.onPlacementClick}
           language={language}
+          maskIds={this.getMaskIds(possibleResponses)}
+          eliminatedChoices={this.props.eliminatedChoices}
+          eliminatedText={this.props.eliminatedText}
         />,
       ];
     };
@@ -925,6 +980,12 @@ ImageClozeAssociationComponent.propTypes = {
   updateAnswer: PropTypes.func.isRequired,
   /** The locale the chrome follows; the item's declared language when omitted. */
   language: PropTypes.string,
+  /** The answer-masking ids of the choices the answer eliminator blocks. */
+  eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  /** The answer eliminator's wording for each eliminated choice, by answer-masking id, which names its tile. */
+  eliminatedText: PropTypes.objectOf(PropTypes.string),
+  /** Whether the answer eliminator's masking mode is on: no response area takes a choice, and an empty one says so. */
+  maskingMode: PropTypes.bool,
 };
 
 export default ImageClozeAssociationComponent;
