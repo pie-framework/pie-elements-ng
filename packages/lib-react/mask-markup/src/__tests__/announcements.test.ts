@@ -35,12 +35,16 @@ describe('drag-in-the-blank announcements', () => {
     expect(describeBlank(t, '0')).toBe('Blank 1 is empty');
     expect(describeBlank(t, '1', config.choices[1])).toBe('Blank 2 contains the answer choice key end of answer choice');
     expect(describeBlank(t, '1', config.choices[3])).toBeUndefined();
+    // An image without alt text is named by its position, as the announcements name it.
+    expect(describeBlank(t, '1', config.choices[3], 4)).toBe('Blank 2 contains the answer choice Answer 4 end of answer choice');
   });
 
   it('names a tile in the pool and in a blank', () => {
     expect(describeChoiceTile(t, config.choices[0])).toBe('Answer choice: In fact');
     expect(describeChoiceTile(t, config.choices[0], '2')).toBe('Answer choice: In fact in blank 3');
     expect(describeChoiceTile(t, config.choices[3])).toBeUndefined();
+    expect(describeChoiceTile(t, config.choices[3], undefined, 4)).toBe('Answer choice: Answer 4');
+    expect(describeChoiceTile(t, config.choices[3], '0', 4)).toBe('Answer choice: Answer 4 in blank 1');
   });
 
   it('places, moves and removes without touching the session it was given', () => {
@@ -118,6 +122,8 @@ describe('drag-in-the-blank announcements', () => {
   it('leaves math in any delimiter to name itself while the math renderer cannot speak it', () => {
     for (const value of ['\\(a^2\\)', '\\[\\pi r^2\\]', '$$x+1$$', '<mjx-container>a</mjx-container>']) {
       expect(describeChoiceTile(t, { id: 'm', value })).toBeUndefined();
+      // Math is not a choice with nothing to say, so its position does not stand in for it either.
+      expect(describeChoiceTile(t, { id: 'm', value }, undefined, 1)).toBeUndefined();
     }
   });
 
