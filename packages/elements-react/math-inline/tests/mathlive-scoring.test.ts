@@ -101,3 +101,53 @@ describe('a comparison sign entered with the keypad (PIE-1789)', () => {
     });
   });
 });
+
+/**
+ * Brackets and braces (PIE-1827). Each pair is [what MathQuill stored, what MathLive 0.111 saves for
+ * the same typing], recorded in Chrome by typing into a math-inline response box. MathLive writes
+ * `[`, `]`, `{` and `}` as `\lbrack`, `\rbrack`, `\lbrace` and `\rbrace`, which the scorer read as
+ * something else. An interval or a set matched its key only as the exact text, so a correct
+ * interval typed in MathLive scored as wrong.
+ */
+const BRACKETS: Array<[string, string]> = [
+  ['\\left[-3,2\\right)', '\\left\\lbrack-3,2\\right)'],
+  ['\\left[1,4\\right]', '\\left\\lbrack1,4\\right\\rbrack'],
+  ['\\left(1,4\\right]', '\\left(1,4\\right\\rbrack'],
+  ['\\left\\{1,2\\right\\}', '\\left\\lbrace1,2\\right\\rbrace'],
+  ['2\\left[x+1\\right]', '2\\left\\lbrack x+1\\right\\rbrack'],
+];
+
+describe('brackets typed in MathLive (PIE-1827)', () => {
+  describe.each(['literal', 'symbolic'])('%s validation', (validation) => {
+    it.each(BRACKETS)('a student typing %s', async (stored, typed) => {
+      expect(await score(simple(stored, validation), { response: fromMathLive(typed) })).toBe(1);
+      expect(await score(advanced(stored, validation), { completeAnswer: fromMathLive(typed) })).toBe(1);
+    });
+
+    // Sessions saved before the fix hold the commands, and score right when they are scored again.
+    it.each(BRACKETS)('a %s answer saved before the fix', async (stored, typed) => {
+      expect(await score(simple(stored, validation), { response: typed })).toBe(1);
+    });
+
+    it.each(BRACKETS)('a key the author typed as %s', async (stored, typed) => {
+      expect(await score(simple(fromMathLive(typed), validation), { response: stored })).toBe(1);
+    });
+
+    // Production item be008cf6-b7c7-401a-aed2-d90c6a22c7bf.
+    it('an interval up to infinity', async () => {
+      const question = simple('\\left[-5,\\infty\\right)', validation);
+      expect(await score(question, { response: '\\left\\lbrack-5,\\infty\\right)' })).toBe(1);
+      expect(await score(question, { response: '\\left(-5,\\infty\\right)' })).toBe(0);
+    });
+
+    it('still tells other intervals and sets apart', async () => {
+      const interval = simple('\\left[-3,2\\right)', validation);
+      expect(await score(interval, { response: '\\left(-3,2\\right)' })).toBe(0);
+      expect(await score(interval, { response: '\\left\\lbrack-3,2\\right\\rbrack' })).toBe(0);
+      expect(await score(interval, { response: '\\left\\lbrack-2,3\\right)' })).toBe(0);
+      expect(await score(simple('\\left[1,4\\right]', validation), { response: '\\left\\lbrack1,5\\right\\rbrack' })).toBe(0);
+      expect(await score(simple('\\left\\{1,2\\right\\}', validation), { response: '\\left\\lbrace1,3\\right\\rbrace' })).toBe(0);
+      expect(await score(simple('2\\left[x+1\\right]', validation), { response: '2\\left\\lbrack x+2\\right\\rbrack' })).toBe(0);
+    });
+  });
+});

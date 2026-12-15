@@ -32,10 +32,38 @@ const loneRelation = (latex: Latex): string | undefined => {
   return signs.advance().token_type === 'EOF' ? token_type : undefined;
 };
 
-export const latexEqual = (a: Latex, b: Latex, opts: Opts): boolean => {
-  if (!a || !b) {
+const DELIMITERS: Record<string, string> = {
+  lbrack: '[',
+  rbrack: ']',
+  lbrace: '\\{',
+  rbrace: '\\}',
+};
+
+// The commands, with the spaces after them, which TeX skips. A `\\` line break is matched first and
+// kept, so the letters after it (`\\lbrack`) are not read as a command.
+const DELIMITER_COMMAND = /\\\\|\\(lbrack|rbrack|lbrace|rbrace)(?![a-zA-Z])\s*/g;
+
+/**
+ * The latex with `\lbrack`, `\rbrack`, `\lbrace` and `\rbrace` written as `[`, `]`, `\{` and `\}`.
+ *
+ * The MathLive editor writes the delimiters typed as `[`, `]`, `{` and `}` as commands, so `[-3,2)`
+ * is saved as `\left\lbrack-3,2\right)` where MathQuill saved `\left[-3,2\right)` (PIE-1827). An
+ * interval or a set is not converted for comparison and matches only as the exact text, so the
+ * correct interval typed in MathLive scored as wrong.
+ */
+const plainDelimiters = (latex: Latex): Latex =>
+  // Untyped callers can pass another value, which reaches the comparisons as before.
+  typeof latex === 'string'
+    ? latex.replace(DELIMITER_COMMAND, (match, name?: string) => (name ? DELIMITERS[name] : match))
+    : latex;
+
+export const latexEqual = (typedA: Latex, typedB: Latex, opts: Opts): boolean => {
+  if (!typedA || !typedB) {
     return false;
   }
+
+  const a = plainDelimiters(typedA);
+  const b = plainDelimiters(typedB);
 
   if (a === b) {
     return true;
