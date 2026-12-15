@@ -396,6 +396,12 @@ describe('DraggableChoice tab stop', () => {
 
     expect(container.firstChild).not.toHaveAttribute('aria-describedby');
   });
+
+  it('is not told to press ENTER to select when the answer eliminator blocks it', () => {
+    const { container } = renderChoice({ selectedItem: null, blocked: true });
+
+    expect(container.firstChild).not.toHaveAttribute('aria-describedby');
+  });
 });
 
 describe('DraggableChoice focus after a keyboard drop', () => {

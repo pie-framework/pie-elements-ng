@@ -175,7 +175,7 @@ const DraggableChoice = ({
     attributes: { tabIndex: disabled || selectedItem ? -1 : 0 },
   });
 
-  // A disabled choice cannot be selected, so it is not told how ("Press ENTER to select.").
+  // A disabled or eliminated choice cannot be selected, so it is not told how ("Press ENTER to select.").
   const { 'aria-describedby': describedBy, ...tileAttributes } = draggableAttributes(attributes);
 
   const isSelected =
@@ -263,7 +263,7 @@ const DraggableChoice = ({
       onBlur={() => onChoiceBlur?.({ id, categoryId, choiceIndex })}
       {...listeners}
       {...tileAttributes}
-      aria-describedby={disabled ? undefined : describedBy}
+      aria-describedby={disabled || blocked ? undefined : describedBy}
       // The name says what the tile is: "Answer choice: …", and after a keyboard drop what the drop did.
       aria-label={withEliminatedText(label, eliminatedText)}
     >
