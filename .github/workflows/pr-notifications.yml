@@ -17,6 +17,23 @@ jobs:
     # a scheduled run across a 74-package workspace can raise a dozen at once.
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]'
     steps:
+      # The PR title and branch name are free text that the payloads below paste inside JSON
+      # strings. A backslash in the title (`\lbrack` in #842) or a double quote made the
+      # payload unparsable ("unknown escape sequence") and failed the step. Escape them once
+      # here: Slack's &, < and > first (a `>` would end the `<url|title>` link early), then as
+      # JSON string content without the surrounding quotes.
+      - name: Escape PR text for Slack
+        id: pr
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+        run: |
+          esc() { jq -rn --arg v "$1" '$v | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;") | tojson | .[1:-1]'; }
+          {
+            echo "title=$(esc "$TITLE")"
+            echo "head=$(esc "$HEAD")"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Notify Slack on PR Opened
         if: github.event.action == 'opened'
         uses: slackapi/slack-github-action@v4.1.0
@@ -43,7 +60,7 @@ jobs:
                     },
                     {
                       "type": "mrkdwn",
-                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}>"
+                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ steps.pr.outputs.title }}>"
                     },
                     {
                       "type": "mrkdwn",
@@ -55,7 +72,7 @@ jobs:
                     },
                     {
                       "type": "mrkdwn",
-                      "text": "*Head:*\n${{ github.event.pull_request.head.ref }}"
+                      "text": "*Head:*\n${{ steps.pr.outputs.head }}"
                     }
                   ]
                 }
@@ -88,7 +105,7 @@ jobs:
                     },
                     {
                       "type": "mrkdwn",
-                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}>"
+                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ steps.pr.outputs.title }}>"
                     },
                     {
                       "type": "mrkdwn",
@@ -133,7 +150,7 @@ jobs:
                     },
                     {
                       "type": "mrkdwn",
-                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}>"
+                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ steps.pr.outputs.title }}>"
                     },
                     {
                       "type": "mrkdwn",
@@ -170,7 +187,7 @@ jobs:
                     },
                     {
                       "type": "mrkdwn",
-                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}>"
+                      "text": "*PR:*\n<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} - ${{ steps.pr.outputs.title }}>"
                     },
                     {
                       "type": "mrkdwn",
