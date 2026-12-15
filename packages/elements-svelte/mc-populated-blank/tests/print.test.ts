@@ -138,8 +138,8 @@ describe('mc-populated-blank print', () => {
       { ...MODEL, layoutProfile: 'inline_sentence', template: '<p>Read the word:{{blank}}.</p>' }
     );
     const text = el.querySelector('.pie-template-line')?.textContent || '';
-    expect(text).toContain(`word:${NBSP}`);
-    expect(text.endsWith(`${NBSP}.`)).toBe(true);
+    const blank = el.querySelector('.pie-template-line .pie-blank-slot')?.textContent || '';
+    expect(text).toContain(`word:${NBSP}${blank}.`);
   });
 
   it('prints the audio as its URL and transcript, with no player', async () => {

@@ -23,6 +23,7 @@ import TeacherInstructions from './TeacherInstructions.svelte';
 import { computeChoiceCorrectness } from './computeChoiceCorrectness';
 import { computeLayoutProfile } from './computeLayoutProfile';
 import { computeLayoutStyle } from './computeLayoutStyle';
+import { computeTemplateParts } from './computeTemplateParts';
 import {
   computeFeatureAudioSkin,
   computeDisplayChoiceId,
@@ -39,8 +40,6 @@ import { chromeLanguageAttributes as servedLanguageAttributes } from '@pie-eleme
 import { catalogs } from '../i18n/index.js';
 import { residentLanguage } from './resident-language.svelte.js';
 import { selectedChoiceId } from '../shared/session';
-
-const BLANK_TOKEN = '{{blank}}';
 
 let {
   model,
@@ -199,29 +198,8 @@ const templateDescribedBy = $derived.by(() => (hasVisiblePrompt ? promptId : und
 // ---------------------------------------------------------------------------
 const variantCssConfig = $derived(getVariantCssConfig(model?.customType));
 const variantRootClass = $derived(getVariantRootClass(model?.customType));
-const templateParts = $derived.by(() => {
-  const t = model?.template || '';
-  const idx = t.indexOf(BLANK_TOKEN);
-  if (idx < 0) return { before: t, after: '' };
-  let before = t.slice(0, idx);
-  let after = t.slice(idx + BLANK_TOKEN.length);
-  // The CQT's shared cloze renderer (Renaissance components/src/cloze.js) emits
-  // literal `&nbsp;` on BOTH sides of the cloze span unconditionally:
-  //   `&nbsp;<span ... -cloze-blank></span><span ... -cloze>…</span>&nbsp;`.
-  // Mirror that ONLY for inline_sentence layouts (sel-vic, sr-vic, plain
-  // sentence). Token-sequence layouts arrange tokens in a grid with explicit
-  // sibling-margin spacing, so injecting NBSP throws off those tuned gaps;
-  // they don't suffer the wrap-leader symptom either because each token has
-  // its own grid placement. This (a) keeps the cloze glued to its neighbors
-  // so it doesn't dangle at the start of a wrapped line (CONTOOL-2574), and
-  // (b) matches the CQT's cloze→adjacent-text gap when the author wrote no
-  // whitespace around {{blank}} (CONTOOL-2572: e.g. `…word: {{blank}}.`).
-  if (layoutProfile === 'inline_sentence') {
-    before = `${before.replace(/\s+$/, '')} `;
-    after = ` ${after.replace(/^\s+/, '')}`;
-  }
-  return { before, after };
-});
+const templateParts = $derived(computeTemplateParts(model?.template || '', layoutProfile));
+const hasGluedPunctuation = $derived(!!(templateParts.open || templateParts.close));
 
 function onRadioChange(e: Event) {
   const input = e.target as HTMLInputElement;
@@ -311,6 +289,20 @@ $effect(() => {
   if (rootEl) ensureVariantCssInjected(variantCssConfig, rootEl);
 });
 </script>
+
+{#snippet clozeMarker()}
+  <ClozeMarker
+    {choiceMode}
+    {choices}
+    displayChoice={displayChoice}
+    {displayChoiceLabelHtml}
+    isStandalone={isBlankOnlyTemplate}
+    blankWidth={layout.blankWidth}
+    blankBorderWidth={layout.blankBorderWidth}
+    ariaLabel={t('blankLabel')}
+    language={language.current}
+  />
+{/snippet}
 
 {#if language.current !== null}
 <div
@@ -420,17 +412,12 @@ $effect(() => {
 
   {#if !isAudioOnlyMode}
     <div class="template-line pie-template-line" aria-describedby={templateDescribedBy}
-      >{@html sanitizeModelHtml(templateParts.before)}<ClozeMarker
-        {choiceMode}
-        {choices}
-        displayChoice={displayChoice}
-        {displayChoiceLabelHtml}
-        isStandalone={isBlankOnlyTemplate}
-        blankWidth={layout.blankWidth}
-        blankBorderWidth={layout.blankBorderWidth}
-        ariaLabel={t('blankLabel')}
-        language={language.current}
-      />{@html sanitizeModelHtml(templateParts.after)}</div>
+      >{@html sanitizeModelHtml(templateParts.before)}{#if hasGluedPunctuation}<span
+          class="blank-glue pie-blank-glue"
+          >{@html sanitizeModelHtml(templateParts.open)}{@render clozeMarker()}{@html sanitizeModelHtml(
+            templateParts.close
+          )}</span
+        >{:else}{@render clozeMarker()}{/if}{@html sanitizeModelHtml(templateParts.after)}</div>
   {/if}
 
   {#if resultText}
@@ -588,6 +575,16 @@ $effect(() => {
   .template-line :global(p) {
     margin: 0;
     display: inline;
+  }
+
+  /* Keeps punctuation that touches the blank on the blank's line. The blank keeps
+     the template's wrapping inside it. */
+  .blank-glue {
+    white-space: nowrap;
+  }
+
+  .blank-glue > :global(.cloze-marker) {
+    white-space: pre-wrap;
   }
 
   .pie-choices-fieldset {
