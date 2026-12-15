@@ -11,7 +11,7 @@ import type {
   MathInlineSession,
 } from '../types.js';
 
-import { ResponseTypes, acceptedAnswers, alternateLatex } from './utils.js';
+import { ResponseTypes, acceptedAnswers, alternateLatex, operatorNamesAsLetters } from './utils.js';
 import defaults from './defaults.js';
 
 import * as mv from '@pie-framework/math-validation';
@@ -133,11 +133,14 @@ const getResponseCorrectness = (
 };
 
 /**
- * LaTeX with every decimal digit folded to 0–9 and its numbers written with the
- * marks math-validation computes on: `٫` and, in a decimal-comma region, `,` become `.`.
+ * LaTeX with each operator name of letters written as its letters, every decimal digit folded to
+ * 0–9 and its numbers written with the marks math-validation computes on: `٫` and, in a
+ * decimal-comma region, `,` become `.`.
  */
 const comparableLatex = <T>(latex: T, language: string | undefined): T =>
-  typeof latex === 'string' ? (normalizeResponse(latex, { language, latexNumbers: true }) as T) : latex;
+  typeof latex === 'string'
+    ? (normalizeResponse(operatorNamesAsLetters(latex), { language, latexNumbers: true }) as T)
+    : latex;
 
 function getIsAnswerCorrect(
   correctResponseItems: MathInlineResponse[] | undefined,
