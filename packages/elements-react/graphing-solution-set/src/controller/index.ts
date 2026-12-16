@@ -2,7 +2,14 @@ import { debug } from '@pie-element/shared-utils';
 import { cloneDeep, isEmpty, uniqWith } from '@pie-element/shared-lodash';
 import type { PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
-import { equalMarks, equalPolygon, keyRegionSections, sortedAnswers, removeInvalidAnswers } from './utils.js';
+import {
+  equalMarks,
+  equalPolygon,
+  keyRegionSections,
+  removeInvalidAnswers,
+  roundMark,
+  sortedAnswers,
+} from './utils.js';
 import type {
   Answer,
   Arrows,
@@ -67,17 +74,22 @@ const initializeGraphMap = (): PossibleAnswer & { line: Mark[] } => ({
  * Function to compare two marks
  * @param {Object} mark1 - first mark
  * @param {Object} mark2 - second mark
- * @param {Map} regions - today's sections each key region stands for, from keyRegionSections
+ * @param {Map} regions - today's sections each key region stands for, from keyRegionSections, keyed by the key's own marks
+ * Both marks are compared as roundMark leaves them, so that floating-point noise compares equal.
  * */
-export const compareMarks = (mark1: Mark | undefined, mark2: Mark | undefined, regions?: ReadonlyMap<Mark, Mark[]>) => {
+export const compareMarks = (markA: Mark | undefined, markB: Mark | undefined, regions?: ReadonlyMap<Mark, Mark[]>) => {
+  const mark1 = roundMark(markA);
+  const mark2 = roundMark(markB);
+
   // marks can be compared with equalMarks[type] function only if they have the same type;
   // if type is different, they are clearly not equal
   return !!(
     mark1 &&
     mark2 &&
+    markB &&
     mark1.type === mark2.type &&
     equalMarks[mark1.type] &&
-    (equalMarks[mark1.type](mark1, mark2) || !!regions?.get(mark2)?.some((section) => equalPolygon(mark1, section)))
+    (equalMarks[mark1.type](mark1, mark2) || !!regions?.get(markB)?.some((section) => equalPolygon(mark1, section)))
   );
 };
 
@@ -160,8 +172,9 @@ export const getBestAnswer = (
       }
       // returns array of marks, each having 'correctness' property
       // outcome() passes the stored model, so fall back to the default grid the element draws
+      // the key's lines without floating-point noise; its regions stay the key's own objects, which regions is keyed by
       const regions = keyRegionSections(
-        marks,
+        marks.map((mark) => (mark.type === 'line' ? roundMark(mark) : mark)),
         question?.domain ?? defaults.domain,
         question?.range ?? defaults.range,
         question?.gssLineData?.sections,
