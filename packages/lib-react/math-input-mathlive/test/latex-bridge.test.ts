@@ -12,6 +12,7 @@ import {
   fieldValues,
   fillFields,
   inlineFields,
+  withoutFields,
   braceArguments,
   toAccessibleLatex,
   keyToAction,
@@ -599,6 +600,27 @@ describe('latex-bridge', () => {
         type: 'insert',
         value: '\\frac{#?}{#?}',
       });
+    });
+  });
+
+  // A copy of a whole response area holds the area itself, which a paste must not put inside
+  // another area (PIE-1829).
+  describe('withoutFields', () => {
+    it.each([
+      ['\\MathQuillMathField[r0]{\\frac{1}{2}}', '\\frac{1}{2}'],
+      ['\\placeholder[r0]{12}', '12'],
+      ['\\placeholder[]{12}', '12'],
+      ['\\placeholder[r1]{\\placeholder[r0]{12}}', '12'],
+      ['\\MathQuillMathField[r1]{\\placeholder[r0]{x^{2}}}', 'x^{2}'],
+      ['\\placeholder[r1]{a}+\\placeholder[r2]{b}', 'a+b'],
+      ['\\placeholder[r0]{\\left\\{1,2\\right\\}}', '\\left\\{1,2\\right\\}'],
+      ['\\placeholder[r0]{}', ''],
+    ])('takes the answer out of %s', (latex, answer) => {
+      expect(withoutFields(latex)).toEqual(answer);
+    });
+
+    it.each(['\\frac{1}{2}', 'x+\\placeholder{}', '\\sqrt[3]{8}', ''])('leaves %s as it is', (latex) => {
+      expect(withoutFields(latex)).toEqual(latex);
     });
   });
 });

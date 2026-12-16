@@ -539,6 +539,33 @@ export const inlineFields = (latex, values) =>
   });
 
 /**
+ * Latex with every answer block, `\MathQuillMathField[id]{x}` or MathLive's `\placeholder[id]{x}`,
+ * replaced by its content, blocks inside blocks included: `\placeholder[r1]{\placeholder[r0]{12}}`
+ * gives `12`. A bare `\placeholder{}`, MathLive's empty slot, is not a block and stays.
+ *
+ * A copy of a whole answer block holds the block, and a paste into another block must not put it
+ * inside that block (PIE-1829).
+ *
+ * @param {string} latex
+ * @returns {string}
+ */
+export const withoutFields = (latex) => {
+  if (typeof latex !== 'string') {
+    return latex;
+  }
+
+  let out = latex;
+  let previous;
+
+  do {
+    previous = out;
+    out = replaceFields(replaceFields(out, MQ_FIELD, (_id, content) => content), PLACEHOLDER, (_id, content) => content);
+  } while (out !== previous);
+
+  return out;
+};
+
+/**
  * Latex for a text alternative: the same expression without the display-only
  * markup that MathLive's MathML and speech conversions drop with its content.
  *
