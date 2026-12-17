@@ -10,17 +10,22 @@ import Static from '../src/mf/static';
  * Driven against a stub mathfield, as in static-prompts.test.tsx: a real <math-field> needs a
  * browser (the e2e spec math-templated-copy-paste.spec.ts runs one).
  */
-const stubField = ({ position = 2, mode = 'math' } = {}) => ({
+const stubField = ({ position = 2, mode = 'math', selection = [position, position] } = {}) => ({
   prompts: { r0: [1, 3], r1: [5, 7] },
+  // MathLive's latex of each answer: `\frac12` is `\frac{1}{2}` in pie's.
+  answers: { r0: '\\frac12', r1: '' },
   getPrompts() {
     return Object.keys(this.prompts);
   },
   getPromptRange(id) {
     return this.prompts[id];
   },
+  getPromptValue(id, format) {
+    return format === 'latex-expanded' ? `expanded:${this.answers[id]}` : this.answers[id];
+  },
   position,
   mode,
-  selection: { ranges: [[position, position]] },
+  selection: { ranges: [selection] },
   inserted: [] as Array<[string, object]>,
   insert(latex, options) {
     this.inserted.push([latex, options]);
@@ -28,7 +33,11 @@ const stubField = ({ position = 2, mode = 'math' } = {}) => ({
 });
 
 const clipboard = (data: Record<string, string>) => ({
+  written: {} as Record<string, string>,
   getData: (type: string) => data[type] ?? '',
+  setData(type: string, value: string) {
+    this.written[type] = value;
+  },
 });
 
 const event = (props: object) => ({
@@ -90,6 +99,88 @@ describe('Static: a paste into an answer block', () => {
     expect(field.inserted.map(([latex]) => latex)).toEqual(['x^{2}']);
   });
 
+  // With nothing selected in math-inline's Advanced Multi, MathLive copied the whole field: the item's
+  // text and every box. A paste into the next box saved `x=\frac{1}{2}+` there.
+  it.each([
+    [
+      'two boxes',
+      'x=\\MathQuillMathField[r1]{\\frac{1}{2}}+\\MathQuillMathField[r2]{}',
+      'x=\\placeholder[r1]{\\frac12}+\\placeholder[r2]{}',
+    ],
+    [
+      'text after the last box',
+      'x=\\MathQuillMathField[r1]{\\frac{1}{2}}+\\MathQuillMathField[r2]{}=1',
+      'x=\\placeholder[r1]{\\frac12}+\\placeholder[r2]{}=1',
+    ],
+    [
+      'three boxes',
+      '\\MathQuillMathField[r1]{}+\\MathQuillMathField[r2]{\\frac{1}{2}}+\\MathQuillMathField[r3]{}',
+      '\\placeholder[r1]{}+\\placeholder[r2]{\\frac12}+\\placeholder[r3]{}',
+    ],
+    [
+      'two boxes and nothing else',
+      '\\MathQuillMathField[r1]{1}\\MathQuillMathField[r2]{2}',
+      '\\placeholder[r1]{1}\\placeholder[r2]{2}',
+    ],
+  ])('pastes nothing from a copy of the whole field, %s', (_name, text, latex) => {
+    const { s, field } = withField({ position: 6 });
+    const e = event({
+      clipboardData: clipboard({
+        'text/plain': text,
+        'application/x-latex': latex,
+        'application/json+mathlive': '["x",{"type":"mrel","value":"="},{"type":"prompt","placeholderId":"r1","body":[]}]',
+      }),
+    });
+
+    s.onPaste(e);
+
+    // Cancelled all the same: MathLive would put the boxes inside this one.
+    expect(e.preventDefault).toHaveBeenCalled();
+    expect(e.stopImmediatePropagation).toHaveBeenCalled();
+    expect(field.inserted).toEqual([]);
+  });
+
+  it('pastes nothing from a whole field that only MathLive’s own latex holds', () => {
+    const { s, field } = withField({ position: 6 });
+    const e = event({
+      clipboardData: clipboard({ 'application/x-latex': 'x=\\placeholder[r1]{\\frac12}+\\placeholder[r2]{}' }),
+    });
+
+    s.onPaste(e);
+
+    expect(e.preventDefault).toHaveBeenCalled();
+    expect(field.inserted).toEqual([]);
+  });
+
+  it('pastes nothing from a field an earlier paste put inside a block', () => {
+    const { s, field } = withField({ position: 6 });
+
+    s.onPaste(
+      event({
+        clipboardData: clipboard({
+          'text/plain': '\\MathQuillMathField[r2]{x=\\MathQuillMathField[r1]{\\frac{1}{2}}+\\MathQuillMathField[r2]{}}',
+        }),
+      })
+    );
+
+    expect(field.inserted).toEqual([]);
+  });
+
+  // One box and some of the item's text: a selection the student extended past the box, a field
+  // with a single box, or MathLive's default `$$ … $$` copy text.
+  it.each([
+    ['\\MathQuillMathField[r1]{\\frac{1}{2}}+', '\\frac{1}{2}'],
+    ['x=\\MathQuillMathField[r1]{5}', '5'],
+    ['$$\\placeholder[r0]{12}$$', '12'],
+    ['\\placeholder[r0][correct]{12}', '12'],
+  ])('pastes only the box’s answer from %s', (text, answer) => {
+    const { s, field } = withField({ position: 6 });
+
+    s.onPaste(event({ clipboardData: clipboard({ 'text/plain': text }) }));
+
+    expect(field.inserted.map(([latex]) => latex)).toEqual([answer]);
+  });
+
   it('pastes the answer when only MathLive’s own latex holds the block', () => {
     const { s, field } = withField({ position: 6 });
 
@@ -141,6 +232,63 @@ describe('Static: a paste into an answer block', () => {
 
     make().onPaste(e);
     withField().s.onPaste(event({}));
+
+    expect(e.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * A copy with nothing selected, as recorded in Chrome and WebKit: MathLive copies the whole field,
+ * in math-inline's Advanced Multi the item's text and every box,
+ * `x=\MathQuillMathField[r1]{\frac{1}{2}}+\MathQuillMathField[r2]{}`, and its cut does the same
+ * without deleting anything. The student copied the box the caret is in.
+ */
+describe('Static: a copy or a cut with nothing selected in an answer block', () => {
+  it.each(['copy', 'cut'])('puts only that block’s answer on the clipboard, on %s', (type) => {
+    const { s, field } = withField({ position: 2 });
+    const data = clipboard({});
+    const e = event({ type, clipboardData: data });
+
+    s.onCopy(e);
+
+    expect(e.preventDefault).toHaveBeenCalled();
+    expect(e.stopImmediatePropagation).toHaveBeenCalled();
+    // Pie's latex as text, as the field's own copies are (see createMathField), and MathLive's,
+    // which a paste into a math field reads.
+    expect(data.written).toEqual({ 'text/plain': '\\frac{1}{2}', 'application/x-latex': 'expanded:\\frac12' });
+    // A cut of nothing deletes nothing.
+    expect(field.inserted).toEqual([]);
+    expect(field.answers).toEqual({ r0: '\\frac12', r1: '' });
+  });
+
+  it('puts an empty block’s answer, nothing, on the clipboard', () => {
+    const { s } = withField({ position: 5 });
+    const data = clipboard({});
+
+    s.onCopy(event({ type: 'copy', clipboardData: data }));
+
+    expect(data.written).toEqual({ 'text/plain': '', 'application/x-latex': 'expanded:' });
+  });
+
+  it('leaves a copy of a selection, outside every block, or in LaTeX mode, to MathLive', () => {
+    for (const options of [{ position: 1, selection: [1, 3] }, { position: 4 }, { position: 2, mode: 'latex' }]) {
+      const { s } = withField(options);
+      const data = clipboard({});
+      const e = event({ type: 'copy', clipboardData: data });
+
+      s.onCopy(e);
+
+      expect(e.preventDefault).not.toHaveBeenCalled();
+      expect(e.stopImmediatePropagation).not.toHaveBeenCalled();
+      expect(data.written).toEqual({});
+    }
+  });
+
+  it('does nothing without a field or clipboard data', () => {
+    const e = event({ type: 'copy', clipboardData: clipboard({}) });
+
+    make().onCopy(e);
+    withField().s.onCopy(event({ type: 'copy' }));
 
     expect(e.preventDefault).not.toHaveBeenCalled();
   });

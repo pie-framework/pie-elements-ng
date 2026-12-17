@@ -538,31 +538,50 @@ export const inlineFields = (latex, values) =>
     return values[key] !== undefined ? values[key] : content;
   });
 
+// The start of an answer block: pie's `\MathQuillMathField[id]{` or MathLive's `\placeholder[id]{`,
+// which can carry a state after the id (`\placeholder[r0][correct]{`).
+const BLOCK_HEAD = /\\(?:MathQuillMathField|placeholder)(?:\[[^\]]*\])+\{/;
+
 /**
- * Latex with every answer block, `\MathQuillMathField[id]{x}` or MathLive's `\placeholder[id]{x}`,
- * replaced by its content, blocks inside blocks included: `\placeholder[r1]{\placeholder[r0]{12}}`
- * gives `12`. A bare `\placeholder{}`, MathLive's empty slot, is not a block and stays.
+ * The answer that latex copied out of a math field gives an answer block it is pasted into
+ * (PIE-1829): the latex itself when it holds no answer block, the block's answer when it holds
+ * one, and undefined when it holds more than one, since which one was copied is not known.
  *
- * A copy of a whole answer block holds the block, and a paste into another block must not put it
- * inside that block (PIE-1829).
+ * An answer block is `\MathQuillMathField[id]{x}` or MathLive's `\placeholder[id]{x}`; a bare
+ * `\placeholder{}`, MathLive's empty slot, is not one. Blocks inside the block, which an earlier
+ * paste could leave, are read the same way: `\placeholder[r1]{\placeholder[r0]{12}}` gives `12`.
+ * Anything outside the block, such as the item's text around a math-inline box or MathLive's
+ * `$$ … $$`, is not part of the answer and is left out.
  *
  * @param {string} latex
- * @returns {string}
+ * @returns {string | undefined}
  */
-export const withoutFields = (latex) => {
+export const copiedAnswer = (latex) => {
   if (typeof latex !== 'string') {
+    return undefined;
+  }
+
+  const head = new RegExp(BLOCK_HEAD.source, 'g');
+  const answers = [];
+  let match;
+
+  while ((match = head.exec(latex)) !== null) {
+    const open = match.index + match[0].length - 1;
+    const close = groupEnd(latex, open);
+
+    if (close === -1) {
+      return undefined;
+    }
+
+    answers.push(latex.slice(open + 1, close));
+    head.lastIndex = close + 1;
+  }
+
+  if (!answers.length) {
     return latex;
   }
 
-  let out = latex;
-  let previous;
-
-  do {
-    previous = out;
-    out = replaceFields(replaceFields(out, MQ_FIELD, (_id, content) => content), PLACEHOLDER, (_id, content) => content);
-  } while (out !== previous);
-
-  return out;
+  return answers.length === 1 ? copiedAnswer(answers[0]) : undefined;
 };
 
 /**

@@ -24,7 +24,7 @@ import {
   fieldTemplate,
   fieldValues,
   inlineFields,
-  withoutFields,
+  copiedAnswer,
   keyToAction,
   KEYSTROKES,
 } from '../latex-bridge.js';
@@ -180,8 +180,10 @@ export default class Static extends React.Component {
     this.mathField.addEventListener('focusin', this.onPromptFocus);
     this.mathField.addEventListener('selection-change', this.onSelectionChange);
     this.mathField.addEventListener('keydown', this.onKeyDown);
-    // Capture: MathLive handles both on its keyboard input, inside the shadow root.
+    // Capture: MathLive handles these on its keyboard input, inside the shadow root.
     this.mathField.addEventListener('keydown', this.onSelectAll, true);
+    this.mathField.addEventListener('copy', this.onCopy, true);
+    this.mathField.addEventListener('cut', this.onCopy, true);
     this.mathField.addEventListener('paste', this.onPaste, true);
 
     // Belt and braces: drop anything a previous mount may have left behind.
@@ -308,6 +310,8 @@ export default class Static extends React.Component {
       this.mathField.removeEventListener('selection-change', this.onSelectionChange);
       this.mathField.removeEventListener('keydown', this.onKeyDown);
       this.mathField.removeEventListener('keydown', this.onSelectAll, true);
+      this.mathField.removeEventListener('copy', this.onCopy, true);
+      this.mathField.removeEventListener('cut', this.onCopy, true);
       this.mathField.removeEventListener('paste', this.onPaste, true);
       this.mathField.remove();
       this.mathField = undefined;
@@ -405,11 +409,43 @@ export default class Static extends React.Component {
   };
 
   /**
-   * A paste into an answer block of a copied block pastes the block's answer (PIE-1829). With
-   * nothing selected, MathLive copies the whole field, block included, and pasting that put the
-   * block inside this one: the answer was saved as `\MathQuillMathField[r0]{…}` and scored 0. Any
-   * other paste is MathLive's. The clipboard's text is pie's latex (see `createMathField`), so it
-   * is read first; MathLive's own latex has the pie macros expanded.
+   * A copy, or a cut, with nothing selected in an answer block puts that block's answer on the
+   * clipboard (PIE-1829). MathLive's puts the whole field there: in math-inline's Advanced Multi
+   * the item's text and every box, which a paste into the next box saved as its answer. The block
+   * with the caret is the one the student meant, and the clipboard is the one record of it that
+   * a paste in another item, bundle or tab can read. A cut of nothing deletes nothing, as
+   * MathLive's does. The text is pie's latex, as the field's other copies are (see
+   * `createMathField`), and `application/x-latex` MathLive's, which a paste into a math field reads.
+   */
+  onCopy = (event) => {
+    const field = this.mathField;
+    const data = event?.clipboardData;
+
+    if (!field || !data || field.mode === 'latex') {
+      return;
+    }
+
+    const [from, to] = field.selection?.ranges?.[0] ?? [field.position, field.position];
+    const prompt = from === to && this.promptContaining(from);
+
+    if (!prompt) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    data.setData('text/plain', fromMathLive(field.getPromptValue(prompt)));
+    data.setData('application/x-latex', field.getPromptValue(prompt, 'latex-expanded'));
+  };
+
+  /**
+   * A paste into an answer block of latex that holds a block pastes the block's answer, and nothing
+   * when it holds more than one (PIE-1829). Pasted as MathLive would, the block went inside this
+   * one, and the answer was saved as `\MathQuillMathField[r0]{…}` and scored 0. A copy out of an
+   * earlier version holds the whole field, in math-inline's Advanced Multi the item's text and
+   * every box: which box was meant is not known, and nothing of the item's text belongs in an
+   * answer. Any other paste is MathLive's. The clipboard's text is pie's latex (see
+   * `createMathField`), so it is read first; MathLive's own latex has the pie macros expanded.
    */
   onPaste = (event) => {
     const field = this.mathField;
@@ -429,11 +465,16 @@ export default class Static extends React.Component {
 
     event.preventDefault();
     event.stopImmediatePropagation();
-    field.insert(text ? toMathLive(withoutFields(text)) : withoutFields(latex), {
-      format: 'latex',
-      insertionMode: 'replaceSelection',
-      selectionMode: 'after',
-    });
+
+    const answer = copiedAnswer(text || latex);
+
+    if (answer) {
+      field.insert(text ? toMathLive(answer) : answer, {
+        format: 'latex',
+        insertionMode: 'replaceSelection',
+        selectionMode: 'after',
+      });
+    }
   };
 
   /**

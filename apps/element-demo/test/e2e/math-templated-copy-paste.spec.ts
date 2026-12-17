@@ -142,14 +142,14 @@ test.describe('math-templated copy and paste between response areas', () => {
  * code, so a copy out of one box and a paste into the next behave the same way.
  */
 test.describe('math-inline copy and paste between response boxes', () => {
-  test('Cmd+A, copy and paste into the next box saves the answer there', async ({ page }) => {
+  async function openInline(page: Page, expression: string) {
     await page.goto('/math-inline/source?mode=gather&role=student');
     await updateModelInSource(page, {
       id: '1',
       element: 'math-inline',
       equationEditor: 3,
       responseType: 'Advanced Multi',
-      expression: '{{response}}+{{response}}',
+      expression,
       responses: [
         { id: '1', answer: '\\frac{1}{2}+\\frac{1}{2}', validation: 'symbolic', alternates: {} },
       ],
@@ -160,24 +160,110 @@ test.describe('math-inline copy and paste between response boxes', () => {
     const field = mountedElement(page).locator('math-field').first();
 
     await focusArea(field);
-    await page.keyboard.type('1/2');
-    await expect
-      .poll(async () => (await getSessionState(page))?.completeAnswer, { timeout: 10_000 })
-      .toBe('\\frac{1}{2}+');
-    await page.keyboard.press('ControlOrMeta+A');
-    await page.keyboard.press('ControlOrMeta+C');
 
-    // The caret goes into the second box directly: which key moves between boxes is not under test.
-    await field.evaluate((el: any) => {
-      const [, second] = el.getPrompts();
-      const [start] = el.getPromptRange(second);
+    return field;
+  }
+
+  /**
+   * Puts the caret at the start of box `index` directly: which key moves between boxes is not
+   * under test.
+   */
+  async function caretToBox(field: Locator, index: number) {
+    await field.evaluate((el: any, index) => {
+      const [start] = el.getPromptRange(el.getPrompts()[index]);
 
       el.selection = { ranges: [[start, start]] };
-    });
+    }, index);
+  }
+
+  const completeAnswer = async (page: Page) => (await getSessionState(page))?.completeAnswer;
+
+  async function expectCompleteAnswer(page: Page, value: string) {
+    await expect.poll(() => completeAnswer(page), { timeout: 10_000 }).toBe(value);
+  }
+
+  test('Cmd+A, copy and paste into the next box saves the answer there', async ({ page }) => {
+    const field = await openInline(page, '{{response}}+{{response}}');
+
+    await page.keyboard.type('1/2');
+    await expectCompleteAnswer(page, '\\frac{1}{2}+');
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('ControlOrMeta+C');
+    await caretToBox(field, 1);
     await page.keyboard.press('ControlOrMeta+V');
 
-    await expect
-      .poll(async () => (await getSessionState(page))?.completeAnswer, { timeout: 10_000 })
-      .toBe('\\frac{1}{2}+\\frac{1}{2}');
+    await expectCompleteAnswer(page, '\\frac{1}{2}+\\frac{1}{2}');
+  });
+
+  // With nothing selected, MathLive copies the whole field: the item's text and every box. The
+  // paste saved `x=\frac{1}{2}+` in the second box.
+  for (const { name, expression, typed, pasted } of [
+    {
+      name: 'two boxes',
+      expression: 'x={{response}}+{{response}}',
+      typed: 'x=\\frac{1}{2}+',
+      pasted: 'x=\\frac{1}{2}+\\frac{1}{2}',
+    },
+    {
+      name: 'text after the last box',
+      expression: 'x={{response}}+{{response}}=1',
+      typed: 'x=\\frac{1}{2}+=1',
+      pasted: 'x=\\frac{1}{2}+\\frac{1}{2}=1',
+    },
+  ]) {
+    test(`a copy with nothing selected pastes only that box's answer into the next box, ${name}`, async ({
+      page,
+    }) => {
+      const field = await openInline(page, expression);
+
+      await caretToBox(field, 0);
+      await page.keyboard.type('1/2');
+      await expectCompleteAnswer(page, typed);
+      await page.keyboard.press('ControlOrMeta+C');
+      await caretToBox(field, 1);
+      await page.keyboard.press('ControlOrMeta+V');
+
+      await expectCompleteAnswer(page, pasted);
+      await expect.poll(() => field.evaluate((el: any) => el.getPrompts().length)).toBe(2);
+    });
+  }
+
+  test("a copy with nothing selected in the middle box pastes only that box's answer, three boxes", async ({
+    page,
+  }) => {
+    const field = await openInline(page, '{{response}}+{{response}}+{{response}}');
+
+    await caretToBox(field, 1);
+    await page.keyboard.type('1/2');
+    await expectCompleteAnswer(page, '+\\frac{1}{2}+');
+    await page.keyboard.press('ControlOrMeta+C');
+    await caretToBox(field, 2);
+    await page.keyboard.press('ControlOrMeta+V');
+    await caretToBox(field, 0);
+    await page.keyboard.press('ControlOrMeta+V');
+
+    await expectCompleteAnswer(page, '\\frac{1}{2}+\\frac{1}{2}+\\frac{1}{2}');
+    await expect.poll(() => field.evaluate((el: any) => el.getPrompts().length)).toBe(3);
+  });
+
+  // As a copy out of an earlier version put it: which box was copied is not known.
+  test('a whole field on the clipboard pastes nothing into a box', async ({ page }) => {
+    const field = await openInline(page, 'x={{response}}+{{response}}');
+
+    await caretToBox(field, 0);
+    await page.keyboard.type('1/2');
+    await expectCompleteAnswer(page, 'x=\\frac{1}{2}+');
+    await page.evaluate(() =>
+      navigator.clipboard.writeText(
+        'x=\\MathQuillMathField[r1]{\\frac{1}{2}}+\\MathQuillMathField[r2]{}'
+      )
+    );
+    await caretToBox(field, 1);
+    await page.keyboard.press('ControlOrMeta+V');
+    // Typed after the paste, so the box is read once the paste is in.
+    await page.keyboard.type('3');
+
+    await expectCompleteAnswer(page, 'x=\\frac{1}{2}+3');
+    await expect.poll(() => field.evaluate((el: any) => el.getPrompts().length)).toBe(2);
   });
 });

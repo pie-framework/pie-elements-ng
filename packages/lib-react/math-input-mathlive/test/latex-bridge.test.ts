@@ -12,7 +12,7 @@ import {
   fieldValues,
   fillFields,
   inlineFields,
-  withoutFields,
+  copiedAnswer,
   braceArguments,
   toAccessibleLatex,
   keyToAction,
@@ -604,23 +604,49 @@ describe('latex-bridge', () => {
   });
 
   // A copy of a whole response area holds the area itself, which a paste must not put inside
-  // another area (PIE-1829).
-  describe('withoutFields', () => {
+  // another area, and a copy of a whole Advanced Multi field holds the item's text and every box,
+  // which a paste must not put in a box (PIE-1829).
+  describe('copiedAnswer', () => {
     it.each([
       ['\\MathQuillMathField[r0]{\\frac{1}{2}}', '\\frac{1}{2}'],
       ['\\placeholder[r0]{12}', '12'],
       ['\\placeholder[]{12}', '12'],
+      ['\\placeholder[r0][correct]{12}', '12'],
       ['\\placeholder[r1]{\\placeholder[r0]{12}}', '12'],
       ['\\MathQuillMathField[r1]{\\placeholder[r0]{x^{2}}}', 'x^{2}'],
-      ['\\placeholder[r1]{a}+\\placeholder[r2]{b}', 'a+b'],
       ['\\placeholder[r0]{\\left\\{1,2\\right\\}}', '\\left\\{1,2\\right\\}'],
       ['\\placeholder[r0]{}', ''],
+      // The item's text around a single box is not part of its answer.
+      ['x=\\MathQuillMathField[r1]{5}', '5'],
+      ['\\MathQuillMathField[r1]{\\frac{1}{2}}+', '\\frac{1}{2}'],
+      ['$$ \\placeholder[r0]{12} $$', '12'],
     ])('takes the answer out of %s', (latex, answer) => {
-      expect(withoutFields(latex)).toEqual(answer);
+      expect(copiedAnswer(latex)).toEqual(answer);
     });
 
-    it.each(['\\frac{1}{2}', 'x+\\placeholder{}', '\\sqrt[3]{8}', ''])('leaves %s as it is', (latex) => {
-      expect(withoutFields(latex)).toEqual(latex);
+    it.each(['\\frac{1}{2}', 'x+\\placeholder{}', '\\sqrt[3]{8}', ''])(
+      'leaves %s, which holds no block, as it is',
+      (latex) => {
+        expect(copiedAnswer(latex)).toEqual(latex);
+      }
+    );
+
+    // More than one box: which one was copied is not known.
+    it.each([
+      'x=\\MathQuillMathField[r1]{\\frac{1}{2}}+\\MathQuillMathField[r2]{}',
+      'x=\\placeholder[r1]{\\frac12}+\\placeholder[r2]{}=1',
+      '\\placeholder[r1]{}+\\placeholder[r2]{\\frac12}+\\placeholder[r3]{}',
+      '\\placeholder[r1]{a}\\placeholder[r2]{b}',
+      // Develop's paste of a whole field into a box.
+      '\\placeholder[r2]{x=\\placeholder[r1]{\\frac12}+\\placeholder[r2]{}}',
+      // A box that does not close.
+      '\\placeholder[r1]{12',
+    ])('takes no answer out of %s', (latex) => {
+      expect(copiedAnswer(latex)).toBeUndefined();
+    });
+
+    it('takes no answer out of what is not latex', () => {
+      expect(copiedAnswer(undefined)).toBeUndefined();
     });
   });
 });
