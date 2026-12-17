@@ -15,6 +15,8 @@ The package is ES modules only. LaTeX is parsed into an AST (`src/conversion/lat
 
 Both modes read `\dfrac` and `\tfrac` as `\frac`, and `\lbrack`, `\rbrack`, `\lbrace` and `\rbrace`, which the MathLive editor writes for typed brackets and braces, as `[`, `]`, `\{` and `\}`. They read `,`, `{,}` or `\,` between groups of three digits as a thousands separator, so `1{,}000` is `1000`; any other comma separates list items, as does the Arabic comma `،`. Two or more items in square brackets, such as the closed interval `[a,b]`, keep their order and match only another list in square brackets, not `(a,b)` or `a,b`. A whole number before a fraction is a mixed number, also with a spacing command between them when the fraction is numeric (`2\ \frac{1}{2}`). Variables are single Latin or Arabic letters, and `\text{}` takes letters of any script. Digits are ASCII only: math-inline and math-templated fold other digit systems and the Arabic decimal and thousands marks before they compare.
 
+Both modes read `pi`, `!=` and `+-` as `\pi`, `\ne` and `\pm`. MathQuill saved those characters as they were typed, and the MathLive editor turns them into the commands. The argument of `\text{}`, `\operatorname{}` and other text or name commands is kept as written.
+
 ## Modes
 
 **Literal** compares the form of the expressions. It ignores spaces and parentheses that do not change the meaning, so `a+7 +b` matches `((a) + (7))+b`, and it ignores leading zeros (`0.1` matches `.1`) and thousands separators (`1,000` matches `1000`). Three options under `literal` widen it:
@@ -29,6 +31,7 @@ Both modes read `\dfrac` and `\tfrac` as `\frac`, and `\lbrack`, `\rbrack`, `\lb
 - two-way inequalities in one or two variables, and compound inequalities in one variable
 - trigonometric and inverse trigonometric functions and identities, with angles in radians or in degrees written `°` or `\degree`
 - the product, quotient and power rules for logarithms, and `\log` as `\log_{10}`
+- `\pm` and `\mp`: an expression with them stands for two expressions, one with the upper signs and one with the lower signs, and two such expressions are equal when they give the same pair. So `x=\pm3` matches `\pm3=x` and `x=\mp3`, but not `x=\pm4` or `x=-3`
 
 ## Demo
 

@@ -82,6 +82,49 @@ const comparableLabel = (label: string | undefined, language: string | undefined
 export const checkLabelsEquality = (givenAnswerLabel?: string, correctAnswerLabel?: string, language?: string) =>
   comparableLabel(givenAnswerLabel, language) === comparableLabel(correctAnswerLabel, language);
 
+/** Decimals in a number's shortest form: 0.1 has 1, 0.25 has 2, 10 has 0, 1e-7 has 7. */
+const decimalsOf = (value: number): number => {
+  const [mantissa, exponent] = value.toExponential().split('e');
+  return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent));
+};
+
+/**
+ * `value` at the nearest multiple of `step`, written with the step's decimals: a bar can only be
+ * dragged to a multiple of the step, and 17 * 0.1 is 1.7000000000000002 until it is written as 1.7
+ * again. Without a usable step, `value` to four decimals.
+ */
+export const snapToStep = (value: number, step?: number): number => {
+  if (typeof step !== 'number' || !Number.isFinite(step) || step <= 0) {
+    return Math.round(value * 10000) / 10000;
+  }
+
+  return Number((Math.round(value / step) * step).toFixed(Math.min(decimalsOf(step), 20)));
+};
+
+/**
+ * The step a bar's value moves by, as `getDomainAndRangeByChartType` in `@pie-lib/charting` sets
+ * it: 1 on a dot or line plot, otherwise the range's step, else its label step, else 1.
+ */
+export const valueStep = (question: Pick<ChartingModel, 'chartType' | 'range'> | undefined): number => {
+  if (question?.chartType === 'dotPlot' || question?.chartType === 'linePlot') {
+    return 1;
+  }
+
+  return question?.range?.step || question?.range?.labelStep || 1;
+};
+
+/**
+ * Whether a bar's value matches the correct one: both on the nearest multiple of the step, so that a
+ * correct answer stored with floating-point noise (DD-14447) still matches the bar a student sets.
+ */
+export const equalValues = (value: number | undefined, correct: number | undefined, step: number): boolean =>
+  value === correct ||
+  (typeof value === 'number' &&
+    typeof correct === 'number' &&
+    Number.isFinite(value) &&
+    Number.isFinite(correct) &&
+    snapToStep(value, step) === snapToStep(correct, step));
+
 export const setCorrectness = (answers: ChartingCategory[] | undefined, partialScoring: boolean): ScoredCategory[] =>
   answers
     ? answers.map((answer) => ({
@@ -103,6 +146,7 @@ export const getScore = (
   const { correctAnswer, data: initialData = [], scoringType } = question;
   const correctResponses: ChartingCorrectResponse[] = [];
   const language = contentLanguage(question, env);
+  const step = valueStep(question);
 
   const isPartialScoring = partialScoring.enabled(
     { partialScoring: scoringType !== undefined ? scoringType === 'partial scoring' : scoringType },
@@ -125,7 +169,7 @@ export const getScore = (
 
     const scoreForLabelAndValueEditable = (answer: ScoredCategory, corrAnswer: ChartingCategory) => {
       const { value, label, index } = answer;
-      const valueIsCorrect = value === corrAnswer.value;
+      const valueIsCorrect = equalValues(value, corrAnswer.value, step);
       const labelIsCorrect = checkLabelsEquality(label, corrAnswer.label, language);
       maxScore += 2;
 
@@ -158,7 +202,7 @@ export const getScore = (
           if (!defaultAnswer.editable && answer.interactive) {
             maxScore += 1;
 
-            if (answer.value === corrAnswer.value) {
+            if (equalValues(answer.value, corrAnswer.value, step)) {
               score += 1;
               answer.correctness.value = 'correct';
               correctResponses.push({ label: answer.label, index: index });
@@ -193,7 +237,7 @@ export const getScore = (
     // regardless of overall result, mark each answer individually for user feedback
     answers = answers.map((answer, index): ScoredCategory => {
       const correctAnswer = correctAnswers[index];
-      const valueIsCorrect = correctAnswer ? answer.value === correctAnswer.value : false;
+      const valueIsCorrect = correctAnswer ? equalValues(answer.value, correctAnswer.value, step) : false;
       const labelIsCorrect = correctAnswer ? checkLabelsEquality(answer.label, correctAnswer.label, language) : false;
 
       if (!valueIsCorrect || !labelIsCorrect) {
@@ -244,6 +288,7 @@ export const getLogTrace = (
   const { data: correctAnswers = [] } = correctAnswer || {};
   const studentAnswers = (session && session.answer) || [];
   const language = contentLanguage(model, env);
+  const step = valueStep(model);
 
   const isPartialScoring = partialScoring.enabled(
     { partialScoring: scoringType !== undefined ? scoringType === 'partial scoring' : scoringType },
@@ -266,7 +311,7 @@ export const getLogTrace = (
       return;
     }
 
-    const valueCorrect = student.value === correct.value;
+    const valueCorrect = equalValues(student.value, correct.value, step);
     const labelCorrect = checkLabelsEquality(student.label, correct.label, language);
 
     if (!student.interactive) {
