@@ -2,14 +2,7 @@ import { debug } from '@pie-element/shared-utils';
 import { cloneDeep, isEmpty, uniqWith } from '@pie-element/shared-lodash';
 import type { PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
-import {
-  equalMarks,
-  equalPolygon,
-  keyRegionSections,
-  removeInvalidAnswers,
-  roundMark,
-  sortedAnswers,
-} from './utils.js';
+import { equalMarks, keyRegionSections, roundMark, sortedAnswers, removeInvalidAnswers } from './utils.js';
 import type {
   Answer,
   Arrows,
@@ -74,22 +67,18 @@ const initializeGraphMap = (): PossibleAnswer & { line: Mark[] } => ({
  * Function to compare two marks
  * @param {Object} mark1 - first mark
  * @param {Object} mark2 - second mark
- * @param {Map} regions - today's sections each key region stands for, from keyRegionSections, keyed by the key's own marks
- * Both marks are compared as roundMark leaves them, so that floating-point noise compares equal.
+ * @param {Map} regions - today's sections each key region stands for, from keyRegionSections
+ * Marks match as stored, or with their points rounded so that floating-point noise compares equal (see equalMarks).
  * */
-export const compareMarks = (markA: Mark | undefined, markB: Mark | undefined, regions?: ReadonlyMap<Mark, Mark[]>) => {
-  const mark1 = roundMark(markA);
-  const mark2 = roundMark(markB);
-
+export const compareMarks = (mark1: Mark | undefined, mark2: Mark | undefined, regions?: ReadonlyMap<Mark, Mark[]>) => {
   // marks can be compared with equalMarks[type] function only if they have the same type;
   // if type is different, they are clearly not equal
   return !!(
     mark1 &&
     mark2 &&
-    markB &&
     mark1.type === mark2.type &&
     equalMarks[mark1.type] &&
-    (equalMarks[mark1.type](mark1, mark2) || !!regions?.get(markB)?.some((section) => equalPolygon(mark1, section)))
+    (equalMarks[mark1.type](mark1, mark2) || !!regions?.get(mark2)?.some((section) => equalMarks.polygon(mark1, section)))
   );
 };
 
@@ -172,13 +161,19 @@ export const getBestAnswer = (
       }
       // returns array of marks, each having 'correctness' property
       // outcome() passes the stored model, so fall back to the default grid the element draws
-      // the key's lines without floating-point noise; its regions stay the key's own objects, which regions is keyed by
-      const regions = keyRegionSections(
-        marks.map((mark) => (mark.type === 'line' ? roundMark(mark) : mark)),
-        question?.domain ?? defaults.domain,
-        question?.range ?? defaults.range,
-        question?.gssLineData?.sections,
-      );
+      const regionsOf = (keyMarks: Mark[]) =>
+        keyRegionSections(
+          keyMarks,
+          question?.domain ?? defaults.domain,
+          question?.range ?? defaults.range,
+          question?.gssLineData?.sections,
+        );
+      // sections from the key's lines as stored and as roundMark leaves them, as equalMarks compares marks;
+      // the regions stay the key's own objects, which regions is keyed by
+      const regions = regionsOf(marks);
+      regionsOf(marks.map((mark) => (mark.type === 'line' ? roundMark(mark) : mark))).forEach((sections, region) => {
+        regions.set(region, [...(regions.get(region) ?? []), ...sections]);
+      });
       const correctedAnswer = getAnswerCorrected({ sessionAnswers, marks, regions });
       const correctMarks = correctedAnswer.filter((answer) => answer.correctness === 'correct');
       // filter out missing objects because they do not affect the calculation of the score

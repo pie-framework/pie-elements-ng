@@ -198,12 +198,22 @@ export const equalPolygon = (poly1: Mark, poly2: Mark) => {
   return (!differentSegments1 || !differentSegments1.length) && (!differentSegments2 || !differentSegments2.length);
 };
 
+/**
+ * Marks that match as stored, or with their points rounded by `roundMark`. Rounding alone would lose a
+ * key line stored with more than four decimals on the line the student draws: rounded, its ends no
+ * longer lie on that line.
+ */
+const orRounded =
+  (equal: MarkComparator): MarkComparator =>
+  (sessAnswer, mark) =>
+    equal(sessAnswer, mark) || equal(roundMark(sessAnswer), roundMark(mark));
+
 /*
  * Constant to compare equal marks
  * */
 export const equalMarks: Record<MarkType, MarkComparator> = {
-  line: (sessAnswer, mark) => equalLine(sessAnswer, mark),
-  polygon: (sessAnswer, poly) => equalPolygon(sessAnswer, poly),
+  line: orRounded((sessAnswer, mark) => equalLine(sessAnswer, mark)),
+  polygon: orRounded((sessAnswer, poly) => equalPolygon(sessAnswer, poly)),
 };
 
 const inside = (points: MarkPoint[] | undefined, region: Mark) =>

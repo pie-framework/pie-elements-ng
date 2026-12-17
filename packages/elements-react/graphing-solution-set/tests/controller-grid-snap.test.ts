@@ -80,3 +80,66 @@ describe('a correct answer whose coordinates carry floating-point noise', () => 
     );
   });
 });
+
+describe('a correct answer that matches as stored', () => {
+  type Grid = { min: number; max: number; step: number };
+
+  const scoreOn = async (on: Grid, key: object[], answer: object[]) =>
+    (
+      await outcome(
+        { domain: on, range: on, answers: { correctAnswer: { name: 'Correct Answer', marks: key } } } as any,
+        { answer } as any,
+        { mode: 'evaluate' } as any,
+      )
+    ).score;
+  const sectionOn = (on: Grid, lines: object[]) =>
+    region(
+      findSelectedSection(
+        findSectionsInSolutionSet({ numberOfLines: lines.length }, structuredClone(lines), on, on).sections,
+        p(on.min * 0.75, on.max * 0.75),
+      ),
+    );
+
+  // Key lines whose ends have more than four decimals, on the line the student draws through grid points.
+  const cases: [string, Grid, object, object][] = [
+    [
+      'a key stored to seven decimals on a 1/6 grid',
+      { min: -2, max: 2, step: 0.1666667 },
+      line(p(0, 0), p(0.3333334, 0.6666668)),
+      line(p(0, 0), p(0.3334, 0.6668)),
+    ],
+    [
+      'a key stored to seven decimals on a 1/3 grid',
+      { min: -3, max: 3, step: 0.3333333 },
+      line(p(0, 0), p(0.6666666, 1.3333332)),
+      line(p(0, 0), p(1.3332, 2.6664)),
+    ],
+    [
+      'a key whose ends sit 1/60 along the line',
+      { min: -10, max: 10, step: 1 },
+      line(p(1 / 60, 1 + 2 / 60), p(3 + 1 / 60, 7 + 2 / 60)),
+      line(p(0, 1), p(1, 3)),
+    ],
+  ];
+
+  it.each(cases)('scores the line of %s', async (_, on, key, answer) => {
+    expect(await scoreOn(on, [key], [answer])).toBe(1);
+  });
+
+  it.each(cases)('scores the line and region of %s', async (_, on, key, answer) => {
+    expect(await scoreOn(on, [key, sectionOn(on, [key])], [answer, sectionOn(on, [answer])])).toBe(1);
+  });
+
+  it('still scores a horizontal key line with one noisy end', async () => {
+    expect(await score([line(p(0, Y14), p(1, 1.4))], [line(p(0, 1.4), p(1, 1.4))])).toBe(1);
+  });
+
+  it('still scores a key region taken from a key line stored just off the grid', async () => {
+    const sixths = { min: -2, max: 2, step: 0.1666667 };
+    // the key's end sits 0.00004 above the tick, so its region's far vertex is (-2, 0.334), the student's (-2, 0.333)
+    const key = line(p(0, 0.33344), p(0.6668, 0.3334));
+    const answer = line(p(0, 0.3334), p(0.6668, 0.3334));
+
+    expect(await scoreOn(sixths, [key, sectionOn(sixths, [key])], [answer, sectionOn(sixths, [answer])])).toBe(1);
+  });
+});
