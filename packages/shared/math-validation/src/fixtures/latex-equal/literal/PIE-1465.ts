@@ -2,7 +2,7 @@
 export default {
   mode: 'literal',
   tests: [
-    // never throw: throws only with 6cm first; latexEqual('6', '6cm') is already false
-    { target: '6cm', ne: ['6'], knownIssue: 'PIE-1465' },
+    // never throw: latexEqual('6cm', '6') threw until a unit and a node compared as unequal (PIE-1828)
+    { target: '6cm', ne: ['6'] },
   ],
 };

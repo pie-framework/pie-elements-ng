@@ -25,6 +25,27 @@ const TYPED: Array<[string, string]> = [
   ['21\\ key\\ chains', '21\\ key\\ \\operatorname{\\mathrm{ch}}ains'],
 ];
 
+/** [key, answer] pairs that differ: miles against minutes, and a unit with a factor after it. */
+const MILES_NOT_MINUTES: Array<[string, string]> = [
+  ['5min', '5\\operatorname{\\mathrm{mi}}'],
+  ['5\\ min', '5\\operatorname{\\mathrm{mi}}'],
+  ['30min', '30\\operatorname{\\mathrm{mi}}'],
+  ['5\\operatorname{\\mathrm{min}}', '5\\operatorname{\\mathrm{mi}}'],
+  ['5min', '5mi'],
+  ['5min', '5\\operatorname{\\mathrm{min}}^2'],
+  ['5\\operatorname{\\mathrm{mi}}', '5\\operatorname{\\mathrm{mi}}^2'],
+  ['5\\operatorname{\\mathrm{mi}}', '5miles'],
+  ['5\\operatorname{\\mathrm{cm}}', '5cm\\cdot2'],
+];
+
+/** [key, answer] pairs that are the same minutes in other spellings. */
+const SAME_MINUTES: Array<[string, string]> = [
+  ['5min', '5\\operatorname{\\mathrm{min}}'],
+  ['5\\ min', '5\\operatorname{\\mathrm{min}}'],
+  ['5min^2', '5\\operatorname{\\mathrm{min}}^2'],
+  ['5mi', '5\\ \\operatorname{\\mathrm{mi}}'],
+];
+
 const EVALUATE = { mode: 'evaluate' } as const;
 
 const question = (responseType: string, answer: string, validation: string) =>
@@ -69,6 +90,19 @@ describe('letters MathLive saves as an operator name (PIE-1828)', () => {
         const key = '\\operatorname{lcm}(4,6)';
 
         expect(await score(responseType, key, key, validation)).toBe(1);
+      });
+
+      // math-validation reads `5min` as 5, the unit mi (miles) and n, and dropped the n, so an answer in
+      // miles matched a key in minutes. MathQuill keys hold `5min`, and MathLive saves `mi` as an
+      // operator name, which reached that comparison once its letters were read.
+      it.each(MILES_NOT_MINUTES)('tells %s from %s, both ways', async (key, answer) => {
+        expect(await score(responseType, key, answer, validation)).toBe(0);
+        expect(await score(responseType, answer, key, validation)).toBe(0);
+      });
+
+      it.each(SAME_MINUTES)('still matches %s with %s, both ways', async (key, answer) => {
+        expect(await score(responseType, key, answer, validation)).toBe(1);
+        expect(await score(responseType, answer, key, validation)).toBe(1);
       });
     });
   });

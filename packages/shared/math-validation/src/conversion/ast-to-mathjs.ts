@@ -16,11 +16,21 @@ import { logger } from '../log.js';
 const log = logger('mv:ast-to-math');
 const m: any = mjs;
 
+// A unit as a variable named by its letters, for a product that is not a number times the unit.
+const unitAsVariable = (node: any) => (node?.isUnit ? new m.SymbolNode(node.formatUnits()) : node);
+
 const operators: Record<string, (operands: any) => any> = {
   '+': (operands) => new m.OperatorNode('+', 'add', operands),
   '*': (operands) => {
     const [left, right] = operands;
     if (left?.type === 'ConstantNode' && right?.isUnit && typeof left.value === 'object') {
+      // Only a number times a unit is a quantity, `5mi` for 5 miles. The lexer also finds a unit at the
+      // start of a longer run of letters, so `5min` is 5, the unit mi and n; multiplying the first two
+      // dropped the n, and `5min` equalled `5mi` (PIE-1828). With more factors, the unit is a variable.
+      if (operands.length > 2) {
+        return new m.OperatorNode('*', 'multiply', operands.map(unitAsVariable));
+      }
+
       const leftVal = left.value.valueOf();
       const unitResult = m.multiply(leftVal, right);
 

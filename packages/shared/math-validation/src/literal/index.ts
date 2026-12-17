@@ -11,6 +11,11 @@ const { simplify } = mathjs;
 const REORDER = Object.freeze({ keepQuotients: true, innermostFirst: true });
 
 export const isMathEqual = (a: MathNode, b: MathNode, opts?: LiteralOpts) => {
+  // A quantity such as `5mi` is a mathjs unit, not a node, and a unit can't be compared with a node.
+  if (Boolean((a as any)?.isUnit) !== Boolean((b as any)?.isUnit)) {
+    return false;
+  }
+
   if (opts && opts.allowTrailingZeros) {
     a = simplify(a, [TRAILING_ZEROS_RULE]);
     b = simplify(b, [TRAILING_ZEROS_RULE]);
