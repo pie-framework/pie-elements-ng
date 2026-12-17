@@ -8,9 +8,8 @@
  * @pie-players/pie-theme and failed the other 35 packages, because only pie-theme had been
  * configured.
  *
- * Nothing else in CI catches it. The credential preflight (check-npm-auth.mjs) is gated to
- * token mode by design — OIDC has no credential to check — and asking npm whether a record
- * exists costs a 2FA round trip per package, so it cannot run on a runner at all. The gap
+ * Nothing else in CI catches it. OIDC has no credential to check, and asking npm whether a
+ * record exists costs a 2FA round trip per package, so it cannot run on a runner at all. The gap
  * this closes is therefore specifically the *newly added* package: claiming a record is a
  * manual step that is easy to forget, and the next release is where you find out.
  *

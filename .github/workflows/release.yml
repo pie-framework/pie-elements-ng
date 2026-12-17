@@ -7,18 +7,16 @@
 #            into a "Version Packages" PR, and merging that PR publishes `latest`. The release
 #            commit then returns to develop through an automated back-merge PR.
 #
-# Publishing authenticates with npm trusted publishing (OIDC): `auto` mode below resolves to
-# oidc, and npm exchanges the run's GitHub id-token for a short-lived publish credential. No
-# npm secret is read. Every publishable package has a trusted publisher bound to this repo's
-# release.yml (PIE-883), recorded in scripts/trusted-publishers.json, and an oidc run asserts
-# that ledger before the version bump so an unclaimed package fails the run instead of
-# producing a partial release. Provenance is verified after publishing and is blocking on
-# oidc runs.
+# Publishing authenticates only with npm trusted publishing (OIDC): npm exchanges the run's
+# GitHub id-token for a short-lived publish credential, and no npm secret exists. Every
+# publishable package has a trusted publisher bound to this repo's release.yml (PIE-883),
+# recorded in scripts/trusted-publishers.json, and a publish run asserts that ledger before
+# the version bump so an unclaimed package fails the run instead of producing a partial
+# release. Provenance is verified after publishing and is blocking.
 #
-# A manual run with publish_auth=token still publishes with the NPM_TOKEN secret, as a
-# rollback while that secret exists. A package added to the workspace needs its trusted
-# publisher claimed once (`bun run trusted-publishers -- --apply --only <pkg>`) before the
-# first release that includes it. See the "Resolve npm publish auth mode" step below.
+# A package added to the workspace needs its trusted publisher claimed once
+# (`bun run trusted-publishers -- --apply --only <pkg>`) before the first release that
+# includes it.
 #
 # CI publishing is gated on ENABLE_CICD_NPM_PUBLISH, currently 'true'.
 name: Release
@@ -67,15 +65,6 @@ on:
           - major
           - minor
           - patch
-      publish_auth:
-        description: "Publish auth mode for manual publish runs (auto = oidc; token = NPM_TOKEN rollback)"
-        required: false
-        type: choice
-        options:
-          - auto
-          - token
-          - oidc
-        default: auto
       release_channel:
         description: "Publish channel (auto maps branch: master->stable, develop->next)"
         required: false
@@ -110,8 +99,6 @@ jobs:
     name: Release to NPM
     runs-on: ubuntu-latest
     env:
-      PUBLISH_NPM_TOKEN: ""
-      PUBLISH_NODE_AUTH_TOKEN: ""
       # Set to 'false' to stop CI publishing and leave this workflow raising version PRs only.
       ENABLE_CICD_NPM_PUBLISH: "true"
     permissions:
@@ -419,11 +406,9 @@ jobs:
         if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.gate.outputs.publish_run == 'true'
         run: bun run test
 
-      - name: Resolve npm publish auth mode
+      - name: Configure OIDC auth for npm publish
         if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.gate.outputs.publish_run == 'true'
-        id: npm_auth
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        shell: bash
         run: |
           set -euo pipefail
           REGISTRY="$(npm config get registry)"
@@ -433,49 +418,10 @@ jobs:
             exit 1
           fi
 
-          publish_auth_input="auto"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            publish_auth_input="${{ inputs.publish_auth }}"
-          fi
-
-          if [ "${publish_auth_input}" = "token" ]; then
-            if [ -z "${NPM_TOKEN:-}" ]; then
-              echo "publish_auth=token requires NPM_TOKEN secret." >&2
-              exit 1
-            fi
-            echo "mode=token" >> "$GITHUB_OUTPUT"
-          else
-            # `oidc` and `auto` both publish through trusted publishing. `auto` deliberately
-            # ignores NPM_TOKEN even while the secret exists: choosing token whenever it is
-            # present would make the auth mode depend on secret state, so a release could
-            # silently go out without provenance. Token auth is an explicit manual choice.
-            echo "mode=oidc" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Configure token auth for npm publish
-        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.npm_auth.outputs.mode == 'token'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          echo "Using token auth for npm publish."
-          echo "PUBLISH_NPM_TOKEN=${NPM_TOKEN}" >> "$GITHUB_ENV"
-          echo "PUBLISH_NODE_AUTH_TOKEN=${NPM_TOKEN}" >> "$GITHUB_ENV"
-
-      - name: Configure OIDC auth for npm publish
-        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.npm_auth.outputs.mode == 'oidc'
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Using OIDC trusted publishing for npm publish."
-          echo "PUBLISH_NPM_TOKEN=" >> "$GITHUB_ENV"
-          echo "PUBLISH_NODE_AUTH_TOKEN=" >> "$GITHUB_ENV"
-
           # actions/setup-node ran with registry-url, so it wrote an .npmrc containing
-          # `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}`. Under OIDC there is no
-          # token, so that line expands to an empty credential and npm attempts (and fails)
-          # token auth instead of falling through to trusted publishing. Strip the auth line,
-          # keep the registry line.
+          # `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}`. There is no token, so that
+          # line expands to an empty credential and npm attempts (and fails) token auth instead
+          # of falling through to trusted publishing. Strip the auth line, keep the registry line.
           for candidate in "${NPM_CONFIG_USERCONFIG:-}" "${RUNNER_TEMP:-}/.npmrc" "$HOME/.npmrc"; do
             [ -n "$candidate" ] || continue
             [ -f "$candidate" ] || continue
@@ -487,27 +433,16 @@ jobs:
             sed 's/^/    /' "$candidate"
           done
 
-      # Fail before the version bump, not after. An expired or revoked token surfaces from
-      # npm as E404 on publish, which reads like a missing package; by then changesets has
-      # already committed the bumped versions, leaving a version in git that was never
-      # published. OIDC has no credential to check, hence the token-mode gate.
-      - name: Verify npm publish credentials (token mode, publish runs only)
-        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.npm_auth.outputs.mode == 'token' && steps.gate.outputs.publish_run == 'true'
-        env:
-          NPM_TOKEN: ${{ env.PUBLISH_NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ env.PUBLISH_NODE_AUTH_TOKEN }}
-        run: node scripts/check-npm-auth.mjs
-
-      # The OIDC counterpart to the credential check above. OIDC has no credential to verify,
-      # but it does have a precondition: every package a release publishes needs a trusted
-      # publisher of its own. A package without one fails with ENEEDAUTH while the rest of
+      # Fail before the version bump, not after. OIDC has no credential to verify, but it does
+      # have a precondition: every package a release publishes needs a trusted publisher of its
+      # own. A package without one fails with ENEEDAUTH while the rest of
       # the run publishes, leaving a partial release — what pie-players' 0.3.61 did.
       #
       # Asking npm which packages have a record costs a 2FA round trip each, so there is
       # nothing a runner can query. This asserts the committed ledger instead, which catches
       # the case that actually happens: a package added without anyone claiming a record.
-      - name: Verify trusted publisher claims (oidc mode, publish runs only)
-        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.npm_auth.outputs.mode == 'oidc' && steps.gate.outputs.publish_run == 'true'
+      - name: Verify trusted publisher claims (publish runs only)
+        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.gate.outputs.publish_run == 'true'
         run: node scripts/check-trusted-publishers.mjs
 
       # The ledger check above reads committed state, so it passes while npm refuses a record
@@ -515,8 +450,8 @@ jobs:
       # ENEEDAUTH). This asks npm the same question publish asks, for every package this run
       # publishes, so a broken record stops the run once, up front, with the full list,
       # instead of after the packages that sort before it have already published.
-      - name: Verify npm OIDC exchange for the packages to publish (oidc mode, publish runs only)
-        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.npm_auth.outputs.mode == 'oidc' && steps.gate.outputs.publish_run == 'true'
+      - name: Verify npm OIDC exchange for the packages to publish (publish runs only)
+        if: env.ENABLE_CICD_NPM_PUBLISH == 'true' && steps.gate.outputs.publish_run == 'true'
         run: node scripts/check-oidc-exchange.mjs
         env:
           RELEASE_PACKAGES: ${{ steps.snapshot_version.outputs.snapshot_packages || (github.event_name == 'workflow_dispatch' && inputs.release_packages) || '' }}
@@ -529,8 +464,6 @@ jobs:
         if: steps.gate.outputs.snapshot_release == 'true'
         run: bun run release:publish:checked
         env:
-          NPM_TOKEN: ${{ env.PUBLISH_NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ env.PUBLISH_NODE_AUTH_TOKEN }}
           NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
           RELEASE_CHANNEL: ${{ steps.release_channel.outputs.channel }}
           RELEASE_PACKAGES: ${{ steps.snapshot_version.outputs.snapshot_packages }}
@@ -553,13 +486,6 @@ jobs:
           # to the token's owner. Keep the Git CLI push v1 used.
           push-with-git-cli: true
         env:
-          # These must come from the resolved auth mode, NOT straight from secrets.NPM_TOKEN.
-          # Reading the secret directly here would hand changesets a token even on an OIDC
-          # run, defeating the whole auth-mode resolution above: npm would attempt token auth
-          # instead of falling through to trusted publishing. In oidc mode both are
-          # deliberately empty.
-          NPM_TOKEN: ${{ env.PUBLISH_NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ env.PUBLISH_NODE_AUTH_TOKEN }}
           # @changesets/changelog-github looks up each changeset's PR and author while
           # `changeset version` writes the changelogs.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -574,8 +500,8 @@ jobs:
       # When npm cannot swap the runner's OIDC token for a publish token, it falls back to no
       # credential and reports only ENEEDAUTH. The registry's reason for refusing the exchange
       # goes to npm's debug log file alone, which is lost with the runner, so print it here.
-      - name: Show npm trusted-publishing log (oidc mode, on failure)
-        if: failure() && steps.npm_auth.outputs.mode == 'oidc' && (steps.changesets.conclusion == 'failure' || steps.snapshot_publish.conclusion == 'failure')
+      - name: Show npm trusted-publishing log (on failure)
+        if: failure() && (steps.changesets.conclusion == 'failure' || steps.snapshot_publish.conclusion == 'failure')
         shell: bash
         run: grep -hiE 'oidc|ENEEDAUTH|provenance' ~/.npm/_logs/*-debug-*.log || echo "No npm debug log lines about OIDC."
 
@@ -632,11 +558,9 @@ jobs:
       # Attestations are the only external signal that a release actually went out via the
       # trusted publisher: the registry does not expose trusted-publisher configuration, so a
       # package silently falling back to token auth is otherwise invisible. Checks exactly the
-      # set the publish script reported, since versioning here is independent. Advisory on token
-      # runs, where no provenance is expected.
+      # set the publish script reported, since versioning here is independent.
       - name: Verify provenance attestations
         if: steps.published.outputs.published == 'true'
-        continue-on-error: ${{ steps.npm_auth.outputs.mode != 'oidc' }}
         shell: bash
         run: bun ./scripts/check-provenance.mjs --published-json "${{ runner.temp }}/published.json"
 
