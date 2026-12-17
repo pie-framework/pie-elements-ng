@@ -59,7 +59,7 @@ export async function fetchTakenVersions(
     fetchImpl = fetch,
   } = {}
 ) {
-  const response = await fetchImpl(`${registry.replace(/\/$/, '')}/${name.replace('/', '%2F')}`, {
+  const response = await fetchImpl(`${registry.replace(/\/$/, '')}/${name.replaceAll('/', '%2F')}`, {
     headers: { accept: 'application/json' },
   });
   if (response.status === 404) return new Set();
