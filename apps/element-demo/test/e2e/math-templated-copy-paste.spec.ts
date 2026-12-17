@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { keypad } from './math-keypad-helpers';
 import {
   getSessionState,
   mountedElement,
@@ -34,9 +35,9 @@ const MODEL = {
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-async function openItem(page: Page) {
+async function openItem(page: Page, model: object = MODEL) {
   await page.goto('/math-templated/source?mode=gather&role=student');
-  await updateModelInSource(page, MODEL);
+  await updateModelInSource(page, model);
   await switchTab(page, 'deliver');
   await waitForElementReady(page);
 
@@ -137,17 +138,82 @@ test.describe('math-templated copy and paste between response areas', () => {
   });
 });
 
+/** Text to type, or a keypad key by its name. */
+type Keys = Array<string | { key: string }>;
+
+/**
+ * A keypad key for a pie command, such as Degree or Parallel, is saved as the command: `90\degree`,
+ * `AB\parallel CD`. MathLive draws it with a macro, and its own latex has the macro expanded
+ * (`90^{\circ}`, `AB\htmlData{pie-macro=parallel}{\unicode"2225 }CD`). A copy with nothing selected
+ * must paste the latex the answer was saved with, or the pasted answer scores 0 against a key
+ * written with the keypad.
+ */
+const MACRO_ANSWERS: Array<{ name: string; keys: Keys; latex: string }> = [
+  { name: 'Degree', keys: ['90', { key: 'Degree' }], latex: '90\\degree' },
+  { name: 'Parallel', keys: ['AB', { key: 'Parallel' }, 'CD'], latex: 'AB\\parallel CD' },
+];
+
+/** Types the keys into a field, a keypad key by its name, and puts the caret back at the end. */
+async function enterWithKeypad(field: Locator, keys: Keys) {
+  const page = field.page();
+
+  for (const step of keys) {
+    if (typeof step === 'string') {
+      await page.keyboard.type(step);
+    } else {
+      await keypad(page).getByRole('button', { name: step.key, exact: true }).first().click();
+    }
+  }
+
+  // A keypad key can take focus: the copy is made from the field, with the caret at the end of the
+  // answer and nothing selected.
+  await focusArea(field);
+  await field.evaluate((el: any) => {
+    const [, end] = el.getPromptRange(el.getPrompts()[0]);
+
+    el.selection = { ranges: [[end, end]] };
+  });
+}
+
+test.describe('math-templated copy and paste of a pie command with nothing selected', () => {
+  for (const { name, keys, latex } of MACRO_ANSWERS) {
+    test(`the ${name} key's answer pastes as typed, and both score as correct`, async ({
+      page,
+    }) => {
+      const key = { ...KEY, answer: latex };
+      const areas = await openItem(page, {
+        ...MODEL,
+        equationEditor: 'geometry',
+        responses: { 0: key, 1: { ...key } },
+      });
+
+      await focusArea(areas.nth(0));
+      await enterWithKeypad(areas.nth(0), keys);
+      await expectSaved(page, 'r0', latex);
+      await page.keyboard.press('ControlOrMeta+C');
+      await pasteIntoSecond(page, areas);
+      await expectSaved(page, 'r1', latex);
+
+      await switchToEvaluate(page);
+      await waitForElementReady(page);
+      await expect
+        .poll(async () => (await answerBoxColors(page)).every(([red, green]) => green > red))
+        .toBe(true);
+    });
+  }
+});
+
 /**
  * math-inline's Advanced Multi renders its response boxes in one field with the same answer-block
  * code, so a copy out of one box and a paste into the next behave the same way.
  */
 test.describe('math-inline copy and paste between response boxes', () => {
-  async function openInline(page: Page, expression: string) {
+  async function openInline(page: Page, expression: string, equationEditor: number | string = 3) {
     await page.goto('/math-inline/source?mode=gather&role=student');
     await updateModelInSource(page, {
       id: '1',
       element: 'math-inline',
-      equationEditor: 3,
+      equationEditor,
       responseType: 'Advanced Multi',
       expression,
       responses: [
@@ -245,6 +311,23 @@ test.describe('math-inline copy and paste between response boxes', () => {
     await expectCompleteAnswer(page, '\\frac{1}{2}+\\frac{1}{2}+\\frac{1}{2}');
     await expect.poll(() => field.evaluate((el: any) => el.getPrompts().length)).toBe(3);
   });
+
+  for (const { name, keys, latex } of MACRO_ANSWERS) {
+    test(`a copy with nothing selected pastes the ${name} key's answer as typed into the next box`, async ({
+      page,
+    }) => {
+      const field = await openInline(page, 'x={{response}}+{{response}}', 'geometry');
+
+      await caretToBox(field, 0);
+      await enterWithKeypad(field, keys);
+      await expectCompleteAnswer(page, `x=${latex}+`);
+      await page.keyboard.press('ControlOrMeta+C');
+      await caretToBox(field, 1);
+      await page.keyboard.press('ControlOrMeta+V');
+
+      await expectCompleteAnswer(page, `x=${latex}+${latex}`);
+    });
+  }
 
   // As a copy out of an earlier version put it: which box was copied is not known.
   test('a whole field on the clipboard pastes nothing into a box', async ({ page }) => {

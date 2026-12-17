@@ -416,6 +416,9 @@ export default class Static extends React.Component {
    * a paste in another item, bundle or tab can read. A cut of nothing deletes nothing, as
    * MathLive's does. The text is pie's latex, as the field's other copies are (see
    * `createMathField`), and `application/x-latex` MathLive's, which a paste into a math field reads.
+   * That latex keeps the pie macros, as the answer is saved: with them expanded, a paste saved
+   * `90\degree` as `90^{\circ}` and `AB\parallel CD` with the macro's markup, and scored 0. A paste
+   * into another pie field reads them with its own macros.
    */
   onCopy = (event) => {
     const field = this.mathField;
@@ -432,10 +435,12 @@ export default class Static extends React.Component {
       return;
     }
 
+    const latex = field.getPromptValue(prompt, 'latex');
+
     event.preventDefault();
     event.stopImmediatePropagation();
-    data.setData('text/plain', fromMathLive(field.getPromptValue(prompt)));
-    data.setData('application/x-latex', field.getPromptValue(prompt, 'latex-expanded'));
+    data.setData('text/plain', fromMathLive(latex));
+    data.setData('application/x-latex', latex);
   };
 
   /**

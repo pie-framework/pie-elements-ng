@@ -20,8 +20,9 @@ const stubField = ({ position = 2, mode = 'math', selection = [position, positio
   getPromptRange(id) {
     return this.prompts[id];
   },
-  getPromptValue(id, format) {
-    return format === 'latex-expanded' ? `expanded:${this.answers[id]}` : this.answers[id];
+  // As MathLive's: `latex-expanded` has the pie macros expanded, `\degree` is `^{\circ}`.
+  getPromptValue(id, format = 'latex') {
+    return format === 'latex-expanded' ? this.answers[id].replace(/\\degree/g, '^{\\circ}') : this.answers[id];
   },
   position,
   mode,
@@ -255,10 +256,21 @@ describe('Static: a copy or a cut with nothing selected in an answer block', () 
     expect(e.stopImmediatePropagation).toHaveBeenCalled();
     // Pie's latex as text, as the field's own copies are (see createMathField), and MathLive's,
     // which a paste into a math field reads.
-    expect(data.written).toEqual({ 'text/plain': '\\frac{1}{2}', 'application/x-latex': 'expanded:\\frac12' });
+    expect(data.written).toEqual({ 'text/plain': '\\frac{1}{2}', 'application/x-latex': '\\frac12' });
     // A cut of nothing deletes nothing.
     expect(field.inserted).toEqual([]);
     expect(field.answers).toEqual({ r0: '\\frac12', r1: '' });
+  });
+
+  // With the macro expanded, MathLive's paste saved `90^{\circ}`, which scored 0 against `90\degree`.
+  it('keeps the pie macros in MathLive’s latex, as the answer is saved', () => {
+    const { s, field } = withField({ position: 2 });
+    const data = clipboard({});
+
+    field.answers.r0 = '90\\degree';
+    s.onCopy(event({ type: 'copy', clipboardData: data }));
+
+    expect(data.written).toEqual({ 'text/plain': '90\\degree', 'application/x-latex': '90\\degree' });
   });
 
   it('puts an empty block’s answer, nothing, on the clipboard', () => {
@@ -267,7 +279,7 @@ describe('Static: a copy or a cut with nothing selected in an answer block', () 
 
     s.onCopy(event({ type: 'copy', clipboardData: data }));
 
-    expect(data.written).toEqual({ 'text/plain': '', 'application/x-latex': 'expanded:' });
+    expect(data.written).toEqual({ 'text/plain': '', 'application/x-latex': '' });
   });
 
   it('leaves a copy of a selection, outside every block, or in LaTeX mode, to MathLive', () => {
