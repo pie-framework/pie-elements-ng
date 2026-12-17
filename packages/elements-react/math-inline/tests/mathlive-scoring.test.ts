@@ -149,5 +149,45 @@ describe('brackets typed in MathLive (PIE-1827)', () => {
       expect(await score(simple('\\left\\{1,2\\right\\}', validation), { response: '\\left\\lbrace1,3\\right\\rbrace' })).toBe(0);
       expect(await score(simple('2\\left[x+1\\right]', validation), { response: '2\\left\\lbrack x+2\\right\\rbrack' })).toBe(0);
     });
+
+    // The parser read `[a,b]`, `(a,b)` and `a,b` as one list (PIE-1831), and the commands
+    // written as brackets let a MathLive answer reach it.
+    it('does not take a closed interval for an open one', async () => {
+      for (const key of ['\\left(-3,2\\right)', '(-3,2)']) {
+        for (const typed of ['\\left\\lbrack-3,2\\right\\rbrack', '\\lbrack-3,2\\rbrack']) {
+          expect(await score(simple(key, validation), { response: fromMathLive(typed) })).toBe(0);
+          expect(await score(advanced(key, validation), { completeAnswer: fromMathLive(typed) })).toBe(0);
+        }
+      }
+    });
+
+    it('does not take an open interval for a closed one', async () => {
+      const key = '\\left\\lbrack-3,2\\right\\rbrack';
+      expect(await score(simple(key, validation), { response: '\\left(-3,2\\right)' })).toBe(0);
+      expect(await score(advanced(key, validation), { completeAnswer: '(-3,2)' })).toBe(0);
+      expect(await score(simple('\\left[1,4\\right]', validation), { response: '\\left(1,4\\right)' })).toBe(0);
+    });
+
+    it('does not take a closed interval with its ends swapped', async () => {
+      const ignoreOrder = { ...simple('\\left[-3,2\\right]', validation) };
+      ignoreOrder.responses = [{ ...ignoreOrder.responses[0], ignoreOrder: true }];
+      for (const question of [simple('\\left[-3,2\\right]', validation), ignoreOrder]) {
+        expect(await score(question, { response: fromMathLive('\\left\\lbrack2,-3\\right\\rbrack') })).toBe(0);
+        expect(await score(question, { response: fromMathLive('\\left\\lbrack-3,2\\right\\rbrack') })).toBe(1);
+      }
+    });
+
+    it('does not take a list in brackets for a list without them', async () => {
+      const typed = fromMathLive('\\left\\lbrack1,4\\right\\rbrack');
+      expect(await score(simple('1,4', validation), { response: typed })).toBe(0);
+      expect(await score(simple('\\left(1,4\\right)', validation), { response: typed })).toBe(0);
+      expect(await score(simple('\\left[1,4\\right]', validation), { response: typed })).toBe(1);
+    });
+
+    it('takes a set whose minus sign was pasted as U+2212', async () => {
+      const question = simple('\\left\\lbrace-1,1\\right\\rbrace', validation);
+      expect(await score(question, { response: '\\left\\lbrace\u22121,1\\right\\rbrace' })).toBe(1);
+      expect(await score(question, { response: '\\left\\lbrace1,1\\right\\rbrace' })).toBe(0);
+    });
   });
 });

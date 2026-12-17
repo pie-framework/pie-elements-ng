@@ -27,6 +27,38 @@ export default {
       eq: ['\\lbrack1,4\\rbrack', '\\lbrack 1,4\\rbrack'],
       ne: ['\\lbrack1,5\\rbrack'],
     },
+    // Square brackets around two numbers are a closed interval: not the open interval or point in
+    // parentheses, and not a list without brackets. The parser read all three as one list, which
+    // MathQuill answers already met (PIE-1831) and the commands above let MathLive answers reach.
+    {
+      target: '\\left(-3,2\\right)',
+      ne: ['\\left\\lbrack-3,2\\right\\rbrack', '\\lbrack-3,2\\rbrack', '\\left[-3,2\\right]'],
+    },
+    {
+      target: '\\left\\lbrack-3,2\\right\\rbrack',
+      eq: ['\\left[-3,2\\right]', '[-3,2]', '\\left[ -3, 2 \\right]'],
+      ne: ['\\left(-3,2\\right)', '(-3,2)', '-3,2'],
+    },
+    {
+      target: '1,4',
+      ne: ['\\left\\lbrack1,4\\right\\rbrack', '\\lbrack1,4\\rbrack', '\\left[1,4\\right]'],
+    },
+    {
+      target: '\\left(1,4\\right)',
+      ne: ['\\left\\lbrack1,4\\right\\rbrack', '\\left[1,4\\right]'],
+    },
+    // The ends of an interval keep their order when the order of terms is ignored.
+    {
+      target: '\\left[-3,2\\right]',
+      opts: { literal: { ignoreOrder: true } },
+      eq: ['\\left\\lbrack-3,2\\right\\rbrack'],
+      ne: ['\\left\\lbrack2,-3\\right\\rbrack', '\\left[2,-3\\right]', '\\left(-3,2\\right)'],
+    },
+    // A set is compared as its text, where a minus sign pasted as U+2212 is still a minus sign.
+    {
+      target: '\\left\\lbrace-1,1\\right\\rbrace',
+      eq: ['\\left\\lbrace\u22121,1\\right\\rbrace', '\\left\\{\u22121,1\\right\\}'],
+    },
     {
       target: '2\\left[x+1\\right]',
       eq: ['2\\left\\lbrack x+1\\right\\rbrack'],

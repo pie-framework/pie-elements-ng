@@ -36,4 +36,24 @@ describe.each(['literal', 'symbolic'])('brackets typed in MathLive, %s validatio
     expect(await score('\\left[-3,2\\right)', '\\left\\lbrack-3,2\\right\\rbrack', validation)).toBe(0);
     expect(await score('\\left\\{1,2\\right\\}', '\\left\\lbrace1,3\\right\\rbrace', validation)).toBe(0);
   });
+
+  // The parser read `[a,b]`, `(a,b)` and `a,b` as one list (PIE-1831), and the commands written as
+  // brackets let a MathLive answer reach it.
+  it('does not take a closed interval for an open one, or the reverse', async () => {
+    expect(await score('\\left(-3,2\\right)', '\\left\\lbrack-3,2\\right\\rbrack', validation)).toBe(0);
+    expect(await score('\\left(1,4\\right)', '\\lbrack1,4\\rbrack', validation)).toBe(0);
+    expect(await score('\\left\\lbrack-3,2\\right\\rbrack', '\\left(-3,2\\right)', validation)).toBe(0);
+  });
+
+  it('does not take a closed interval with its ends swapped', async () => {
+    expect(await score('\\left[-3,2\\right]', '\\left\\lbrack2,-3\\right\\rbrack', validation)).toBe(0);
+  });
+
+  it('does not take a list in brackets for a list without them', async () => {
+    expect(await score('1,4', '\\left\\lbrack1,4\\right\\rbrack', validation)).toBe(0);
+  });
+
+  it('takes a set whose minus sign was pasted as U+2212', async () => {
+    expect(await score('\\left\\lbrace-1,1\\right\\rbrace', '\\left\\lbrace\u22121,1\\right\\rbrace', validation)).toBe(1);
+  });
 });
