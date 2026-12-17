@@ -38,6 +38,27 @@ const MILES_NOT_MINUTES: Array<[string, string]> = [
   ['5\\operatorname{\\mathrm{cm}}', '5cm\\cdot2'],
 ];
 
+/**
+ * [key, answer] equations and inequalities with a factor after the unit and another number. The unit
+ * was read as one variable of two letters, which symbolic validation didn't count when comparing
+ * equations, so an answer with any number matched.
+ */
+const UNIT_AND_FACTOR_OTHER_NUMBER: Array<[string, string]> = [
+  ['A=24cm2', 'A=30cm2'],
+  ['A=24cm2', 'A=30\\operatorname{\\mathrm{cm}}2'],
+  ['V=5ft3', 'V=7\\operatorname{\\mathrm{ft}}3'],
+  ['x=60mi\\cdot2', 'x=50\\operatorname{\\mathrm{mi}}\\cdot2'],
+  ['x>5cm\\cdot2', 'x>7\\operatorname{\\mathrm{cm}}\\cdot2'],
+  ['x=5cm\\cdot2', 'x=5cm\\cdot2+1'],
+  ['x=5cm\\cdot2', 'x=5\\operatorname{\\mathrm{cm}}x'],
+];
+
+/** [key, answer] pairs of the same equation or inequality with a factor after the unit. */
+const UNIT_AND_FACTOR_SAME: Array<[string, string]> = [
+  ['A=24cm2', 'A=24\\operatorname{\\mathrm{cm}}2'],
+  ['x>5cm\\cdot2', 'x>5\\operatorname{\\mathrm{cm}}\\cdot2'],
+];
+
 /** [key, answer] pairs that are the same minutes in other spellings. */
 const SAME_MINUTES: Array<[string, string]> = [
   ['5min', '5\\operatorname{\\mathrm{min}}'],
@@ -101,6 +122,16 @@ describe('letters MathLive saves as an operator name (PIE-1828)', () => {
       });
 
       it.each(SAME_MINUTES)('still matches %s with %s, both ways', async (key, answer) => {
+        expect(await score(responseType, key, answer, validation)).toBe(1);
+        expect(await score(responseType, answer, key, validation)).toBe(1);
+      });
+
+      it.each(UNIT_AND_FACTOR_OTHER_NUMBER)('tells %s from %s, both ways', async (key, answer) => {
+        expect(await score(responseType, key, answer, validation)).toBe(0);
+        expect(await score(responseType, answer, key, validation)).toBe(0);
+      });
+
+      it.each(UNIT_AND_FACTOR_SAME)('still matches %s with %s, both ways', async (key, answer) => {
         expect(await score(responseType, key, answer, validation)).toBe(1);
         expect(await score(responseType, answer, key, validation)).toBe(1);
       });

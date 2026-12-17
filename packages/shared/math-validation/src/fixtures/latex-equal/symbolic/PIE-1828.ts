@@ -17,5 +17,20 @@ export default {
     { target: '5yd', ne: ['5yds'] },
     { target: '5ft', ne: ['5ftlb', '5fts'] },
     { target: '5mm', ne: ['5mmi'] },
+    // Equations and inequalities with a factor after the unit. Read as one variable of two letters,
+    // the unit wasn't counted as a variable when comparing equations, so any number was accepted:
+    // `A=30cm2` equalled `A=24cm2`. The unit is now read as its letters, as letters that aren't a unit are.
+    { target: 'A=30cm2', eq: ['A=30cm\\cdot2', '30cm2=A'], ne: ['A=24cm2', 'A=30cm3'] },
+    { target: 'V=7ft3', ne: ['V=5ft3'] },
+    { target: 'x=60mi\\cdot2', ne: ['x=50mi\\cdot2'] },
+    { target: 'x=2pt\\cdot3', ne: ['x=5pt\\cdot3'] },
+    { target: 'x=5mL\\cdot2', ne: ['x=9mL\\cdot2'] },
+    { target: '2x=5cm\\cdot2', ne: ['2x=7cm\\cdot2'] },
+    { target: 'x=5cm\\cdot2', ne: ['x=5cm\\cdot2+1', 'x=5cmx'] },
+    { target: 'x>5cm\\cdot2', ne: ['x>7cm\\cdot2'] },
+    { target: 'x<5cm\\cdot2', ne: ['x<7cm\\cdot2'] },
+    { target: 'x\\ge5cm\\cdot2', ne: ['x\\ge7cm\\cdot2'] },
+    // a unit spelled with a digit, read as its letters and the digit
+    { target: 'h=5in3\\cdot2', ne: ['h=7in3\\cdot2'] },
   ],
 };
