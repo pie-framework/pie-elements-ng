@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useReducer, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useReducer, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useDraggable } from '@dnd-kit/core';
 import {
@@ -15,7 +15,8 @@ import Chip from '@mui/material/Chip';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { color } from '@pie-lib/render-ui';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
-import { describeChoiceTile, translatorFor } from '../announcements.js';
+import { describeChoiceTile, describeUnnamedImage, translatorFor } from '../announcements.js';
+import { silenceUnnamedImages } from '../choice-html.js';
 
 export const DRAG_TYPE = 'MaskBlank';
 
@@ -107,6 +108,7 @@ export default function Choice({
   blocked = false,
   eliminatedText,
   maskId,
+  position,
   instanceId,
   selectedItem,
   onSelectClick,
@@ -123,6 +125,11 @@ export default function Choice({
     disabled: disabled || blocked,
   });
 
+  // Before the tile is painted or read; its HTML is only drawn again when the choice changes.
+  useLayoutEffect(() => {
+    silenceUnnamedImages(rootRef.current);
+  }, [choice.value]);
+
   useEffect(() => {
     let mounted = true;
 
@@ -134,9 +141,11 @@ export default function Choice({
     };
   }, [choice.value]);
 
-  // dnd-kit calls the focused tile "draggable"; it is an answer choice, named with its math spoken.
-  const tileName = describeChoiceTile(translatorFor(language, relabel), choice);
-  const tileA11y = tileName && !disabled ? { 'aria-label': withEliminatedText(tileName, eliminatedText) } : {};
+  // dnd-kit calls the focused tile "draggable"; it is an answer choice, named with its math spoken. A disabled
+  // tile is named by its content, which an image without alt text no longer gives it, so it has its position.
+  const t = translatorFor(language, relabel);
+  const tileName = disabled ? describeUnnamedImage(t, choice, position) : describeChoiceTile(t, choice, undefined, position);
+  const tileA11y = tileName ? { 'aria-label': withEliminatedText(tileName, eliminatedText) } : {};
 
   const isSelected = !!selectedItem && selectedItem.fromChoice === true && selectedItem.choice.id === choice.id;
 
@@ -201,6 +210,8 @@ Choice.propTypes = {
   eliminatedText: PropTypes.string,
   /** The choice's answer-masking id, for a tile in the choices pool. */
   maskId: PropTypes.string,
+  /** Its position among the choices, from 1, which names a tile with nothing to say (an image without alt text). */
+  position: PropTypes.number,
   instanceId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   selectedItem: PropTypes.object,
   onSelectClick: PropTypes.func,

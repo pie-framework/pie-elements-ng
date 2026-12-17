@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { debug } from '@pie-element/shared-utils';
@@ -12,6 +12,7 @@ import classnames from 'clsx';
 import { color } from '@pie-lib/render-ui';
 import { describeBlank, describeChoiceTile, translatorFor } from '../announcements.js';
 import { speakChoice } from '../choice-speech.js';
+import { silenceUnnamedImages } from '../choice-html.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 
 const log = debug('pie-lib:mask-markup:blank');
@@ -287,6 +288,11 @@ function BlankContent({
 
   const draggedLabel = dragItem && isOver && dragItem.choice && dragItem.choice.value;
   const label = choice && choice.value;
+
+  // Before the blank is painted or read; its HTML is only drawn again when what it shows changes.
+  useLayoutEffect(() => {
+    silenceUnnamedImages(rootRef.current);
+  }, [label, draggedLabel]);
   const style =
     (isOver || isDragging) && frozenRef.current
       ? {
@@ -368,6 +374,7 @@ function DragDropBlank({
   blocked = false,
   unavailable = false,
   maskId,
+  position,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   // Re-renders once the language's catalog lands, for an element that did not preload it.
@@ -492,11 +499,12 @@ function DragDropBlank({
   };
 
   const t = translatorFor(language, relabel);
-  // A blank says what it holds, an image by its alt text and math spoken; until there are words for it
-  // (math not rendered yet, an image without alt text) it keeps its plain name and the content speaks.
-  const blankName = describeBlank(t, id, choice) ?? t('blank', { index: Number(id) + 1 });
+  // A blank says what it holds, an image by its alt text and math spoken, and one with nothing to say (an
+  // image without alt text) by its position; until its math has rendered it keeps its plain name and the
+  // content speaks.
+  const blankName = describeBlank(t, id, choice, position) ?? t('blank', { index: Number(id) + 1 });
   // dnd-kit calls the focused tile "draggable"; it is an answer choice in a blank.
-  const tileName = isInnerDraggable ? describeChoiceTile(t, choice, id) : undefined;
+  const tileName = isInnerDraggable ? describeChoiceTile(t, choice, id, position) : undefined;
   const tileA11y = tileName ? { 'aria-label': tileName } : {};
 
   const hasSelection = !!selectedItem;
@@ -568,6 +576,8 @@ DragDropBlank.propTypes = {
   unavailable: PropTypes.bool,
   /** The placed answer's answer-masking id, for a filled blank. */
   maskId: PropTypes.string,
+  /** The placed answer's position among the choices, from 1, which names one with nothing to say. */
+  position: PropTypes.number,
 };
 
 export default DragDropBlank;

@@ -25,6 +25,7 @@ import {
   describeNotOverBlank,
   describePlacementResult,
   describeSelection,
+  positionAmong,
   translatorFor,
 } from './announcements.js';
 
@@ -92,6 +93,7 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
         onSelectClick={onSelectClick}
         onPlacementClick={onPlacementClick}
         maskId={maskId}
+        position={choice ? positionAmong(props.choices, choice.id) : undefined}
         blocked={maskId !== undefined && eliminatedChoices.includes(maskId)}
         unavailable={maskingMode && !choice}
       />
@@ -206,6 +208,7 @@ export default class DragInTheBlank extends React.Component {
         <Choice
           disabled={activeDragItem.disabled}
           choice={activeDragItem.choice}
+          position={positionAmong(this.props.choices, activeDragItem.choice?.id)}
           instanceId={activeDragItem.instanceId}
           language={this.props.language}
           dragOverlay

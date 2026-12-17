@@ -403,12 +403,12 @@ async function newestOwnSnapshot(fetchImpl, name, distTag) {
 // version bump, which republishes a package rather than skipping it.
 //
 // The `distTag` pointer is read first because it is one small request, and it is the answer
-// whenever it points at one of this repo's snapshots. It is not trusted beyond that: the legacy
-// pie-elements and pie-lib pipelines publish the same names and can move the same `next` tag, and
-// a legacy `gitHead` is a commit this repo does not have, which would republish the package on
-// every merge until this repo published it again. So when the tag points elsewhere, the packument
-// is searched for this repo's newest snapshot. Once the legacy repos no longer publish to `next`,
-// the tag alone is enough and the search can go.
+// whenever it points at one of this repo's snapshots. It is not trusted beyond that: a foreign
+// `gitHead` is a commit this repo does not have, which would republish the package on every merge
+// until this repo published it again. So when the tag points elsewhere, the packument is searched
+// for this repo's newest snapshot. The legacy pie-elements and pie-lib pipelines, which could move
+// the tag, no longer publish (PIE-883), so the search is now only a fallback for a tag moved by
+// hand.
 //
 // `isKnownCommit` skips the search for a tag whose `gitHead` this repo has: that is this repo's
 // own old `-next.N` line, before a package's first snapshot, and the packument (megabytes for the
