@@ -85,7 +85,8 @@ export const latexEqual = (typedA: Latex, typedB: Latex, opts: Opts): boolean =>
   const a = typeof typedA === 'string' ? typedAsCommands(typedA) : typedA;
   const b = typeof typedB === 'string' ? typedAsCommands(typedB) : typedB;
 
-  if (opts.mode === 'symbolic' && a !== b && typeof a === 'string' && typeof b === 'string') {
+  // Any mode but literal compares symbolically, as in `compare`.
+  if (opts.mode !== 'literal' && a !== b && typeof a === 'string' && typeof b === 'string') {
     const readingsA = plusMinusReadings(a);
     const readingsB = plusMinusReadings(b);
     if (readingsA || readingsB) {

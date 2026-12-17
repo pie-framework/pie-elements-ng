@@ -63,6 +63,15 @@ describe('plusMinusReadings', () => {
   });
 });
 
+// math-templated passes no mode for a response without a validation, which compares symbolically.
+describe('a ± sign without a mode', () => {
+  it('reads both signs, as in symbolic mode', () => {
+    expect(latexEqual('x=\\pm4', 'x=\\pm3', {})).toBe(false);
+    expect(latexEqual('x=\\pm4', 'x=+-3', {})).toBe(false);
+    expect(latexEqual('\\pm3=x', 'x=\\pm3', {})).toBe(true);
+  });
+});
+
 describe('a ± sign the parser cannot read as + or -', () => {
   it('compares as before', () => {
     expect(latexEqual('x\\pm', 'x\\pm', { mode: 'symbolic' })).toBe(true);
