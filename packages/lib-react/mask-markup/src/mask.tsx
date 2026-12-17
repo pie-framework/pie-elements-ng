@@ -147,13 +147,15 @@ export const renderChildren = (layout, value, onChange, rootRenderChildren, pare
 
 const MaskContainer: any = styled('div')(() => ({
   display: 'initial',
+  // Table text reads left (PD-3687) unless the table or a row sets its own alignment,
+  // which the cells inherit (PIE-1847).
   '&:not(.MathJax) table': {
     borderCollapse: 'collapse',
+    textAlign: 'left',
   },
-  // align table content to left as per STAR requirement PD-3687
   '&:not(.MathJax) table td, &:not(.MathJax) table th': {
     padding: '8px 12px',
-    textAlign: 'left',
+    textAlign: 'inherit',
   },
 }));
 
