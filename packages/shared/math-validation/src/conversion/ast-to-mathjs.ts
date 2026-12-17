@@ -32,6 +32,11 @@ const operators: Record<string, (operands: any) => any> = {
   '-': (operands) => new m.OperatorNode('-', 'unaryMinus', [operands[0]]),
   '^': (operands) => new m.OperatorNode('^', 'pow', operands),
   list: (operands) => new m.ArrayNode(operands),
+  // Entries in square brackets, such as the closed interval [a,b]: a list, as in parentheses or
+  // without them, inside a function, so that it equals only another list in square brackets. When
+  // order is ignored, sorting reorders the entries of a list but not the arguments of a function,
+  // so the entries keep their order; each entry is still compared as an entry of a list is.
+  brackets: (operands) => new m.FunctionNode('brackets', [new m.ArrayNode(operands)]),
   vector: (operands) => new m.ArrayNode(operands),
   and: (operands) => new m.OperatorNode('and', 'and', operands),
   or: (operands) => new m.OperatorNode('or', 'or', operands),

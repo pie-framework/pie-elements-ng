@@ -33,6 +33,38 @@ const loneRelation = (latex: Latex): string | undefined => {
   return signs.advance().token_type === 'EOF' ? token_type : undefined;
 };
 
+const DELIMITERS: Record<string, string> = {
+  lbrack: '[',
+  rbrack: ']',
+  lbrace: '\\{',
+  rbrace: '\\}',
+};
+
+// The commands, with the spaces after them, which TeX skips. A `\\` line break is matched first and
+// kept, so the letters after it (`\\lbrack`) are not read as a command.
+const DELIMITER_COMMAND = /\\\\|\\(lbrack|rbrack|lbrace|rbrace)(?![a-zA-Z])\s*/g;
+
+// U+2212, the minus sign of pasted text, which the parser reads as `-`.
+const MINUS_SIGN = /\u2212/g;
+
+/**
+ * The latex with `\lbrack`, `\rbrack`, `\lbrace` and `\rbrace` written as `[`, `]`, `\{` and `\}`,
+ * and the minus sign U+2212 as `-`.
+ *
+ * The MathLive editor writes the delimiters typed as `[`, `]`, `{` and `}` as commands, so `[-3,2)`
+ * is saved as `\left\lbrack-3,2\right)` where MathQuill saved `\left[-3,2\right)` (PIE-1827). An
+ * interval or a set is not converted for comparison and matches only as the exact text, so the
+ * correct interval typed in MathLive scored as wrong. For the same reason the minus sign is written
+ * one way: the text of a set with a pasted U+2212 would differ from its key.
+ */
+const plainDelimiters = (latex: Latex): Latex =>
+  // Untyped callers can pass another value, which reaches the comparisons as before.
+  typeof latex === 'string'
+    ? latex
+        .replace(DELIMITER_COMMAND, (match, name?: string) => (name ? DELIMITERS[name] : match))
+        .replace(MINUS_SIGN, '-')
+    : latex;
+
 const compare = (a: Latex, b: Latex, opts: Opts): boolean => {
   if (a === b) {
     return true;
@@ -81,9 +113,10 @@ export const latexEqual = (typedA: Latex, typedB: Latex, opts: Opts): boolean =>
     return false;
   }
 
+  // The delimiters first, then the typed shortcuts: `\lbrack2pi,3pi\rbrack` becomes `[2\pi,3\pi]`.
   // Untyped callers can pass another value, which reaches the comparisons as before.
-  const a = typeof typedA === 'string' ? typedAsCommands(typedA) : typedA;
-  const b = typeof typedB === 'string' ? typedAsCommands(typedB) : typedB;
+  const a = typeof typedA === 'string' ? typedAsCommands(plainDelimiters(typedA)) : typedA;
+  const b = typeof typedB === 'string' ? typedAsCommands(plainDelimiters(typedB)) : typedB;
 
   // Any mode but literal compares symbolically, as in `compare`.
   if (opts.mode !== 'literal' && a !== b && typeof a === 'string' && typeof b === 'string') {
