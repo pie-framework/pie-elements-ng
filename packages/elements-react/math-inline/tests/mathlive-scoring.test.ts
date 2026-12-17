@@ -103,6 +103,48 @@ describe('a comparison sign entered with the keypad (PIE-1789)', () => {
 });
 
 /**
+ * Typed shortcuts (PIE-1830). Each pair is [what MathQuill stored, what MathLive 0.111 stored for the
+ * same keys typed]. MathLive turns `pi`, `!=` and `+-` into `\pi`, `\ne` and `\pm` as they are typed
+ * (recorded in Chrome, math-inline-typed-shortcuts.spec.ts). MathQuill kept the characters, and keys
+ * authored with it hold them, so the answer typed in MathLive scored as wrong.
+ */
+const SHORTCUTS: Array<[string, string]> = [
+  ['2pi', '2\\pi'],
+  ['c=\\frac{pi}{b}', 'c=\\frac{\\pi}{b}'],
+  ['pir^{2}', '\\pi r^{2}'],
+  ['x!=3', 'x\\ne3'],
+  ['x=+-3', 'x=\\pm3'],
+];
+
+describe('pi, != and +- typed in MathLive score as their MathQuill form (PIE-1830)', () => {
+  describe.each(['literal', 'symbolic'])('%s validation', (validation) => {
+    it.each(SHORTCUTS)('a key typed as %s in MathQuill, a student typing %s', async (stored, typed) => {
+      expect(await score(simple(stored, validation), { response: fromMathLive(typed) })).toBe(1);
+      expect(await score(advanced(stored, validation), { completeAnswer: fromMathLive(typed) })).toBe(1);
+    });
+
+    it.each(SHORTCUTS)('a MathQuill answer %s, a key typed as %s in MathLive', async (stored, typed) => {
+      expect(await score(simple(fromMathLive(typed), validation), { response: stored })).toBe(1);
+      expect(await score(advanced(fromMathLive(typed), validation), { completeAnswer: stored })).toBe(1);
+    });
+
+    it('still scores wrong answers as wrong', async () => {
+      expect(await score(simple('2pi', validation), { response: '2' })).toBe(0);
+      expect(await score(simple('x!=3', validation), { response: 'x\\ne4' })).toBe(0);
+      expect(await score(simple('x!=3', validation), { response: 'x=3' })).toBe(0);
+      expect(await score(simple('x=+-3', validation), { response: 'x=\\pm4' })).toBe(0);
+      expect(await score(simple('x=\\pm3', validation), { response: 'x=\\pm4' })).toBe(0);
+    });
+
+    // The key stands for both values, so one of them is not the answer.
+    it('scores one of the two values as wrong against a ± key', async () => {
+      expect(await score(simple('x=+-3', validation), { response: 'x=-3' })).toBe(0);
+      expect(await score(simple('x=\\pm3', validation), { response: 'x=-3' })).toBe(0);
+    });
+  });
+});
+
+/**
  * An Advanced Multi expression with a space around its response box (PIE-1826). The MathLive editor
  * saves `completeAnswer` as the stored expression with each box replaced by its answer, spaces
  * included, so ` {{response}}` saves ` =-6.07` where the key is `=-6.07`. An answer that parses as math

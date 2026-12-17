@@ -5,6 +5,7 @@ import { isMathEqual as isSymbolicEqual } from './symbolic/index.js';
 import { isMathEqual as isLiteralEqual } from './literal/index.js';
 import { differenceIsTooGreat } from './difference.js';
 import { compareArithmetic, compareNumbers } from './value.js';
+import { plusMinusReadings, typedAsCommands } from './typed-shortcuts.js';
 
 import type { Latex, Opts } from './options.js';
 
@@ -32,11 +33,7 @@ const loneRelation = (latex: Latex): string | undefined => {
   return signs.advance().token_type === 'EOF' ? token_type : undefined;
 };
 
-export const latexEqual = (a: Latex, b: Latex, opts: Opts): boolean => {
-  if (!a || !b) {
-    return false;
-  }
-
+const compare = (a: Latex, b: Latex, opts: Opts): boolean => {
   if (a === b) {
     return true;
   }
@@ -77,4 +74,34 @@ export const latexEqual = (a: Latex, b: Latex, opts: Opts): boolean => {
   } else {
     return isSymbolicEqual(amo, bmo);
   }
+};
+
+export const latexEqual = (typedA: Latex, typedB: Latex, opts: Opts): boolean => {
+  if (!typedA || !typedB) {
+    return false;
+  }
+
+  // Untyped callers can pass another value, which reaches the comparisons as before.
+  const a = typeof typedA === 'string' ? typedAsCommands(typedA) : typedA;
+  const b = typeof typedB === 'string' ? typedAsCommands(typedB) : typedB;
+
+  // Any mode but literal compares symbolically, as in `compare`.
+  if (opts.mode !== 'literal' && a !== b && typeof a === 'string' && typeof b === 'string') {
+    const readingsA = plusMinusReadings(a);
+    const readingsB = plusMinusReadings(b);
+    if (readingsA || readingsB) {
+      const [upperA, lowerA] = readingsA ?? [a, a];
+      const [upperB, lowerB] = readingsB ?? [b, b];
+      try {
+        return (
+          (compare(upperA, upperB, opts) && compare(lowerA, lowerB, opts)) ||
+          (compare(upperA, lowerB, opts) && compare(lowerA, upperB, opts))
+        );
+      } catch {
+        // A sign the parser can't read as `+` or `-`, as in an unfinished `x\pm`: compare as before.
+      }
+    }
+  }
+
+  return compare(a, b, opts);
 };
