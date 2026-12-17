@@ -90,10 +90,14 @@ const StyledPromptContainer: any = styled('div')(({ theme, tagName }) => ({
   [promptTable(':not([role="presentation"]):has(tbody tr > td:first-child) tbody tr:nth-child(even) td')]: {
     backgroundColor: color.tableStripe(),
   },
-  // align table content to left as per STAR requirement PD-3687
+  // Table text reads left (PD-3687) unless the table or a row sets its own alignment,
+  // which the cells inherit (PIE-1847).
+  '&:not(.MathJax) table:not([role="presentation"])': {
+    textAlign: 'left',
+  },
   '&:not(.MathJax) table:not([role="presentation"]) td, &:not(.MathJax) table:not([role="presentation"]) th': {
     padding: '.6em 1em',
-    textAlign: 'left',
+    textAlign: 'inherit',
   },
   // added this to fix alignment of text in prompt imported from studio (PD-3423)
   [promptTable(' td > p.kds-indent')]: {
