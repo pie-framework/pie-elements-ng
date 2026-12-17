@@ -403,6 +403,13 @@ describe('published gitHead lookup', () => {
     expect(isOwnSnapshotVersion('13.4.5-next.0', 'next')).toBe(false);
   });
 
+  it('reads the dist tag as plain text, not as a pattern', () => {
+    expect(isOwnSnapshotVersion(OWN, 'n.xt')).toBe(false);
+    expect(isOwnSnapshotVersion(OWN, '(')).toBe(false);
+    expect(isOwnSnapshotVersion('14.0.0-n.xt.20261001070500', 'n.xt')).toBe(true);
+    expect(isOwnSnapshotVersion('14.0.0-next.120261001070500', 'next')).toBe(false);
+  });
+
   it('takes the tag when it points at this repo’s snapshot, in one request', async () => {
     const { fetchImpl, requested } = registry({
       '@pie-element/a': { version: OWN, gitHead: 'own123' },

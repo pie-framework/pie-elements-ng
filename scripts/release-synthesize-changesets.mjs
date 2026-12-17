@@ -370,13 +370,18 @@ export function collectUnreleasedFiles({
 const REGISTRY = 'https://registry.npmjs.org';
 
 const registryUrl = (name, ...rest) =>
-  [`${REGISTRY}/${name.replace('/', '%2F')}`, ...rest.map(encodeURIComponent)].join('/');
+  [`${REGISTRY}/${name.replaceAll('/', '%2F')}`, ...rest.map(encodeURIComponent)].join('/');
+
+const SNAPSHOT_DATETIME = /\.\d{14}$/;
 
 // A snapshot this repo published: `changeset version --snapshot` with the `{tag}.{datetime}`
 // template in .changeset/config.json, so a 14-digit UTC datetime closes the version. Neither the
-// old `-next.N` prereleases nor lerna canaries end that way.
-export const isOwnSnapshotVersion = (version, distTag) =>
-  new RegExp(`-${distTag}\\.\\d{14}$`).test(version);
+// old `-next.N` prereleases nor lerna canaries end that way. The tag is compared as text, so a
+// tag with regex characters neither widens the match nor throws.
+export const isOwnSnapshotVersion = (version, distTag) => {
+  const datetime = SNAPSHOT_DATETIME.exec(version);
+  return datetime !== null && version.slice(0, datetime.index).endsWith(`-${distTag}`);
+};
 
 async function fetchJson(fetchImpl, url, init) {
   const response = await fetchImpl(url, init);
