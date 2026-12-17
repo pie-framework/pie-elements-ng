@@ -15,6 +15,82 @@ type MarkComparator = (sessAnswer: Mark, mark: Mark) => boolean;
 /** Copies a point; a missing point copies to an empty object, whose coordinates read as undefined. */
 const copyPoint = (point: Partial<Point> | undefined): Point => ({ ...point }) as Point;
 
+/** The step of each axis's grid: `x` from the domain, `y` from the range. */
+export type GridSteps = { x?: number; y?: number };
+
+/** Decimals in a number's shortest form: 0.1 has 1, 0.25 has 2, 10 has 0, 1e-7 has 7. */
+const decimalsOf = (value: number): number => {
+  const [mantissa, exponent] = value.toExponential().split('e');
+  return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent));
+};
+
+/**
+ * `value` at the nearest multiple of `step`, written with the step's decimals: a mark can only be
+ * drawn through grid points, and 17 * 0.1 is 1.7000000000000002 until it is written as 1.7 again.
+ * Without a usable step, `value` to the four decimals a drag keeps. A value that is not a finite
+ * number is returned as it is.
+ */
+export const snapToStep = (value: number, step?: number): number => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof step !== 'number' || !Number.isFinite(step) || step <= 0) {
+    return Math.round(value * 10000) / 10000;
+  }
+
+  return Number((Math.round(value / step) * step).toFixed(Math.min(decimalsOf(step), 20)));
+};
+
+const snapPoint = <P extends Partial<Point>>(point: P, steps: GridSteps): P => {
+  const snapped = { ...point };
+
+  if ('x' in point) {
+    snapped.x = snapToStep(point.x as number, steps.x);
+  }
+
+  if ('y' in point) {
+    snapped.y = snapToStep(point.y as number, steps.y);
+  }
+
+  return snapped;
+};
+
+/**
+ * The marks that are compared point by point. Lines, rays, circles and curves are compared by their
+ * shape, which moving a key point stored off the grid onto it would change; see `orRounded` for
+ * those.
+ */
+const SNAPPED_MARKS: ReadonlySet<string> = new Set(['point', 'segment', 'vector', 'polygon']);
+
+/**
+ * A copy of a point, segment, vector or polygon with its points on the nearest grid points, so that
+ * a correct answer stored with floating-point noise (DD-14447) still matches the grid points a
+ * student plots. The labelled `middle` is computed, not drawn through, and is left as it is. Any
+ * other mark is returned as it is.
+ */
+export const snapMark = <M extends Mark | undefined>(mark: M, steps: GridSteps): M => {
+  if (!mark || typeof mark !== 'object' || !SNAPPED_MARKS.has(mark.type)) {
+    return mark;
+  }
+
+  const snapped: Mark = mark.type === 'point' ? snapPoint(mark, steps) : { ...mark };
+
+  for (const key of ['from', 'to'] as const) {
+    const point = mark[key];
+
+    if (point && typeof point === 'object') {
+      snapped[key] = snapPoint(point, steps);
+    }
+  }
+
+  if (Array.isArray(mark.points)) {
+    snapped.points = mark.points.map((point) => (point && typeof point === 'object' ? snapPoint(point, steps) : point));
+  }
+
+  return snapped as M;
+};
+
 export const equalPoint = (A: Partial<Point>, B: Partial<Point>) => {
   A = { ...A };
   B = { ...B };
@@ -326,15 +402,41 @@ export const equalExponential = (p1: Mark, p2: Mark) => {
   return isEqual(a2, a1) && isEqual(b2, b1);
 };
 
+/** A copy of a line, ray, circle or curve with the points it is drawn through to four decimals. */
+const roundMark = (mark: Mark): Mark => {
+  const rounded: Mark = { ...mark };
+
+  for (const key of ['from', 'to', 'root', 'edge'] as const) {
+    const point = mark[key];
+
+    if (point && typeof point === 'object') {
+      rounded[key] = snapPoint(point, {});
+    }
+  }
+
+  return rounded;
+};
+
+/**
+ * Compares two marks as they are stored or, failing that, with their points to four decimals, so
+ * that a key stored with floating-point noise (DD-14447) still matches. The mark keeps its shape:
+ * its points are not moved to the grid, and what the comparison computes from them is compared as
+ * before, so rounding only adds matches.
+ */
+const orRounded =
+  (equal: MarkComparator): MarkComparator =>
+  (sessAnswer, mark) =>
+    equal(sessAnswer, mark) || equal(roundMark(sessAnswer), roundMark(mark));
+
 export const equalMarks: Record<MarkType, MarkComparator> = {
-  circle: (sessAnswer, mark) => equalCircle(sessAnswer, mark),
-  line: (sessAnswer, mark) => equalLine(sessAnswer, mark),
+  circle: orRounded((sessAnswer, mark) => equalCircle(sessAnswer, mark)),
+  line: orRounded((sessAnswer, mark) => equalLine(sessAnswer, mark)),
   parabola: (sessAnswer, mark) => equalParabola(sessAnswer, mark),
-  absolute: (sessAnswer, mark) => equalAbsolute(sessAnswer, mark),
-  exponential: (sessAnswer, mark) => equalExponential(sessAnswer, mark),
+  absolute: orRounded((sessAnswer, mark) => equalAbsolute(sessAnswer, mark)),
+  exponential: orRounded((sessAnswer, mark) => equalExponential(sessAnswer, mark)),
   point: (sessAnswer, mark) => equalPoint(sessAnswer, mark),
   polygon: (sessAnswer, poly) => equalPolygon(sessAnswer, poly),
-  ray: (sessAnswer, mark) => equalRay(sessAnswer, mark),
+  ray: orRounded((sessAnswer, mark) => equalRay(sessAnswer, mark)),
   segment: (sessAnswer, mark) => equalSegment(sessAnswer, mark),
   sine: (sessAnswer, mark) => equalSine(sessAnswer, mark),
   vector: (sessAnswer, mark) => equalVector(sessAnswer, mark),
