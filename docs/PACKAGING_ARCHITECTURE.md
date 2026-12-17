@@ -14,17 +14,28 @@ enforce the contract.
 Each element package can produce three related, but intentionally different,
 artifact families.
 
-| Family               | Typical output                                                                         | Package surface                                                                     | Dependency policy                                                                                | Primary consumers                                                              |
-| -------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Node and builder ESM | `dist/<view>/index.js`                                                                 | `.`, `./delivery`, `./author`, `./print`, `./controller`                            | Most runtime dependencies are externalized for the host bundler                                  | Node tools, package builders, in-repo ESM player mode                          |
-| Browser player ESM   | `dist/browser/<view>/index.js`                                                         | `./browser/delivery`, `./browser/author`, `./browser/print`, `./browser/controller` | React and React DOM are shared singletons; other UI/runtime leaf dependencies stay bundled       | Static browser players such as `pie-players`                                   |
-| IIFE                 | `dist/index.iife.js` or generated `player.js`, `client-player.js`, `editor.js` bundles | Script/global output, not package subpath imports at runtime                        | Per-element IIFE bundles everything; multi-element bundler externalizes selected shared PIE libs | `@pie-framework/pie-player-components`, legacy players, and demo IIFE strategy |
+| Family               | Typical output                                                                         | Package surface                                                                     | Dependency policy                                                                                | Primary consumers                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Node and builder ESM | `dist/<view>/index.js`                                                                 | `.`, `./delivery`, `./author`, `./print`, `./controller`                            | Most runtime dependencies are externalized for the consuming builder                             | Node tools, package builders, in-repo ESM player mode                                                        |
+| Browser player ESM   | `dist/browser/<view>/index.js`                                                         | `./browser/delivery`, `./browser/author`, `./browser/print`, `./browser/controller` | React and React DOM are shared singletons; other UI/runtime leaf dependencies stay bundled       | Host bundlers registering views with `registerPreloadedElements`; `pie-players`' `esm` strategy, for testing |
+| IIFE                 | `dist/index.iife.js` or generated `player.js`, `client-player.js`, `editor.js` bundles | Script/global output, not package subpath imports at runtime                        | Per-element IIFE bundles everything; multi-element bundler externalizes selected shared PIE libs | `@pie-framework/pie-player-components`, legacy players, and demo IIFE strategy                               |
 
 The in-repo `@pie-element/element-player` ESM path loads the standard package
 subpaths such as `@pie-element/multiple-choice/author` and
-`@pie-element/multiple-choice/controller`. The `./browser/*` subpaths are the
-static-file contract for browser players that load built files directly and
-provide their own import map for shared browser singletons.
+`@pie-element/multiple-choice/controller`.
+
+The `./browser/*` subpaths serve two consumers. A host installs the package from
+npm, bundles `./browser/delivery`, with `./browser/controller` when the player is
+not hosted, and registers them through `registerPreloadedElements` from
+`@pie-players/pie-item-player/preloaded` under `strategy="preloaded"`, the
+recommended integration ([Preloaded](PIE_ELEMENT_CONTRACT.md#preloaded)). A
+browser player under the `esm` strategy loads the built files from a CDN for
+testing and provides its own import map for shared browser singletons.
+
+Hosts do not bundle `./delivery`. It imports the `@pie-lib` libraries, whose React
+peer resolves the host's React, so under a React 19 host an element and its
+libraries can run on different copies of React
+([Browser ESM Packaging](PIE_ELEMENT_CONTRACT.md#browser-esm-packaging)).
 
 ## Export Surface
 
@@ -323,8 +334,9 @@ Dependency handling is different for each runtime surface:
 
 | Layer                                      | Where dependencies come from                                                                   | Singleton or external policy                                                                                        |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Node/builder ESM                           | Host package manager and host bundler                                                          | Generated Vite configs externalize common runtime libraries and workspace packages                                  |
-| Browser player ESM                         | Static `dist/browser` files plus player import map                                             | Only `allowedBareImports` are external; currently React, JSX runtimes, React DOM, and React DOM client              |
+| Node/builder ESM                           | The consuming tool's package manager and bundler                                               | Generated Vite configs externalize common runtime libraries and workspace packages                                  |
+| Browser player ESM, host-bundled           | The host's package manager and bundler, from `dist/browser`                                    | Only `allowedBareImports` are external; the host bundler resolves them from the element's own React 18 dependency   |
+| Browser player ESM, `esm` strategy         | Static `dist/browser` files plus player import map                                             | Only `allowedBareImports` are external; currently React, JSX runtimes, React DOM, and React DOM client              |
 | Browser player ESM, editor-runtime variant | Static `dist/browser/editor-runtime` files plus the runtime's modules in the player import map | `allowedBareImports` and the specifiers in `@pie-element/shared-editor-runtime`'s `pie.browserModules` are external |
 | Per-element IIFE                           | The element's IIFE build output                                                                | Everything is bundled into that element's IIFE                                                                      |
 | Multi-element IIFE bundler                 | Temporary install workspace created by `@pie-element/element-bundler`                          | `@pie-lib/pie-toolbox` and `@pie-lib/math-rendering` are externalized shared PIE libs                               |

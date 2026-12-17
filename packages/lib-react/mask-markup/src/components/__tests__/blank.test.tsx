@@ -117,11 +117,12 @@ describe('Blank', () => {
     }
   });
 
-  it('leaves an image without alt text to name itself, under the blank\'s plain name', () => {
-    renderBlank({ choice: { id: 'c1', value: '<img src="a.png">' } });
+  it('names an answer that is an image without alt text by its position, and skips the image (PIE-1800)', () => {
+    const { container } = renderBlank({ choice: { id: 'c1', value: '<img src="a.png">' }, position: 3 });
 
-    expect(screen.getByRole('group', { name: 'Blank 2' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Answer choice:/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Blank 2 contains the answer choice Answer 3 end of answer choice' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Answer choice: Answer 3 in blank 2' })).toBeInTheDocument();
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
   });
 
   it('is a named group and no tab stop while disabled', () => {

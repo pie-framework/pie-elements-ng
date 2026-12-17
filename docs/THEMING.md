@@ -36,6 +36,9 @@ if (container) {
 
 ## Wrapper Usage
 
+Hosts theme elements through `pie-players`' `<pie-theme>` and the `--pie-*`
+tokens it sets. The wrappers below serve `pie-element-player` and the demos.
+
 Generic wrapper:
 
 ```html
