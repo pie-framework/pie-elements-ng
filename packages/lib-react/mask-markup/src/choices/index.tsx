@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { findKey } from '@pie-element/shared-lodash';
 import Choice from './choice.js';
 import { DragDroppablePlaceholder } from '@pie-lib/drag';
-import { describeAvailableChoices, translatorFor } from '../announcements.js';
+import { describeAvailableChoices, positionAmong, translatorFor } from '../announcements.js';
 import { MATHJAX_IGNORE, visuallyHidden } from '../visually-hidden.js';
 
 export default class Choices extends React.Component {
@@ -119,6 +119,7 @@ export default class Choices extends React.Component {
             blocked={eliminatedChoices.includes(String(c.id))}
             eliminatedText={eliminatedText[String(c.id)]}
             maskId={String(c.id)}
+            position={positionAmong(choices, c.id)}
             choice={c}
             instanceId={instanceId}
             selectedItem={selectedItem}

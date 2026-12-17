@@ -31,14 +31,33 @@ export interface DragData {
 /** Ends a fragment with a full stop so it can be read before the next sentence. */
 const sentence = (text: string) => (!text || /[.!?。！？]$/.test(text) ? text : `${text}.`);
 
+const IMAGE = /<img\b/i;
+
 /**
- * A choice's words for a tile or blank name, or undefined when the name is better left to the content:
- * nothing to say (an image without alt text), or math the renderer cannot speak yet.
+ * The name of a choice that is an image with nothing to say (no alt text): its `position` among the choices,
+ * as the announcements name it. The image itself is drawn decorative (see `choiceHtml`), so the content has
+ * no name to give. Undefined for any other choice, math the renderer gives no speech included: its content
+ * still names it.
  */
-const nameText = (choice?: { value?: string }) => {
+export const describeUnnamedImage = (t: Translate, choice?: { value?: string }, position?: number) => {
   const { text, complete } = speakChoice(choice?.value);
 
-  return complete && text ? text : undefined;
+  return complete && !text && position && IMAGE.test(choice?.value ?? '') ? t('answerA11y', { id: position }) : undefined;
+};
+
+/**
+ * A choice's words for a tile or blank name, else, for an image with nothing to say, its position.
+ * Undefined while the renderer cannot speak its math yet, which leaves the name to the content, and for
+ * anything else with nothing to say.
+ */
+const nameText = (t: Translate, choice?: { value?: string }, position?: number) => {
+  const { text, complete } = speakChoice(choice?.value);
+
+  if (!complete) {
+    return undefined;
+  }
+
+  return text || describeUnnamedImage(t, choice, position);
 };
 
 /** Blank ids in reading order, from the {{n}} placeholders of the markup. */
@@ -51,10 +70,14 @@ const numberOf = (id: string | number | undefined) => Number(id) + 1;
 
 const choiceOf = (config: Config, choiceId: string | undefined) => config.choices.find((c) => c.id === choiceId);
 
+/** A choice's position among the choices as the student sees them, from 1; 0 for one not among them. */
+export const positionAmong = (choices: Config['choices'] | undefined, choiceId: string | undefined) =>
+  (choices || []).findIndex((c) => c.id === choiceId) + 1;
+
 // A choice is said as its tile names it, math spoken; one with nothing to say (an image without alt
 // text) is named by its position among the choices, not its opaque id.
 const choiceLabel = (t: Translate, config: Config, choiceId: string | undefined) => {
-  const position = config.choices.findIndex((c) => c.id === choiceId) + 1;
+  const position = positionAmong(config.choices, choiceId);
 
   return speakChoice(choiceOf(config, choiceId)?.value).text || t('answerA11y', { id: position || String(choiceId) });
 };
@@ -152,26 +175,33 @@ export const describeIntro = (t: Translate, config: Config, value: SessionValue)
   ].join(' ');
 };
 
-/** Row 2: a blank as the template reads it. Undefined when its choice has to name itself. */
-export const describeBlank = (t: Translate, id: string | number, choice?: { value?: string }) => {
+/**
+ * Row 2: a blank as the template reads it, its choice named by its words or else by its `position`.
+ * Undefined when its choice has to name itself.
+ */
+export const describeBlank = (t: Translate, id: string | number, choice?: { value?: string }, position?: number) => {
   const number = numberOf(id);
 
   if (!choice) {
     return t('blankEmptyA11y', { number });
   }
 
-  const text = nameText(choice);
+  const text = nameText(t, choice, position);
 
   return text === undefined ? undefined : t('blankFilledA11y', { number, choice: text });
 };
 
-/** Rows 6 and 7: the name of a choice tile, in the pool or in a blank. Undefined when it names itself. */
+/**
+ * Rows 6 and 7: the name of a choice tile, in the pool or in a blank, by the choice's words or else by its
+ * `position`. Undefined when it names itself.
+ */
 export const describeChoiceTile = (
   t: Translate,
   choice: { id: string; value?: string },
   blankId?: string | number,
+  position?: number,
 ) => {
-  const text = nameText(choice);
+  const text = nameText(t, choice, position);
 
   if (text === undefined) {
     return undefined;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromMathLive } from '@pie-lib/math-input-mathlive';
-import { outcome } from '../src/controller/index.js';
+import { getLogTrace, model, outcome } from '../src/controller/index.js';
 
 /**
  * An answer typed in the MathLive editor must score as the same answer did when
@@ -189,5 +189,72 @@ describe('brackets typed in MathLive (PIE-1827)', () => {
       expect(await score(question, { response: '\\left\\lbrace\u22121,1\\right\\rbrace' })).toBe(1);
       expect(await score(question, { response: '\\left\\lbrace1,1\\right\\rbrace' })).toBe(0);
     });
+  });
+});
+
+/**
+ * An Advanced Multi expression with a space around its response box (PIE-1826). The MathLive editor
+ * saves `completeAnswer` as the stored expression with each box replaced by its answer, spaces
+ * included, so ` {{response}}` saves ` =-6.07` where the key is `=-6.07`. An answer that parses as math
+ * scored right anyway; one compared as text (`=…`, `[…`, ratios, `;` lists) scored 0. The answers are
+ * from production items 5476458, 5624082 and 4278548.
+ */
+const TEXT_COMPARED = ['=-6.07', 'x=11;y=-3', '[1,4)', '1:6'];
+
+const saved = (expression: string, answer: string) => expression.replace('{{response}}', answer);
+
+const advancedIn = (expression: string, answer: string, validation: string) => ({
+  ...advanced(answer, validation),
+  expression,
+});
+
+describe('an Advanced Multi answer saved with the spaces around its box (PIE-1826)', () => {
+  describe.each(['literal', 'symbolic'])('%s validation', (validation) => {
+    describe.each([' {{response}}', '{{response}} ', '  {{response}}  '])('expression %j', (expression) => {
+      it.each(TEXT_COMPARED)('scores %s as correct', async (answer) => {
+        const question = advancedIn(expression, answer, validation);
+
+        expect(await score(question, { completeAnswer: saved(expression, answer) })).toBe(1);
+      });
+
+      it.each(TEXT_COMPARED)('still scores a wrong answer for %s as wrong', async (answer) => {
+        const question = advancedIn(expression, answer, validation);
+
+        expect(await score(question, { completeAnswer: saved(expression, `${answer}1`) })).toBe(0);
+      });
+    });
+
+    // A key with a stray space at its ends matches the answer without it.
+    it.each(TEXT_COMPARED)('scores %s against a key saved with a space', async (answer) => {
+      expect(await score(advanced(` ${answer} `, validation), { completeAnswer: answer })).toBe(1);
+    });
+  });
+
+  it('keeps an answer that ends in a TeX control space as it is', async () => {
+    // `x\ ` is `x` and a space; cutting the space would leave a dangling `\`.
+    expect(await score(advanced('x\\ ', 'literal'), { completeAnswer: ' x\\ ' })).toBe(1);
+  });
+
+  // The session holds whatever was sent as the answer, so its length has no bound.
+  it('scores a long run of backslashes without slowing down', async () => {
+    const answer = `${'\\'.repeat(20_000)}x `;
+    const start = performance.now();
+
+    expect(await score(advanced('x', 'literal'), { completeAnswer: answer })).toBe(0);
+    expect(await score(simple('x', 'literal'), { response: answer })).toBe(0);
+
+    expect(performance.now() - start).toBeLessThan(1_000);
+  }, 60_000);
+
+  it('marks an empty box as unanswered, as when the expression has no space', async () => {
+    const question = advancedIn(' {{response}}', '=-6.07', 'literal');
+    const session = { id: '1', completeAnswer: saved(' {{response}}', '') };
+
+    const out = await model(question, session as any, EVALUATE as any);
+
+    expect(out.correctness).toMatchObject({ correctness: 'unanswered', score: '0%' });
+    expect(getLogTrace(question, session as any, EVALUATE as any)).toEqual([
+      'Student entered a response, but then it was removed.',
+    ]);
   });
 });

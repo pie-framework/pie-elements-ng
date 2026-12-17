@@ -45,9 +45,9 @@ src/
   runtime-support.ts         # Runtime support metadata
   types.ts                   # <Name>Model, <Name>Configuration, <Name>Session (the JSON Schema source), ViewModel — no `any`
 
-package.json                 # "pie": { "controller": "@pie-element/<slug>/controller" }
-                             # "exports" map with ./delivery, ./controller, ./controller.js, ./author, ./schemas/<kind>.schema.json subpaths
-                             # "files" includes controller.js
+package.json                 # "exports", "files" and "pie" copied from venn-classification; its
+                             # manifest holds the current export list. ./browser/delivery and
+                             # ./browser/controller are required for preloading
                              # "scripts" copied verbatim from venn-classification
 controller.js                # Shim: export * from './dist/controller/index.js'
 docs.contract.json           # PieDocsContract
