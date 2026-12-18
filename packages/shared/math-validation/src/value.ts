@@ -32,8 +32,8 @@ const divide = (a?: Rational, b?: Rational): Rational | undefined =>
   a && b && b.n !== 0n ? rational(a.n * b.d, a.d * b.n) : undefined;
 
 /**
- * 10 to the power `n`, built from its digits. Not `10n ** BigInt(n)`: the bundlers compile at
- * es2015, which lowers `**` to `Math.pow`, and `Math.pow` throws on a BigInt (PIE-1513).
+ * 10 to the power `n`, built from its digits. Not `10n ** BigInt(n)`: a bundler that targets
+ * below es2016 lowers `**` to `Math.pow`, and `Math.pow` throws on a BigInt (PIE-1513).
  */
 const powerOfTen = (n: number): bigint => BigInt(`1${'0'.repeat(n)}`);
 
@@ -118,7 +118,7 @@ const add = (a?: Rational, b?: Rational): Rational | undefined =>
 const multiply = (a?: Rational, b?: Rational): Rational | undefined =>
   a && b && rational(a.n * b.n, a.d * b.d);
 
-/** `x` to the power `k` by squaring. Not `x ** k`, which es2015 lowers to `Math.pow` (PIE-1513). */
+/** `x` to the power `k` by squaring. Not `x ** k`, which below es2016 becomes `Math.pow` (PIE-1513). */
 const raise = (x: bigint, k: bigint): bigint => {
   let result = 1n;
   let base = x;
