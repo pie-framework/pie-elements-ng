@@ -100,6 +100,7 @@ test.describe('style attributes', () => {
   test('drops url() behind a CSS escape, a comment or a quoted semicolon', async ({ page }) => {
     for (const style of [
       'background-image: \\75 rl(https://beacon.test/a.png)',
+      'background-image: \\75&#13;&#10;rl(https://beacon.test/a.png)',
       'background: /*x*/url(https://beacon.test/a.png)',
       "background-image: url('https://beacon.test/a;b.png')",
     ]) {
@@ -280,6 +281,19 @@ test.describe('SVG attributes', () => {
     svgWith(`${name}="url(https://beacon.test/${name}.svg#a)${name === 'cursor' ? ', auto' : ''}"`)
   );
 
+  // The character references keep a CR LF in the attribute, which CSS reads as one newline: the
+  // whitespace that may end an escape.
+  const crlfEscaped = svgWith('fill="\\75&#13;&#10;rl(https://beacon.test/crlf.svg#a)"');
+
+  test('an escape ended by CR LF fetches unsanitized (control)', async ({ page }) => {
+    const requested = await requestsAfterInjecting(page, crlfEscaped, false);
+    expect(requested.map((url) => new URL(url).pathname)).toEqual(['/crlf.svg']);
+  });
+
+  test('an escape ended by CR LF fetches nothing once sanitized', async ({ page }) => {
+    expect(await requestsAfterInjecting(page, crlfEscaped)).toEqual([]);
+  });
+
   test('the unsanitized attributes fetch (control)', async ({ page }) => {
     const requested = await requestsAfterInjecting(page, external.join(''), false);
     expect(new Set(requested.map((url) => new URL(url).pathname))).toEqual(
@@ -296,6 +310,7 @@ test.describe('SVG attributes', () => {
     for (const html of [
       ...external,
       svgWith('fill="\\75 rl(https://beacon.test/escaped.svg#a)"'),
+      crlfEscaped,
       svgWith('fill="url(gradients.svg#a)" stroke="url(/x.svg#b)"'),
       svgWith('fill="url(\\27#g\\27)"'),
       svgWith('filter="url(#a)url(#b)url(https://beacon.test/filter.svg#c)"'),

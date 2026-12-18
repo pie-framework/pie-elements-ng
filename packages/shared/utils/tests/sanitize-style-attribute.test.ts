@@ -47,6 +47,8 @@ describe('filterCssAttributes', () => {
     ['mask', 'url(//x.test/m.svg#m)'],
     ['filter', 'url(f.svg#blur)'],
     ['clip-path', '\\75 rl(https://x.test/c.svg#c)'],
+    ['fill', '\\75\r\nrl(https://x.test/f.svg#p)'],
+    ['stroke', '\\75\frl(https://x.test/s.svg#s)'],
     ['marker-end', 'url("https://x.test/m.svg#m")'],
     ['cursor', 'url(https://x.test/c.png), auto'],
     ['fill', 'url(\\27#a\\27)'],
