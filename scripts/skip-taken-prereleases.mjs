@@ -59,9 +59,12 @@ export async function fetchTakenVersions(
     fetchImpl = fetch,
   } = {}
 ) {
-  const response = await fetchImpl(`${registry.replace(/\/$/, '')}/${name.replace('/', '%2F')}`, {
-    headers: { accept: 'application/json' },
-  });
+  const response = await fetchImpl(
+    `${registry.replace(/\/$/, '')}/${name.replaceAll('/', '%2F')}`,
+    {
+      headers: { accept: 'application/json' },
+    }
+  );
   if (response.status === 404) return new Set();
   if (!response.ok) throw new Error(`registry lookup for ${name} failed with ${response.status}`);
   const packument = await response.json();

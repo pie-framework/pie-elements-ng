@@ -12,6 +12,8 @@ import { categoriesFirst } from '../collision-detection';
 import { moveChoiceToCategory, removeChoiceFromCategory } from '@pie-lib/categorize';
 
 let capturedDragProviderProps: any;
+let capturedCategoriesProps: any;
+let capturedChoicesProps: any;
 
 const { dragCollision } = vi.hoisted(() => ({
   dragCollision: { collisionDetection: () => [], modifiers: [], lastPointer: () => null, reset: () => {} },
@@ -30,6 +32,9 @@ vi.mock('@pie-lib/drag', () => ({
   },
   createDragCollision: vi.fn(() => dragCollision),
   motionSafeDropAnimation: (animation: unknown) => animation,
+  placedAnswerMaskingId: (...where: unknown[]) => `placed:${where.join(':')}`,
+  LiveAnnouncer: ({ announcement }: any) => <div role="status">{announcement?.text}</div>,
+  nextAnnouncement: (text: string) => ({ id: Math.random(), text }),
 }));
 
 vi.mock('@dnd-kit/core', () => ({
@@ -41,11 +46,17 @@ vi.mock('@dnd-kit/core', () => ({
 
 vi.mock('../categories', () => ({
   __esModule: true,
-  default: (props: any) => <div {...props} />,
+  default: (props: any) => {
+    capturedCategoriesProps = props;
+    return <div {...props} />;
+  },
 }));
 vi.mock('../choices', () => ({
   __esModule: true,
-  default: (props: any) => <div data-testid="choices-pool" {...props} />,
+  default: (props: any) => {
+    capturedChoicesProps = props;
+    return <div data-testid="choices-pool" {...props} />;
+  },
 }));
 vi.mock('../choice', () => ({
   __esModule: true,
@@ -184,6 +195,52 @@ describe('categorize', () => {
     });
   });
 
+  // Rows 3 and 4 are read where the boxes are, as a screen reader reads down the page (PIE-1023 review).
+  describe('what a screen reader reads', () => {
+    const model = {
+      categories: [
+        { id: 'yes', label: 'Yes' },
+        { id: 'no', label: '\\(x\\)' },
+      ],
+      categoriesPerRow: 2,
+      maxChoicesPerCategory: 2,
+      rowLabels: [''],
+      choices: [{ id: '0', content: 'lists specifics', categoryCount: 1 }],
+    };
+    const session = { answers: [{ category: 'yes', choices: ['0'] }] };
+
+    it('reads rows 1 and 2 after the prompt, and nothing more', () => {
+      const { container } = renderCategorize({ model, session });
+      const intro = Array.from(container.querySelectorAll('[data-categorize-intro]'), (el) => el.textContent);
+
+      expect(intro).toEqual([
+        'The question has 2 categories, which can each hold up to 2 answer choices. There is 1 answer choice, which cannot be reused.',
+        'Use TAB to move between answer choices and categories, ENTER to select/drop, and ESC to cancel.',
+      ]);
+    });
+
+    it('hands each category its row 3 and the pool its row 4', () => {
+      renderCategorize({ model, session });
+
+      expect(capturedCategoriesProps.summaries).toEqual({
+        yes: { before: 'Category 1 Yes contains 1 answer choice.', saysLabel: true },
+        no: { before: 'Category 2 number 2 contains 0 answer choices.', saysLabel: false },
+      });
+      expect(capturedCategoriesProps.rowLabelsSaid).toEqual([false]);
+      // buildState is stubbed to an empty pool.
+      expect(capturedChoicesProps.summary).toEqual({ before: '0 available answer choices.' });
+    });
+
+    it('says none of it when the item is not answered here', () => {
+      const { container } = renderCategorize({ model: { ...model, disabled: true }, session });
+
+      expect(container.querySelector('[data-categorize-intro]')).toBeNull();
+      expect(capturedCategoriesProps.summaries).toBeUndefined();
+      expect(capturedCategoriesProps.rowLabelsSaid).toBeUndefined();
+      expect(capturedChoicesProps.summary).toBeUndefined();
+    });
+  });
+
   describe('choicesPosition', () => {
     const layoutFor = (choicesPosition?: string) => {
       const { container } = renderCategorize({ model: { ...defaultProps.model, choicesPosition } });
@@ -211,6 +268,7 @@ describe('categorize', () => {
         onAnswersChange: vi.fn(),
         onShowCorrectToggle: vi.fn(),
         resumeMathObserver: vi.fn(),
+        eliminatedChoices: [],
         ...extras,
       });
 
@@ -272,6 +330,22 @@ describe('categorize', () => {
 
       expect(provider.categorizeRef.removeChoice).toHaveBeenCalled();
       expect(provider.categorizeRef.dropChoice).not.toHaveBeenCalled();
+    });
+
+    // A keyboard drag outlives the block that disables its tile, so its drop is what has to be refused.
+    it('refuses the drop of a choice the answer eliminator blocks, in the pool or in a category', () => {
+      const poolTile = { id: 'c1', type: 'choice', value: 'v1', itemType: 'categorize' };
+      const pool = createProvider({ eliminatedChoices: ['c1'] });
+      pool.onDragEnd(dndEvent({ activeData: poolTile, overId: 'cat-2', overData: { itemType: 'categorize' } }));
+      expect(pool.categorizeRef.dropChoice).not.toHaveBeenCalled();
+
+      const placed = createProvider({ eliminatedChoices: ['placed:cat-1:0'] });
+      placed.onDragEnd(dndEvent({ activeData: { ...poolTile, categoryId: 'cat-1', choiceIndex: 0 } }));
+      expect(placed.categorizeRef.removeChoice).not.toHaveBeenCalled();
+
+      const free = createProvider({ eliminatedChoices: ['c2'] });
+      free.onDragEnd(dndEvent({ activeData: poolTile, overId: 'cat-2', overData: { itemType: 'categorize' } }));
+      expect(free.categorizeRef.dropChoice).toHaveBeenCalledWith('cat-2', expect.objectContaining({ id: 'c1' }));
     });
 
     it('drops choice into category when valid category target exists', () => {
@@ -530,13 +604,13 @@ describe('categorize', () => {
       const { announcements } = provider.render().props.accessibility;
 
       expect(announcements.onDragStart({ active })).toBeUndefined();
-      expect(provider.state.resultMessage).toBe('Selected answer choice lists specifics. Use TAB to move to a drop area.');
+      expect((provider.state.announcement?.text ?? '')).toBe('Selected answer choice lists specifics. Use TAB to move to a drop area.');
 
       expect(announcements.onDragOver({ active, over: { id: 'cat-2' } })).toBeUndefined();
-      expect(provider.state.resultMessage).toMatch(/^Selected drop area for category No\./);
+      expect((provider.state.announcement?.text ?? '')).toMatch(/^Selected drop area for category No\./);
 
       expect(announcements.onDragCancel({ active })).toBeUndefined();
-      expect(provider.state.resultMessage).toBe(
+      expect((provider.state.announcement?.text ?? '')).toBe(
         'Answer choice lists specifics is no longer selected. Use TAB to move to an answer choice.',
       );
     });
@@ -551,7 +625,7 @@ describe('categorize', () => {
       announcements.onDragStart({ active });
       announcements.onDragOver({ active, over: { id: 'cat-2' } });
 
-      expect(provider.state.resultMessage).toBe('');
+      expect((provider.state.announcement?.text ?? '')).toBe('');
     });
 
     // dnd-kit would put focus back on the tile the drag started from, which a reusable choice leaves in the
@@ -602,7 +676,7 @@ describe('categorize', () => {
       provider.onRegionKeyDown(event);
 
       expect(provider.state.selectedItem).toBeNull();
-      expect(provider.state.resultMessage).toBe(
+      expect((provider.state.announcement?.text ?? '')).toBe(
         'Answer choice lists specifics is no longer selected. Use TAB to move to an answer choice.',
       );
       expect(event.stopPropagation).toHaveBeenCalled();
@@ -670,7 +744,7 @@ describe('categorize', () => {
       provider.announceResult(placed, 'cat-1', () => 'unchanged', true);
 
       expect(provider.state.resultNote).toBeNull();
-      expect(provider.state.resultMessage).toBe(
+      expect((provider.state.announcement?.text ?? '')).toBe(
         'Answer choice explains ideas is no longer selected. Use TAB to move to an answer choice.',
       );
     });
@@ -681,7 +755,7 @@ describe('categorize', () => {
       provider.announceResult(fromPool, 'cat-1', () => 'area-full', true);
 
       expect(provider.state.resultNote).toBeNull();
-      expect(provider.state.resultMessage).toBe('');
+      expect((provider.state.announcement?.text ?? '')).toBe('');
     });
   });
 

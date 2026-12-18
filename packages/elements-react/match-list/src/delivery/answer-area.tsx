@@ -7,6 +7,7 @@ import { isEmpty, isUndefined, reduce } from '@pie-element/shared-lodash';
 
 import Arrow from './arrow.js';
 import DragAndDropAnswer from './answer.js';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import { describeChoiceTile, describeObject } from './announcements.js';
@@ -69,6 +70,10 @@ export class AnswerArea extends React.Component {
     onChoiceClick: PropTypes.func,
     onPlacementClick: PropTypes.func,
     t: PropTypes.func.isRequired,
+    /** The answer-masking ids the answer eliminator blocks; a placed answer's comes from `placedAnswerMaskingId`. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** Whether the answer eliminator's masking mode is on. */
+    maskingMode: PropTypes.bool,
   };
 
   getAnswerFromSession: any = (promptId) => {
@@ -148,6 +153,8 @@ export class AnswerArea extends React.Component {
       onPlacementClick,
       t,
       model,
+      eliminatedChoices = [],
+      maskingMode = false,
     } = this.props;
     const rows = this.buildRows();
     const correctnessMap = this.getCorrectOrIncorrectMap();
@@ -179,6 +186,9 @@ export class AnswerArea extends React.Component {
                 correct={correctnessMap[id]}
                 draggable={!isEmpty(sessionAnswer)}
                 disabled={disabled}
+                blocked={eliminatedChoices.includes(placedAnswerMaskingId(id))}
+                unavailable={maskingMode && isEmpty(sessionAnswer)}
+                placedMaskId={placedAnswerMaskingId(id)}
                 instanceId={instanceId}
                 id={sessionAnswer.id}
                 title={sessionAnswer.title}

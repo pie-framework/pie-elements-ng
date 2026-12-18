@@ -16,6 +16,34 @@ import { logger } from '../log.js';
 const log = logger('mv:ast-to-math');
 const m: any = mjs;
 
+const isUnit = (tree: any) => Array.isArray(tree) && tree[0] === 'unit';
+
+// Only a number times a unit is a quantity, `5mi` for 5 miles. The lexer also finds a unit at the start
+// of a longer run of letters, so `5min` is 5, the unit mi and n; multiplying the first two dropped the n,
+// and `5min` equalled `5mi` (PIE-1828).
+const isNumberTimesUnitAndMore = (operands: any[]) =>
+  operands.length > 2 &&
+  typeof operands[0] === 'number' &&
+  Number.isFinite(operands[0]) &&
+  isUnit(operands[1]);
+
+// With more factors, each unit in the product is read as its letters (and digits), the way the parser
+// reads letters that are not a unit: `5min` is 5·m·i·n and `30cm2` is 30·c·m·2. Read as one variable of
+// two letters, the unit was missed by the symbolic comparison of equations, which counts one-letter
+// variables only, so `A=30cm2` equalled `A=24cm2` (PIE-1828).
+const unitsAsLetters = (operands: any[]) =>
+  operands.reduce(
+    (factors: any[], operand: any) =>
+      factors.concat(
+        isUnit(operand)
+          ? String(operand[1])
+              .split('')
+              .map((char) => (char >= '0' && char <= '9' ? Number(char) : char))
+          : [operand]
+      ),
+    []
+  );
+
 const operators: Record<string, (operands: any) => any> = {
   '+': (operands) => new m.OperatorNode('+', 'add', operands),
   '*': (operands) => {
@@ -32,6 +60,11 @@ const operators: Record<string, (operands: any) => any> = {
   '-': (operands) => new m.OperatorNode('-', 'unaryMinus', [operands[0]]),
   '^': (operands) => new m.OperatorNode('^', 'pow', operands),
   list: (operands) => new m.ArrayNode(operands),
+  // Entries in square brackets, such as the closed interval [a,b]: a list, as in parentheses or
+  // without them, inside a function, so that it equals only another list in square brackets. When
+  // order is ignored, sorting reorders the entries of a list but not the arguments of a function,
+  // so the entries keep their order; each entry is still compared as an entry of a list is.
+  brackets: (operands) => new m.FunctionNode('brackets', [new m.ArrayNode(operands)]),
   vector: (operands) => new m.ArrayNode(operands),
   and: (operands) => new m.OperatorNode('and', 'and', operands),
   or: (operands) => new m.OperatorNode('or', 'or', operands),
@@ -79,7 +112,10 @@ export class AstToMathJs {
     if (!Array.isArray(tree)) throw Error('Invalid ast');
 
     const operator = tree[0];
-    const operands = tree.slice(1);
+    const operands =
+      operator === '*' && isNumberTimesUnitAndMore(tree.slice(1))
+        ? unitsAsLetters(tree.slice(1))
+        : tree.slice(1);
 
     if (operator === 'apply') {
       log('operands:', operands);

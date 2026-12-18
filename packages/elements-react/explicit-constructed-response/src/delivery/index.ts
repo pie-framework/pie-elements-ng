@@ -135,6 +135,7 @@ export default class InlineDropdown extends HTMLElement {
         rationale: this._model.rationale,
         role: this._model.role,
         showNote: this._model.showNote,
+        showToggle: this._model.showToggle,
         teacherInstructions: this._model.teacherInstructions,
         value: this._session.value,
         responseAreaInputConfiguration: this._model.responseAreaInputConfiguration,

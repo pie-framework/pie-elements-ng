@@ -25,3 +25,17 @@ describe('CorrectResponse icon', () => {
     expect(screen.getByRole('button')).toHaveAccessibleName('Show correct answer');
   });
 });
+
+// PIE-1572: the drop shadow under the icon follows the theme's shadow colour over the page.
+describe('CorrectResponse icon shadow', () => {
+  // Only the closed icon casts one.
+  it('paints its shadow from --pie-shadow over the page', () => {
+    const { container } = render(<CorrectResponse open={false} />);
+    const painted = [...container.querySelectorAll('path')].map((path) => path.getAttribute('style') ?? '');
+    const shadows = painted.filter((style) => style.includes('--pie-shadow'));
+
+    expect(shadows.length).toBeGreaterThan(0);
+    for (const style of shadows) expect(style).toContain('var(--pie-background, #fff)');
+    expect(painted.join(' ')).not.toMatch(/#(D0CAC5|E6E3E0|B3ABA4|CDC7C2)/i);
+  });
+});

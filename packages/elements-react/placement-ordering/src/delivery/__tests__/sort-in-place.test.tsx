@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { loadLocale } from '@pie-element/shared-i18n';
 import PlacementOrderingComponent from '../placement-ordering';
@@ -134,6 +134,99 @@ describe('PlacementOrdering without response areas: move buttons', () => {
     await waitFor(() =>
       expect(container.querySelector('[aria-live="assertive"]')).toHaveTextContent('Moved A to position 3 of 5.'),
     );
+  });
+
+  // A screen reader reads the button that takes focus as it arrives, cutting off a message said before it, and
+  // every move takes focus from the button just pressed: an object that reaches an end loses that button, so focus
+  // moves to the other one, and one that moves later is re-inserted by React, which blurs its button and focuses it
+  // again. So each move is said once focus has settled, and nothing takes focus after it.
+  describe('says each move once focus has settled', () => {
+    const stops: Array<() => void> = [];
+
+    afterEach(() => stops.splice(0).forEach((stop) => stop()));
+
+    // Every focus change and every message the live region says, in order, each message with what had focus.
+    const watch = (container: HTMLElement) => {
+      const region = container.querySelector('[aria-live="assertive"]')!;
+      const log: string[] = [];
+      const name = (el: EventTarget | Element | null) =>
+        (el instanceof Element && el.getAttribute('aria-label')) || 'nothing';
+      const onFocus = (e: FocusEvent) => log.push(`focus ${name(e.target)}`);
+      const observer = new MutationObserver(() => {
+        const text = region.textContent?.trim();
+
+        if (text) log.push(`said "${text}" on ${name(document.activeElement)}`);
+      });
+
+      observer.observe(region, { childList: true, characterData: true, subtree: true });
+      container.addEventListener('focus', onFocus, true);
+      stops.push(() => {
+        observer.disconnect();
+        container.removeEventListener('focus', onFocus, true);
+      });
+
+      return { log, said: () => log.filter((line) => line.startsWith('said ')) };
+    };
+
+    const press = (container: ParentNode, id: string, side: 'earlier' | 'later') =>
+      fireEvent.click(tile(container, id)!.querySelector(`[data-move="${side}"]`)!);
+
+    it('holds back a move later in the list, which React makes by re-inserting the object', async () => {
+      const { container } = render(<Item />);
+      const { log, said } = watch(container);
+
+      press(container, 'b', 'later'); // B is second of five
+      expect(said()).toEqual([]);
+
+      await waitFor(() => expect(said()).toHaveLength(1));
+      expect(log.at(-1)).toBe('said "Moved B to position 3 of 5." on Move B down');
+    });
+
+    it('holds back a move earlier in the list', async () => {
+      const { container } = render(<Item />);
+      const { log, said } = watch(container);
+
+      press(container, 'a', 'earlier'); // A is fourth of five
+      expect(said()).toEqual([]);
+
+      await waitFor(() => expect(said()).toHaveLength(1));
+      expect(log.at(-1)).toBe('said "Moved A to position 3 of 5." on Move A up');
+    });
+
+    it('says the move to the last position with focus already on the button that is left', async () => {
+      const { container } = render(<Item />);
+      const { log, said } = watch(container);
+
+      press(container, 'a', 'later'); // A is fourth of five
+
+      await waitFor(() => expect(said()).toHaveLength(1));
+      expect(log.at(-1)).toBe('said "Moved A to position 5 of 5." on Move A up');
+    });
+
+    it('says the move to the first position with focus already on the button that is left', async () => {
+      const { container } = render(<Item />);
+      const { log, said } = watch(container);
+
+      for (const position of [3, 2, 1]) {
+        press(container, 'a', 'earlier');
+        await waitFor(() => expect(said()).toHaveLength(4 - position));
+        expect(log.at(-1)).toBe(
+          `said "Moved A to position ${position} of 5." on ${position === 1 ? 'Move A down' : 'Move A up'}`,
+        );
+      }
+    });
+
+    it('does not say a move it was still holding back after a newer one', async () => {
+      const { container } = render(<Item />);
+      const { said } = watch(container);
+
+      press(container, 'a', 'later'); // to the last position
+      press(container, 'a', 'earlier'); // and back, before the first move is said
+
+      // Held back the longer, the first move would be said before the second if it were said at all
+      await waitFor(() => expect(said()).toHaveLength(1));
+      expect(said()).toEqual(['said "Moved A to position 4 of 5." on Move A up']);
+    });
   });
 
   it('has no buttons when the answer cannot be changed', () => {

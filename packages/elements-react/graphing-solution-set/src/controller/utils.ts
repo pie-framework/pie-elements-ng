@@ -10,6 +10,56 @@ type MarkComparator = (sessAnswer: Mark, mark: Mark) => boolean;
 /** Copies a point; a missing point copies to an empty object, whose coordinates read as undefined. */
 const copyPoint = (point: Partial<Point> | undefined): Point => ({ ...point }) as Point;
 
+/** `value` to four decimals; a value that is not a finite number is returned as it is. */
+const roundValue = (value: number): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.round(value * 10000) / 10000 : value;
+
+const roundPoint = <P extends Partial<Point>>(point: P): P => {
+  const rounded = { ...point };
+
+  if ('x' in point) {
+    rounded.x = roundValue(point.x as number);
+  }
+
+  if ('y' in point) {
+    rounded.y = roundValue(point.y as number);
+  }
+
+  return rounded;
+};
+
+/**
+ * A copy of `mark` with its points to four decimals, so that a correct answer stored with
+ * floating-point noise (DD-14447) still matches what a student draws: a line's two ends, and a
+ * region's vertices, which are where lines cross. A line is not moved to the grid: that would change
+ * a key line stored a fraction of a step off it into another line.
+ */
+export const roundMark = <M extends Mark | undefined>(mark: M): M => {
+  if (!mark || typeof mark !== 'object') {
+    return mark;
+  }
+
+  const rounded: Mark = { ...mark };
+
+  if (mark.type === 'polygon') {
+    if (Array.isArray(mark.points)) {
+      rounded.points = mark.points.map((point) => (point && typeof point === 'object' ? roundPoint(point) : point));
+    }
+
+    return rounded as M;
+  }
+
+  for (const key of ['from', 'to'] as const) {
+    const point = mark[key];
+
+    if (point && typeof point === 'object') {
+      rounded[key] = roundPoint(point);
+    }
+  }
+
+  return rounded as M;
+};
+
 /*
  * Constant to check equal segments
  * @param {Object} segment1 - segment 1
@@ -148,12 +198,22 @@ export const equalPolygon = (poly1: Mark, poly2: Mark) => {
   return (!differentSegments1 || !differentSegments1.length) && (!differentSegments2 || !differentSegments2.length);
 };
 
+/**
+ * Marks that match as stored, or with their points rounded by `roundMark`. Rounding alone would lose a
+ * key line stored with more than four decimals on the line the student draws: rounded, its ends no
+ * longer lie on that line.
+ */
+const orRounded =
+  (equal: MarkComparator): MarkComparator =>
+  (sessAnswer, mark) =>
+    equal(sessAnswer, mark) || equal(roundMark(sessAnswer), roundMark(mark));
+
 /*
  * Constant to compare equal marks
  * */
 export const equalMarks: Record<MarkType, MarkComparator> = {
-  line: (sessAnswer, mark) => equalLine(sessAnswer, mark),
-  polygon: (sessAnswer, poly) => equalPolygon(sessAnswer, poly),
+  line: orRounded((sessAnswer, mark) => equalLine(sessAnswer, mark)),
+  polygon: orRounded((sessAnswer, poly) => equalPolygon(sessAnswer, poly)),
 };
 
 const inside = (points: MarkPoint[] | undefined, region: Mark) =>

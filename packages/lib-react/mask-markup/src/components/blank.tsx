@@ -1,17 +1,18 @@
 // @ts-nocheck
 
-import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { debug } from '@pie-element/shared-utils';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { draggableAttributes } from '@pie-lib/drag';
+import { ANSWER_MASKING_CONTENT, ANSWER_MASKING_PLACED, draggableAttributes } from '@pie-lib/drag';
 import { styled } from '@mui/material/styles';
 import Chip from '@mui/material/Chip';
 import classnames from 'clsx';
 import { color } from '@pie-lib/render-ui';
 import { describeBlank, describeChoiceTile, translatorFor } from '../announcements.js';
 import { speakChoice } from '../choice-speech.js';
+import { silenceUnnamedImages } from '../choice-html.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 
 const log = debug('pie-lib:mask-markup:blank');
@@ -42,6 +43,8 @@ const StyledContent: any = styled('span')(({ dragged, over, selected, showsPoint
 const StyledDragHandle: any = styled('span')({
   display: 'inline-flex',
   touchAction: 'none',
+  // A placed answer the answer eliminator blocks cannot be moved.
+  '&[aria-disabled="true"]': { cursor: 'not-allowed' },
 });
 
 const StyledChip: any = styled(Chip)(() => ({
@@ -285,6 +288,11 @@ function BlankContent({
 
   const draggedLabel = dragItem && isOver && dragItem.choice && dragItem.choice.value;
   const label = choice && choice.value;
+
+  // Before the blank is painted or read; its HTML is only drawn again when what it shows changes.
+  useLayoutEffect(() => {
+    silenceUnnamedImages(rootRef.current);
+  }, [label, draggedLabel]);
   const style =
     (isOver || isDragging) && frozenRef.current
       ? {
@@ -363,6 +371,10 @@ function DragDropBlank({
   selectedItem,
   onSelectClick,
   onPlacementClick,
+  blocked = false,
+  unavailable = false,
+  maskId,
+  position,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   // Re-renders once the language's catalog lands, for an element that did not preload it.
@@ -384,7 +396,7 @@ function DragDropBlank({
     isDragging,
   } = useDraggable({
     id: `mask-blank-drag-${id}`,
-    disabled: disabled || !choice,
+    disabled: disabled || !choice || blocked,
     data: dragData,
     // dnd-kit's own `attributes` default tabIndex to 0 unconditionally, even when
     // `disabled` — so a non-draggable (empty) blank stays a native Tab stop of its own.
@@ -440,7 +452,9 @@ function DragDropBlank({
   const isSelected = !!selectedItem && selectedItem.fromChoice === false && selectedItem.id === id;
 
   const handleClick = () => {
-    if (disabled) return;
+    // The answer eliminator's masking mode blocks a placed answer: it can be neither picked up nor
+    // replaced until the mode is off.
+    if (disabled || blocked || unavailable) return;
 
     if (isSelected) {
       // Clicking this blank's already-selected content again deselects it.
@@ -485,11 +499,12 @@ function DragDropBlank({
   };
 
   const t = translatorFor(language, relabel);
-  // A blank says what it holds, an image by its alt text and math spoken; until there are words for it
-  // (math not rendered yet, an image without alt text) it keeps its plain name and the content speaks.
-  const blankName = describeBlank(t, id, choice) ?? t('blank', { index: Number(id) + 1 });
+  // A blank says what it holds, an image by its alt text and math spoken, and one with nothing to say (an
+  // image without alt text) by its position; until its math has rendered it keeps its plain name and the
+  // content speaks.
+  const blankName = describeBlank(t, id, choice, position) ?? t('blank', { index: Number(id) + 1 });
   // dnd-kit calls the focused tile "draggable"; it is an answer choice in a blank.
-  const tileName = isInnerDraggable ? describeChoiceTile(t, choice, id) : undefined;
+  const tileName = isInnerDraggable ? describeChoiceTile(t, choice, id, position) : undefined;
   const tileA11y = tileName ? { 'aria-label': tileName } : {};
 
   const hasSelection = !!selectedItem;
@@ -503,8 +518,10 @@ function DragDropBlank({
   return (
     <StyledContent
       ref={setDropNodeRef}
+      {...(maskId !== undefined && { [ANSWER_MASKING_PLACED]: maskId })}
       role={isNativeTabStop ? 'button' : 'group'}
       aria-label={blankName}
+      {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
@@ -517,6 +534,7 @@ function DragDropBlank({
     >
       <StyledDragHandle
         ref={setTileRef}
+        {...(maskId !== undefined && { [ANSWER_MASKING_CONTENT]: '' })}
         {...(isInnerDraggable ? { ...draggableAttributes(dragAttributes), ...tileA11y } : {})}
         {...dragListeners}
       >
@@ -552,6 +570,14 @@ DragDropBlank.propTypes = {
   selectedItem: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  /** Whether the answer eliminator's masking mode blocks the placed answer: it cannot be moved. */
+  blocked: PropTypes.bool,
+  /** The blank takes no answer, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
+  /** The placed answer's answer-masking id, for a filled blank. */
+  maskId: PropTypes.string,
+  /** The placed answer's position among the choices, from 1, which names one with nothing to say. */
+  position: PropTypes.number,
 };
 
 export default DragDropBlank;

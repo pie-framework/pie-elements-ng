@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { deliveryContainer, getSessionState, openDeliverRoute } from './test-helpers';
 import {
   assertTouchEnabled,
+  realDeviceTag,
   supportsTrustedTouch,
   touchDoubleTap,
   touchLongPress,
@@ -45,6 +46,8 @@ type TapCase = {
   look?: (target: Locator) => Locator;
   /** Set when the round-trip look is a confirmed touch defect; names the mechanism. */
   lookDefect?: string;
+  /** Runs its second-tap test on BrowserStack's devices too (docs/DEVICE_TESTING.md). */
+  realDevice?: true;
 };
 
 const visibleFirst = (root: Locator, selector: string) =>
@@ -66,6 +69,7 @@ const CASES: TapCase[] = [
     selections: (session) => session?.value?.length ?? 0,
     toggles: true,
     look: labelOf,
+    realDevice: true,
   },
   {
     element: 'select-text',
@@ -149,9 +153,12 @@ const CASES: TapCase[] = [
   },
 ];
 
-/** Counts the session changes the player reports, so a double toggle shows as two. */
+/**
+ * Counts the session changes the player reports, so a double toggle shows as two. Installed on the
+ * loaded page rather than by `addInitScript`, which ends a BrowserStack iOS session.
+ */
 async function countSessionChanges(page: Page) {
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     const w = window as unknown as { __sessionChanges: number };
     w.__sessionChanges = 0;
     document.addEventListener(
@@ -188,8 +195,8 @@ async function openForTouch(
   page: Page,
   item: TapCase
 ): Promise<{ root: Locator; target: Locator }> {
-  await countSessionChanges(page);
   await openDeliverRoute(page, item.element, item.demoId);
+  await countSessionChanges(page);
   await assertTouchEnabled(page);
   const root = deliveryContainer(page);
   await expect(root).toBeVisible();
@@ -233,7 +240,7 @@ test.describe('tap-operated elements under touch', () => {
     });
 
     if (item.toggles) {
-      test(`${title}: a second tap deselects`, async ({ page }) => {
+      test(`${title}: a second tap deselects`, realDeviceTag(item.realDevice), async ({ page }) => {
         const { root, target } = await openForTouch(page, item);
 
         await select(page, item, root, target);
@@ -302,10 +309,12 @@ test.describe('tap-operated elements under touch', () => {
  * take the place of the choice responding; a double-tap is how it zooms.
  */
 test.describe('long-press and double-tap on tap-operated elements', () => {
-  test.skip(
-    ({ page }) => !supportsTrustedTouch(page),
-    'Playwright cannot send WebKit a long-press or a double-tap'
-  );
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      !(await supportsTrustedTouch(page)),
+      'Playwright cannot send WebKit a long-press or a double-tap'
+    );
+  });
 
   /** Records every `contextmenu` event and whether anything cancelled it. */
   async function watchContextMenu(page: Page) {
@@ -429,7 +438,7 @@ test.describe('extended-text-entry annotations under touch', () => {
   // touch, which gets no compatibility mouse events, so no `mouseup` arrives. The
   // annotation editor therefore also reads the selection once it settles.
   test('a touch selection opens the annotation menu', async ({ page }) => {
-    test.skip(!supportsTrustedTouch(page), 'touchSelect needs trusted touch input');
+    test.skip(!(await supportsTrustedTouch(page)), 'touchSelect needs trusted touch input');
     const response = await openAnnotations(page);
     const box = await response.boundingBox();
     if (!box) {

@@ -49,7 +49,7 @@ Each merge into `develop` publishes the packages it changed as `<version>-next.<
 
 1. **Select.** A package is selected when its shipping files changed after the commit its latest snapshot was built from, which npm records as `gitHead`. With no snapshot on npm, the package's last `version` bump in git is the baseline instead, and when npm doesn't hold the committed version either, as for a new package, there is no baseline and the whole package is selected. A bump newer than the snapshot doesn't count as a release: a version edited by hand on `develop` would otherwise hide the package's unreleased code. After a stable release that means the released packages publish to `next` once more, which puts `next` back above `latest`.
 
-   The snapshot is found through the `next` tag when the tag points at one of this repo's snapshots (`-next.<14-digit datetime>`). The legacy `pie-elements` and `pie-lib` pipelines publish the same names and can move that tag, so when it points elsewhere, the package's versions are searched for this repo's newest snapshot instead. Once the legacy repos no longer publish to `next`, that search can be removed and the tag trusted alone (`fetchPublishedGitHeads` in `scripts/release-synthesize-changesets.mjs`). Everything in a package except tests, specs, snapshots and Vitest or Playwright config counts as shipping, READMEs included, and so does every `package.json` edit except one confined to `@types/*` devDependencies, which hold only declarations no build bundles. Other devDependencies ship, since a package can bundle them into `dist` or build with them. Private packages and packages in the Changesets `ignore` list are never selected.
+   The snapshot is found through the `next` tag when the tag points at one of this repo's snapshots (`-next.<14-digit datetime>`). When it points elsewhere, the package's versions are searched for this repo's newest snapshot instead (`fetchPublishedGitHeads` in `scripts/release-synthesize-changesets.mjs`). That search guarded against the legacy `pie-elements` and `pie-lib` pipelines moving the tag; neither publishes any more (`pie-elements` is archived, and `pie-lib`'s publish jobs were removed under PIE-883), so the search is now only a fallback for a tag moved by hand. Everything in a package except tests, specs, snapshots and Vitest or Playwright config counts as shipping, READMEs included, and so does every `package.json` edit except one confined to `@types/*` devDependencies, which hold only declarations no build bundles. Other devDependencies ship, since a package can bundle them into `dist` or build with them. Private packages and packages in the Changesets `ignore` list are never selected.
 2. **Version.** The pending changesets are moved aside, a changeset naming the selected packages is written, and `changeset version --snapshot next` runs. Each package takes the largest bump its pending changesets give it, otherwise `patch`, so `next` previews the next stable version: a pending `major` gives `14.0.0-next.<datetime>`. That applies to the dependents Changesets adds as well (read from `changeset status --output`), so multiple-choice previews `14.0.0-next.*` even when only a library it uses changed.
 3. **Pin everything else.** Every package the snapshot doesn't version is set, in the runner only, to its own latest `next` release. The publish script turns `workspace:*` into the working-tree version, and `develop`'s committed versions no longer move, so without this a snapshot would depend on frozen versions (older library code) or on versions that were never published.
 4. **Build, test, publish and discard.** Versioning comes before the build, because builds embed the manifest version (ebsr's and complex-rubric's private element tags). The publish script publishes exactly the versioned packages, by name. The tree is thrown away with the runner.
@@ -104,8 +104,8 @@ bun run trusted-publishers -- --apply --only @pie-element/new-package
 A brand-new name has to be published once by hand first, because npm only accepts a trusted
 publisher for a package that already exists. Commit the ledger change with the package.
 
-A manual dispatch with `publish_auth=token` still publishes with the `NPM_TOKEN` secret, as a
-rollback while that secret exists.
+There is no token fallback: the `NPM_TOKEN` secret and `release.yml`'s token mode are gone, so
+a package without a working record cannot be published from CI until its record is fixed.
 
 `bun run trusted-publishers -- --verify` reads each package's record from npm and classifies it
 as configured, wrong target (a record bound to another repository, which occupies the one
@@ -116,20 +116,21 @@ Ownership can also be audited with no 2FA round trip, because a published versio
 publisher that produced it:
 
 ```bash
-curl -s https://registry.npmjs.org/@pie-lib%2Frender-ui | jq '.versions["6.1.3"]._npmUser'
+curl -s https://registry.npmjs.org/@pie-lib%2Frender-ui | jq '.versions["8.1.2"]._npmUser'
 # trustedPublisher.oidcConfigId present => published via OIDC by whichever repo holds the record
 # absent                                => published with a token
 ```
 
 ## Manual Publish Runbook (Step-by-Step)
 
-Full checklist for cutting a one-off manual release of a single package, from a clean local branch.
+A package that already exists on npm is republished or recovered through CI, which keeps OIDC and provenance: dispatch `release.yml` with `release_intent=publish`, `release_packages=<pkg1,pkg2>` and, when version-bump detection is false, `force_publish`.
+
+The local runbook below is for the one publish CI cannot make: the first version of a brand-new name, before it has a trusted publisher. It authenticates with your own `npm login` session and its 2FA prompts; no npm token is used.
 
 ### 0. One-time environment setup
 
-- Install `dotenvx` (e.g. `npm install -g @dotenvx/dotenvx`).
-- Create a `.env` file at the repo root containing `NPM_TOKEN=<npm token with publish access to @pie-element>`. Never commit `.env`.
-- **Gotcha**: `dotenvx` does not override a variable that is already exported in your shell. If your shell profile (`~/.zshrc`, `~/.bash_profile`, etc.) already exports a stale `NPM_TOKEN`, the publish script will silently use that instead of `.env` and fail with `401 Unauthorized`. If you hit that, run `unset NPM_TOKEN` in the current shell before retrying.
+- `npm login --registry=https://registry.npmjs.org/`, then confirm with `npm whoami`. Your account needs publish access to the package's scope.
+- Unset any `NPM_TOKEN` or `NODE_AUTH_TOKEN` exported by your shell profile, so npm uses the login session.
 
 ### 1. Confirm clean state
 
@@ -177,17 +178,19 @@ The pre-commit hook re-runs the dependency-integrity check; it must pass.
 
 ### 5. Publish
 
-Use the approved manual publish script — never raw `npm publish`:
+Use the approved manual publish script — never raw `npm publish`. npm asks for 2FA per package:
 
 ```bash
-sh scripts/publish-with-env-token.sh --packages @pie-element/extended-text-entry
+bun run release:publish:packages -- --packages @pie-element/new-package
 ```
 
 Optional channel override:
 
 ```bash
-sh scripts/publish-with-env-token.sh --packages @pie-element/extended-text-entry --channel next
+bun run release:publish:packages -- --packages @pie-element/new-package --channel next
 ```
+
+Then claim its trusted publisher (`bun run trusted-publishers -- --apply --only @pie-element/new-package`) and commit the ledger, so every later version publishes from CI.
 
 Supported channel values:
 
@@ -199,8 +202,8 @@ Supported channel values:
 ### 6. Verify the publish
 
 ```bash
-npm view @pie-element/extended-text-entry version
-npm view @pie-element/extended-text-entry dist-tags --json
+npm view @pie-element/new-package version
+npm view @pie-element/new-package dist-tags --json
 ```
 
 ### 7. Push

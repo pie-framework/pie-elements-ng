@@ -1381,7 +1381,9 @@ export class LatexToAst {
         if (token_left === '(' || token_left === '{') {
           result[0] = 'list';
         } else if (token_left === '[') {
-          result[0] = 'list';
+          // Not a list: `[a,b]` is a closed interval, which `(a,b)`, `a,b` and `[b,a]` are not
+          // (PIE-1827, PIE-1831). A single entry in brackets is grouping, as in `2[x+1]`.
+          result[0] = 'brackets';
         } else {
           result[0] = 'set';
         }

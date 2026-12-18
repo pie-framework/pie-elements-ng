@@ -95,6 +95,46 @@ describe('Category', () => {
     });
   });
 
+  // Row 3 is read where the category is, as a screen reader reads down the page (PIE-1023 review).
+  describe('summary', () => {
+    const summaryOrder = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('[data-categorize-summary], [data-testid^="choice-"]')).map(
+        (el) => el.getAttribute('data-testid') ?? el.textContent,
+      );
+
+    it('says what the category holds before its choices, and ends after them', () => {
+      const { container } = renderCategory({
+        id: 'cat-1',
+        choices: [{ id: 'a' }, { id: 'b' }],
+        summary: { before: 'Category 1 Yes contains 2 answer choices.', after: 'End of answer choices.' },
+      });
+
+      expect(summaryOrder(container)).toEqual([
+        'Category 1 Yes contains 2 answer choices.',
+        'choice-a',
+        'choice-b',
+        'End of answer choices.',
+      ]);
+      // Inside the category, so it is read with it; words, so MathJax leaves it alone.
+      expect(screen.getByTestId('placeholder-cat-1')).toContainElement(
+        screen.getByText('Category 1 Yes contains 2 answer choices.'),
+      );
+      expect(screen.getByText('End of answer choices.')).toHaveClass('mathjax_ignore');
+    });
+
+    it('says only the opening line when the list needs no end', () => {
+      const { container } = renderCategory({ choices: [], summary: { before: 'Category Yes is empty.' } });
+
+      expect(summaryOrder(container)).toEqual(['Category Yes is empty.']);
+    });
+
+    it('says nothing without a summary', () => {
+      const { container } = renderCategory({ choices: [{ id: 'a' }] });
+
+      expect(container.querySelector('[data-categorize-summary]')).toBeNull();
+    });
+  });
+
   describe('correctness state', () => {
     // Note: StyledPlaceHolder uses shouldForwardProp to prevent 'correct' from being
     // forwarded to the underlying component - it's only used for styling.

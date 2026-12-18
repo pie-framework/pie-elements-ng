@@ -23,6 +23,7 @@ const DroppablePlaceholder = ({
   selectedItem,
   onPlacementClick,
   getTargetLabel,
+  unavailable = false,
 }) => {
   const theme = useTheme();
   const [isHovered, setIsHovered] = useState(false);
@@ -55,7 +56,7 @@ const DroppablePlaceholder = ({
   // then is it a tab stop — that's what makes "select a choice, Tab to a category, press
   // Enter" work. With nothing selected the tab path runs through the choices instead (see
   // choice.tsx), wherever they sit. The choices inside a target keep their own dnd-kit
-  // node, so the target is a group named by its label: a button would nest those choices,
+  // node, so the target is a group (named while it is a tab stop, see `name`): a button would nest those choices,
   // and a button's children are presentational to assistive technology.
   const isNativeTabStop = !disabled && hasSelection;
 
@@ -64,8 +65,24 @@ const DroppablePlaceholder = ({
   // for a keyboard drag (which is why a live drag leaves the name alone).
   const targetLabel = isNativeTabStop && !isDragLive ? getTargetLabel?.(selectedItem, id) : undefined;
 
+  // While the item can be answered, the target has a name only while it is a tab stop. Otherwise focus lands
+  // only on the choices inside it, and a screen reader says the name of a group as focus enters it, so each
+  // choice was read after the category's label or the pool's, though its own name already says where it is
+  // (rows 5, 6 and 12 to 14). It stays a group, which a focused target stays after a drop: a new role would
+  // make a new object of it. In review (disabled) it keeps its name, as no choice inside it takes focus there
+  // (see choice.tsx) and the hidden summaries that say what each box holds are off. Nor is it named while a
+  // choice is carried (a live drag): focus stays on that choice, and VoiceOver in Chrome read the name the box
+  // took then ("Choices list") before "Selected answer choice …".
+  const name = (!isNativeTabStop || isDragLive) && !disabled
+    ? {}
+    : targetLabel
+      ? { 'aria-label': targetLabel }
+      : labelId
+        ? { 'aria-labelledby': labelId }
+        : { 'aria-label': ariaLabel };
+
   const handleClick = () => {
-    if (disabled || !selectedItem) return;
+    if (disabled || unavailable || !selectedItem) return;
 
     onPlacementClick?.(id);
   };
@@ -117,8 +134,8 @@ const DroppablePlaceholder = ({
     <div
       ref={setNodeRef}
       role="group"
-      aria-labelledby={targetLabel ? undefined : labelId}
-      aria-label={targetLabel ?? (labelId ? undefined : ariaLabel)}
+      {...name}
+      {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
@@ -165,6 +182,8 @@ DroppablePlaceholder.propTypes = {
   onPlacementClick: PropTypes.func,
   /** Names the target while a choice is selected, from `(selectedItem, id)`; undefined keeps its label. */
   getTargetLabel: PropTypes.func,
+  /** The target takes no choice, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
 };
 
 export default DroppablePlaceholder;

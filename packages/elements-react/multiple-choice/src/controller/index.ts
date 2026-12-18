@@ -9,6 +9,7 @@ import {
   lockChoices,
   messageKey,
   partialScoring,
+  withholdsCorrectResponse,
 } from '@pie-element/shared-controller-utils';
 import type {
   Choice,
@@ -50,7 +51,12 @@ export type MultipleChoiceValidationErrors = {
 };
 
 const prepareChoice =
-  (model: MultipleChoiceModel, env: PieEnvironment | undefined, defaultFeedback: DefaultFeedback) =>
+  (
+    model: MultipleChoiceModel,
+    env: PieEnvironment | undefined,
+    defaultFeedback: DefaultFeedback,
+    selected: ReadonlyArray<string>,
+  ) =>
   (choice: Choice): ChoiceView => {
   const role = env?.role;
   const mode = env?.mode;
@@ -65,7 +71,10 @@ const prepareChoice =
     out.rationale = null;
   }
 
-  if (mode === 'evaluate') {
+  // Withheld, a choice the student did not pick says nothing of whether it is correct.
+  const marked = !withholdsCorrectResponse(env) || selected.includes(choice.value);
+
+  if (mode === 'evaluate' && marked) {
     out.correct = !!choice.correct;
 
     if (model.feedbackEnabled) {
@@ -124,7 +133,9 @@ export async function model(
     normalizedQuestion.defaultFeedback,
   );
 
-  let choices: ChoiceView[] | undefined = (normalizedQuestion.choices || []).map(prepareChoice(normalizedQuestion, env, defaultFeedback));
+  let choices: ChoiceView[] | undefined = (normalizedQuestion.choices || []).map(
+    prepareChoice(normalizedQuestion, env, defaultFeedback, session?.value || []),
+  );
 
   const lockChoiceOrder = lockChoices(normalizedQuestion, session, env);
 
@@ -168,6 +179,8 @@ export async function model(
       role === 'instructor' && (mode === 'view' || mode === 'evaluate') && normalizedQuestion.teacherInstructionsEnabled
         ? normalizedQuestion.teacherInstructions
         : null,
+    // Delivery keeps its own rule for the Show correct answer toggle unless told it may not show.
+    ...(withholdsCorrectResponse(env) && { showToggle: false }),
   };
 
   return out;

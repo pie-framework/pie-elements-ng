@@ -80,7 +80,7 @@ const StyledTileContent: any = styled('div')(
         opacity: 0.6,
         backgroundColor: color.secondaryLight(),
         transform: 'scale(1.05) rotate(2deg)',
-        boxShadow: '0 8px 16px rgba(0,0,0,0.2)',
+        boxShadow: `0 8px 16px ${color.shadowAt(20)}`,
         cursor: 'grabbing',
       }),
 

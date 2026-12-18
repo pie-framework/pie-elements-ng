@@ -2,7 +2,7 @@ const REGISTRY = 'https://registry.npmjs.org';
 
 async function fetchEntry({ name, version }, registry, fetchImpl) {
   try {
-    const response = await fetchImpl(`${registry}/${name.replace('/', '%2F')}`);
+    const response = await fetchImpl(`${registry}/${name.replaceAll('/', '%2F')}`);
     const entry = (await response.json())?.versions?.[version];
     return entry ? { entry } : { reason: 'not on the registry at this version' };
   } catch (error) {

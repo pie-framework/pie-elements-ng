@@ -13,10 +13,10 @@ Use [`CONTEXT.md`](CONTEXT.md) as the canonical domain-language glossary. When n
 - **WCAG 2.2 Level AA** for all interaction components.
 - **Bun 1.3.11+** is the primary runtime; Node.js 20+ is supported.
 - **Svelte 5 with runes** for the elements written here, compiled to native custom elements; the React 18 elements ported from pie-elements ship as custom elements too.
-- **Feature parity**: Must match all 21 QTI 2.2 interaction types from original pie-elements.
+- **Feature parity** with the legacy pie-elements element packages is reached ([Current Work Focus](#current-work-focus)).
 - **Strict TypeScript** (`strict` in `tsconfig.base.json`): no `any` allowed.
 
-Stack, with exact versions in `package.json`: Vite 8 and Turbo 2; Vitest 4 and Playwright with `@axe-core/playwright`; Biome 2, which replaces ESLint and Prettier; TipTap 3; MathJax 4.1.3, loaded at runtime by `@pie-element/shared-math-rendering-mathjax`, and MathLive for math input.
+Stack, with exact versions in `package.json`: Vite 8 and Turbo 2; Vitest 5 and Playwright with `@axe-core/playwright`; Biome 2, which replaces ESLint and Prettier; TipTap 3; MathJax 4.1.3 through `@pie-element/shared-math-rendering-mathjax`, of which each element browser build bundles a private copy and the npm build loads MathJax from a host-set asset root; and MathLive for math input.
 
 ## Spec-driven workflow (PRDs)
 
@@ -148,8 +148,9 @@ A change made only of documentation gets no Jira ticket and no branch or pull re
 - **Unit tests**: Vitest with the happy-dom environment
 - **Component tests**: Testing Library (Svelte + React variants)
 - **E2E tests**: Playwright with accessibility checks
-- **Player evals**: Playwright suites in `apps/esm-player-test/tests/evals`
 - **Coverage**: HTML/JSON/text reports via the V8 provider (`bun run test:coverage`)
+
+**Real-device tests**: a Playwright test tagged `@real-device` also runs on BrowserStack's devices. Read [`docs/DEVICE_TESTING.md`](docs/DEVICE_TESTING.md) before tagging, untagging or changing one, because iOS supports less of Playwright than the local projects do. When a tagged test fails on one device only, report it as a device finding; never untag it to get a green run. BrowserStack credentials come from the environment: never print them, and never attach, upload or paste the SDK's `log/` directory, which holds the access key whenever the tunnel fails to start.
 
 **Test dimensions**, the coverage checklist the `pie-element-author` skill applies:
 
@@ -343,14 +344,17 @@ for every merged PR, and `latest` from `master` through a "Version Packages" PR 
   Private packages and `.changeset/config.json`'s `ignore` list are never selected.
 - **Selective publish only**: publish only selected packages and changeset-propagated
   dependents, never all unpublished packages.
-- **Manual npm publish command**: always `sh scripts/publish-with-env-token.sh --packages <pkg1,pkg2>`
-  (single package: `--packages @pie-element/<name>`), never a raw `npm publish`, so package
-  selection and token auth are handled consistently.
+- **npm auth is OIDC only**: CI publishes through trusted publishing and no npm token exists. A
+  manual publish of an existing package is a `release.yml` dispatch with `release_intent=publish`
+  and `release_packages`. Only a brand-new name is published locally, once, from an `npm login`
+  session: `bun run release:publish:packages -- --packages @pie-element/<name>`, never a raw
+  `npm publish`.
 - **Independent versions (current policy)**: packages version independently, with no
   workspace-wide lockstep assumption.
 
 Workflows: `ci.yml` (pushes and PRs), `a11y.yml` (PRs), `e2e.yml` and `iife-tests.yml`
-(manual dispatch), `record-changeset.yml` (pushes to `develop`), `release.yml` (pushes to
+(manual dispatch), `browserstack.yml` (nightly on `develop`, manual dispatch and PRs labelled
+`browserstack`), `record-changeset.yml` (pushes to `develop`), `release.yml` (pushes to
 `master` and `develop`), `pages.yml` and `pr-notifications.yml`.
 
 ## Skills
@@ -370,11 +374,13 @@ the frontmatter Claude Code discovers it by and a pointer to the record:
 
 ## Current Work Focus
 
-**Goal**: Achieve feature parity with original pie-elements (21 QTI 2.2 interaction types).
+**Status**: Parity with the legacy pie-elements element packages is reached, all 21 QTI 2.2
+interaction types included. The legacy calculator, protractor and ruler tools live in
+pie-players; do not port them here.
 
-**Progress**:
+**Elements**:
 
 - Svelte: 4 elements implemented
 - React: 27 elements implemented
 
-Maintain strict accessibility compliance and comprehensive test coverage as you implement remaining elements.
+Maintain strict accessibility compliance and comprehensive test coverage as you extend elements or add new ones.

@@ -47,7 +47,10 @@ const REGISTERED_CANONICAL_TOKENS = new Set([
   '--pie-primary',
   '--pie-primary-dark',
   '--pie-primary-light',
+  '--pie-scrim',
   '--pie-secondary-background',
+  // elevation shadow colour, registered in pie-players by PIE-1572 (pie-framework/pie-players#1142).
+  '--pie-shadow',
   '--pie-surface',
   '--pie-tertiary',
   '--pie-tertiary-light',
@@ -114,11 +117,11 @@ const SVELTE_SOURCE_PACKAGES = [
  * while every accessor resolves to a name the registry owns.
  *
  * These names are not in that registry and no scheme can reach them directly.
- * `--pie-primary-text`, `--pie-secondary-text` and the three `--pie-table-*`
- * names chain through to a registered token, so they degrade to a themed value;
- * the keypad names do not, and fall back to a fixed literal under every scheme.
- * Closing the gap means a registry entry in `pie-players`, so they are recorded
- * here rather than silently tolerated.
+ * `--pie-secondary-text` and the three `--pie-table-*` names chain through to a
+ * registered token, and the keypad names end in a color-mix over
+ * `--pie-background`, so all of them degrade to a themed value. Closing the gap
+ * means a registry entry in `pie-players`, so they are recorded here rather than
+ * silently tolerated.
  *
  * The `--pie-table-*` trio arrived with the upstream `pie-lib` sync that added
  * `color.tableGrid()` / `tableGridLight()` / `tableStripe()` for authored tables.
@@ -130,7 +133,6 @@ const KNOWN_UNREGISTERED_TOKENS = new Set([
   '--pie-keypad-button-hover',
   '--pie-keypad-button-operator',
   '--pie-keypad-empty-placeholder',
-  '--pie-primary-text',
   '--pie-prompt-holder-max-width',
   '--pie-secondary-text',
   '--pie-table-grid',
@@ -195,10 +197,13 @@ const REACT_ALLOWED_TOKENS = new Set([
   '--pie-primary',
   '--pie-primary-dark',
   '--pie-primary-light',
+  '--pie-scrim',
   '--pie-secondary',
   '--pie-secondary-background',
   '--pie-secondary-dark',
   '--pie-secondary-light',
+  // elevation shadow colour, which shadowAt() mixes to each reader's strength.
+  '--pie-shadow',
   '--pie-surface',
   '--pie-tertiary',
   '--pie-tertiary-light',
@@ -357,6 +362,62 @@ describe('React --pie-* token contract', { timeout: 60_000 }, () => {
           offenders.push(`${file.slice(repoRoot.length + 1)} (${pattern.source})`);
       }
     }
+
+    expect(offenders).toEqual([]);
+  });
+});
+
+/*
+ * PIE-1572: an elevation shadow takes its colour from --pie-shadow, so a scheme or host reaches every
+ * one. A literal left in a box-shadow, React or Svelte, stays black under every theme. A literal that
+ * is only a var() fallback is the token chain's last link and passes.
+ */
+const VAR_FALLBACK = /var\(--[a-z0-9-]+,\s*(#[0-9a-f]{3,8}|rgba?\([^)]*\)|black|white)\s*\)/gi;
+const LITERAL_COLOUR = /rgba?\(|#[0-9a-f]{3,8}\b|\b(black|white|gr[ae]y)\b/i;
+// A CSS declaration up to its end, or a JS style value in one string or template literal.
+const SHADOW_VALUES = [/box-shadow\s*:\s*([^;{}`'"]*)/g, /boxShadow\s*:\s*([`'"])([\s\S]*?)\1/g];
+
+// A template literal's ${…} is code that builds the colour, such as a color.*() call, not a colour.
+const TEMPLATE_EXPRESSION = /\$\{[^{}]*\}/g;
+
+function literalShadows(source: string): string[] {
+  const values = SHADOW_VALUES.flatMap((pattern) =>
+    [...source.matchAll(pattern)].map((match) => match[match.length - 1])
+  );
+  return values.filter((value) =>
+    LITERAL_COLOUR.test(value.replace(TEMPLATE_EXPRESSION, '').replace(VAR_FALLBACK, 'var()'))
+  );
+}
+
+const isTestFile = (path: string) => /(__tests__|\/tests?\/)|\.(test|spec)\./.test(path);
+
+describe('shadow colour contract', { timeout: 60_000 }, () => {
+  it('a literal colour is caught, a token or a var() fallback is not', () => {
+    expect(literalShadows("a { boxShadow: '0 8px 16px rgba(0,0,0,0.2)' }")).toHaveLength(1);
+    expect(
+      literalShadows('a {\n  box-shadow:\n    0 1px 2px #000,\n    0 2px 4px red;\n}')
+    ).toHaveLength(1);
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a fixture of source code, not a template
+    expect(literalShadows('a { boxShadow: `0 8px 16px ${color.shadowAt(20)}` }')).toEqual([]);
+    expect(
+      literalShadows(
+        'a { box-shadow: 0 1px color-mix(in srgb, var(--pie-shadow, #000) 6%, transparent); }'
+      )
+    ).toEqual([]);
+  });
+
+  it('no React or Svelte box-shadow draws a literal colour', () => {
+    const files = [
+      ...reactSourceFiles(),
+      ...SVELTE_SOURCE_PACKAGES.flatMap((pkg) =>
+        sourceFiles(join(repoRoot, 'packages', pkg, 'src'))
+      ),
+    ].filter((file) => !isTestFile(file));
+    const offenders = files.flatMap((file) =>
+      literalShadows(readFileSync(file, 'utf8')).map(
+        (value) => `${file.slice(repoRoot.length + 1)}: ${value.trim()}`
+      )
+    );
 
     expect(offenders).toEqual([]);
   });

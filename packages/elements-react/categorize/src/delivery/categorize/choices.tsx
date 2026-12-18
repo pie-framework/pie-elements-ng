@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 import { uid } from '@pie-lib/drag';
 import Choice, { ChoiceType } from './choice.js';
 import DroppablePlaceholder from './droppable-placeholder.js';
+import SummaryText from './summary-text.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import { catalogs } from '../../i18n/index.js';
 export { ChoiceType };
@@ -43,6 +44,12 @@ export class Choices extends React.Component {
     uid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The locale the pool's default name follows. */
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
+    /** Row 4, said in place: `before` the choices and `after` them. */
+    summary: PropTypes.shape({ before: PropTypes.string, after: PropTypes.string }),
   };
 
   static defaultProps = {
@@ -69,6 +76,9 @@ export class Choices extends React.Component {
       onChoiceBlur,
       uid: instanceId,
       language,
+      eliminatedChoices = [],
+      eliminatedText = {},
+      summary,
     } = this.props;
     const hasLabel = !!model.choicesLabel && model.choicesLabel !== '';
     const labelId = hasLabel ? `categorize-${instanceId}-choices-label` : undefined;
@@ -93,12 +103,16 @@ export class Choices extends React.Component {
           getTargetLabel={getTargetLabel}
         >
           {hasLabel && <LabelHolder id={labelId} dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(model.choicesLabel) }} />}
+          {summary && <SummaryText>{summary.before}</SummaryText>}
           {choices.map((c, index) => {
             return c.empty ? (
               <div key={index} />
             ) : (
               <Choice
                 disabled={disabled}
+                blocked={eliminatedChoices.includes(String(c.id))}
+                eliminatedText={eliminatedText[String(c.id)]}
+                maskId={String(c.id)}
                 key={index}
                 extraStyle={{ maxWidth: `${95 / model.categoriesPerRow}%` }}
                 selectedItem={selectedItem}
@@ -110,6 +124,7 @@ export class Choices extends React.Component {
               />
             );
           })}
+          {summary?.after && <SummaryText>{summary.after}</SummaryText>}
         </DroppablePlaceholder>
       </Wrapper>
     );

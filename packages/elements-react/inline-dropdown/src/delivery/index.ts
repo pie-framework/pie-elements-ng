@@ -80,6 +80,7 @@ export default class RootInlineDropdown extends HTMLElement {
         markup: this._model.markup,
         mode: this._model.mode,
         choices: this._model.choices,
+        showToggle: this._model.showToggle,
         value: this._session.value,
         feedback: this._model.feedback,
         language,

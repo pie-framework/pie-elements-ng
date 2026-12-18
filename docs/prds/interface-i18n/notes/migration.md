@@ -31,7 +31,7 @@ Findings that corrected the plan:
 - The `Collapsible` labels moved for React elements. The Svelte elements keep their toggle labels in their own catalogs.
 - video-stimulus keeps `uiText` as a model override and no longer defaults `language` to `en`.
 
-**Phase 4** (open, maintainer-run): deprecate `@pie-lib/translator` 5.x on npm. Its last dependent, categorize's authoring alert, reads categorize's catalog, and the package left this repository on 2026-11-10. The `model.language` fallback stays ([Interface locale](../PRD.md#interface-locale)). pie-lib publishes 4.x under the same name and the legacy elements pin it, so the deprecation names the 5.x range.
+**Phase 4** (open, maintainer-run): deprecate `@pie-lib/translator` 5.x on npm. Its last dependent, categorize's authoring alert, reads categorize's catalog, and the package left this repository on 2026-11-10. The `model.language` fallback stays ([Interface locale](../PRD.md#interface-locale)). pie-lib published 4.x under the same name and the legacy elements pin it, so the deprecation names the 5.x range.
 
 ## Per-package checklist
 

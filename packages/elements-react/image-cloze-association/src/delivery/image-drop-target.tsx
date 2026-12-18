@@ -6,6 +6,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { styled } from '@mui/material/styles';
 import { color } from '@pie-lib/render-ui';
 import cx from 'clsx';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 import PossibleResponse from './possible-response.js';
 
@@ -52,6 +53,8 @@ const ImageDropTarget = ({
   selectedResponse,
   onSelectClick,
   onPlacementClick,
+  eliminatedChoices = [],
+  unavailable = false,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [shouldHaveSmallPadding, setShouldHaveSmallPadding] = useState(false);
@@ -100,7 +103,7 @@ const ImageDropTarget = ({
   };
 
   const handleContainerClick = () => {
-    if (!canDrag) return;
+    if (!canDrag || unavailable) return;
 
     if (selectedResponse) {
       onPlacementClick?.(index);
@@ -140,6 +143,7 @@ const ImageDropTarget = ({
       style={updatedContainerStyle}
       role={role}
       aria-label={label}
+      {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleContainerClick}
       onKeyDown={isNativeTabStop ? handleContainerKeyDown : undefined}
@@ -152,11 +156,16 @@ const ImageDropTarget = ({
             dropContainerResponsesHeightRef.current = ref?.getBoundingClientRect().height;
           }}
         >
-          {answers.map((answer) => (
+          {answers.map((answer) => {
+            // The correct answers a learner is shown carry no id, and are no target.
+            const placedMaskId = answer.id === undefined ? undefined : placedAnswerMaskingId(index, answer.id);
+            return (
             <PossibleResponse
               key={answer.id}
               data={answer}
               canDrag={canDrag}
+              blocked={placedMaskId !== undefined && eliminatedChoices.includes(placedMaskId)}
+              placedMaskId={placedMaskId}
               getChoiceLabel={getChoiceLabel}
               onDragBegin={() => onDragAnswerBegin(answer)}
               onDragEnd={onDragAnswerEnd}
@@ -169,7 +178,8 @@ const ImageDropTarget = ({
               onSelectClick={onSelectClick}
               onPlacementClick={onPlacementClick}
             />
-          ))}
+            );
+          })}
         </AnswersContainer>
       ) : null}
     </ResponseContainer>
@@ -197,6 +207,10 @@ ImageDropTarget.propTypes = {
   selectedResponse: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  /** The answer-masking ids the answer eliminator blocks; a placed answer's comes from `placedAnswerMaskingId`. */
+  eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+  /** The area takes no choice, and says so: the answer eliminator's masking mode is on, and it is empty. */
+  unavailable: PropTypes.bool,
 };
 
 export default ImageDropTarget;

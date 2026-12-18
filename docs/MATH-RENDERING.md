@@ -1,6 +1,6 @@
 # Math Rendering in pie-elements-ng
 
-**Last Updated:** 2026-10-14
+**Last Updated:** 2026-12-15
 
 ## Overview
 
@@ -9,6 +9,8 @@ Elements typeset math with MathJax 4.1.3 through `@pie-element/shared-math-rende
 ## Packages
 
 1. **`@pie-element/shared-math-rendering-mathjax`** (`packages/shared/math-rendering-mathjax/`): the adapter. It exports the legacy API (`renderMath`, `wrapMath`, `unWrapMath`, `mmlToLatex`) and `createMathjaxRenderer` for players. It also exports `latexToMml`, which editors use to save math as MathML (`mathMlOptions.mmlOutput`); editors that edit MathML as math (`mmlEditing`) convert it with a converter of their own, unless the page installs an `mmlToLatex`, so delivery bundles don't carry one.
+
+   Its `./mathml` export, `texToMathml(html)`, converts TeX to MathML for views that show item content without loading MathJax at runtime, such as `pie-players`' item summaries. It returns the authored HTML with each TeX expression replaced by a MathML Core `<math>` element, reading the dialect delivery typesets: the legacy macros, MathJax's default delimiters and `[data-latex]` elements, skipping what `mathjax_ignore` marks. HTML without TeX comes back as given, TeX that fails to parse becomes MathML's error element, and authored `<math>` passes through unchanged. It runs in Node and the browser and bundles the MathJax modules it parses with.
 2. **`@pie-lib/math-rendering`** (`packages/lib-react/math-rendering/`): a wrapper that re-exports the legacy API from the adapter for code that imports the legacy package name.
 
 Elements import `@pie-element/shared-math-rendering-mathjax` directly.
@@ -57,7 +59,7 @@ Each adapter copy takes the first root it finds:
 
 1. The renderer's `assetRoot` option.
 2. `window['@pie-lib/math-rendering@2'].opts.assetRoot`, the legacy renderer's page options.
-3. The npm root of the URL the adapter module loaded from, the part before its last `<package>@<version>` segment: an element browser build loaded from `https://cdn.jsdelivr.net/npm/@pie-element/multiple-choice@12.0.0/dist/browser/delivery/index.js` takes `https://cdn.jsdelivr.net/npm`. A bundled adapter has none: bundlers give the module a `file:` URL or a path on the host's own server, and the search stops at `node_modules`.
+3. The npm root of the URL the adapter module loaded from, the part before its last `<package>@<version>` segment: an element browser build loaded from `https://cdn.jsdelivr.net/npm/@pie-element/multiple-choice@14.1.2/dist/browser/delivery/index.js` takes `https://cdn.jsdelivr.net/npm`. A bundled adapter has none: bundlers give the module a `file:` URL or a path on the host's own server, and the search stops at `node_modules`.
 
 A relative root resolves against the page's base URL. A copy reads its assets when it starts MathJax, at its first render, so a host sets the page options before any element renders. `@pie-players` hosts pass them to `registerPreloadedElements` ([preloaded player](https://github.com/pie-framework/pie-players/blob/develop/docs/preloaded-player/readme.md)); other hosts set them on the page:
 
@@ -99,6 +101,10 @@ The `./assets` export is that list for the browser build: `import { assetUrls } 
 
 - The browser build, with no fonts in `assetUrls` either, typesets without web fonts, so glyphs fall back to the system's fonts. Without a speech worker from `speechPath` or `assetUrls`, Semantic Enrichment is disabled in the menu, and with it speech, braille and the explorer.
 - The npm build loads no MathJax, and math stays untypeset. Given a `srcUrl`, it loads that script with MathJax's own defaults for fonts and speech, which for MathJax 4's component builds are on jsDelivr.
+
+## MathLive Fonts
+
+MathLive, the math input `@pie-lib/math-input-mathlive` wraps, loads its KaTeX fonts from `https://unpkg.com/mathlive@<version>/fonts`, at the version MathLive reports, unless the code importing that package calls its `configureFonts()`. Each element browser build bundles its own copy of the package, so a host that bundles elements cannot reach `configureFonts`, and no page option sets the directory. It is the one runtime fetch for math whose origin the host does not set, made when a math input first loads MathLive, and a content security policy allows it with `font-src https://unpkg.com`. Without the fonts, `\neq`, `\nsim` and `\ncong`, which MathLive composes from Private Use Area glyphs, render with substitute glyphs.
 
 ## Content
 
@@ -145,6 +151,8 @@ Turning on speech, braille or the magnifier from the menu starts MathJax's explo
 Browsers leave MathML out of the name a control takes from its content, so a button or option holding only math has no name, and a radio or checkbox labelled with math is named from its bare symbols (4/12 reads "4 12", "412" in Firefox). After typesetting, the adapter puts an `aria-label` holding the expression's speech on each `mjx-container` inside a control: a button, link, `label` or `summary`, or an element with a button, link, option, radio, checkbox, switch, tab, menu item, tree item or combobox role. `renderMath` does the same after delegating to the page's renderer. Chromium, Firefox and WebKit then name the control from that speech among its other text, so `(9.7 + √25) feet` reads as one phrase. The speech comes from the hidden MathML, so it needs neither semantic enrichment nor the speech worker and works under `worker-src 'self'`. Math outside controls stays unlabelled for screen readers to navigate, and so does math in a control named by `aria-labelledby` from elements that do not hold it, such as a multiple-choice choice named "A. Pick the answer below" ([math in accessible names](./prds/math-in-names/PRD.md)); a label the adapter set before such a name is taken back. A container that already has a label it did not set keeps it.
 
 The built-in speaker, `speakMathml`, speaks school math in English: numbers, signs and operators, fences, fractions, roots, scripts, sums, integrals and limits, accents and tables. A fraction of two atoms reads "4 over 12", the formula as written. The trade is deliberate: no dependency and no worker, at the cost of English in every locale and of diverging from SRE's ClearSpeak rules. A host that wants SRE, another locale or ClearSpeak replaces the label on each container. An element with `role="button"` presents its children as text, so math inside it cannot be explored character by character; the name is the only access to it there.
+
+`speakContent(root)` gives the same speech for a name built from rendered content outside it, such as the answer eliminator's "Eliminate {choice}" for a select-text token: the text, each expression by its container's label or MathJax's speech node, else by `speakMathml`, each image by its alt text, and nothing marked `aria-hidden="true"` or `hidden`. An element whose control keeps math out of its name passes the same name instead: multiple-choice names a choice holding math by its key.
 
 ## Usage
 
@@ -246,6 +254,8 @@ bun run dev
 - `./assets` export: `packages/shared/math-rendering-mathjax/build-assets.ts`, run by the package's `build`
 - npm build engine: `packages/shared/math-rendering-mathjax/src/engine/page.ts`
 - Browser build engine: `packages/shared/math-rendering-mathjax/src/engine/bundled.ts` and `src/engine/bundled/`, built by `vite.browser.config.ts`
+- `./mathml` export: `packages/shared/math-rendering-mathjax/src/tex-to-mathml/`
+- MathLive font directory: `packages/lib-react/math-input-mathlive/src/mathlive-instance.ts`
 - Wrapper package: `packages/lib-react/math-rendering/`
 - Element player integration: `packages/element-player/src/players/PieElementPlayer.svelte`
 

@@ -10,10 +10,11 @@ class StaticHTMLSpan extends React.PureComponent {
   }
 
   render() {
-    const { html, className } = this.props;
+    const { html, className, ...attributes } = this.props;
 
     return (
       <span
+        {...attributes}
         className={className}
         dangerouslySetInnerHTML={{ __html: sanitizeModelHtml(html) }}
       />

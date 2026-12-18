@@ -11,11 +11,17 @@ import type {
   MathInlineSession,
 } from '../types.js';
 
-import { ResponseTypes, acceptedAnswers, alternateLatex } from './utils.js';
+import { ResponseTypes, acceptedAnswers, alternateLatex, operatorNamesAsLetters } from './utils.js';
 import defaults from './defaults.js';
 
 import * as mv from '@pie-framework/math-validation';
-import { contentLanguage, mathContentLanguage, messageKey, normalizeResponse } from '@pie-element/shared-controller-utils';
+import {
+  contentLanguage,
+  mathContentLanguage,
+  messageKey,
+  normalizeResponse,
+  withholdsCorrectResponse,
+} from '@pie-element/shared-controller-utils';
 
 const log = debug('@pie-element:math-inline:controller');
 
@@ -32,8 +38,10 @@ type NormalizedQuestion = ReturnType<typeof normalize>;
 /** The model as the delivery view receives it. */
 type MathInlineViewConfig = Omit<
   NormalizedQuestion,
-  'extraCSSRules' | 'responses' | 'language' | 'prompt' | 'rationale' | 'teacherInstructions'
+  'extraCSSRules' | 'responses' | 'language' | 'prompt' | 'rationale' | 'teacherInstructions' | 'feedback'
 > & {
+  /** The authored feedback; delivery renders the computed `feedback` of the view model */
+  feedback?: NormalizedQuestion['feedback'];
   responses?: MathInlineResponse[];
   prompt?: string | null;
   rationale?: string | null;
@@ -62,6 +70,11 @@ type MathInlineViewModel = {
   language?: string;
   /** The content's language, for the host's `lang` and `dir`: the item's declared one, else `env.locale`. */
   contentLanguage?: string;
+  /**
+   * `false` when the correct response is withheld: delivery offers no toggle, and marks the answer
+   * from `correctness` without `config.responses`
+   */
+  showToggle?: false;
 };
 
 type MathInlineOutcome = {
@@ -90,7 +103,8 @@ const getResponseCorrectness = (
   const correctResponses = model.responses as MathInlineResponse[];
   const isAdvanced = model.responseType === ResponseTypes.advanced;
 
-  if (!answerItem) {
+  // An empty box in an expression with spaces saves only those spaces.
+  if (!answerItem || (typeof answerItem === 'string' && !trimLatex(answerItem))) {
     return {
       correctness: 'unanswered',
       score: isOutcome ? 0 : '0%',
@@ -120,11 +134,30 @@ const getResponseCorrectness = (
 };
 
 /**
- * LaTeX with every decimal digit folded to 0–9 and its numbers written with the
- * marks math-validation computes on: `٫` and, in a decimal-comma region, `,` become `.`.
+ * LaTeX without the whitespace at its ends (PIE-1826). The MathLive editor saves an Advanced Multi
+ * answer as the expression with each response box replaced by its answer, so an expression of
+ * ` {{response}}` saves ` =-6.07`, which the comparison reads as text and tells apart from `=-6.07`.
+ * A TeX control space `\ ` at the end stays, so that no dangling `\` is left.
+ */
+const trimLatex = (latex: string): string => {
+  const trimmed = latex.trim();
+  // Counted from the end rather than matched with `/\\+$/`, which takes quadratic time on a long
+  // run of backslashes that does not end the string.
+  let backslashes = 0;
+  while (trimmed.charAt(trimmed.length - 1 - backslashes) === '\\') backslashes++;
+
+  return backslashes % 2 === 1 && /\s$/.test(latex) ? `${trimmed} ` : trimmed;
+};
+
+/**
+ * LaTeX without the whitespace at its ends, with each operator name of letters written as its
+ * letters, every decimal digit folded to 0–9 and its numbers written with the marks math-validation
+ * computes on: `٫` and, in a decimal-comma region, `,` become `.`.
  */
 const comparableLatex = <T>(latex: T, language: string | undefined): T =>
-  typeof latex === 'string' ? (normalizeResponse(latex, { language, latexNumbers: true }) as T) : latex;
+  typeof latex === 'string'
+    ? (normalizeResponse(operatorNamesAsLetters(trimLatex(latex)), { language, latexNumbers: true }) as T)
+    : latex;
 
 function getIsAnswerCorrect(
   correctResponseItems: MathInlineResponse[] | undefined,
@@ -219,7 +252,7 @@ export const getLogTrace = (
   const isAdvanced = responseType === ResponseTypes.advanced;
   const studentAnswer = isAdvanced ? session.completeAnswer : session.response;
 
-  const cleanStudentAnswer = studentAnswer ? studentAnswer.replace(/\\/g, '') : '';
+  const cleanStudentAnswer = studentAnswer ? trimLatex(studentAnswer).replace(/\\/g, '') : '';
 
   if (!cleanStudentAnswer) {
     traceLog.push('Student entered a response, but then it was removed.');
@@ -372,13 +405,27 @@ export const model = (question: MathInlineModel, session: MathInlineSession | un
         (response) => response.validation === 'symbolic' || response.compareNumbersByValue || Object.keys(response.alternates || {}).length > 0,
       );
 
-    if (env.mode === 'evaluate') {
+    const withheld = withholdsCorrectResponse(env);
+
+    if (env.mode === 'evaluate' && !withheld) {
       out.correctResponse = {};
       out.config.showNote = showNote;
       out.config.note = note;
     } else {
+      // Without the responses nothing else of the correct response goes along: an authored note or
+      // feedback level can restate the answer, `defaultResponse` and the nested `config` hold it,
+      // and delivery reads none of them here. Evaluate marks the answer from `correctness`, and the
+      // feedback that applies comes computed in `feedback`.
       out.config.responses = [];
       out.config.showNote = false;
+      delete out.config.feedback;
+      delete out.config.note;
+      delete out.config.defaultResponse;
+      delete out.config.config;
+    }
+
+    if (withheld) {
+      out.showToggle = false;
     }
 
     if (env.role === 'instructor' && (env.mode === 'view' || env.mode === 'evaluate')) {

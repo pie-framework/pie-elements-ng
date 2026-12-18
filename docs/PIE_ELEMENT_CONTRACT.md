@@ -13,6 +13,7 @@ Every element consumes a model, a session, and an environment object.
 - The model is authored item data. It must include a stable `id` and an `element` tag such as `multiple-choice`: the key under which the item config's `elements` map names the element package. Players match models to elements by that tag.
 - The session is learner response data. Its shape is element-specific. The player owns the session object it sets, and the element writes each change into that object, as the Delivery Contract below sets out.
 - The environment describes mode and role. Supported modes are `gather`, `view`, and `evaluate`; supported roles are `student` and `instructor`. The authoring view is a separate custom element, described under the Authoring Contract.
+- `revealCorrectResponse: false` in the environment withholds the correct response in `evaluate` mode from a student. `model()` then marks the student's own response right or wrong, returns nothing of the correct response, and adds `showToggle: false`, on which delivery hides its Show correct answer toggle. An instructor always gets the correct response, and an environment without the field keeps evaluate's correct-answer view. multiple-choice, ebsr, explicit-constructed-response, inline-dropdown and math-inline honour it; the other elements still release their keys in evaluate mode ([PRD](prds/reveal-correct-response/PRD.md)).
 
 Element-specific model and session fields are part of that element's public contract once published, and the package's [JSON Schemas](#json-schemas) describe them. Breaking shape changes require normal semver treatment.
 
@@ -113,7 +114,7 @@ Package `exports`, `main`, `module`, `types`, `unpkg`, and `jsdelivr` entries mu
 
 Every element package also exports `./package.json`, so a host reads the installed version from the package itself.
 
-Every publishable package carries a `LICENSE` beside its `package.json` that begins with the repository's root `LICENSE` text; npm packs it whatever `files` says. A package under further terms appends them after that text. When the root `LICENSE` changes, copy it into each package again.
+Every publishable package carries a `LICENSE` beside its `package.json` that begins with the repository's root `LICENSE`, a `---` line and the root `NOTICE`, which holds the ISC terms of the code ported from pie-elements, pie-lib and math-validation; npm packs it whatever `files` says. The root keeps them in two files so GitHub detects the repository's license as MIT. A package under further terms appends them after that text. When either root file changes, write both into each package again.
 
 Sourcemaps may be published, but they must include source content so consumers can debug without unpacked source files.
 

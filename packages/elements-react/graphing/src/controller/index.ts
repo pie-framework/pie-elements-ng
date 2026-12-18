@@ -3,7 +3,7 @@ import { debug } from '@pie-element/shared-utils';
 import { cloneDeep, isEmpty, uniqWith } from '@pie-element/shared-lodash';
 import type { PieEnvironment } from '@pie-element/shared-types';
 import defaults from './defaults.js';
-import { equalMarks, equalPointWithLabel, sortedAnswers } from './utils.js';
+import { equalMarks, equalPointWithLabel, type GridSteps, snapMark, sortedAnswers } from './utils.js';
 
 import { partialScoring } from '@pie-element/shared-controller-utils';
 import type {
@@ -91,7 +91,20 @@ const graphObjectsOrder: Record<Correctness, number> = {
   missing: 2,
 };
 
-export const compareMarks = (mark1: Mark | undefined, mark2: Mark | undefined) => {
+/**
+ * The grid a student draws on: x steps by the domain's step and y by the range's, the defaults' when
+ * the stored model has no axis.
+ */
+export const gridSteps = (question: GraphingModel | undefined): GridSteps => ({
+  x: (question?.domain ?? defaults.domain)?.step,
+  y: (question?.range ?? defaults.range)?.step,
+});
+
+/** With `steps`, points, segments, vectors and polygons are compared on the nearest grid points; see `snapMark`. */
+export const compareMarks = (markA: Mark | undefined, markB: Mark | undefined, steps?: GridSteps) => {
+  const mark1 = steps ? snapMark(markA, steps) : markA;
+  const mark2 = steps ? snapMark(markB, steps) : markB;
+
   // marks can be compared with equalMarks[type] function only if they have the same type;
   // if type is different, they are clearly not equal
   return !!(
@@ -111,20 +124,24 @@ export const getAnswerCorrected = ({
   sessionAnswers: sessionAnswersInput,
   marks: correctAnswersInput,
   withPointLabel = false,
+  steps,
 }: {
   sessionAnswers?: Mark[];
   marks?: Mark[];
   withPointLabel?: boolean;
+  /** The grid both answers are compared on; see `compareMarks` */
+  steps?: GridSteps;
 }): CorrectedMark[] => {
   const sessionAnswers = sessionAnswersInput || [];
   const correctAnswers = correctAnswersInput || [];
+  const snap = (mark: Mark) => (steps ? snapMark(mark, steps) : mark);
 
   const rez = cloneDeep(sessionAnswers).reduce<CorrectedMark[]>((correctedAnswer, sessionMark) => {
-    const answerIsCorrect = correctAnswers.find((mark) => compareMarks(sessionMark, mark));
+    const answerIsCorrect = correctAnswers.find((mark) => compareMarks(sessionMark, mark, steps));
 
     // For scoring points, check if both position AND label match
-    const isCorrectForScoring = answerIsCorrect && sessionMark.type === 'point' && withPointLabel 
-      ? equalPointWithLabel(sessionMark, answerIsCorrect)
+    const isCorrectForScoring = answerIsCorrect && sessionMark.type === 'point' && withPointLabel
+      ? equalPointWithLabel(snap(sessionMark), snap(answerIsCorrect))
       : !!answerIsCorrect;
 
     const correctness: Correctness = isCorrectForScoring ? 'correct' : 'incorrect';
@@ -139,7 +156,7 @@ export const getAnswerCorrected = ({
 
   // add missing objects from correct answer
   const missingAnswers = cloneDeep(correctAnswers).reduce<CorrectedMark[]>((correctedAnswer, answer) => {
-    const answerIndex = sessionAnswers.find((mark) => compareMarks(answer, mark));
+    const answerIndex = sessionAnswers.find((mark) => compareMarks(answer, mark, steps));
 
     if (!answerIndex) {
       // means that corrected answer is missing from session, so we mark it as missing object
@@ -206,9 +223,11 @@ export const getBestAnswer = (
   }
 
   const partialScoringEnabled = getPartialScoring({ scoringType, env });
+  // a correct answer stored with floating-point noise still matches the grid points a student plots
+  const steps = gridSteps(question);
 
   // student's answers without DUPLICATES
-  const sessionAnswers = uniqWith(answer, compareMarks);
+  const sessionAnswers = uniqWith(answer, (a: Mark, b: Mark) => compareMarks(a, b, steps));
   // array of possible answers entries
   const possibleAnswers = Object.entries(questionPossibleAnswers);
 
@@ -224,8 +243,8 @@ export const getBestAnswer = (
       }
 
       // returns array of marks, each having 'correctness' property
-      const correctedAnswer = getAnswerCorrected({ sessionAnswers, marks });
-      const correctedAnswerWithLabels = getAnswerCorrected({ sessionAnswers, marks, withPointLabel: true });
+      const correctedAnswer = getAnswerCorrected({ sessionAnswers, marks, steps });
+      const correctedAnswerWithLabels = getAnswerCorrected({ sessionAnswers, marks, withPointLabel: true, steps });
       const correctMarks = correctedAnswerWithLabels.filter((answer) => answer.correctness === 'correct');
       // filter out missing objects because they do not affect the calculation of the score
       // only correct and incorrect are needed

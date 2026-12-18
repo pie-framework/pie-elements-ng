@@ -141,6 +141,27 @@ export const thinnerShapesNeeded = (graphProps) => {
   return getDistanceBetweenTicks(domain, width) < 14 || getDistanceBetweenTicks(range, height) < 14;
 };
 
+/**
+ * Radius of the invisible circle that makes a point of radius `r` easier to click or touch.
+ * It is three times the point, but never reaches past half the distance to the next grid intersection:
+ * a click inside it is taken as a click on the point, so on a dense grid a larger circle would swallow
+ * clicks meant for the neighbouring intersection. It never gets smaller than the point itself.
+ */
+export const getPointHitRadius = (graphProps, r) => {
+  const {
+    domain,
+    range,
+    size: { width, height },
+  } = graphProps;
+  const halfSpacing = Math.min(getDistanceBetweenTicks(domain, width), getDistanceBetweenTicks(range, height)) / 2;
+
+  if (!Number.isFinite(halfSpacing)) {
+    return r * 3;
+  }
+
+  return Math.max(r, Math.min(r * 3, halfSpacing));
+};
+
 export const getAdjustedGraphLimits = (graphProps) => {
   const {
     domain,

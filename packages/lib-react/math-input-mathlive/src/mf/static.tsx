@@ -24,6 +24,7 @@ import {
   fieldTemplate,
   fieldValues,
   inlineFields,
+  copiedAnswer,
   keyToAction,
   KEYSTROKES,
 } from '../latex-bridge.js';
@@ -34,6 +35,20 @@ const log = debug('pie-lib:math-input-mathlive:static');
 // Visually hidden, still read: the text alternative of display markup.
 const SR_ONLY =
   'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+
+// An answer block in pasted latex: pie's `\MathQuillMathField[id]{…}` or MathLive's `\placeholder[id]{…}`.
+const HOLDS_FIELD = /\\(?:MathQuillMathField|placeholder)\[/;
+
+/** MathLive's select all: Cmd+A, and Ctrl+A except on macOS, where Ctrl+A moves to the start. */
+const isSelectAll = (event) => {
+  if (event?.key?.toLowerCase() !== 'a' || event.altKey || event.shiftKey) {
+    return false;
+  }
+
+  const apple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
+
+  return !!event.metaKey || (!!event.ctrlKey && !apple);
+};
 
 const Holder = styled('span')({
   display: 'inline-block',
@@ -165,6 +180,11 @@ export default class Static extends React.Component {
     this.mathField.addEventListener('focusin', this.onPromptFocus);
     this.mathField.addEventListener('selection-change', this.onSelectionChange);
     this.mathField.addEventListener('keydown', this.onKeyDown);
+    // Capture: MathLive handles these on its keyboard input, inside the shadow root.
+    this.mathField.addEventListener('keydown', this.onSelectAll, true);
+    this.mathField.addEventListener('copy', this.onCopy, true);
+    this.mathField.addEventListener('cut', this.onCopy, true);
+    this.mathField.addEventListener('paste', this.onPaste, true);
 
     // Belt and braces: drop anything a previous mount may have left behind.
     this.holderRef.current.replaceChildren(this.mathField);
@@ -289,6 +309,10 @@ export default class Static extends React.Component {
       this.mathField.removeEventListener('focusin', this.onPromptFocus);
       this.mathField.removeEventListener('selection-change', this.onSelectionChange);
       this.mathField.removeEventListener('keydown', this.onKeyDown);
+      this.mathField.removeEventListener('keydown', this.onSelectAll, true);
+      this.mathField.removeEventListener('copy', this.onCopy, true);
+      this.mathField.removeEventListener('cut', this.onCopy, true);
+      this.mathField.removeEventListener('paste', this.onPaste, true);
       this.mathField.remove();
       this.mathField = undefined;
     }
@@ -357,6 +381,104 @@ export default class Static extends React.Component {
     // calls returnCaretToPrompt itself.
     if (event?.key === 'Escape') {
       this.returnCaretToPrompt();
+    }
+  };
+
+  /**
+   * Cmd+A, or Ctrl+A off macOS, selects the answer in the block that has the caret, as MathQuill
+   * did (PIE-1829). MathLive's select all spans the whole field, which a read-only field reduces to
+   * the caret, so nothing was selected, and a copy then held the whole block.
+   */
+  onSelectAll = (event) => {
+    const field = this.mathField;
+
+    if (!field || !isSelectAll(event)) {
+      return;
+    }
+
+    const prompt = this.promptContaining(this.caretOffset());
+    const range = prompt && field.getPromptRange(prompt);
+
+    if (!range) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    field.selection = { ranges: [[range[0], range[1]]] };
+  };
+
+  /**
+   * A copy, or a cut, with nothing selected in an answer block puts that block's answer on the
+   * clipboard (PIE-1829). MathLive's puts the whole field there: in math-inline's Advanced Multi
+   * the item's text and every box, which a paste into the next box saved as its answer. The block
+   * with the caret is the one the student meant, and the clipboard is the one record of it that
+   * a paste in another item, bundle or tab can read. A cut of nothing deletes nothing, as
+   * MathLive's does. The text is pie's latex, as the field's other copies are (see
+   * `createMathField`), and `application/x-latex` MathLive's, which a paste into a math field reads.
+   * That latex keeps the pie macros, as the answer is saved: with them expanded, a paste saved
+   * `90\degree` as `90^{\circ}` and `AB\parallel CD` with the macro's markup, and scored 0. A paste
+   * into another pie field reads them with its own macros.
+   */
+  onCopy = (event) => {
+    const field = this.mathField;
+    const data = event?.clipboardData;
+
+    if (!field || !data || field.mode === 'latex') {
+      return;
+    }
+
+    const [from, to] = field.selection?.ranges?.[0] ?? [field.position, field.position];
+    const prompt = from === to && this.promptContaining(from);
+
+    if (!prompt) {
+      return;
+    }
+
+    const latex = field.getPromptValue(prompt, 'latex');
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    data.setData('text/plain', fromMathLive(latex));
+    data.setData('application/x-latex', latex);
+  };
+
+  /**
+   * A paste into an answer block of latex that holds a block pastes the block's answer, and nothing
+   * when it holds more than one (PIE-1829). Pasted as MathLive would, the block went inside this
+   * one, and the answer was saved as `\MathQuillMathField[r0]{…}` and scored 0. A copy out of an
+   * earlier version holds the whole field, in math-inline's Advanced Multi the item's text and
+   * every box: which box was meant is not known, and nothing of the item's text belongs in an
+   * answer. Any other paste is MathLive's. The clipboard's text is pie's latex (see
+   * `createMathField`), so it is read first; MathLive's own latex has the pie macros expanded.
+   */
+  onPaste = (event) => {
+    const field = this.mathField;
+    const data = event?.clipboardData;
+
+    if (!field || !data || field.mode === 'latex' || !this.promptContaining(this.caretOffset())) {
+      return;
+    }
+
+    const text = data.getData('text/plain');
+    const latex = data.getData('application/x-latex');
+    const atoms = data.getData('application/json+mathlive');
+
+    if (!HOLDS_FIELD.test(text) && !HOLDS_FIELD.test(latex) && !/"type"\s*:\s*"prompt"/.test(atoms)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const answer = copiedAnswer(text || latex);
+
+    if (answer) {
+      field.insert(text ? toMathLive(answer) : answer, {
+        format: 'latex',
+        insertionMode: 'replaceSelection',
+        selectionMode: 'after',
+      });
     }
   };
 

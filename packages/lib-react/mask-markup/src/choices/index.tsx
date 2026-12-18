@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { findKey } from '@pie-element/shared-lodash';
 import Choice from './choice.js';
 import { DragDroppablePlaceholder } from '@pie-lib/drag';
-import { describeAvailableChoices, translatorFor } from '../announcements.js';
+import { describeAvailableChoices, positionAmong, translatorFor } from '../announcements.js';
 import { MATHJAX_IGNORE, visuallyHidden } from '../visually-hidden.js';
 
 export default class Choices extends React.Component {
@@ -21,6 +21,10 @@ export default class Choices extends React.Component {
     onPlacementClick: PropTypes.func,
     markup: PropTypes.string,
     language: PropTypes.string,
+    /** The ids of the choices the answer eliminator blocks. */
+    eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
+    /** The answer eliminator's wording for each eliminated choice, by id. */
+    eliminatedText: PropTypes.objectOf(PropTypes.string),
   };
 
   getStyleForWrapper: any = () => {
@@ -75,7 +79,19 @@ export default class Choices extends React.Component {
   };
 
   render() {
-    const { disabled, duplicates, choices, value, instanceId, selectedItem, onSelectClick, language, markup } = this.props;
+    const {
+      disabled,
+      duplicates,
+      choices,
+      value,
+      instanceId,
+      selectedItem,
+      onSelectClick,
+      language,
+      markup,
+      eliminatedChoices = [],
+      eliminatedText = {},
+    } = this.props;
     const filteredChoices = choices.filter((c) => {
       if (duplicates === true) {
         return true;
@@ -100,6 +116,10 @@ export default class Choices extends React.Component {
           <Choice
             key={`${c.value}-${index}`}
             disabled={disabled}
+            blocked={eliminatedChoices.includes(String(c.id))}
+            eliminatedText={eliminatedText[String(c.id)]}
+            maskId={String(c.id)}
+            position={positionAmong(choices, c.id)}
             choice={c}
             instanceId={instanceId}
             selectedItem={selectedItem}

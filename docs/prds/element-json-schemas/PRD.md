@@ -4,7 +4,7 @@ Status: **Accepted** · Impl. path: Cross-cutting
 
 ## Context
 
-Legacy `pie-elements` publishes a model schema and a configuration schema per element (`docs/pie-schema.json`, `docs/config-schema.json`), generated with typescript-json-schema from JSDoc'd interfaces in its private `@pie-element/pie-models` package. They document what an element accepts; no code in `pie-api-aws`, `pie-players` or the consumer hosts validates against them. ng ported the elements without that package: no ng element publishes a schema, and the React elements declare no model, configuration or session types, so most of their controller and authoring code runs under `@ts-nocheck`. Tracked as [PIE-1255](https://illuminate.atlassian.net/browse/PIE-1255).
+Legacy `pie-elements` published a model schema and a configuration schema per element (`docs/pie-schema.json`, `docs/config-schema.json`), generated with typescript-json-schema from JSDoc'd interfaces in its private `@pie-element/pie-models` package. They document what an element accepts; no code in `pie-api-aws`, `pie-players` or the consumer hosts validates against them. ng ported the elements without that package: no ng element publishes a schema, and the React elements declare no model, configuration or session types, so most of their controller and authoring code runs under `@ts-nocheck`. Tracked as [PIE-1255](https://illuminate.atlassian.net/browse/PIE-1255).
 
 ## Goals
 

@@ -3,7 +3,8 @@ import { DEFAULT_CSS_MAPPINGS } from './constants.js';
 
 /**
  * Generate CSS variables from a PIE theme
- * Maps theme properties to CSS variables with fallbacks
+ * Maps theme properties to CSS variables with fallbacks. A mapping without a fallback, such as a
+ * component hook, is emitted only when the theme sets it, so its reader falls back to its --pie-* role.
  *
  * @param theme - Partial PIE theme with color values
  * @param options - Optional configuration for variable generation
@@ -24,11 +25,11 @@ export function generateCssVariables(
   }
 ): Record<string, string> {
   const cssVars: Record<string, string> = {};
-  const mappings = options?.mappings || DEFAULT_CSS_MAPPINGS;
+  const mappings: readonly CssVariableMapping[] = options?.mappings || DEFAULT_CSS_MAPPINGS;
 
   for (const mapping of mappings) {
-    const value = theme[mapping.themeKey];
-    cssVars[mapping.variableName] = value || mapping.fallback;
+    const value = theme[mapping.themeKey] || mapping.fallback;
+    if (value) cssVars[mapping.variableName] = value;
   }
 
   return cssVars;

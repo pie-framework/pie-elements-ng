@@ -15,7 +15,7 @@
     "@pie-lib/correct-answer-toggle": "workspace:*",
     "@pie-lib/render-ui": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
-    "konva": "10.13.0",
+    "konva": "10.14.0",
     "prop-types": "^15.8.1",
     "react-konva": "^18.2.14",
     "@pie-element/shared-lodash": "workspace:*",
@@ -87,7 +87,7 @@
   ],
   "sideEffects": false,
   "devDependencies": {
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "typescript": "^5.9.3",
     "@vitejs/plugin-react": "^6.3.1",
     "@types/react": "^18.2.0",

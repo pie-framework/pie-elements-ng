@@ -16,6 +16,7 @@ vi.mock('@pie-lib/render-ui', () => ({
   default: { EnableAudioAutoplayImage: () => null },
   EnableAudioAutoplayImage: () => null,
 }));
+vi.mock('@pie-lib/drag', () => ({ answerMaskingTargets: () => [] }));
 
 const { default: Categorize } = await import('../src/delivery/index.js');
 

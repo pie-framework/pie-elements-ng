@@ -370,13 +370,18 @@ export function collectUnreleasedFiles({
 const REGISTRY = 'https://registry.npmjs.org';
 
 const registryUrl = (name, ...rest) =>
-  [`${REGISTRY}/${name.replace('/', '%2F')}`, ...rest.map(encodeURIComponent)].join('/');
+  [`${REGISTRY}/${name.replaceAll('/', '%2F')}`, ...rest.map(encodeURIComponent)].join('/');
+
+const SNAPSHOT_DATETIME = /\.\d{14}$/;
 
 // A snapshot this repo published: `changeset version --snapshot` with the `{tag}.{datetime}`
 // template in .changeset/config.json, so a 14-digit UTC datetime closes the version. Neither the
-// old `-next.N` prereleases nor lerna canaries end that way.
-export const isOwnSnapshotVersion = (version, distTag) =>
-  new RegExp(`-${distTag}\\.\\d{14}$`).test(version);
+// old `-next.N` prereleases nor lerna canaries end that way. The tag is compared as text, so a
+// tag with regex characters neither widens the match nor throws.
+export const isOwnSnapshotVersion = (version, distTag) => {
+  const datetime = SNAPSHOT_DATETIME.exec(version);
+  return datetime !== null && version.slice(0, datetime.index).endsWith(`-${distTag}`);
+};
 
 async function fetchJson(fetchImpl, url, init) {
   const response = await fetchImpl(url, init);
@@ -403,12 +408,12 @@ async function newestOwnSnapshot(fetchImpl, name, distTag) {
 // version bump, which republishes a package rather than skipping it.
 //
 // The `distTag` pointer is read first because it is one small request, and it is the answer
-// whenever it points at one of this repo's snapshots. It is not trusted beyond that: the legacy
-// pie-elements and pie-lib pipelines publish the same names and can move the same `next` tag, and
-// a legacy `gitHead` is a commit this repo does not have, which would republish the package on
-// every merge until this repo published it again. So when the tag points elsewhere, the packument
-// is searched for this repo's newest snapshot. Once the legacy repos no longer publish to `next`,
-// the tag alone is enough and the search can go.
+// whenever it points at one of this repo's snapshots. It is not trusted beyond that: a foreign
+// `gitHead` is a commit this repo does not have, which would republish the package on every merge
+// until this repo published it again. So when the tag points elsewhere, the packument is searched
+// for this repo's newest snapshot. The legacy pie-elements and pie-lib pipelines, which could move
+// the tag, no longer publish (PIE-883), so the search is now only a fallback for a tag moved by
+// hand.
 //
 // `isKnownCommit` skips the search for a tag whose `gitHead` this repo has: that is this repo's
 // own old `-next.N` line, before a package's first snapshot, and the packument (megabytes for the

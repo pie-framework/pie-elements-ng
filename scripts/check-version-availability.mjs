@@ -145,7 +145,7 @@ const collectBumpedPackages = () => {
 };
 
 const fetchPackument = async (name) => {
-  const res = await fetch(`${REGISTRY}/${name.replace('/', '%2F')}`, {
+  const res = await fetch(`${REGISTRY}/${name.replaceAll('/', '%2F')}`, {
     headers: { accept: 'application/json' },
   });
   if (res.status === 404) return null; // never published - every version is free

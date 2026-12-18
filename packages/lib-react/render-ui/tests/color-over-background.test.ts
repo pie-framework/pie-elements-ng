@@ -6,6 +6,7 @@ import {
   keypadButtonHover,
   keypadButtonOperator,
   keypadButtonOperatorHover,
+  keypadEmptyPlaceholder,
   keypadInk,
 } from '../src/color';
 import { channels, contrast, type RGB } from './contrast';
@@ -34,6 +35,7 @@ const fills = [
   ['keypad operator', keypadButtonOperator, defaults.KEYPAD_BUTTON_OPERATOR],
   ['keypad key hover', keypadButtonHover, defaults.KEYPAD_BUTTON_HOVER],
   ['keypad operator hover', keypadButtonOperatorHover, defaults.KEYPAD_BUTTON_OPERATOR_HOVER],
+  ['keypad empty slot', keypadEmptyPlaceholder, defaults.KEYPAD_EMPTY_PLACEHOLDER],
   ['editor toolbar', editorToolbar, defaults.EDITOR_TOOLBAR],
 ] as const;
 

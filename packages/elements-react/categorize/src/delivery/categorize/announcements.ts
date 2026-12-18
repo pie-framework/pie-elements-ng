@@ -123,14 +123,20 @@ const textOf = (html: string, i18n?: I18n) => {
 };
 
 /** The text of an HTML label: its words, else the alt text of its image. */
+// A label's markup as text. The model types a label as a string, but an item from an importer or the API can
+// carry a number (2020), which is said as written rather than taken apart as a string.
+const markupOf = (html: unknown) => (html === undefined || html === null ? '' : String(html));
+
 export const plainText = (html: string | undefined | null, i18n?: I18n) => {
-  if (!html) {
+  const markup = markupOf(html);
+
+  if (!markup) {
     return '';
   }
 
-  const text = textOf(html, i18n).replace(/\s+/g, ' ').trim();
+  const text = textOf(markup, i18n).replace(/\s+/g, ' ').trim();
 
-  return text || (/<img\b[^>]*\balt\s*=\s*["']([^"']*)["']/i.exec(html)?.[1] ?? '').trim();
+  return text || (/<img\b[^>]*\balt\s*=\s*["']([^"']*)["']/i.exec(markup)?.[1] ?? '').trim();
 };
 
 // Math in LaTeX and media that stripping the tags would read wrongly, or not at all. MathML is read by `speakMath`.
@@ -258,67 +264,98 @@ const describeStructure = (i18n: I18n, config: Config): string[] => {
   ];
 };
 
-/** Row 3: each category and the answer choices it holds, one paragraph each. */
-const describeCategories = (i18n: I18n, config: Config, answers: Answer[]): string[] =>
-  config.categories.map((category) => {
-    const placed = answers.find((a) => a.category === category.id)?.choices ?? [];
-    const choice = (id: string) => choiceText(i18n, config, { id, value: contentOf(config, id) });
+/** Rows 1 and 2 of the intro, one paragraph each, read after the prompt. */
+export const describeIntro = (i18n: I18n, config: Config): string[] => [
+  ...describeStructure(i18n, config),
+  i18n.t('keyboardHelpA11y'),
+];
 
-    if (holdsMany(config)) {
-      const subject = categorySubject(i18n, config, category.id, true);
+/**
+ * Text read in place around a box's answer choices, which a screen reader reaches as it reads down the page
+ * (rows 3 and 4). The choices in between are read by their own names.
+ */
+export interface Summary {
+  /** Read before the choices. */
+  before: string;
+  /** Read after them, when the spec closes the list. */
+  after?: string;
+}
 
-      return [
-        i18n.plural('categoryContainsA11y', { subject, count: placed.length }),
-        // In a matrix a cell that holds one is read as the count and the choice; the "answer choice" lead-in
-        // comes only with several.
-        ...placed.map((id) =>
-          config.matrix && placed.length === 1 ? choice(id) : i18n.t('categoryChoiceA11y', { choice: choice(id) }),
-        ),
-        ...(placed.length > 1 ? [i18n.t('categoryEndA11y')] : []),
-      ].join(' ');
-    }
+/** A category's summary, and whether it says the category's label in the label's own words. */
+export interface CategorySummary extends Summary {
+  /** The summary says the label as written, so the visible label is left out of what is read. */
+  saysLabel: boolean;
+}
 
-    const subject = categorySubject(i18n, config, category.id, false);
+// Markup that a label's words say in full: formatting only. Anything else carries more than the words: an
+// image's alt text, a link or other control, a change of language, or math. Math stays visible to a screen
+// reader even when the summary says it well (a fraction, as "1 over 2"): MathJax draws it, and its drawing can
+// be a tab stop (MathJax's "Include in Tab Order"), which a label hidden from a screen reader must not hold.
+const PLAIN_TAGS = new Set(['p', 'div', 'span', 'strong', 'b', 'em', 'i', 'u', 'small', 'big', 'br', 'font']);
+const MEANINGFUL_ATTRIBUTE = /\s(?:lang|xml:lang|role|aria-[\w-]+|tabindex|title|contenteditable)\s*=/i;
+const TAG = /<\/?([a-z][\w:-]*)([^>]*)>/gi;
 
-    return placed.length === 0
-      ? i18n.t('categoryEmptyA11y', { subject })
-      : i18n.t('categoryHoldsA11y', { subject, choice: choice(placed[0]) });
-  });
+const isPlainMarkup = (html: string) =>
+  Array.from(html.matchAll(TAG)).every(
+    ([, tag, attributes]) => PLAIN_TAGS.has(tag.toLowerCase()) && !MEANINGFUL_ATTRIBUTE.test(attributes),
+  );
 
-/** Rows 1 to 4 of the intro, one paragraph each, read after the prompt. */
-export const describeIntro = (
+// Whether a label is read in full by its own words, so the summaries can say it in place of the visible label.
+// Any other label stays visible to a screen reader as well, which then reads it as it is shown.
+const saysOwnWords = (label: unknown) => {
+  const html = markupOf(label);
+
+  return html !== '' && !hasRichContent(html) && isPlainMarkup(html) && plainText(html) !== '';
+};
+
+/** Whether the summaries in a matrix say this row's label in its own words. */
+export const saysRowLabel = (config: Config, row: number) => config.matrix && saysOwnWords(config.rowLabels[row]);
+
+/** Row 3, for one category: what it holds, said where the category is. */
+export const describeCategorySummary = (
   i18n: I18n,
   config: Config,
   answers: Answer[],
-  available: Array<{ id: string; content: string }>,
-): string[] => [
-  ...describeStructure(i18n, config),
-  i18n.t('keyboardHelpA11y'),
-  ...describeCategories(i18n, config, answers),
-  describeAvailable(i18n, config, available),
-];
+  id: string,
+): CategorySummary => {
+  const index = categoryIndex(config, id);
+  const placed = answers.find((a) => a.category === id)?.choices ?? [];
+  const label = config.categories[index]?.label;
+  // A matrix names a cell by its column's heading, so the cell's own label is said only when it is the same.
+  const heading = config.matrix ? config.categories[index % config.categoriesPerRow]?.label : label;
+  const saysLabel =
+    saysOwnWords(heading) && saysOwnWords(label) && plainText(label, i18n) === plainText(heading, i18n);
 
-/** Row 4: the choices still in the pool, in the order they are read. */
-export const describeAvailable = (
-  i18n: I18n,
-  config: Config,
-  available: Array<{ id: string; content: string }>,
-) => {
-  const header = i18n.plural('availableA11y', { count: available.length });
-
-  if (available.length === 0) {
-    return header;
+  if (holdsMany(config)) {
+    return {
+      before: i18n.plural('categoryContainsA11y', {
+        subject: categorySubject(i18n, config, id, true),
+        count: placed.length,
+      }),
+      ...(placed.length > 1 && { after: i18n.t('categoryEndA11y') }),
+      saysLabel,
+    };
   }
 
-  return [
-    header,
-    ...available.map((a) =>
-      i18n.t('availableChoiceA11y', { choice: choiceText(i18n, config, { id: a.id, value: a.content }) }),
-    ),
-    i18n.t('availableEndA11y'),
-    i18n.t('tabToChoicesA11y'),
-  ].join(' ');
+  const subject = categorySubject(i18n, config, id, false);
+
+  return {
+    before:
+      placed.length === 0
+        ? i18n.t('categoryEmptyA11y', { subject })
+        : i18n.t('categoryHoldsA11y', {
+            subject,
+            choice: choiceText(i18n, config, { id: placed[0], value: contentOf(config, placed[0]) }),
+          }),
+    saysLabel,
+  };
 };
+
+/** Row 4: how many choices are still in the pool, said where the pool is. */
+export const describeAvailable = (i18n: I18n, count: number): Summary => ({
+  before: i18n.plural('availableA11y', { count }),
+  ...(count > 0 && { after: `${i18n.t('availableEndA11y')} ${i18n.t('tabToChoicesA11y')}` }),
+});
 
 /** Rows 5 and 6: the name of a choice tile, in the pool or in a category. */
 export const describeChoiceTile = (i18n: I18n, config: Config, choice: Choice) => {

@@ -46,6 +46,8 @@ tests/e2e/.generated/
 .DS_Store
 
 # Logs
+# browserstack-node-sdk run logs, which hold the access key when the tunnel fails
+/log/
 *.log
 npm-debug.log*
 yarn-debug.log*

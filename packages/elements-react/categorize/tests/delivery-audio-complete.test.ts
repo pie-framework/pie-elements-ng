@@ -7,6 +7,7 @@ vi.mock('@pie-lib/render-ui', () => ({
   EnableAudioAutoplayImage: () => null,
   createUniqueId: (prefix: string) => `${prefix}-test`,
 }));
+vi.mock('@pie-lib/drag', () => ({ answerMaskingTargets: () => [] }));
 vi.mock('react-dom/client', () => ({
   createRoot: () => ({ render: () => {}, unmount: () => {} }),
 }));

@@ -189,6 +189,11 @@ export class Main extends React.Component {
       this.setState({ ...this.state.session, showCorrect: false });
     }
 
+    // A withheld correct response takes the toggle away, and with it what it showed.
+    if (nextProps.model?.showToggle === false) {
+      this.setState({ showCorrect: false });
+    }
+
     if (nextConfig.alwaysShowCorrect) {
       this.setState({ showCorrect: true });
     }
@@ -646,6 +651,7 @@ export class Main extends React.Component {
       animationsDisabled,
       printMode,
       alwaysShowCorrect,
+      showToggle,
     } = model || {};
 
     if (!config) {
@@ -669,8 +675,12 @@ export class Main extends React.Component {
     // Default feedback comes as a key and renders in the chrome language; authored feedback is content.
     const feedbackMessage = controllerMessage(i18n, model?.feedbackKey, feedback);
     const displayNote = (showCorrect || (mode === 'view' && role === 'instructor')) && showNote;
-    const emptyResponse = isEmpty(responses);
-    const showCorrectAnswerToggle = !emptyResponse && correctness && correctness.correctness !== 'correct';
+    // With the correct response withheld, `config.responses` comes empty, the answer is still marked
+    // from `correctness`, and the toggle stays hidden.
+    const withheld = showToggle === false;
+    const emptyResponse = isEmpty(responses) && !withheld;
+    const showCorrectAnswerToggle =
+      !withheld && !emptyResponse && correctness && correctness.correctness !== 'correct';
     const tooltipModeEnabled = disabled && correctness;
     const additionalKeys = generateAdditionalKeys(customKeys);
     const correct = correctness && correctness.correct;

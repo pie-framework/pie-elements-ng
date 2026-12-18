@@ -41,12 +41,26 @@ import {
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
 
+import { answerMaskingTargets } from '@pie-lib/drag';
 import ImageClozeAssociationComponent from './root.js';
 
 export default class ImageClozeAssociation extends HTMLElement {
+  /**
+   * The AfA PNP 3.0 supports this element takes. A PIE toolkit offers the answer
+   * eliminator to an element declaring `answer-masking` and reads its choices
+   * from `pieSupportTargets`.
+   */
+  static pieSupports = Object.freeze(['answer-masking']);
+
   constructor() {
     super();
     this._root = null;
+    // The answer-masking ids of the choices the answer eliminator blocks; none can be dragged or selected.
+    this._eliminatedChoices = new Set();
+    // The answer eliminator's wording for each eliminated choice, which names its tile.
+    this._eliminatedText = new Map();
+    // Whether the answer eliminator's masking mode is on, which leaves no response area taking a choice.
+    this._maskingMode = false;
     this.promptAudio = new PromptAudioTracker({
       session: () => this._session,
       writeSession: (next) => this._session && Object.assign(this._session, next),
@@ -183,6 +197,37 @@ export default class ImageClozeAssociation extends HTMLElement {
     }
   }
 
+  /**
+   * The choices in the pool and the answers placed in the image, for the
+   * `answer-masking` support this element declares. A pool choice's id is its
+   * position in the model; a placed answer can never be eliminated.
+   */
+  pieSupportTargets(term) {
+    if (term !== 'answer-masking') {
+      return [];
+    }
+
+    return answerMaskingTargets(this, {
+      eliminated: this._eliminatedChoices,
+      eliminatedText: this._eliminatedText,
+      isEliminable: () => !!this._model && !this._model.disabled,
+      onChange: () => this._render(),
+    });
+  }
+
+  /**
+   * Told by the answer eliminator whether its masking mode is on, for the `answer-masking` support:
+   * while it is, an empty response area says it takes no choice. An eliminator that never tells leaves
+   * it off.
+   */
+  pieSupportMode(term, active) {
+    if (term !== 'answer-masking' || !!active === this._maskingMode) {
+      return;
+    }
+    this._maskingMode = !!active;
+    this._render();
+  }
+
   _render() {
     if (this._model && this._session) {
       // The chrome speaks the locale the player publishes, else the item's
@@ -201,15 +246,23 @@ export default class ImageClozeAssociation extends HTMLElement {
         session: this._session,
         updateAnswer: this.updateAnswer.bind(this),
         language,
+        eliminatedChoices: [...this._eliminatedChoices],
+        eliminatedText: Object.fromEntries(this._eliminatedText),
+        maskingMode: this._maskingMode,
       });
 
       if (!this._root) {
         this._root = createRoot(this);
       }
       this._root.render(el);
-      queueMicrotask(() => {
-        renderMath(this);
-      });
+      // One typesetting pass for a burst of renders, such as the answer eliminator blocking each choice in turn.
+      if (!this._mathRenderPending) {
+        this._mathRenderPending = true;
+        queueMicrotask(() => {
+          this._mathRenderPending = false;
+          renderMath(this);
+        });
+      }
     }
   }
 }
