@@ -60,10 +60,10 @@ export const TickIntervals = ['Integer', 'Fraction', 'Decimal'];
 export const Ticks = (props) => {
   const { ticks, onChange, minorLimits, minorValues, majorValues } = props;
 
-  //Format decimal value of label interval to fraction
+  //Format decimal value of label interval to fraction. `Number()` because fraction.js 5 types `d` as a BigInt.
   const fractionMajor = math.fraction(math.number(ticks.major));
   const fractionMajorString =
-    fractionMajor.d === 1 ? fractionMajor.n.toString() : fractionMajor.n + '/' + fractionMajor.d;
+    Number(fractionMajor.d) === 1 ? fractionMajor.n.toString() : fractionMajor.n + '/' + fractionMajor.d;
 
   /*
    * Function to handle tick interval type radio group change
