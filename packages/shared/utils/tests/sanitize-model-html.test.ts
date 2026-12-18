@@ -306,6 +306,41 @@ describe('sanitizeModelHtml', () => {
     expect(sanitizeModelHtml(html)).toBe(html);
   });
 
+  it('removes the attributes that open content in the top layer and keeps their elements', () => {
+    const html =
+      '<button popovertarget="p" popovertargetaction="show">open</button>' +
+      '<div id="p" popover="auto">covers</div>' +
+      '<button commandfor="d" command="show-modal">open</button><dialog id="d">covers</dialog>' +
+      '<a href="#" interestfor="p">hint</a>';
+    const out = parse(sanitizeModelHtml(html));
+
+    for (const name of [
+      'popover',
+      'popovertarget',
+      'popovertargetaction',
+      'command',
+      'commandfor',
+      'interestfor',
+    ]) {
+      expect(out.querySelector(`[${name}]`)).toBeNull();
+    }
+    expect(out.querySelectorAll('button')).toHaveLength(2);
+    expect(out.querySelector('#p')?.textContent).toBe('covers');
+    expect(out.querySelector('dialog#d')).not.toBeNull();
+  });
+
+  it('filters inline styles and SVG attributes that fetch from outside the document', () => {
+    const html =
+      '<p style="color: red; background-image: url(https://x.test/a.png)">a</p>' +
+      '<svg><rect fill="url(https://x.test/f.svg#p)" stroke="url(#g)"></rect></svg>';
+    const out = parse(sanitizeModelHtml(html));
+
+    expect(out.querySelector('p')?.getAttribute('style')).toBe('color: red');
+    expect(out.querySelector('p')?.hasAttribute('data-pie-authored-ink')).toBe(true);
+    expect(out.querySelector('rect')?.hasAttribute('fill')).toBe(false);
+    expect(out.querySelector('rect')?.getAttribute('stroke')).toBe('url(#g)');
+  });
+
   it('keeps text that only looks like markup', () => {
     expect(sanitizeModelHtml('x &lt; 5 and y &gt; 2')).toBe('x &lt; 5 and y &gt; 2');
   });
