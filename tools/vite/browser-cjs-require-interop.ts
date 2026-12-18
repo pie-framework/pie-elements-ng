@@ -1,5 +1,5 @@
 import { dirname, join, normalize } from 'node:path/posix';
-import type { Plugin } from 'vite';
+import { type Plugin, parseSync } from 'vite';
 
 const REQUIRE_PROXY_MESSAGE = 'Calling `require` for';
 const SUPPORTED_REQUIRE_SPECIFIERS = new Set([
@@ -61,9 +61,22 @@ function isRequireLikeSpecifier(value: string, importedHelper: boolean): boolean
   );
 }
 
+// The start of Rolldown's require helper, after `name = `:
+// `/* @__PURE__ */ ((fallback) => typeof require < "u" ? require : …)(function(id) { … })`.
+// It is anchored on the arrow's `typeof X < "u" ? X` test. Rolldown declares its runtime helpers
+// in one `var` list, and since 1.4 the one before the require helper is the cached
+// `__toCommonJS`, also a `/* @__PURE__ */` arrow call: a looser start would take that helper's
+// name and replace both helpers with the require shim, deleting the real one. `X` is not always
+// `require`: in a copy of the helper bundled from another package's browser build, Rolldown binds
+// it to the bundle's own require helper, imported under a minified name.
+const REQUIRE_HELPER_START =
+  '\\/\\*\\s*@__PURE__\\s*\\*\\/\\s*\\(\\(\\s*[A-Za-z_$][\\w$]*\\s*\\)\\s*=>\\s*typeof\\s+(?<requireRef>[A-Za-z_$][\\w$]*)\\s*<\\s*"u"\\s*\\?\\s*\\k<requireRef>\\b';
+
 function collectRequireHelperNames(code: string): string[] {
-  const helperPattern =
-    /(?:^|[^\w$])([A-Za-z_$][\w$]*)\s*=\s*\/\*\s*@__PURE__\s*\*\/\s*\(\([^)]*\)\s*=>[\s\S]{0,1200}?Calling `require` for/g;
+  const helperPattern = new RegExp(
+    `(?:^|[^\\w$])([A-Za-z_$][\\w$]*)\\s*=\\s*${REQUIRE_HELPER_START}`,
+    'g'
+  );
   return [...code.matchAll(helperPattern)].map((match) => match[1]);
 }
 
@@ -93,7 +106,7 @@ function replaceRequireHelpers(code: string, helperNames: string[]): string {
     const helperPattern = new RegExp(
       `(^|[^\\w$])(${escapeRegExp(
         helperName
-      )}\\s*=\\s*)\\/\\*\\s*@__PURE__\\s*\\*\\/\\s*\\(\\([^]*?\\)\\(function\\([^)]*\\)\\s*\\{[^]*?Calling \`require\` for[^]*?\\}\\)`,
+      )}\\s*=\\s*)${REQUIRE_HELPER_START}[^]*?\\)\\(function\\([^)]*\\)\\s*\\{[^]*?Calling \`require\` for[^]*?\\}\\)`,
       'g'
     );
     transformed = transformed.replace(helperPattern, '$1$2__pieBrowserCjsRequire');
@@ -282,6 +295,18 @@ const __pieBrowserCjsPropTypesRequire = new Proxy({
   return `${lines.join('\n')}\n`;
 }
 
+// A rewritten chunk must keep no require helper and still be a module: an export of a name the
+// rewrite removed parses, but fails to load in a browser ("Export 'p' is not defined").
+function rewrittenChunkProblems(fileName: string, code: string): string[] {
+  const problems: string[] = [];
+  if (code.includes(REQUIRE_PROXY_MESSAGE)) {
+    problems.push("Rolldown's require helper is still in it");
+  }
+  const { errors } = parseSync(fileName, code, { sourceType: 'module', showSemanticErrors: true });
+  problems.push(...errors.map((error) => error.message));
+  return problems;
+}
+
 export function browserCjsRequireInteropPlugin(): Plugin {
   return {
     name: 'pie-browser-cjs-require-interop',
@@ -295,7 +320,9 @@ export function browserCjsRequireInteropPlugin(): Plugin {
 
         const helperNames = collectRequireHelperNames(output.code);
         if (helperNames.length === 0) {
-          continue;
+          this.error(
+            `[pie-browser-cjs-require-interop] ${output.fileName} carries Rolldown's require proxy, but the plugin could not find the Rolldown require helper to rewrite. Update REQUIRE_HELPER_START for this Rolldown version.`
+          );
         }
 
         const requiredSpecifiers = collectRequireSpecifiers(output.code, helperNames);
@@ -345,12 +372,19 @@ export function browserCjsRequireInteropPlugin(): Plugin {
           helperChunk.helperNames
         );
         const insertionIndex = findImportInsertionIndex(transformedCode);
-        helperChunk.chunk.code = `${transformedCode.slice(
+        const rewrittenCode = `${transformedCode.slice(
           0,
           insertionIndex
         )}${makeRequireInteropPrelude(helperChunk.requiredSpecifiers)}${transformedCode.slice(
           insertionIndex
         )}`;
+        const problems = rewrittenChunkProblems(helperChunk.chunk.fileName, rewrittenCode);
+        if (problems.length > 0) {
+          this.error(
+            `[pie-browser-cjs-require-interop] ${helperChunk.chunk.fileName} is broken after the require helper rewrite: ${problems.join('; ')}`
+          );
+        }
+        helperChunk.chunk.code = rewrittenCode;
       }
     },
   };
