@@ -1,5 +1,20 @@
 # @pie-element/venn-classification
 
+## 0.1.15
+
+### Patch Changes
+
+- [#816](https://github.com/pie-framework/pie-elements-ng/pull/816) [`19886a6`](https://github.com/pie-framework/pie-elements-ng/commit/19886a60a015e24ac9b7655dfa3c191acf9e1d43) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming): emit the registry's required tokens from the presets and let component hooks fall back to --pie-* roles (PIE-1571)
+
+- [#830](https://github.com/pie-framework/pie-elements-ng/pull/830) [`f315a83`](https://github.com/pie-framework/pie-elements-ng/commit/f315a8375cdd1bfb601e622edb5ea28b70c8486d) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the tiptap group across 1 directory with 25 updates
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/delivery-events-svelte@0.2.8
+
 ## 0.1.14
 
 ### Patch Changes

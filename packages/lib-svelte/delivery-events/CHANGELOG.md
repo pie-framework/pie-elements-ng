@@ -1,5 +1,14 @@
 # @pie-lib/delivery-events-svelte
 
+## 0.2.8
+
+### Patch Changes
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921)]:
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-player-events@0.2.7
+
 ## 0.2.7
 
 ### Patch Changes

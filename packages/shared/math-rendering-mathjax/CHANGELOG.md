@@ -1,5 +1,17 @@
 # @pie-element/shared-math-rendering-mathjax
 
+## 0.1.14
+
+### Patch Changes
+
+- [#816](https://github.com/pie-framework/pie-elements-ng/pull/816) [`19886a6`](https://github.com/pie-framework/pie-elements-ng/commit/19886a60a015e24ac9b7655dfa3c191acf9e1d43) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming): emit the registry's required tokens from the presets and let component hooks fall back to --pie-* roles (PIE-1571)
+
+- [#817](https://github.com/pie-framework/pie-elements-ng/pull/817) [`2b23476`](https://github.com/pie-framework/pie-elements-ng/commit/2b23476a7bb5d3d2d3a3ba68fad13bc29717460c) Thanks [@chillenious](https://github.com/chillenious)! - feat: answer eliminator support for multiple choice math labels and drag-and-drop elements (PIE-1795, PIE-1814)
+
+- [#829](https://github.com/pie-framework/pie-elements-ng/pull/829) [`b22696f`](https://github.com/pie-framework/pie-elements-ng/commit/b22696f5bb000961edd08c8fe0d16330af285c7f) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
 ## 0.1.13
 
 ### Patch Changes
