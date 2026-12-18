@@ -1,5 +1,11 @@
 # @pie-element/shared-feedback
 
+## 0.1.8
+
+### Patch Changes
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
 ## 0.1.7
 
 ### Patch Changes

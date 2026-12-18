@@ -1,5 +1,32 @@
 # @pie-element/placement-ordering
 
+## 15.1.6
+
+### Patch Changes
+
+- [#809](https://github.com/pie-framework/pie-elements-ng/pull/809) [`c2fb9ec`](https://github.com/pie-framework/pie-elements-ng/commit/c2fb9ec078a1583b092dc375e297ebc29d9a50d3) Thanks [@arimieandreea](https://github.com/arimieandreea)! - VoiceOver in Safari now says what the drag elements announce: that a choice is selected, which drop area it is over, and what a drop did (PIE-1023). The shared live region empties itself 100 ms after each message, which was before VoiceOver in Safari came to read it, so these messages were never said there. In Safari and other WebKit browsers (every browser on iOS and iPadOS) each message now stays 1.5 seconds before the region empties, still too short for a screen reader reading down the page to find it there later. Other browsers keep 100 ms, as before. In categorize, after a keyboard drop the answer choice that landed now takes focus 150 ms later in WebKit: given it at once, VoiceOver there often stayed on the choice that had gone and said nothing of the drop. VoiceOver may say "web content" just before the result. Other browsers move focus at once, as before. `@pie-lib/drag` exports the check as `isWebKit`, with `announcementClearMs` and `WEBKIT_ANNOUNCEMENT_CLEAR_MS`.
+
+- [#816](https://github.com/pie-framework/pie-elements-ng/pull/816) [`19886a6`](https://github.com/pie-framework/pie-elements-ng/commit/19886a60a015e24ac9b7655dfa3c191acf9e1d43) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming): emit the registry's required tokens from the presets and let component hooks fall back to --pie-* roles (PIE-1571)
+
+- [#822](https://github.com/pie-framework/pie-elements-ng/pull/822) [`99450e1`](https://github.com/pie-framework/pie-elements-ng/commit/99450e13ff3c66e921a8df4821472a47cdc54609) Thanks [@arimieandreea](https://github.com/arimieandreea)! - fix(placement-ordering): say moves to the first and last position PIE…
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`c2fb9ec`](https://github.com/pie-framework/pie-elements-ng/commit/c2fb9ec078a1583b092dc375e297ebc29d9a50d3), [`881d7dc`](https://github.com/pie-framework/pie-elements-ng/commit/881d7dc8912e62e1a7d6d6bf03a0a6852f84b6c9), [`c2e3154`](https://github.com/pie-framework/pie-elements-ng/commit/c2e31544c1a71deae9f0068a61ff25d87a9c07f1), [`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`a55c24f`](https://github.com/pie-framework/pie-elements-ng/commit/a55c24ffd72c3aa7833ec0faaf3616423789808b), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`6280717`](https://github.com/pie-framework/pie-elements-ng/commit/6280717892096c93d6799abfead04c00e5eeaaec), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`56837d1`](https://github.com/pie-framework/pie-elements-ng/commit/56837d1ca4f946904041d97dcf5889b36af14454), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-lib/drag@5.0.14
+  - @pie-element/shared-math-rendering-mathjax@0.1.14
+  - @pie-lib/editable-html-tip-tap@3.2.3
+  - @pie-lib/render-ui@8.1.3
+  - @pie-lib/correct-answer-toggle@5.0.14
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-player-events@0.2.7
+  - @pie-element/shared-configure-events@0.1.7
+  - @pie-element/shared-controller-utils@0.2.1
+  - @pie-element/shared-feedback@0.1.8
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/config-ui@14.0.14
+
 ## 15.1.5
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @pie-element/shared-editor-runtime
 
+## 0.1.8
+
+### Patch Changes
+
+- [#830](https://github.com/pie-framework/pie-elements-ng/pull/830) [`f315a83`](https://github.com/pie-framework/pie-elements-ng/commit/f315a8375cdd1bfb601e622edb5ea28b70c8486d) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the tiptap group across 1 directory with 25 updates
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
 ## 0.1.7
 
 ### Patch Changes

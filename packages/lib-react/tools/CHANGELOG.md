@@ -1,5 +1,18 @@
 # @pie-lib/tools
 
+## 3.0.9
+
+### Patch Changes
+
+- [#816](https://github.com/pie-framework/pie-elements-ng/pull/816) [`19886a6`](https://github.com/pie-framework/pie-elements-ng/commit/19886a60a015e24ac9b7655dfa3c191acf9e1d43) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming): emit the registry's required tokens from the presets and let component hooks fall back to --pie-* roles (PIE-1571)
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd)]:
+  - @pie-lib/render-ui@8.1.3
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/style-utils@3.0.7
+
 ## 3.0.8
 
 ### Patch Changes

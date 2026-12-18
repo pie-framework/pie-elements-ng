@@ -1,5 +1,26 @@
 # @pie-lib/editable-html-tip-tap
 
+## 3.2.3
+
+### Patch Changes
+
+- [#816](https://github.com/pie-framework/pie-elements-ng/pull/816) [`19886a6`](https://github.com/pie-framework/pie-elements-ng/commit/19886a60a015e24ac9b7655dfa3c191acf9e1d43) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming): emit the registry's required tokens from the presets and let component hooks fall back to --pie-* roles (PIE-1571)
+
+- [#826](https://github.com/pie-framework/pie-elements-ng/pull/826) [`de65284`](https://github.com/pie-framework/pie-elements-ng/commit/de65284289a0ffcf29b224b955cee60081c2de50) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - fix: copy math from the equation editor as bare LaTeX, and paste it into rich text as math (PIE-1815)
+
+- [#830](https://github.com/pie-framework/pie-elements-ng/pull/830) [`f315a83`](https://github.com/pie-framework/pie-elements-ng/commit/f315a8375cdd1bfb601e622edb5ea28b70c8486d) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the tiptap group across 1 directory with 25 updates
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`c2fb9ec`](https://github.com/pie-framework/pie-elements-ng/commit/c2fb9ec078a1583b092dc375e297ebc29d9a50d3), [`881d7dc`](https://github.com/pie-framework/pie-elements-ng/commit/881d7dc8912e62e1a7d6d6bf03a0a6852f84b6c9), [`c2e3154`](https://github.com/pie-framework/pie-elements-ng/commit/c2e31544c1a71deae9f0068a61ff25d87a9c07f1), [`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`a55c24f`](https://github.com/pie-framework/pie-elements-ng/commit/a55c24ffd72c3aa7833ec0faaf3616423789808b), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`6280717`](https://github.com/pie-framework/pie-elements-ng/commit/6280717892096c93d6799abfead04c00e5eeaaec), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`50a883a`](https://github.com/pie-framework/pie-elements-ng/commit/50a883a185a44d8b5ddf76b9f395409d88de0fa8), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd)]:
+  - @pie-lib/drag@5.0.14
+  - @pie-element/shared-math-rendering-mathjax@0.1.14
+  - @pie-lib/render-ui@8.1.3
+  - @pie-lib/math-input-mathlive@2.0.7
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/math-toolbar@4.0.14
+
 ## 3.2.2
 
 ### Patch Changes

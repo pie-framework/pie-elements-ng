@@ -1,5 +1,13 @@
 # @pie-element/shared-player-events
 
+## 0.2.7
+
+### Patch Changes
+
+- [#834](https://github.com/pie-framework/pie-elements-ng/pull/834) [`4f1ec97`](https://github.com/pie-framework/pie-elements-ng/commit/4f1ec97081cf4f5640fd1f68fbec3b996d915e92) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump @pie-players/pie-context from 1.0.0-beta.12 to 1.0.0-beta.14
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
 ## 0.2.6
 
 ### Patch Changes

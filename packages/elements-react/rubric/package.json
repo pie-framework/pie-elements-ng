@@ -1,6 +1,6 @@
 {
   "name": "@pie-element/rubric",
-  "version": "9.0.13",
+  "version": "9.0.14",
   "description": "Rubric Scoring Interaction",
   "license": "MIT",
   "repository": {
@@ -122,7 +122,7 @@
     },
     "browserEditorRuntime": {
       "name": "@pie-element/shared-editor-runtime",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "views": {
         "delivery": "editor-runtime/delivery",
         "author": "editor-runtime/author",
