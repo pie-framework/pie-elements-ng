@@ -9,13 +9,15 @@
  * prompts embed videos, audio and simulations in frames. A frame loads from an https origin other
  * than the document's, inside the sandbox and permissions of `FRAME_SANDBOX` and `FRAME_ALLOW`;
  * `srcdoc` is not an allowed attribute. An `<object>` holding an image becomes an `<img>`; any
- * other `<object>` is removed.
+ * other `<object>` is removed. Inline styles and SVG attributes go through `filterCssAttributes`,
+ * which pie-players' item markup sanitizer applies too.
  * https://github.com/pie-framework/pie-players/blob/develop/packages/players-shared/src/security/sanitize-forbidden-lists.ts
  */
 
 import DOMPurify, { type Config } from 'dompurify';
 import { markAuthoredColors } from './authored-colors.js';
 import { AUTOPLAY_AUDIO_MARKUP_ATTRS } from './prompt-audio.js';
+import { filterCssAttributes } from './sanitize-style-attribute.js';
 
 export const MODEL_HTML_FORBIDDEN_TAGS = [
   'script',
@@ -49,6 +51,18 @@ export const MODEL_HTML_FORBIDDEN_ATTRS = [
   'onbeforeunload',
   'formaction',
   'xlink:href',
+  // Top-layer entry points. A popover or a modal dialog renders in the top layer, above the host
+  // page and any host modal, and these open one without script: a click on a `popovertarget` or
+  // `commandfor` button, or interest in an `interestfor` element. DOMPurify keeps the popover pair
+  // and the invoker-command pair, and dropping `popover` too renders an authored popover in place
+  // rather than leaving it hidden. `<dialog>` stays: with no invoker it opens only non-modally,
+  // absolutely positioned like any other authored box.
+  'popover',
+  'popovertarget',
+  'popovertargetaction',
+  'command',
+  'commandfor',
+  'interestfor',
 ];
 
 // Tags authored content uses beyond DOMPurify's defaults. The rest are MathML that DOMPurify
@@ -209,6 +223,8 @@ function getPurifier(): typeof DOMPurify {
     }
   });
   purifier.addHook('afterSanitizeAttributes', containFrame);
+  // Before the color markers, which read the filtered style.
+  purifier.addHook('afterSanitizeAttributes', filterCssAttributes);
   purifier.addHook('afterSanitizeAttributes', markAuthoredColors);
   return purifier;
 }
@@ -223,7 +239,8 @@ let cachedChars = 0;
 /**
  * Returns `html` with scripts, event handlers, `javascript:` URLs and the forbidden tags and
  * attributes removed, and frames contained by `FRAME_SANDBOX` and `FRAME_ALLOW`. A link that only plays an
- * `<audio>` keeps working; see `PLAY_AUDIO_ATTR`.
+ * `<audio>` keeps working; see `PLAY_AUDIO_ATTR`. Inline styles and SVG attributes are filtered by
+ * `filterCssAttributes`.
  * Elements with an authored color carry the markers a color scheme overrides them by; see
  * `markAuthoredColors`.
  * Returns an empty string where there is no DOM to sanitize against.
