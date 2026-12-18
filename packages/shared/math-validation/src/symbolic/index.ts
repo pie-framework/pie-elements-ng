@@ -12,10 +12,29 @@ import {
   isTooLargeToExpand,
 } from './expansion.js';
 import { areNumericallyEquivalent, getVariables } from './utils.js';
+import { isMathEqual as isLiteralEqual } from '../literal/index.js';
+import { spendOnWidth, WorkBudgetExceeded, withWorkBudget } from './work-budget.js';
 
 const m: any = mathjs;
 const log = logger('mv:symbolic');
 const { rationalize } = mathjs;
+
+// The work a comparison may do, in the units of work-budget.ts: between 100 and 320 ms of CPU time.
+// The costliest fixture comparison needs a sixth of it, and an equation with a polynomial of 12 terms fits.
+const WORK_BUDGET = 250_000;
+
+// The work for a pair far apart in size, as a short answer and a long one. Such a pair is rarely equal
+// and takes much more work than a close pair, so it gets a tenth of the budget (see `lopsided`). The
+// costliest fixture pair of this kind needs a sixth of that.
+const LOPSIDED_WORK_BUDGET = WORK_BUDGET / 10;
+
+// A step that fails is skipped by the catch blocks below, but a budget that ran out is not a step that
+// failed: the comparison stops there.
+const skipFailure = (error: unknown) => {
+  if (error instanceof WorkBudgetExceeded) {
+    throw error;
+  }
+};
 
 // an angle counts as k quarter turns (90°, 180°, ...) only when it is one up to floating-point error,
 // which keeps angles that are only close, like 89.9999°, 1.5708 or 9090.001°, from being matched
@@ -163,8 +182,8 @@ const normalize = (
       if (!arg.isFunctionNode && !arg.isArrayNode && !containsInverseFlag && !pi) {
         try {
           arg = simplify(arg);
-        } catch {
-          // ok;
+        } catch (error) {
+          skipFailure(error);
         }
       }
 
@@ -187,8 +206,8 @@ const normalize = (
             } else {
               arg = rationalize(simplified, {}, true).expression;
             }
-          } catch {
-            // ok;
+          } catch (error) {
+            skipFailure(error);
           }
         }
 
@@ -207,7 +226,9 @@ const normalize = (
       } else {
         r = rationalize(r, {}, true).expression;
       }
-    } catch {}
+    } catch (error) {
+      skipFailure(error);
+    }
   }
 
   if (r.conditionals && r.params) {
@@ -223,7 +244,9 @@ const normalize = (
     // overcome TypeError
     try {
       r = simplify(r);
-    } catch {}
+    } catch (error) {
+      skipFailure(error);
+    }
   }
 
   log('[normalize] input: ', a.toString(), 'output: ', r.toString());
@@ -280,9 +303,37 @@ const isPlainExpression = (node: MathNode) =>
   !node.isArrayNode &&
   !RELATIONS.includes(node.fn ?? '');
 
-export const isMathEqual = (a: any, b: any) => {
-  let as: MathNode;
-  let bs: MathNode;
+// whether the values at sample points can decide: not an equation, an inequality or a list, and not a
+// sum under a variable exponent, which sample points can't tell from its absolute value
+const canBeSampled = (node: MathNode) => isPlainExpression(node) && !hasVariableExponentOfSum(node);
+
+// whether two expressions have the same values at sample points, and the denominators are zero at the
+// same values, so a removable hole still keeps two forms apart (PIE-1540)
+const haveSameSampledValues = (a: MathNode, b: MathNode, tolerance?: number) => {
+  const variables = [...new Set([...getVariables(a), ...getVariables(b)])];
+
+  return (
+    areNumericallyEquivalent(a, b, variables, tolerance, { sameDomain: true }) &&
+    haveSameDenominatorZeros(a, b, variables)
+  );
+};
+
+// How close the values of two expressions must be, when the expressions are compared as given and
+// not simplified first: they differ only by the rounding of the order the operations come in, so the
+// tolerance is tight, which keeps a difference that is small next to large values from passing.
+const AS_GIVEN_TOLERANCE = 1e-13;
+
+/**
+ * Whether two expressions are equal, within a budget of work.
+ *
+ * When simplifying them takes more than the budget allows, a plain expression is compared by its
+ * values at sample points, as one too large to multiply out is, and anything else by its form, as the
+ * literal mode does without options, which never matches expressions that are not equal.
+ *
+ * `lopsided` is for a pair far apart in size, which gets a smaller budget.
+ */
+export const isMathEqual = (a: any, b: any, { lopsided = false } = {}) => {
+  const budget = lopsided ? LOPSIDED_WORK_BUDGET : WORK_BUDGET;
 
   if (a?.isUnit && b?.isUnit) {
     try {
@@ -297,6 +348,41 @@ export const isMathEqual = (a: any, b: any) => {
     log('[isMathEqual] Mismatched unit comparison:', a?.toString?.(), b?.toString?.());
     return false;
   }
+
+  // normalize changes the nodes it is given, and the values at sample points are read from these
+  const originals: [MathNode, MathNode] = [a.cloneDeep(), b.cloneDeep()];
+
+  try {
+    return withWorkBudget(budget, () => areEqual(a, b, originals));
+  } catch (error) {
+    if (!(error instanceof WorkBudgetExceeded)) {
+      throw error;
+    }
+  }
+
+  log('[isMathEqual] over budget:', originals[0].toString(), '==?', originals[1].toString());
+
+  try {
+    // A value that is not defined, as tan(90°) is not, has no value at a sample point either, and
+    // normalize is what reads it as one.
+    if (originals.every((node) => canBeSampled(node) && !snapTrigonometricValues(node).changed)) {
+      return withWorkBudget(budget, () => haveSameSampledValues(...originals, AS_GIVEN_TOLERANCE));
+    }
+  } catch (error) {
+    if (!(error instanceof WorkBudgetExceeded)) {
+      throw error;
+    }
+  }
+
+  return isLiteralEqual(originals[0], originals[1]);
+};
+
+const areEqual = (a: any, b: any, originals: [MathNode, MathNode]) => {
+  let as: MathNode;
+  let bs: MathNode;
+
+  spendOnWidth(a);
+  spendOnWidth(b);
 
   // when either side is too large, neither is multiplied out, so that both keep a comparable form
   const expand = !isTooLargeToExpand(a) && !isTooLargeToExpand(b);
@@ -381,15 +467,10 @@ export const isMathEqual = (a: any, b: any) => {
   // not multiplied out, only their values can show that two expressions are equal, at points where
   // both sides are defined or neither is. With a variable denominator, the denominators must also be
   // zero at the same values, so a removable hole still keeps two forms apart (PIE-1540)
-  if (
-    expansion.skipped &&
-    [as, bs].every((node) => isPlainExpression(node) && !hasVariableExponentOfSum(node))
-  ) {
-    const variables = [...new Set([...getVariables(as), ...getVariables(bs)])];
-    return (
-      areNumericallyEquivalent(as, bs, variables, undefined, { sameDomain: true }) &&
-      haveSameDenominatorZeros(as, bs, variables)
-    );
+  if (expansion.skipped && [as, bs].every(canBeSampled)) {
+    // The normalized forms can differ at a sample point by more than the tolerance although they are
+    // equal, when terms of a high degree cancel, so the forms as given are read too.
+    return haveSameSampledValues(as, bs) || haveSameSampledValues(...originals, AS_GIVEN_TOLERANCE);
   }
 
   return equality;

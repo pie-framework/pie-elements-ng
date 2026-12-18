@@ -93,7 +93,13 @@ const compare = (a: Latex, b: Latex, opts: Opts): boolean => {
   const al = lta.convert(a);
   const bl = lta.convert(b);
 
-  if (differenceIsTooGreat(al, bl)) {
+  // Literal answers match only when they are close in size, so a pair far apart is a quick no. The
+  // symbolic mode can match a longer form with a shorter one, as a product written out and the same
+  // product in factors, so there the size doesn't decide: such a pair is compared like any other, with
+  // less work allowed.
+  const lopsided = differenceIsTooGreat(al, bl);
+
+  if (lopsided && opts.mode === 'literal') {
     return false;
   }
 
@@ -103,9 +109,9 @@ const compare = (a: Latex, b: Latex, opts: Opts): boolean => {
 
   if (opts.mode === 'literal') {
     return isLiteralEqual(amo, bmo, opts.literal);
-  } else {
-    return isSymbolicEqual(amo, bmo);
   }
+
+  return isSymbolicEqual(amo, bmo, { lopsided });
 };
 
 export const latexEqual = (typedA: Latex, typedB: Latex, opts: Opts): boolean => {
