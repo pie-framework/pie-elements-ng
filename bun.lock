@@ -535,7 +535,7 @@
     },
     "packages/elements-react/hotspot": {
       "name": "@pie-element/hotspot",
-      "version": "12.1.6",
+      "version": "12.1.7",
       "dependencies": {
         "@emotion/react": "^11.14.0",
         "@mui/icons-material": "^7.3.4",
