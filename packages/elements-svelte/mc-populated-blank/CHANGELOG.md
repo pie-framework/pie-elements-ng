@@ -1,5 +1,21 @@
 # @pie-element/mc-populated-blank
 
+## 0.4.3
+
+### Patch Changes
+
+- [#838](https://github.com/pie-framework/pie-elements-ng/pull/838) [`e4420d2`](https://github.com/pie-framework/pie-elements-ng/commit/e4420d2cdc877737d0f4190b3671967b85a0f652) Thanks [@chillenious](https://github.com/chillenious)! - fix(mc-populated-blank): set the blank against punctuation next to it (PIE-1824)
+
+  In sentence layouts the blank no longer keeps a space before closing punctuation or after an opening bracket or quote, even where the template has one, and that punctuation stays on the blank's line. Templates with a space there, such as `wild {{blank}} .`, render `wild ___.` and no longer match Learnosity's cloze renderer.
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-controller-utils@0.2.1
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/delivery-events-svelte@0.2.8
+
 ## 0.4.2
 
 ### Patch Changes

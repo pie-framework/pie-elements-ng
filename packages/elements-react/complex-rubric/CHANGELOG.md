@@ -1,5 +1,22 @@
 # @pie-element/complex-rubric
 
+## 8.0.15
+
+### Patch Changes
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-lib/render-ui@8.1.3
+  - @pie-element/shared-player-events@0.2.7
+  - @pie-element/multi-trait-rubric@9.0.15
+  - @pie-element/rubric@9.0.14
+  - @pie-element/shared-configure-events@0.1.7
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/config-ui@14.0.14
+  - @pie-lib/rubric@3.0.14
+
 ## 8.0.14
 
 ### Patch Changes

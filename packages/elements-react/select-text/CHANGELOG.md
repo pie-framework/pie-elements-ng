@@ -1,5 +1,32 @@
 # @pie-element/select-text
 
+## 14.1.7
+
+### Patch Changes
+
+- [#817](https://github.com/pie-framework/pie-elements-ng/pull/817) [`2b23476`](https://github.com/pie-framework/pie-elements-ng/commit/2b23476a7bb5d3d2d3a3ba68fad13bc29717460c) Thanks [@chillenious](https://github.com/chillenious)! - feat: answer eliminator support for multiple choice math labels and drag-and-drop elements (PIE-1795, PIE-1814)
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
+- [#819](https://github.com/pie-framework/pie-elements-ng/pull/819) [`cee5a71`](https://github.com/pie-framework/pie-elements-ng/commit/cee5a710fe1a61faf8c967de8dcb2230ac965a8e) Thanks [@chillenious](https://github.com/chillenious)! - fix(text-select): restore token styles under the element theme
+  
+  Since render-ui 8.1.0 select-text's tokens rendered with none of their styles: no hover fill or focus ring, no selected, highlighted or print border, and unstyled correct, incorrect and missing markings.
+- Updated dependencies [[`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`a55c24f`](https://github.com/pie-framework/pie-elements-ng/commit/a55c24ffd72c3aa7833ec0faaf3616423789808b), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`6280717`](https://github.com/pie-framework/pie-elements-ng/commit/6280717892096c93d6799abfead04c00e5eeaaec), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`56837d1`](https://github.com/pie-framework/pie-elements-ng/commit/56837d1ca4f946904041d97dcf5889b36af14454), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd), [`cee5a71`](https://github.com/pie-framework/pie-elements-ng/commit/cee5a710fe1a61faf8c967de8dcb2230ac965a8e), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-element/shared-math-rendering-mathjax@0.1.14
+  - @pie-lib/editable-html-tip-tap@3.2.3
+  - @pie-lib/render-ui@8.1.3
+  - @pie-lib/correct-answer-toggle@5.0.14
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-player-events@0.2.7
+  - @pie-element/shared-configure-events@0.1.7
+  - @pie-element/shared-controller-utils@0.2.1
+  - @pie-element/shared-feedback@0.1.8
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-lib/config-ui@14.0.14
+  - @pie-lib/text-select@4.0.14
+
 ## 14.1.6
 
 ### Patch Changes

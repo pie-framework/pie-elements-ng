@@ -1,5 +1,25 @@
 # @pie-lib/render-ui
 
+## 8.1.3
+
+### Patch Changes
+
+- [#816](https://github.com/pie-framework/pie-elements-ng/pull/816) [`19886a6`](https://github.com/pie-framework/pie-elements-ng/commit/19886a60a015e24ac9b7655dfa3c191acf9e1d43) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(theming): emit the registry's required tokens from the presets and let component hooks fall back to --pie-* roles (PIE-1571)
+
+- [#818](https://github.com/pie-framework/pie-elements-ng/pull/818) [`4faf427`](https://github.com/pie-framework/pie-elements-ng/commit/4faf4276699f8752647f31c15929ac92fd518ad2) Thanks [@chillenious](https://github.com/chillenious)! - fix(render-ui): keep host padding inside the full-width legend prompt (PIE-1797)
+
+- [#829](https://github.com/pie-framework/pie-elements-ng/pull/829) [`b22696f`](https://github.com/pie-framework/pie-elements-ng/commit/b22696f5bb000961edd08c8fe0d16330af285c7f) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps): bump the test-dependencies group across 1 directory with 3 updates
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
+- [#850](https://github.com/pie-framework/pie-elements-ng/pull/850) [`321859b`](https://github.com/pie-framework/pie-elements-ng/commit/321859bab1219570640c32e751ed43b4f9f5ea9e) Thanks [@PatriciaRomaniuc](https://github.com/PatriciaRomaniuc)! - fix(render-ui, mask-markup): let table cells keep the alignment their table or row sets (PIE-1847)
+- Updated dependencies [[`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`a55c24f`](https://github.com/pie-framework/pie-elements-ng/commit/a55c24ffd72c3aa7833ec0faaf3616423789808b), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921)]:
+  - @pie-element/shared-math-rendering-mathjax@0.1.14
+  - @pie-lib/icons@5.0.8
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-utils@0.1.13
+
 ## 8.1.2
 
 ### Patch Changes

@@ -1,5 +1,28 @@
 # @pie-element/math-templated
 
+## 8.0.14
+
+### Patch Changes
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+- Updated dependencies [[`c2fb9ec`](https://github.com/pie-framework/pie-elements-ng/commit/c2fb9ec078a1583b092dc375e297ebc29d9a50d3), [`881d7dc`](https://github.com/pie-framework/pie-elements-ng/commit/881d7dc8912e62e1a7d6d6bf03a0a6852f84b6c9), [`c2e3154`](https://github.com/pie-framework/pie-elements-ng/commit/c2e31544c1a71deae9f0068a61ff25d87a9c07f1), [`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`a55c24f`](https://github.com/pie-framework/pie-elements-ng/commit/a55c24ffd72c3aa7833ec0faaf3616423789808b), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`6280717`](https://github.com/pie-framework/pie-elements-ng/commit/6280717892096c93d6799abfead04c00e5eeaaec), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`56837d1`](https://github.com/pie-framework/pie-elements-ng/commit/56837d1ca4f946904041d97dcf5889b36af14454), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`5b469fa`](https://github.com/pie-framework/pie-elements-ng/commit/5b469fabd714236ae941362c797a6ec56221cbe8), [`9d6055f`](https://github.com/pie-framework/pie-elements-ng/commit/9d6055fb4c21287d34b0d23c703bbf6aa076324b), [`63ab3a5`](https://github.com/pie-framework/pie-elements-ng/commit/63ab3a545c0b14620bead5e7f3f62a530eaf1b19), [`50a883a`](https://github.com/pie-framework/pie-elements-ng/commit/50a883a185a44d8b5ddf76b9f395409d88de0fa8), [`467490c`](https://github.com/pie-framework/pie-elements-ng/commit/467490ca98df1c5911f8ac8ce12d20b98807fa1f), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-lib/mask-markup@4.2.4
+  - @pie-element/shared-math-rendering-mathjax@0.1.14
+  - @pie-lib/editable-html-tip-tap@3.2.3
+  - @pie-lib/render-ui@8.1.3
+  - @pie-lib/math-input-mathlive@2.0.7
+  - @pie-lib/correct-answer-toggle@5.0.14
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-player-events@0.2.7
+  - @pie-element/shared-configure-events@0.1.7
+  - @pie-element/shared-controller-utils@0.2.1
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-framework/math-validation@2.0.6
+  - @pie-lib/config-ui@14.0.14
+  - @pie-lib/math-toolbar@4.0.14
+
 ## 8.0.13
 
 ### Patch Changes

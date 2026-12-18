@@ -1,5 +1,36 @@
 # @pie-element/math-inline
 
+## 13.1.3
+
+### Patch Changes
+
+- [#835](https://github.com/pie-framework/pie-elements-ng/pull/835) [`26f9685`](https://github.com/pie-framework/pie-elements-ng/commit/26f9685d7009682d119ac9cea80b444d55ddff7c) Thanks [@dependabot](https://github.com/apps/dependabot)! - chore(deps)(deps-dev): bump vite from 8.4.1 to 8.4.2
+
+- [#840](https://github.com/pie-framework/pie-elements-ng/pull/840) [`b39ff82`](https://github.com/pie-framework/pie-elements-ng/commit/b39ff82b03eb728fd54f56abdc98848ed973d173) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - fix(math-inline): score Advanced Multi answers saved with the spaces around their box (PIE-1826)
+
+- [#846](https://github.com/pie-framework/pie-elements-ng/pull/846) [`a174d8f`](https://github.com/pie-framework/pie-elements-ng/commit/a174d8f46f021250ed9844c028f7d5b8b68eca7e) Thanks [@CarlaCostea](https://github.com/CarlaCostea)! - fix(math-inline): score units that MathLive saves as operator names (PIE-1828)
+
+- [#820](https://github.com/pie-framework/pie-elements-ng/pull/820) [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393) Thanks [@lakatosandrei](https://github.com/lakatosandrei)! - feat: withhold the correct response in evaluate mode when the env sets `revealCorrectResponse: false`
+  
+  With `role: "student"`, multiple-choice, ebsr, explicit-constructed-response, inline-dropdown and math-inline mark only the student's own response, and offer no Show correct answer toggle. Their view model holds no correct response. pie-players' item session control sets the field under `feedback: "correctness"`. An env without the field, or with `role: "instructor"`, renders as before. `withholdsCorrectResponse(env)` in `@pie-element/shared-controller-utils` is the check.
+- Updated dependencies [[`cd89359`](https://github.com/pie-framework/pie-elements-ng/commit/cd8935934e73f31f095f81eceb59c8ef78844399), [`a55c24f`](https://github.com/pie-framework/pie-elements-ng/commit/a55c24ffd72c3aa7833ec0faaf3616423789808b), [`eccaacc`](https://github.com/pie-framework/pie-elements-ng/commit/eccaacc198076bdcf207c515a9411598a4db7b5c), [`6280717`](https://github.com/pie-framework/pie-elements-ng/commit/6280717892096c93d6799abfead04c00e5eeaaec), [`2244e5e`](https://github.com/pie-framework/pie-elements-ng/commit/2244e5e0310b038058ee03cee692d9c1801dfb1b), [`56837d1`](https://github.com/pie-framework/pie-elements-ng/commit/56837d1ca4f946904041d97dcf5889b36af14454), [`578f698`](https://github.com/pie-framework/pie-elements-ng/commit/578f69881b8b5f8d7d217f4c61408cd81caeb208), [`0857e62`](https://github.com/pie-framework/pie-elements-ng/commit/0857e62c30633323c5b12de9950b08fbfc411921), [`9d6055f`](https://github.com/pie-framework/pie-elements-ng/commit/9d6055fb4c21287d34b0d23c703bbf6aa076324b), [`63ab3a5`](https://github.com/pie-framework/pie-elements-ng/commit/63ab3a545c0b14620bead5e7f3f62a530eaf1b19), [`50a883a`](https://github.com/pie-framework/pie-elements-ng/commit/50a883a185a44d8b5ddf76b9f395409d88de0fa8), [`467490c`](https://github.com/pie-framework/pie-elements-ng/commit/467490ca98df1c5911f8ac8ce12d20b98807fa1f), [`323fd89`](https://github.com/pie-framework/pie-elements-ng/commit/323fd89b79b02baef84cfb342ac7bdab998038dd), [`9b22772`](https://github.com/pie-framework/pie-elements-ng/commit/9b227720060f4ecfdc97b7b10caafd9e62fbf393)]:
+  - @pie-element/shared-math-rendering-mathjax@0.1.14
+  - @pie-lib/editable-html-tip-tap@3.2.3
+  - @pie-lib/render-ui@8.1.3
+  - @pie-lib/math-input-mathlive@2.0.7
+  - @pie-lib/correct-answer-toggle@5.0.14
+  - @pie-element/shared-i18n@0.2.2
+  - @pie-element/shared-player-events@0.2.7
+  - @pie-element/shared-configure-events@0.1.7
+  - @pie-element/shared-controller-utils@0.2.1
+  - @pie-element/shared-feedback@0.1.8
+  - @pie-element/shared-lodash@0.1.8
+  - @pie-element/shared-types@0.2.8
+  - @pie-element/shared-utils@0.1.13
+  - @pie-framework/math-validation@2.0.6
+  - @pie-lib/config-ui@14.0.14
+  - @pie-lib/math-toolbar@4.0.14
+
 ## 13.1.2
 
 ### Patch Changes
