@@ -1,10 +1,10 @@
 // @vitest-environment node
 /**
- * Runs the shared scoring code and Number Line's ticks compiled to the bundle target and checks they
- * give exactly the results the uncompiled code does. Vitest and the repo's Vite builds run the code
- * at es2020 or newer, so a dependency upgrade or new code that breaks only once lowered (`10n ** n`
- * becomes `Math.pow`, which throws on a BigInt: PIE-1006, PIE-1513) would pass every other check
- * and ship.
+ * Runs the shared scoring code and Number Line's ticks compiled with the bundle options and checks
+ * they give exactly the results the uncompiled code does. Vitest and the repo's Vite builds run the
+ * code at es2020 or newer, so a dependency upgrade or new code that breaks only once lowered
+ * (`10n ** n` becomes `Math.pow`, which throws on a BigInt: PIE-1006, PIE-1513) would pass every
+ * other check and ship.
  *
  * The whole bundle, dependencies included, compiles to the target: the pie-api-aws bundler
  * lowers dependencies too. To guard another shared package, add a probe.
@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { describe, expect, it } from 'vitest';
-import { BUNDLE_TARGET } from '../src/target.js';
+import { BUNDLE_ESBUILD_OPTIONS } from '../src/target.js';
 
 // The esbuild that esbuild-loader, and so the bundler, compiles with. It is not a dependency of
 // this package, so its types are not either; this is the part the test uses.
@@ -43,7 +43,7 @@ const numberLineSrc = fileURLToPath(
 
 const probes: Probe[] = [
   {
-    // The operator itself, so the target cannot drop below es2016 even while no dependency
+    // The operator itself, so `**` cannot be lowered to `Math.pow` again even while no dependency
     // raises a BigInt to a power.
     name: 'BigInt powers',
     resolveDir: fileURLToPath(new URL('.', import.meta.url)),
@@ -114,7 +114,10 @@ const probes: Probe[] = [
   },
 ];
 
-const run = async (probe: Probe, target: string): Promise<[string, unknown][]> => {
+const run = async (
+  probe: Probe,
+  options: { target: string; supported?: Record<string, boolean> }
+): Promise<[string, unknown][]> => {
   const { outputFiles } = await esbuild.build({
     stdin: { contents: probe.entry(), resolveDir: probe.resolveDir, loader: 'ts' },
     bundle: true,
@@ -122,7 +125,7 @@ const run = async (probe: Probe, target: string): Promise<[string, unknown][]> =
     format: 'iife',
     globalName: 'probe',
     platform: 'browser',
-    target,
+    ...options,
     // es2015 has no BigInt literals; esbuild warns and writes them as `BigInt(…)` calls.
     logLevel: 'silent',
   });
@@ -136,19 +139,21 @@ const run = async (probe: Probe, target: string): Promise<[string, unknown][]> =
     return await new Promise((resolve, reject) => {
       worker.once('message', resolve);
       worker.once('error', reject);
-      worker.once('exit', (code) => reject(new Error(`the ${target} bundle exited with ${code}`)));
+      worker.once('exit', (code) =>
+        reject(new Error(`the ${options.target} bundle exited with ${code}`))
+      );
     });
   } finally {
     await worker.terminate();
   }
 };
 
-describe(`code compiled to the bundle target (${BUNDLE_TARGET})`, () => {
+describe(`code compiled with the bundle options (${JSON.stringify(BUNDLE_ESBUILD_OPTIONS)})`, () => {
   for (const probe of probes) {
     it(`${probe.name} give the results they give uncompiled`, { timeout: 120_000 }, async () => {
       const [reference, lowered] = await Promise.all([
-        run(probe, 'esnext'),
-        run(probe, BUNDLE_TARGET),
+        run(probe, { target: 'esnext' }),
+        run(probe, BUNDLE_ESBUILD_OPTIONS),
       ]);
       expect(reference.length).toBeGreaterThan(0);
       expect(lowered.map(([name]) => name)).toEqual(reference.map(([name]) => name));
