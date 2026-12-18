@@ -1,5 +1,5 @@
 import type { MathNode } from 'mathjs';
-import { numeric } from '../mathjs.js';
+import { numeric, numericText } from '../mathjs.js';
 import { sort } from '../node-sort.js';
 import { haveSameZeros, type Polynomial, toPolynomial } from './polynomial.js';
 import { getVariables, haveProportionalValues } from './utils.js';
@@ -30,8 +30,8 @@ const constantExponent = (node: MathNode): number | undefined => {
   }
 
   try {
-    // ast-to-mathjs writes 8.0 as tzn(8, 1)
-    const value = numeric.evaluate(node.toString(), { tzn: (n: number) => n });
+    // numericText reads 8.0, which ast-to-mathjs writes as tzn(8, 1), as 8
+    const value = numeric.evaluate(numericText(node));
     return typeof value === 'number' && !Number.isNaN(value) ? value : Number.POSITIVE_INFINITY;
   } catch {
     return Number.POSITIVE_INFINITY;
@@ -166,9 +166,10 @@ export const isTooLargeToExpand = (node: MathNode): boolean => {
   return !(terms <= MAX_TERMS && terms * Math.max(1, getVariables(node).length) <= MAX_TERM_COST);
 };
 
-// a sum under a variable exponent, as in (x+1)^y. It is never multiplied out, since the exponent can
-// simplify to a constant on the way, but it isn't sampled either: where the base is negative the power
-// isn't real, so sample points can't tell (x+1)^y from |x+1|^y.
+// a sum with a variable in it under a variable exponent, as in (x+1)^y. It is never multiplied out,
+// since the exponent can simplify to a constant on the way, but it isn't sampled either: where the base
+// is negative the power isn't real, so sample points can't tell (x+1)^y from |x+1|^y. A sum of numbers,
+// as in (1+0.05)^t, is one number wherever it is read.
 export const hasVariableExponentOfSum = (node: MathNode): boolean =>
   node.filter((n) => {
     if (!n.isOperatorNode || n.fn !== 'pow' || !n.args) {
@@ -178,7 +179,11 @@ export const hasVariableExponentOfSum = (node: MathNode): boolean =>
     const [base, exponent] = n.args;
 
     return (
-      !!base && !!exponent && multipliedSums(base) > 0 && constantExponent(exponent) === undefined
+      !!base &&
+      !!exponent &&
+      multipliedSums(base) > 0 &&
+      getVariables(base).length > 0 &&
+      constantExponent(exponent) === undefined
     );
   }).length > 0;
 
@@ -265,7 +270,7 @@ export const denominatorFactors = (node: MathNode): MathNode[] => {
 };
 
 const productOf = (factors: MathNode[]): MathNode =>
-  numeric.parse(factors.map((factor) => `(${factor.toString()})`).join(' * ') || '1');
+  numeric.parse(factors.map((factor) => `(${numericText(factor)})`).join(' * ') || '1');
 
 // the factors that are polynomials, and the others, such as \sqrt{x}, |x| or a fraction
 const splitPolynomials = (factors: MathNode[], variables: string[]) => {

@@ -65,7 +65,11 @@ export default {
       // divided by -12 without flipping the signs: 9 ≤ r ≤ -3 has no solutions
       target: '-99 ≤  9-12r ≤  45',
       ne: ['-108/-12≤ -12r/-12 ≤  36/-12', '9 ≤ r ≤ -3'],
-      knownIssue: 'PIE-1465',
     },
+    // 5 < x < 1 has no solutions, and -5 < -x < -1 is 1 < x < 5
+    { target: '1<x<5', eq: ['-5<-x<-1'], ne: ['5<x<1'] },
+    // -1 < 1/x < 1 is x < -1 or x > 1, and 1 < 1/x < 2 is 1/2 < x < 1
+    { target: '-1<\\frac{1}{x}<1', ne: ['-1<x<1'] },
+    { target: '1<\\frac{1}{x}<2', eq: ['\\frac{1}{2}<x<1'], ne: ['1<x<2'] },
   ],
 };

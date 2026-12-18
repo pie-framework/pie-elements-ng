@@ -3,7 +3,8 @@ import type { MathNode } from 'mathjs';
 import {
   getVariables,
   haveSameElements,
-  getCoefficients,
+  getRationalReading,
+  isZeroAtZero,
   solveLinearEquation,
   transformEqualityInExpression,
   expressionsCanBeCompared,
@@ -12,13 +13,53 @@ import {
   areNumericallyEquivalent,
   areEquationsNumericallyEquivalent,
 } from './utils.js';
+import { haveSameSolutions } from './sign-chart.js';
 
 const m: any = mathjs;
 
+// the sign of the coefficient of the highest power, 0 when every coefficient is 0
+const leadingSign = (coefficients: unknown[]) => {
+  const leading = [...coefficients].reverse().find((coefficient) => !m.isZero(coefficient));
+  return leading === undefined ? 0 : m.isPositive(leading) ? 1 : -1;
+};
+
+// k when the coefficients of p are k times those of q, k not 0; undefined otherwise
+const proportion = (p: unknown[], q: unknown[]): number | undefined => {
+  const [a, b] = [p, q].map((coefficients) => coefficients.map(Number));
+  const i = b.findIndex((coefficient) => coefficient !== 0);
+
+  if (a.length !== b.length || i < 0 || a[i] === 0) {
+    return undefined;
+  }
+
+  const k = a[i] / b[i];
+  return a.every((c, j) => Math.abs(c - k * b[j]) <= 1e-12 * Math.max(1, Math.abs(c)))
+    ? k
+    : undefined;
+};
+
+// The sign a denominator in one variable keeps: 1 for none, or for one without real zeros and a
+// positive leading coefficient, as x^2 + 1; -1 for one without real zeros and a negative one; 0 for
+// one whose sign may change, as x - 1, or that can't be told.
+const denominatorSign = (coefficients: number[] | undefined) => {
+  if (!coefficients) {
+    return 1;
+  }
+
+  if (coefficients.length === 3) {
+    const [c, b, a] = coefficients;
+    return b * b - 4 * a * c < 0 ? Math.sign(a) : 0;
+  }
+
+  return 0;
+};
+
+// `strict` tells, for two inequalities, whether their sign is > rather than ≥
 export const compareEquations = (
   firstEquation: MathNode,
   secondEquation: MathNode,
-  isInequality: boolean
+  isInequality: boolean,
+  strict = true
 ) => {
   let equivalence: boolean = false;
 
@@ -50,14 +91,80 @@ export const compareEquations = (
       return isEquivalent;
     }
 
+    // Both inequalities are left side less right side > 0 (or ≥ 0). With the same solutions of their
+    // equations, they have the same solutions when their highest powers have coefficients of the same
+    // sign: x + 3 > 0 and -x - 3 > 0 both solve x = -3, but on either side of it.
+    let sameDirection = true;
+
     if (firstEquationVariablesName.length === 1) {
-      firstEquationCoefficients = getCoefficients(firstExpression, isInequality);
-      secondEquationCoefficients = getCoefficients(secondExpression, isInequality);
+      const readings = [firstExpression, secondExpression].map((expression) =>
+        getRationalReading(expression, isInequality)
+      );
+      firstEquationCoefficients = readings[0].coefficients;
+      secondEquationCoefficients = readings[1].coefficients;
+
+      if (isInequality) {
+        // Read exactly, two inequalities of degree 2 or less whose zeros are fractions have the same
+        // solutions when a sign chart says so: 1/x > 0 is x > 0, and (x+3)/(x-1) > 0 is not x + 3 > 0,
+        // as the denominator turns the inequality where its sign changes.
+        if (readings.every(({ exact }) => exact)) {
+          const sign = strict ? 'larger' : 'largerEq';
+          const same = haveSameSolutions(
+            [{ numerator: readings[0].coefficients, denominator: readings[0].denominator, sign }],
+            [{ numerator: readings[1].coefficients, denominator: readings[1].denominator, sign }]
+          );
+
+          if (same !== undefined) {
+            return same;
+          }
+        }
+
+        const [first, second] = readings.map(({ denominator }) => denominator);
+        const [firstSign, secondSign] = [first, second].map(denominatorSign);
+
+        // Otherwise two with a denominator whose sign changes have the same solutions when one
+        // numerator is k times the other and one denominator j times the other, with k/j > 0.
+        if (firstSign === 0 || secondSign === 0) {
+          const k = proportion(firstEquationCoefficients, secondEquationCoefficients);
+          const j = first && second ? proportion(first, second) : undefined;
+          return k !== undefined && j !== undefined && k / j > 0;
+        }
+
+        // one that keeps its sign keeps the sign of the numerator, or turns it
+        [firstEquationCoefficients, secondEquationCoefficients] = [
+          firstEquationCoefficients.map((coefficient) => coefficient * firstSign),
+          secondEquationCoefficients.map((coefficient) => coefficient * secondSign),
+        ];
+      }
 
       // if coefficients are equal, there is no need for further calculations => equations are equivalent
       if (haveSameElements(firstEquationCoefficients, secondEquationCoefficients)) {
         return true;
       }
+
+      // nor when one list is a multiple of the other, positive for an inequality
+      const multiple = proportion(firstEquationCoefficients, secondEquationCoefficients);
+
+      if (multiple !== undefined && (!isInequality || multiple > 0)) {
+        return true;
+      }
+
+      // The solvers below take a polynomial without a constant term, as x^2 - 3x, for its quotient by
+      // x, which leaves out the solution x = 0: x^2 = 3x is not x = 3. Nor is an inequality divided by
+      // its variable, whose sign it doesn't know: x^2 + 2x > 0 is not x + 2 > 0.
+      if (
+        isInequality
+          ? firstEquationCoefficients.length !== secondEquationCoefficients.length
+          : isZeroAtZero(firstExpression, firstEquationVariablesName[0]) !==
+            isZeroAtZero(secondExpression, firstEquationVariablesName[0])
+      ) {
+        return false;
+      }
+
+      // read before the solvers below, which change the coefficient lists they are given
+      sameDirection =
+        !isInequality ||
+        leadingSign(firstEquationCoefficients) === leadingSign(secondEquationCoefficients);
 
       // check for second-order polynomial equation such as ax^2 + bx + c = 0 where a is not zero
       if (
@@ -69,6 +176,10 @@ export const compareEquations = (
           firstEquationCoefficients[0] === 0 &&
           secondEquationCoefficients[0] === 0)
       ) {
+        if (!sameDirection) {
+          return false;
+        }
+
         if (firstEquationCoefficients[0] === 0) {
           firstEquationCoefficients = firstEquationCoefficients.splice(1, 3);
           secondEquationCoefficients = secondEquationCoefficients.splice(1, 3);
@@ -130,21 +241,11 @@ export const compareEquations = (
       );
     }
 
-    // determine equivalence between 2-way inequalities with 1 or 2 variables:
-    // we treat 2-way inequalities the same way as linear equations in 1 or 2 variables; we find out the solutions that solve the inequality then compare them
+    // determine equivalence between 2-way inequalities in 1 variable:
+    // we treat 2-way inequalities the same way as linear equations; we find out the solutions that solve the inequality then compare them
     // we have one distinct case, when multiplying both parts of an inequality with a negative number, the sign must change direction
     if (equivalence && isInequality) {
-      // check if direction should be changed
-      return !(
-        (m.isPositive(firstEquationCoefficients[0]) &&
-          m.isNegative(firstEquationCoefficients[1]) &&
-          m.isNegative(secondEquationCoefficients[0]) &&
-          m.isPositive(secondEquationCoefficients[1])) ||
-        (m.isNegative(firstEquationCoefficients[0]) &&
-          m.isPositive(firstEquationCoefficients[1]) &&
-          m.isPositive(secondEquationCoefficients[0]) &&
-          m.isNegative(secondEquationCoefficients[1]))
-      );
+      return sameDirection;
     }
   }
 

@@ -114,5 +114,8 @@ export default {
       eq: ['2x^2-6x+20=0'],
       ne: ['x^2-4x+10=0', 'x^2-3x+10=1'],
     },
+    // without a constant term, x = 0 is a solution: dividing by x leaves it out
+    { target: 'x^{2}=3x', eq: ['x\\left(x-3\\right)=0', '2x^{2}=6x'], ne: ['x=3'] },
+    { target: 'x^{2}+2x=0', eq: ['x\\left(x+2\\right)=0'], ne: ['x+2=0'] },
   ],
 };
