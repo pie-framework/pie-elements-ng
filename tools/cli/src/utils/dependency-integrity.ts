@@ -7,12 +7,7 @@ import { loadPackageJson, type PackageJson } from './package-json.js';
 import { checkWorkspaceResolution } from './workspace-resolution.js';
 
 export type ImportIntegrityStatus =
-  | 'direct'
-  | 'transitive'
-  | 'hoist'
-  | 'broken'
-  | 'peer'
-  | 'workspace';
+  'direct' | 'transitive' | 'hoist' | 'broken' | 'peer' | 'workspace';
 
 export interface ImportIntegrityIssue {
   dependency: string;
