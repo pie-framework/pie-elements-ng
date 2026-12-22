@@ -183,6 +183,64 @@ describe('EditableHtml toolbar focus', () => {
   });
 });
 
+describe('EditableHtml toolbar under browser zoom', () => {
+  const sizes = ['outerWidth', 'innerWidth', 'devicePixelRatio'] as const;
+  const original = sizes.map((key) => Object.getOwnPropertyDescriptor(window, key));
+
+  /** The window as a 1280px-wide browser window shows it at `factor` zoom on a standard screen. */
+  function zoomTo(factor: number, innerWidth = 1280 / factor, devicePixelRatio = factor) {
+    const values = { outerWidth: 1280, innerWidth, devicePixelRatio };
+    for (const key of sizes) {
+      Object.defineProperty(window, key, { configurable: true, value: values[key] });
+    }
+    window.dispatchEvent(new Event('resize'));
+    flushSync();
+  }
+
+  afterEach(() => {
+    sizes.forEach((key, i) => {
+      const descriptor = original[i];
+      if (descriptor) Object.defineProperty(window, key, descriptor);
+      else delete (window as unknown as Record<string, unknown>)[key];
+    });
+  });
+
+  const toolbarZoom = (target: HTMLElement) =>
+    (target.querySelector('[role="toolbar"]') as HTMLElement).style.zoom;
+
+  it('grows with the page up to 200%', () => {
+    zoomTo(2);
+    const { target } = mountEditor({ markup: '<p>Hello</p>' });
+
+    expect(toolbarZoom(target)).toBe('');
+  });
+
+  it('holds its 200% size past 200%', () => {
+    zoomTo(4);
+    const { target } = mountEditor({ markup: '<p>Hello</p>' });
+
+    expect(toolbarZoom(target)).toBe('0.5');
+  });
+
+  it('follows the zoom as it changes', () => {
+    const { target } = mountEditor({ markup: '<p>Hello</p>' });
+    expect(toolbarZoom(target)).toBe('');
+
+    zoomTo(4);
+    expect(toolbarZoom(target)).toBe('0.5');
+
+    zoomTo(1);
+    expect(toolbarZoom(target)).toBe('');
+  });
+
+  it('keeps its full size in a frame narrower than the window', () => {
+    zoomTo(1, 320, 1);
+    const { target } = mountEditor({ markup: '<p>Hello</p>' });
+
+    expect(toolbarZoom(target)).toBe('');
+  });
+});
+
 describe('EditableHtml accessible name', () => {
   it('names the text box from ariaLabel', () => {
     const { editor } = mountEditor({ markup: '<p>Hello</p>', ariaLabel: 'Prompt' });
