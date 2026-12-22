@@ -21,6 +21,7 @@ describe('sanitizeStyleAttribute', () => {
     'position: sticky; top: 0',
     'background-image: url(#g)',
     "fill: url('#g')",
+    'fill: url(#grad) /* local gradient */',
   ])('returns %j as written', (style) => {
     expect(sanitizeStyleAttribute(style, document)).toBe(style);
   });
@@ -60,11 +61,63 @@ describe('filterCssAttributes', () => {
     expect(element.hasAttribute(name)).toBe(false);
   });
 
+  // CSS reads `/* … */` as a comment only outside strings and unquoted URLs, so each of these
+  // fetches the external URL between the comments.
+  it.each([
+    ['filter', '/* url("#a */ url(https://x.test/f.svg#c) /* ") */'],
+    ['fill', '/* url("#a */ url(https://x.test/f.svg#c) /* ") */'],
+    ['mask', '/* url("#a */ url(https://x.test/m.svg#c) /* ") */'],
+    ['fill', "/* url('#a */ url(https://x.test/f.svg#c) /* ') */"],
+    ['fill', '/* url(#a */ url(https://x.test/f.svg#c) /* ) */'],
+    ['fill', '/* url("#a\\*/ url(https://x.test/f.svg#c) /* ") */'],
+    ['fill', '/* \\*/ url(https://x.test/f.svg#c) /* */'],
+    ['fill', '/*/ url("#a */ url(https://x.test/f.svg#c) /* ") */'],
+    ['filter', 'url(#a) /* url("#b */ url(https://x.test/f.svg#c) /* ") */'],
+    ['filter', '/* url("#b */ url(https://x.test/f.svg#c) /* ") */ url(#a)'],
+    ['filter', 'url("#a/*") url(https://x.test/f.svg#c) /* */'],
+    ['filter', 'url(#a/*) url(https://x.test/f.svg#c) /* */'],
+    ['fill', 'url("#a" x)'],
+    ['fill', '/* url("#a */ \\75 rl(https://x.test/f.svg#c) /* ") */'],
+  ])('removes an SVG %s of %j, whose comments hide an external url()', (name, value) => {
+    const element = svgElement({ [name]: value });
+
+    filterCssAttributes(element);
+
+    expect(element.hasAttribute(name)).toBe(false);
+  });
+
+  // An unterminated string or comment, or a bad URL, is read the way the filter cannot be sure the
+  // browser reads it, so the attribute goes.
+  it.each([
+    ['fill', 'url("#a'],
+    ['fill', 'url(#a) /* note'],
+    ['fill', 'url("#a\nb")'],
+    ['fill', 'url(#a b)'],
+    ['fill', 'url(#a"b)'],
+    ['fill', 'url(#a'],
+  ])('removes an SVG %s of %j it cannot tokenize', (name, value) => {
+    const element = svgElement({ [name]: value });
+
+    filterCssAttributes(element);
+
+    expect(element.hasAttribute(name)).toBe(false);
+  });
+
   it.each([
     ['fill', 'url(#g)'],
     ['stroke', 'url("#g") red'],
     ['clip-path', 'url(#a) url(#b)'],
     ['fill', 'url(#a\\5c b)'],
+    ['fill', 'url(#grad)'],
+    ['fill', "url('#grad')"],
+    ['filter', 'url(#f) /* note */'],
+    ['filter', '/* note */ url(#f)'],
+    ['filter', 'url("#a/*") url(#b)'],
+    ['filter', 'url(#a/*) url(#b)'],
+    ['fill', 'url("#g" /* note */)'],
+    ['mask', 'url(#m)'],
+    ['fill', 'red'],
+    ['fill', 'none'],
     ['id', 'url(https://x.test)'],
     ['data-src', 'url(https://x.test)'],
     ['aria-label', 'url(https://x.test)'],

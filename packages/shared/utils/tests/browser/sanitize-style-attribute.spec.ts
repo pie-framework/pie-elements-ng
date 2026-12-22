@@ -294,6 +294,39 @@ test.describe('SVG attributes', () => {
     expect(await requestsAfterInjecting(page, crlfEscaped)).toEqual([]);
   });
 
+  // A comment hides only outside strings and unquoted URLs, so the external url() between the two
+  // comments is the one the browser reads, and the quoted "fragment" spanning it is comment text.
+  const commentHidden = [
+    ...['filter', 'fill', 'mask'].map((name) =>
+      svgWith(`${name}='/* url("#a */ url(https://beacon.test/hidden-${name}.svg#c) /* ") */'`)
+    ),
+    svgWith('filter="url(#a/*) url(https://beacon.test/unquoted-star.svg#c) /* */"'),
+    svgWith('filter=\'url("#a/*") url(https://beacon.test/quoted-star.svg#c) /* */\''),
+    svgWith('filter="/* \\*/ url(https://beacon.test/escaped-comment.svg#c) /* */"'),
+  ];
+
+  test('an external url() between comments fetches unsanitized (control)', async ({ page }) => {
+    const requested = await requestsAfterInjecting(page, commentHidden.join(''), false);
+    expect(new Set(requested.map((url) => new URL(url).pathname))).toEqual(
+      new Set([
+        '/hidden-filter.svg',
+        '/hidden-fill.svg',
+        '/hidden-mask.svg',
+        '/unquoted-star.svg',
+        '/quoted-star.svg',
+        '/escaped-comment.svg',
+      ])
+    );
+  });
+
+  test('an external url() between comments fetches nothing once sanitized', async ({ page }) => {
+    expect(await requestsAfterInjecting(page, commentHidden.join(''))).toEqual([]);
+    await openPage(page);
+    for (const html of commentHidden) {
+      expect(await sanitizeInPage(page, html), html).toBe(svgWith());
+    }
+  });
+
   test('the unsanitized attributes fetch (control)', async ({ page }) => {
     const requested = await requestsAfterInjecting(page, external.join(''), false);
     expect(new Set(requested.map((url) => new URL(url).pathname))).toEqual(
@@ -328,6 +361,8 @@ test.describe('SVG attributes', () => {
       'marker-end="url(#arrow)"',
       'filter="url(#a)url(#b)"',
       'fill="url(#g) red"',
+      'filter="url(#f) /* note */"',
+      'mask="url(#m)" fill="none"',
       'id="URL(Shape)" data-example="url(https://beacon.test)" aria-label="URL(Label)"',
     ]) {
       expect(await sanitizeInPage(page, svgWith(attributes)), attributes).toBe(svgWith(attributes));

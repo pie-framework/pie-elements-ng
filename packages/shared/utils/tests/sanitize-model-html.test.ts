@@ -341,6 +341,15 @@ describe('sanitizeModelHtml', () => {
     expect(out.querySelector('rect')?.getAttribute('stroke')).toBe('url(#g)');
   });
 
+  it('removes an SVG attribute whose comments hide an external url() behind a fragment', () => {
+    const hidden = '/* url("#a */ url(https://x.test/x.svg#c) /* ") */';
+    const html = `<svg><path filter='${hidden}' fill='${hidden}' mask='${hidden}' stroke="url(#g)"></path></svg>`;
+    const path = parse(sanitizeModelHtml(html)).querySelector('path');
+
+    for (const name of ['filter', 'fill', 'mask']) expect(path?.hasAttribute(name)).toBe(false);
+    expect(path?.getAttribute('stroke')).toBe('url(#g)');
+  });
+
   it('keeps text that only looks like markup', () => {
     expect(sanitizeModelHtml('x &lt; 5 and y &gt; 2')).toBe('x &lt; 5 and y &gt; 2');
   });
