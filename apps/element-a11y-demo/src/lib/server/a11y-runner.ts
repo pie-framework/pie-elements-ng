@@ -19,11 +19,7 @@ type InternalA11yRunJob = A11yRunJobSnapshot & {
 };
 
 export type A11yReportFileKey =
-  | 'scenario-json'
-  | 'scenario-md'
-  | 'inventory-json'
-  | 'inventory-md'
-  | 'html';
+  'scenario-json' | 'scenario-md' | 'inventory-json' | 'inventory-md' | 'html';
 
 export interface A11yReportFile {
   path: string;
