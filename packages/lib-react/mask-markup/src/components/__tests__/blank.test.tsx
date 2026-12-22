@@ -64,11 +64,14 @@ describe('Blank', () => {
     expect(await screen.findByRole('button', { name: 'El espacio en blanco 2 está vacío' })).toBeInTheDocument();
   });
 
-  it('is a named group that leaves its tab stop to the answer it holds', () => {
+  it('names a filled blank by hidden text before its answer, and leaves its tab stop to the answer it holds', () => {
     renderBlank({ choice: { id: 'c1', value: 'Jupiter' } });
 
-    const blank = screen.getByRole('group', { name: FILLED });
+    // Not a group, whose name a screen reader says, with "group", each time focus enters the answer in it.
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    const blank = screen.getByText(FILLED).parentElement as HTMLElement;
     expect(blank).toHaveAttribute('tabindex', '-1');
+    expect(blank).not.toHaveAttribute('aria-label');
     expect(within(blank).getByRole('button', { name: 'Answer choice: Jupiter in blank 2' })).toBeInTheDocument();
   });
 
@@ -83,12 +86,12 @@ describe('Blank', () => {
   it('names an answer that is an image by its alt text, and one with math by its spoken math', () => {
     const { rerender } = renderBlank({ choice: { id: 'c1', value: '<img src="a.png" alt="a planet">' } });
 
-    expect(screen.getByRole('group', { name: 'Blank 2 contains the answer choice a planet end of answer choice' })).toBeInTheDocument();
+    expect(screen.getByText('Blank 2 contains the answer choice a planet end of answer choice')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Answer choice: a planet in blank 2' })).toBeInTheDocument();
 
     rerender(tree({ choice: { id: 'c2', value: '\\(c^2\\)' } }));
 
-    expect(screen.getByRole('group', { name: 'Blank 2 contains the answer choice c squared end of answer choice' })).toBeInTheDocument();
+    expect(screen.getByText('Blank 2 contains the answer choice c squared end of answer choice')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Answer choice: c squared in blank 2' })).toBeInTheDocument();
   });
 
@@ -104,7 +107,7 @@ describe('Blank', () => {
       // Not the HTML the test above spoke, which is kept once spoken.
       renderBlank({ choice: { id: 'c2', value: '<span>\\(c^2\\)</span>' } });
 
-      expect(screen.getByRole('group', { name: 'Blank 2' })).toBeInTheDocument();
+      expect(screen.getByText('Blank 2')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /^Answer choice:/ })).not.toBeInTheDocument();
 
       math.ready = true;
@@ -120,25 +123,53 @@ describe('Blank', () => {
   it('names an answer that is an image without alt text by its position, and skips the image (PIE-1800)', () => {
     const { container } = renderBlank({ choice: { id: 'c1', value: '<img src="a.png">' }, position: 3 });
 
-    expect(screen.getByRole('group', { name: 'Blank 2 contains the answer choice Answer 3 end of answer choice' })).toBeInTheDocument();
+    expect(screen.getByText('Blank 2 contains the answer choice Answer 3 end of answer choice')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Answer choice: Answer 3 in blank 2' })).toBeInTheDocument();
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
   });
 
-  it('is a named group and no tab stop while disabled', () => {
+  it('is named by hidden text and no tab stop while disabled', () => {
     renderBlank({ disabled: true });
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Blank 2 is empty' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByText('Blank 2 is empty').parentElement).toHaveAttribute('tabindex', '-1');
   });
 
-  it('keeps its name while focused once a keyboard placement fills it', () => {
+  it('stays a button and the tab stop while it holds the focus a placement filled it with', () => {
+    const onPlacementClick = vi.fn();
+    const selectedItem = { id: 'c1', fromChoice: true };
+    const { rerender } = renderBlank({ selectedItem, onPlacementClick });
+    const empty = screen.getByRole('button', { name: 'Blank 2 is empty' });
+    empty.focus();
+
+    fireEvent.keyDown(empty, { code: 'Enter' });
+    rerender(tree({ choice: { id: 'c1', value: 'Jupiter' }, onPlacementClick }));
+
+    // Still the interactive element that had focus, not a group a screen reader would drop focus from.
+    const held = screen.getByRole('button', { name: FILLED });
+    expect(held).toHaveFocus();
+    expect(held).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('button', { name: 'Answer choice: Jupiter in blank 2' })).toHaveAttribute('tabindex', '-1');
+
+    // The window losing focus blurs it while it stays the active element, which is not focus leaving.
+    fireEvent.blur(held);
+    expect(screen.getByRole('button', { name: FILLED })).toBeInTheDocument();
+
+    // Once focus leaves, the answer is the tab stop again.
+    act(() => (document.activeElement as HTMLElement).blur());
+
+    expect(screen.queryByRole('button', { name: FILLED })).not.toBeInTheDocument();
+    expect(screen.getByText(FILLED).parentElement).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: 'Answer choice: Jupiter in blank 2' })).toHaveAttribute('tabindex', '0');
+  });
+
+  it('is no tab stop of its own when something filled it without the focus', () => {
     const { rerender } = renderBlank({ selectedItem: { id: 'c1', fromChoice: true } });
-    screen.getByRole('button', { name: 'Blank 2 is empty' }).focus();
+    expect(screen.getByRole('button', { name: 'Blank 2 is empty' })).not.toHaveFocus();
 
     rerender(tree({ choice: { id: 'c1', value: 'Jupiter' } }));
 
-    expect(screen.getByRole('group', { name: FILLED })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: FILLED })).not.toBeInTheDocument();
   });
 
   it('places the selection with Enter, Space or a click', () => {

@@ -12,6 +12,7 @@ import classnames from 'clsx';
 import { color } from '@pie-lib/render-ui';
 import { describeBlank, describeChoiceTile, translatorFor } from '../announcements.js';
 import { speakChoice } from '../choice-speech.js';
+import { MATHJAX_IGNORE, visuallyHidden } from '../visually-hidden.js';
 import { silenceUnnamedImages } from '../choice-html.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 
@@ -388,6 +389,12 @@ function DragDropBlank({
     type: 'MaskBlank',
   };
 
+  // A keyboard or click placement fills the blank that has focus. Turning that focused button into a
+  // non-interactive element made VoiceOver drop its focus to the page and read the page's name instead of the
+  // placement. So a blank that held focus when it was filled stays a button, and the tab stop, until focus
+  // leaves it (see `isNativeTabStop`).
+  const [holdsFocus, setHoldsFocus] = useState(false);
+
   // Setup draggable functionality
   const {
     attributes: dragAttributes,
@@ -407,7 +414,8 @@ function DragDropBlank({
     // reachable/interactive, leaving the outer wrapper (for an empty blank) or
     // nothing (for a disabled blank) as the sole stop.
     attributes: {
-      tabIndex: choice && !disabled ? 0 : -1,
+      // A blank that holds focus is the one tab stop, as its answer is not tabbable beside it.
+      tabIndex: choice && !disabled && !holdsFocus ? 0 : -1,
     },
   });
 
@@ -451,7 +459,7 @@ function DragDropBlank({
 
   const isSelected = !!selectedItem && selectedItem.fromChoice === false && selectedItem.id === id;
 
-  const handleClick = () => {
+  const handleClick = (e?) => {
     // The answer eliminator's masking mode blocks a placed answer: it can be neither picked up nor
     // replaced until the mode is off.
     if (disabled || blocked || unavailable) return;
@@ -462,6 +470,10 @@ function DragDropBlank({
     } else if (selectedItem) {
       // Something else is selected — place it here, whether this blank is currently
       // empty or already filled (the same commitPlacement logic drag-and-drop uses).
+      if (e?.currentTarget && e.currentTarget === document.activeElement) {
+        setHoldsFocus(true);
+      }
+
       onPlacementClick?.(id);
     } else if (choice) {
       // Nothing selected yet, and this blank holds an answer — select it for moving
@@ -488,13 +500,13 @@ function DragDropBlank({
   // A group when it is no tab stop, named by its position in every state: a keyboard placement turns
   // the focused button into a group, and focus stays on it. Blank ids are the authored {{n}}
   // placeholders, numbered from 0.
-  const isNativeTabStop = !choice && !disabled;
+  const isNativeTabStop = !disabled && (!choice || holdsFocus);
   const isInnerDraggable = !!choice && !disabled;
 
   const handleKeyDown = (e) => {
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
-      handleClick();
+      handleClick(e);
     }
   };
 
@@ -519,12 +531,20 @@ function DragDropBlank({
     <StyledContent
       ref={setDropNodeRef}
       {...(maskId !== undefined && { [ANSWER_MASKING_PLACED]: maskId })}
-      role={isNativeTabStop ? 'button' : 'group'}
-      aria-label={blankName}
+      // Only a button is named here. A filled blank's name is hidden text before its answer (below): as a
+      // group's name it was read again, with "group", whenever focus entered the answer inside it.
+      {...(isNativeTabStop ? { role: 'button', 'aria-label': blankName } : {})}
       {...(unavailable && { 'aria-disabled': true })}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
+      onBlur={(e) => {
+        // The window losing focus blurs the element with no `relatedTarget` while it stays the active one, and
+        // it takes focus again as it was; only focus moving elsewhere ends the hold.
+        if (holdsFocus && !e.currentTarget.contains(e.relatedTarget) && e.currentTarget.ownerDocument.activeElement !== e.currentTarget) {
+          setHoldsFocus(false);
+        }
+      }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       dragged={isDragging}
@@ -532,6 +552,11 @@ function DragDropBlank({
       selected={isSelected}
       showsPointerCursor={hasSelection && !disabled}
     >
+      {!isNativeTabStop && (
+        <span className={MATHJAX_IGNORE} style={visuallyHidden}>
+          {blankName}
+        </span>
+      )}
       <StyledDragHandle
         ref={setTileRef}
         {...(maskId !== undefined && { [ANSWER_MASKING_CONTENT]: '' })}

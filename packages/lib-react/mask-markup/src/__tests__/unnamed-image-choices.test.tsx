@@ -38,7 +38,7 @@ describe('drag-in-the-blank choices that are images without alt text (PIE-1800)'
   it('names a placed one by the same position, in its blank and as the blank holds it', () => {
     const { container } = render(<DragInTheBlank {...props} value={{ 0: '1' }} onChange={vi.fn()} />);
 
-    expect(screen.getByRole('group', { name: 'Blank 1 contains the answer choice Answer 2 end of answer choice' })).toBeInTheDocument();
+    expect(screen.getByText('Blank 1 contains the answer choice Answer 2 end of answer choice')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Answer choice: Answer 2 in blank 1' })).toBeInTheDocument();
     // The pool keeps its numbers once a choice has left it.
     expect(screen.getByRole('button', { name: 'Answer choice: Answer 1' })).toBeInTheDocument();
@@ -60,6 +60,6 @@ describe('drag-in-the-blank choices that are images without alt text (PIE-1800)'
     // A disabled tile is named by its content: the image's alt text, or for one without it its position.
     expect(screen.getByRole('button', { name: 'Answer 1' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'the letter c' })).not.toHaveAttribute('aria-label');
-    expect(screen.getByRole('group', { name: 'Blank 1 contains the answer choice Answer 2 end of answer choice' })).toBeInTheDocument();
+    expect(screen.getByText('Blank 1 contains the answer choice Answer 2 end of answer choice')).toBeInTheDocument();
   });
 });

@@ -81,7 +81,7 @@ describe('DragInTheBlank screen reader announcements', () => {
     expect(onChange).toHaveBeenCalledWith({ '1': 'a' });
     expect(regionOf(/^Placed answer choice alpha in blank 2\. 1 of 2 blanks have an answer choice\. 1 available/)).toHaveAttribute(
       'aria-live',
-      'polite',
+      'assertive',
     );
   });
 
@@ -122,7 +122,14 @@ describe('DragInTheBlank live region from one drag to the next', () => {
     // Date as well: a click within 250ms of a drag ending is the drag's own, and ignored.
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      const blank = this.closest('[aria-label^="Blank "]')?.getAttribute('aria-label') ?? '';
+      // A filled blank is named by hidden text before its answer, an empty one by its label.
+      let blank = this.closest('[aria-label^="Blank "]')?.getAttribute('aria-label') ?? '';
+
+      for (let ancestor: Element | null = this; !blank && ancestor; ancestor = ancestor.parentElement) {
+        const hidden = ancestor.firstElementChild;
+
+        if (hidden?.classList.contains('mathjax_ignore') && /^Blank \d/.test(hidden.textContent ?? '')) blank = hidden.textContent ?? '';
+      }
       const named = Object.keys(blankBoxes).find((name) => blank.startsWith(name));
 
       if (named) return blankBoxes[named];
@@ -157,13 +164,17 @@ describe('DragInTheBlank live region from one drag to the next', () => {
     return <DragInTheBlank {...props} value={value} onChange={setValue} />;
   }
 
-  // The element's own (polite) live region empties itself 100ms after each message, so what it said is
-  // read from the nodes added to it.
+  // The element's own live regions (polite for a selection, assertive for what a placement did) empty
+  // themselves 100ms after each message, so what they said is read from the nodes added to them.
   const setup = () => {
     const view = render(<Item />);
-    const region = view.container.querySelector('[role="status"][aria-live="polite"]') as HTMLElement;
+    // The first of each politeness in the DOM is the element's own; the drag provider's region comes last.
+    const polite = view.container.querySelector('[role="status"][aria-live="polite"]') as HTMLElement;
+    const assertive = view.container.querySelector('[role="status"][aria-live="assertive"]') as HTMLElement;
+    const region = { get textContent() { return `${polite.textContent}${assertive.textContent}`; } };
     const observer = new MutationObserver(() => {});
-    observer.observe(region, { childList: true, subtree: true });
+    observer.observe(polite, { childList: true, subtree: true });
+    observer.observe(assertive, { childList: true, subtree: true });
     const said = () =>
       observer
         .takeRecords()
