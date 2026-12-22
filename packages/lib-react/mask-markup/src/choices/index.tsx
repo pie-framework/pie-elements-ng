@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { findKey } from '@pie-element/shared-lodash';
 import Choice from './choice.js';
 import { DragDroppablePlaceholder } from '@pie-lib/drag';
-import { describeAvailableChoices, positionAmong, translatorFor } from '../announcements.js';
+import { describeAvailableChoices, describeFocusTarget, positionAmong, translatorFor } from '../announcements.js';
 import { MATHJAX_IGNORE, visuallyHidden } from '../visually-hidden.js';
 
 export default class Choices extends React.Component {
@@ -19,6 +19,8 @@ export default class Choices extends React.Component {
     selectedItem: PropTypes.object,
     onSelectClick: PropTypes.func,
     onPlacementClick: PropTypes.func,
+    /** Whether a choice selected by click can be put down in the pool by keyboard: the pool is then a tab stop. */
+    poolStop: PropTypes.bool,
     markup: PropTypes.string,
     language: PropTypes.string,
     /** The ids of the choices the answer eliminator blocks. */
@@ -64,6 +66,10 @@ export default class Choices extends React.Component {
     return choicePosition !== 'above' && choicePosition !== 'below';
   };
 
+  // The pool's tab stop is gone once nothing is selected, and focus on it would drop to the page; it stays
+  // while it has focus (as a blank does after it is filled), named for the end of the pool.
+  state = { stopHasFocus: false };
+
   handlePoolClick: any = () => {
     const { disabled, selectedItem, onPlacementClick } = this.props;
 
@@ -87,6 +93,7 @@ export default class Choices extends React.Component {
       instanceId,
       selectedItem,
       onSelectClick,
+      poolStop,
       language,
       markup,
       eliminatedChoices = [],
@@ -109,6 +116,17 @@ export default class Choices extends React.Component {
           { markup, duplicates, choices },
           value || {},
         );
+
+    // What Enter does at the pool, as a keyboard drag says on reaching it; the stop is named by it.
+    const poolStopName =
+      poolStop && selectedItem && !disabled
+        ? describeFocusTarget(
+            translatorFor(language, () => this.forceUpdate()),
+            { markup, duplicates, choices },
+            selectedItem,
+            { toChoiceBoard: true },
+          )
+        : undefined;
 
     const board = (
       <DragDroppablePlaceholder disabled={disabled} instanceId={instanceId}>
@@ -142,6 +160,27 @@ export default class Choices extends React.Component {
           <div className={MATHJAX_IGNORE} style={visuallyHidden}>
             {available.end}
           </div>
+        )}
+        {(poolStopName || (this.state.stopHasFocus && available)) && (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={poolStopName ?? available.end}
+            style={visuallyHidden}
+            onFocus={() => this.setState({ stopHasFocus: true })}
+            onBlur={(e) => {
+              // The window losing focus blurs it while it stays the active element.
+              if (e.currentTarget.ownerDocument.activeElement !== e.currentTarget) {
+                this.setState({ stopHasFocus: false });
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.code === 'Enter' || e.code === 'Space') {
+                e.preventDefault();
+                this.handlePoolClick();
+              }
+            }}
+          />
         )}
       </div>
     );

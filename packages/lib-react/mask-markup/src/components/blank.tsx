@@ -372,6 +372,7 @@ function DragDropBlank({
   selectedItem,
   onSelectClick,
   onPlacementClick,
+  onTargetFocus,
   blocked = false,
   unavailable = false,
   maskId,
@@ -394,6 +395,7 @@ function DragDropBlank({
   // placement. So a blank that held focus when it was filled stays a button, and the tab stop, until focus
   // leaves it (see `isNativeTabStop`).
   const [holdsFocus, setHoldsFocus] = useState(false);
+  const pointerFocus = useRef(false);
 
   // Setup draggable functionality
   const {
@@ -460,6 +462,8 @@ function DragDropBlank({
   const isSelected = !!selectedItem && selectedItem.fromChoice === false && selectedItem.id === id;
 
   const handleClick = (e?) => {
+    pointerFocus.current = false;
+
     // The answer eliminator's masking mode blocks a placed answer: it can be neither picked up nor
     // replaced until the mode is off.
     if (disabled || blocked || unavailable) return;
@@ -538,6 +542,18 @@ function DragDropBlank({
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
+      onMouseDown={() => {
+        pointerFocus.current = true;
+      }}
+      onFocus={() => {
+        // Focus a pointer gave is not a key arriving at the blank, and its click says what it did.
+        if (pointerFocus.current) {
+          pointerFocus.current = false;
+          return;
+        }
+
+        onTargetFocus?.(id);
+      }}
       onBlur={(e) => {
         // The window losing focus blurs the element with no `relatedTarget` while it stays the active one, and
         // it takes focus again as it was; only focus moving elsewhere ends the hold.
@@ -595,6 +611,7 @@ DragDropBlank.propTypes = {
   selectedItem: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  onTargetFocus: PropTypes.func,
   /** Whether the answer eliminator's masking mode blocks the placed answer: it cannot be moved. */
   blocked: PropTypes.bool,
   /** The blank takes no answer, and says so: the answer eliminator's masking mode is on, and it is empty. */
