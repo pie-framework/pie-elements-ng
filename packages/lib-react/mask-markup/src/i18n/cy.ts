@@ -28,7 +28,7 @@ export default {
   placedA11y: 'Gosodwyd yr opsiwn ateb {choice} ym mwlch {number}',
   movedA11y: 'Symudwyd yr opsiwn ateb {choice} o fwlch {from} i fwlch {to}.',
   removedA11y: 'Tynnwyd yr opsiwn ateb {choice} o fwlch {number}.',
-  remainingA11y: 'Mae gan {filled} o {total} bwlch opsiwn ateb. {available} opsiwn ateb ar gael. Defnyddiwch TAB i ddewis opsiwn ateb.',
+  remainingA11y: 'Mae gan {filled} o {total} bwlch opsiwn ateb. {available} opsiwn ateb ar gael. Defnyddiwch TAB i symud at opsiwn ateb.',
   completeA11y: 'Mae\'r ateb yn gyflawn. Mae gan {total} o {total} bwlch opsiwn ateb.',
-  deselectedA11y: 'Nid yw\'r opsiwn ateb {choice} wedi\'i ddewis mwyach. Defnyddiwch TAB i ddewis opsiwn ateb.',
+  deselectedA11y: 'Nid yw\'r opsiwn ateb {choice} wedi\'i ddewis mwyach. Defnyddiwch TAB i symud at opsiwn ateb.',
 } satisfies MessageCatalog;

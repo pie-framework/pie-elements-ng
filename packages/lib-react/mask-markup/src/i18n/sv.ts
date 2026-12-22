@@ -28,7 +28,7 @@ export default {
   placedA11y: 'Svarsalternativet {choice} placerades i lucka {number}',
   movedA11y: 'Svarsalternativet {choice} flyttades från lucka {from} till lucka {to}.',
   removedA11y: 'Svarsalternativet {choice} togs bort från lucka {number}.',
-  remainingA11y: '{filled} av {total} luckor har ett svarsalternativ. {available} tillgängliga svarsalternativ. Använd TAB för att välja ett svarsalternativ.',
+  remainingA11y: '{filled} av {total} luckor har ett svarsalternativ. {available} tillgängliga svarsalternativ. Använd TAB för att gå till ett svarsalternativ.',
   completeA11y: 'Svaret är komplett. {total} av {total} luckor har ett svarsalternativ.',
-  deselectedA11y: 'Svarsalternativet {choice} är inte längre valt. Använd TAB för att välja ett svarsalternativ.',
+  deselectedA11y: 'Svarsalternativet {choice} är inte längre valt. Använd TAB för att gå till ett svarsalternativ.',
 } satisfies MessageCatalog;

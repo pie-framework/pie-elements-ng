@@ -74,7 +74,7 @@ describe('DragInTheBlank screen reader announcements', () => {
     render(<DragInTheBlank {...props} onChange={onChange} />);
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
 
-    expect(regionOf('Selected answer choice alpha. Use TAB to choose a blank.')).toHaveAttribute('aria-live', 'polite');
+    expect(regionOf('Selected answer choice alpha. Use TAB to choose a blank.')).toHaveAttribute('aria-live', 'assertive');
 
     fireEvent.click(screen.getByRole('button', { name: 'Blank 2 is empty' }));
 
@@ -164,16 +164,14 @@ describe('DragInTheBlank live region from one drag to the next', () => {
     return <DragInTheBlank {...props} value={value} onChange={setValue} />;
   }
 
-  // The element's own live regions (polite for a selection, assertive for what a placement did) empty
-  // themselves 100ms after each message, so what they said is read from the nodes added to them.
+  // The element's own live region (assertive, for what a selection or a placement did) empties itself
+  // 100ms after each message, so what it said is read from the nodes added to it.
   const setup = () => {
     const view = render(<Item />);
-    // The first of each politeness in the DOM is the element's own; the drag provider's region comes last.
-    const polite = view.container.querySelector('[role="status"][aria-live="polite"]') as HTMLElement;
+    // The first assertive region in the DOM is the element's own; the drag provider's region comes last.
     const assertive = view.container.querySelector('[role="status"][aria-live="assertive"]') as HTMLElement;
-    const region = { get textContent() { return `${polite.textContent}${assertive.textContent}`; } };
+    const region = assertive;
     const observer = new MutationObserver(() => {});
-    observer.observe(polite, { childList: true, subtree: true });
     observer.observe(assertive, { childList: true, subtree: true });
     const said = () =>
       observer

@@ -28,7 +28,7 @@ export default {
   placedA11y: '解答の選択肢 {choice} を空欄{number}に置きました',
   movedA11y: '解答の選択肢 {choice} を空欄{from}から空欄{to}に移動しました。',
   removedA11y: '解答の選択肢 {choice} を空欄{number}から取り除きました。',
-  remainingA11y: '{total} 個の空欄のうち {filled} 個に解答の選択肢があります。利用可能な解答の選択肢は {available} 個です。解答の選択肢を選ぶには TAB を使います。',
+  remainingA11y: '{total} 個の空欄のうち {filled} 個に解答の選択肢があります。利用可能な解答の選択肢は {available} 個です。解答の選択肢に移動するには TAB を使います。',
   completeA11y: '解答が完成しました。{total} 個の空欄のうち {total} 個に解答の選択肢があります。',
-  deselectedA11y: '解答の選択肢 {choice} の選択が解除されました。解答の選択肢を選ぶには TAB を使います。',
+  deselectedA11y: '解答の選択肢 {choice} の選択が解除されました。解答の選択肢に移動するには TAB を使います。',
 } satisfies MessageCatalog;

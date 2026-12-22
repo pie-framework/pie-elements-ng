@@ -110,10 +110,9 @@ export default class DragInTheBlank extends React.Component {
       activeDragItem: null,
       dropAnimation: undefined,
       selectedItem: null,
-      // What a placement just did, as `{ id, text }`, for the element's live region, which empties itself
+      // What a selection or placement just did, as `{ id, text }`, for the element's live region, which empties itself
       // shortly after each message; the drag provider's region says the drag as it unfolds.
       announcement: undefined,
-      placementAnnouncement: undefined,
       // Where dnd-kit renders its live region and drag instructions, once it is in the document.
       dndAnnouncer: null,
     };
@@ -182,7 +181,7 @@ export default class DragInTheBlank extends React.Component {
 
     this.cancelSelection();
     this.setState({
-      placementAnnouncement: nextAnnouncement(describeDeselection(t, config, selectedItem.choice?.id)),
+      announcement: nextAnnouncement(describeDeselection(t, config, selectedItem.choice?.id)),
     });
   };
 
@@ -295,7 +294,7 @@ export default class DragInTheBlank extends React.Component {
       ? describePlacementResult(t, config, value, draggedItem, targetId)
       : describeDeselection(t, config, draggedItem.choice?.id);
 
-    this.setState({ placementAnnouncement: nextAnnouncement(message) });
+    this.setState({ announcement: nextAnnouncement(message) });
   };
 
   handleDragEnd: any = (event) => {
@@ -430,7 +429,7 @@ export default class DragInTheBlank extends React.Component {
     const { t, config } = this.getAnnouncementContext();
 
     this.setState({
-      placementAnnouncement: nextAnnouncement(describeFocusTarget(t, config, selectedItem, { id: targetId })),
+      announcement: nextAnnouncement(describeFocusTarget(t, config, selectedItem, { id: targetId })),
     });
   };
 
@@ -588,11 +587,9 @@ export default class DragInTheBlank extends React.Component {
               {describeIntro(t, announcementConfig, announcementValue)}
             </div>
           )}
-          {/* What a drop, keypress or click did, said at once; it is the answer to the student's last key and, on
-              VoiceOver, would otherwise queue behind the speech of the focus that placement moved. The rest is
-              polite. Two regions, as a region's politeness is not changed per message. */}
-          <LiveAnnouncer politeness="polite" announcement={this.state.announcement} />
-          <LiveAnnouncer politeness="assertive" announcement={this.state.placementAnnouncement} />
+          {/* What a selection, drop, keypress or click did, said at once: it is the answer to the student's last key and, on
+              VoiceOver, would otherwise queue behind the speech of the focus that the action moved. */}
+          <LiveAnnouncer politeness="assertive" announcement={this.state.announcement} />
           <div ref={this.setDndAnnouncer} className={MATHJAX_IGNORE} style={visuallyHidden} />
           {choicesFirst && choicesPool}
           <Masked

@@ -28,7 +28,7 @@ export default {
   placedA11y: 'Varianta de răspuns {choice} a fost plasată în spațiul liber {number}',
   movedA11y: 'Varianta de răspuns {choice} a fost mutată din spațiul liber {from} în spațiul liber {to}.',
   removedA11y: 'Varianta de răspuns {choice} a fost eliminată din spațiul liber {number}.',
-  remainingA11y: '{filled} din {total} spații libere au o variantă de răspuns. {available} variante de răspuns disponibile. Folosiți TAB pentru a selecta o variantă de răspuns.',
+  remainingA11y: '{filled} din {total} spații libere au o variantă de răspuns. {available} variante de răspuns disponibile. Folosiți TAB pentru a trece la o variantă de răspuns.',
   completeA11y: 'Răspunsul este complet. {total} din {total} spații libere au o variantă de răspuns.',
-  deselectedA11y: 'Varianta de răspuns {choice} nu mai este selectată. Folosiți TAB pentru a selecta o variantă de răspuns.',
+  deselectedA11y: 'Varianta de răspuns {choice} nu mai este selectată. Folosiți TAB pentru a trece la o variantă de răspuns.',
 } satisfies MessageCatalog;
