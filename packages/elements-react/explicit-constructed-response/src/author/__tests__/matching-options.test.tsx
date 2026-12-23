@@ -1,8 +1,9 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import Main from '../main.js';
+import Main, { type AuthorModel } from '../main.js';
 import defaults from '../defaults.js';
+import type { ExplicitConstructedResponseConfiguration } from '../../types.js';
 
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
 
@@ -17,12 +18,15 @@ const OPTIONS = [
   ['ignoreAccents', 'Ignore Accents', 'Accents are ignored: "cafe" is accepted for "café", and "ano" for "año".'],
 ] as const;
 
-const mount = (model: Record<string, unknown> = {}, configuration: Record<string, unknown> = {}) => {
+const mount = (
+  model: Partial<AuthorModel> = {},
+  configuration: ExplicitConstructedResponseConfiguration = {},
+) => {
   const onModelChanged = vi.fn();
   render(
     <Main
-      model={{ ...defaults.model, ...model } as any}
-      configuration={{ ...defaults.configuration, ...configuration } as any}
+      model={{ ...defaults.model, slateMarkup: '', ...model }}
+      configuration={{ ...defaults.configuration, ...configuration }}
       onModelChanged={onModelChanged}
       onConfigurationChanged={vi.fn()}
     />,

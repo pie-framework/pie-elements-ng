@@ -43,5 +43,4 @@ The response's accessible name, role and structure are the same under either set
 ## Status log
 
 - Raised as proposal from PIE-1145.
-- Accepted — implemented as proposed; both open questions resolved as proposed: the author toggle ships with `settings: true`, and the model default stays `false`.
-- Revised (PIE-1883) — the author toggle is now hidden until a host offers it.
+- Accepted — implemented as proposed; both open questions resolved as proposed.

@@ -53,4 +53,3 @@ The per-area toggle's accessible name carries the area number, "Accept Arabic sp
 ## Status log
 
 - Accepted after review — implemented as proposed; the label and help-text wording stays open for an Arabic content lead.
-- Revised (PIE-1883) — the control shipped with `settings: true` and is now hidden until a host offers it.

@@ -19,7 +19,7 @@ These options widen the answers an item accepts, so they change scores on the it
 
 ### `explicit-constructed-response`
 
-With every option off, a response must match an accepted answer in case, inner spacing and accents. Spaces at the start and end never count.
+With every option off, a response must match an accepted answer in case, inner spacing and accents. Spaces at the start and end are ignored, except an encoded space such as `&nbsp;`, which counts unless `collapseWhitespace` is on.
 
 | Configuration key    | Default label                   | Model field                 | Effect when on                                                                                                                            |
 | -------------------- | ------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
