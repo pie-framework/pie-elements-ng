@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { isEmpty, isEqual } from '@pie-element/shared-lodash';
 import { styled } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
-import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, answerFieldLatex } from '@pie-lib/math-input-mathlive';
+import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, answerFieldLatex, loadableAnswer } from '@pie-lib/math-input-mathlive';
 import { color, Collapsible as CollapsibleImport, Readable as ReadableImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -195,7 +195,7 @@ function prepareForStatic(model, state) {
   if (markup) {
     if (state.showCorrect) {
       return Object.keys(responses || {}).reduce((acc, responseKey) => {
-        acc[responseKey] = responses?.[responseKey]?.answer;
+        acc[responseKey] = loadableAnswer(responses?.[responseKey]?.answer);
 
         return acc;
       }, {});

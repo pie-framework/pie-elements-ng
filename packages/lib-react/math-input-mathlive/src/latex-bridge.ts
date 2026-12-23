@@ -78,8 +78,8 @@ const MERGED_BEFORE_COMMAND =
 const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$| &|\\\\ )/;
 /** A `\^` with nothing to raise. Without its `\`, the `^` would take in the brace after it. */
 const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\|\\?$))/;
-/** A typed `~`, as it is stored or with the empty arguments it is loaded with. */
-const TYPED_TILDE = /(\\~)(?:(?:\{\})+|(?!\{))/;
+/** A typed `~`, as it is stored or with the empty argument it is loaded with. */
+const TYPED_TILDE = /(\\~)(?:\{\}|(?!\{))/;
 const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
 const BACKSLASH_REGEX = new RegExp(
   [MERGED_BEFORE_COMMAND, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TYPED_TILDE, TEXT_GROUP, /\\[\s\S]/]
@@ -99,8 +99,8 @@ const BACKSLASH_REGEX = new RegExp(
  *    delimiter after it, so it stays.
  *  - Before a `^` with nothing to raise, the pair becomes an empty superscript, `^{}`.
  *
- * Before a command without such an argument (`9\\pi`) it stays too: the box still closes, and
- * authored latex can hold a line break directly before a letter.
+ * Before a command without such an argument (`9\\pi`) it stays: authored latex can hold a line break
+ * directly before a letter.
  *
  * @param {string} latex
  * @param {string} tilde what to write for a typed `~`
@@ -390,13 +390,13 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * A saved answer as it can be placed in a box. MathLive writes a typed `~` as `\~`, but reads that
  * back as an accent that takes in what follows: `9\~5` loses its 5, and `\~\right)` its fence. An
  * empty argument keeps what follows out of the accent. MathLive drops an exponent, subscript or prime
- * right after that argument, so those get an empty group of their own.
+ * right after that argument, so a zero-width space goes between them. `fromMathLive` removes it.
  *
  * @param {string} [savedAnswer]
  * @returns {string}
  */
-const loadableAnswer = (savedAnswer) =>
-  dropDanglingBackslashes(savedAnswer, '\\~{}').replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}{}');
+export const loadableAnswer = (savedAnswer) =>
+  dropDanglingBackslashes(savedAnswer, '\\~{}').replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
 
 /**
  * Static latex for a filled response area: the answer inside the same box a
@@ -457,8 +457,8 @@ export const DEFAULT_FIELD_ID = 'r1';
  * Live mathfields need none of this - MathLive manages empty slots itself.
  */
 const EMPTY_SLOT = '\\htmlData{pie-empty=1}{\\rule{0.55em}{0.55em}}';
-/** An empty argument. The ones after a `\~` only end the accent (see `loadableAnswer`), so they are no slots. */
-const EMPTY_GROUP_REGEX = /(\\~(?:\{\})?)?\{\s*\}/g;
+/** An empty argument. The one after a `\~` only ends the accent (see `loadableAnswer`), so it is no slot. */
+const EMPTY_GROUP_REGEX = /(\\~)?\{\s*\}/g;
 // The smallest boxes are the ones in a subscript (`x_{}`, `\log_{}`) or exponent
 // (`x^{}`): they sit at script size, so the 0.55em square reads cramped. They get
 // 0.4em more height, and `\rule[-d]` decides which side it grows on:
@@ -1181,7 +1181,7 @@ export const fromMathLive = (latex) => {
 
   // Before looking for rows: a backslash in the last one can hide the end of `\displaylines`.
   // Again per row: trimming one that ends in `\ ` leaves its backslash.
-  let out = dropDanglingBackslashes(latex);
+  let out = dropDanglingBackslashes(latex.replace(/\u200b/g, ''));
   const match = out.trim().match(DISPLAYLINES_REGEX);
 
   // `\\` is a line break only as a top-level row of `\displaylines`; anywhere

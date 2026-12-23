@@ -51,7 +51,10 @@ the latex with `answerBlockLatex(id, answer)`, which tags it `data-answer-block`
 a span inside it, which has no MathLive equivalent.
 
 Build an editable answer field with `answerFieldLatex(id, answer)`. Like `answerBlockLatex` and
-`fromMathLive()`, it removes a stray backslash (`90\`) that would leave the box unclosed.
+`fromMathLive()`, it removes a stray backslash (`90\`) that would leave the box unclosed. Both
+builders write a typed `~`, stored as `\~`, as `\~{}`: MathLive reads a bare `\~` as an accent over
+what follows. `loadableAnswer(answer)` prepares an answer shown without a box, such as the correct
+answer, in the same way.
 
 A line break inside a group, such as an answer field holding several lines, becomes a one-column
 `array`, because `\displaylines` rows only work at the top level. `mq.Static`'s `latex()` rebuilds

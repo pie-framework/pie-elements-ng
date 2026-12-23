@@ -18,7 +18,7 @@ import {
   getMacros,
   PIE_MACROS,
 } from './mathlive-instance.js';
-import { toMathLive, fromMathLive, fieldIds, keyToAction, answerBlockLatex, answerFieldLatex, NEWLINE_EMBED } from './latex-bridge.js';
+import { toMathLive, fromMathLive, fieldIds, keyToAction, answerBlockLatex, answerFieldLatex, loadableAnswer, NEWLINE_EMBED } from './latex-bridge.js';
 
 const addLeftBracket = (s) => (s.indexOf('\\(') === 0 ? s : `\\(${s}`);
 const addRightBracket = (s) => (s.indexOf('\\)') === s.length - 2 ? s : `${s}\\)`);
@@ -66,6 +66,7 @@ export {
   keyToAction,
   answerBlockLatex,
   answerFieldLatex,
+  loadableAnswer,
   NEWLINE_EMBED,
   deepActiveElement,
 };

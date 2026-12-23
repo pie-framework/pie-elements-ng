@@ -62,8 +62,9 @@ describe('latex-bridge', () => {
       ['x\\^', 'x^{}'],
       ['x\\^\\', 'x^{}'],
       ['9\\\\left[3\\right]', '9\\left[3\\right]'],
-      ['9\\\\sqrt[3]{8}', '9\\sqrt[3]{8}'],
+      ['9\\\\sqrt[10]{8}', '9\\sqrt[10]{8}'],
       ['9\\\\enclose{longdiv}{8}', '9\\enclose{longdiv}{8}'],
+      ['9\\\\enclose{longdiv}[a]{8}', '9\\enclose{longdiv}[a]{8}'],
       ["\\text{\\'e", "\\text{\\'e}"],
       ['\\frac{x\\^}{2}', '\\frac{x^{}}{2}'],
       ['\\frac{x\\^\\}{2}', '\\frac{x^{}}{2}'],
@@ -125,6 +126,9 @@ describe('latex-bridge', () => {
       '9\\\\enclose{longdiv}',
       '9\\\\frac5',
       '9\\\\frac{5}',
+      '9\\\\frac{12}',
+      '9\\\\dfrac{5}',
+      '9\\\\tfrac{5}',
       'a\\\\right\\\\b',
       'a\\\\right\\ b',
       'a\\\\right\\left(3\\right)',
@@ -184,18 +188,23 @@ describe('latex-bridge', () => {
       ['\\left(9\\~A\\right)', '\\left(9\\~{}A\\right)'],
       ['\\frac{9\\~}{2}', '\\frac{9\\~{}}{2}'],
       ['9\\~\\', '9\\~{}'],
-      ['\\left(9\\~^2\\right)', '\\left(9\\~{}{}^2\\right)'],
-      ['9\\~_{2}5', '9\\~{}{}_{2}5'],
-      ["9\\~'", "9\\~{}{}'"],
-    ])('load the typed ~ in %s with an empty argument, which is not saved', (saved, loaded) => {
+      ['\\left(9\\~^2\\right)', '\\left(9\\~{}\u200b^2\\right)'],
+      ['9\\~_{2}5', '9\\~{}\u200b_{2}5'],
+      ["9\\~'", "9\\~{}\u200b'"],
+    ])('load the typed ~ in %s so that what follows stays out of the accent, and save it unchanged', (saved, loaded) => {
       expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${loaded}}`);
       expect(answerFieldLatex('r1', loaded)).toEqual(answerFieldLatex('r1', saved));
       expect(answerBlockLatex('r1', saved)).toContain(`\\enspace ${loaded}}`);
       expect(fromMathLive(loaded)).toEqual(fromMathLive(saved));
-      expect(fromMathLive(loaded)).not.toContain('{}');
+      expect(fromMathLive(loaded)).not.toMatch(/\{\}|\u200b/);
     });
 
-    it.each(['9\\~A', '9\\~^2'])('do not mark the empty arguments of the typed ~ in %s as slots', (saved) => {
+    it('do not save the zero-width space a typed ~ is loaded with', () => {
+      expect(fromMathLive('9\u200b^2')).toEqual('9^2');
+      expect(fromMathLive('\\frac{9\u200b^2}{\u200b}')).toEqual('\\frac{9^2}{}');
+    });
+
+    it.each(['9\\~A', '9\\~^2'])('do not mark the empty argument of the typed ~ in %s as a slot', (saved) => {
       const block = answerBlockLatex('r1', saved);
 
       expect(withVisibleEmptySlots(block)).toEqual(block);

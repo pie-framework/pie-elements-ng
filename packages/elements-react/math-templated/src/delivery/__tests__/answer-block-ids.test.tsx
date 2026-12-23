@@ -86,6 +86,25 @@ describe('math-templated answer blocks', () => {
     expect(fields.map((field) => field.getPrompts().map((id) => field.getPromptValue(id)))).toEqual([[shown], ['34']]);
   }, 15_000);
 
+  // Read as an accent, the stored `\~` takes in the 7.
+  it('give way to a correct answer with a typed ~ in full', async () => {
+    const { container } = render(
+      <MathTemplated
+        model={{
+          disabled: true,
+          markup: '<p>{{0}}</p>',
+          responses: { 0: { id: '1', answer: '5\\~7\\', alternates: {} } },
+          alwaysShowCorrect: true,
+          env: { mode: 'evaluate', role: 'instructor' },
+        }}
+        session={{ answers: {} }}
+        onSessionChange={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
+  });
+
   it('keep their ids across re-renders', () => {
     const { container, rerender } = render(item('gather', ['12', '34']));
     const before = ids(container);

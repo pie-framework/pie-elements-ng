@@ -101,6 +101,29 @@ describe('math-inline answer blocks', () => {
     ]);
   }, 15_000);
 
+  // Read as an accent, the stored `\~` takes in the 7.
+  it.each(['Advanced Multi', 'Simple'])('give way to a correct answer with a typed ~ in full (%s)', async (responseType) => {
+    const { container } = render(
+      <MathInline
+        model={{
+          disabled: true,
+          config: {
+            id: '1',
+            expression: '{{response}}',
+            responseType,
+            responses: [{ id: '1', answer: '5\\~7\\', alternates: {} }],
+            alwaysShowCorrect: true,
+            env: { mode: 'evaluate', role: 'instructor' },
+          },
+        }}
+        session={{ answers: {} }}
+        onSessionChange={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
+  });
+
   it('keep their ids across re-renders', () => {
     const { container, rerender } = render(item('gather', ['12', '34']));
     const before = [...ids(container), ...describedBy(container)];
