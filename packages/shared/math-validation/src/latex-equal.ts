@@ -93,19 +93,37 @@ const compare = (a: Latex, b: Latex, opts: Opts): boolean => {
   const al = lta.convert(a);
   const bl = lta.convert(b);
 
-  if (differenceIsTooGreat(al, bl)) {
+  // Literal answers match only when they are close in size, so a pair far apart is a quick no. The
+  // symbolic mode can match a longer form with a shorter one, as a product written out and the same
+  // product in factors, so there the size doesn't decide: such a pair is compared like any other, with
+  // less work allowed.
+  const lopsided = differenceIsTooGreat(al, bl);
+
+  if (lopsided && opts.mode === 'literal') {
     return false;
   }
 
-  const amo = atm.convert(al);
+  let amo: ReturnType<typeof atm.convert>;
+  let bmo: ReturnType<typeof atm.convert>;
 
-  const bmo = atm.convert(bl);
+  try {
+    amo = atm.convert(al);
+    bmo = atm.convert(bl);
+  } catch (error) {
+    // Notation the symbolic mode doesn't read, as f'(x), throws here. A pair far apart in size stays
+    // the quick no it was before its size stopped deciding, so a caller that compares one answer with
+    // several in a row, as math-templated does, still reaches the others.
+    if (lopsided) {
+      return false;
+    }
+    throw error;
+  }
 
   if (opts.mode === 'literal') {
     return isLiteralEqual(amo, bmo, opts.literal);
-  } else {
-    return isSymbolicEqual(amo, bmo);
   }
+
+  return isSymbolicEqual(amo, bmo, { lopsided });
 };
 
 export const latexEqual = (typedA: Latex, typedB: Latex, opts: Opts): boolean => {

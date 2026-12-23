@@ -61,6 +61,47 @@ export default {
         '8(-\\frac{3}{4}m)-8(\\frac{2}{8})≤ 8(-\\frac{1}{4})',
       ],
     },
+    // multiplied by a negative number, an inequality turns its sign: the side of the solution of its
+    // equation it holds on is the side the sign and the coefficient of the variable give
+    {
+      target: 'x+3>0',
+      eq: [
+        '-x-3<0',
+        '-x<3',
+        '\\frac{3x}{4}+\\frac{5x}{6}+\\frac{7x}{3}+\\frac{x}{12}+\\frac{x}{2}+\\frac{27}{2}>0',
+      ],
+      ne: [
+        '-x-3>0',
+        '-x>3',
+        '-\\frac{3x}{4}-\\frac{5x}{6}-\\frac{7x}{3}-\\frac{x}{12}-\\frac{x}{2}-\\frac{27}{2}>0',
+      ],
+    },
+    {
+      target: 'y>0',
+      eq: ['3y+5y-2y+4y-y+6y-7y+8y>0'],
+      ne: ['3y+5y-2y+4y-y+6y-7y+8y<0', '-y>0'],
+    },
+    { target: 'y\\ge0', eq: ['-y\\le0'], ne: ['3y+5y-2y+4y-y+6y-7y+8y\\le0'] },
+    {
+      target: 'x^{3}+x^{2}-2x>0',
+      eq: ['-x^{3}-x^{2}+2x<0'],
+      ne: ['x^{3}+x^{2}-2x<0', '-x^{3}-x^{2}+2x>0'],
+    },
+    // nor is an inequality divided by its variable, or multiplied by a denominator with it, whose sign
+    // it doesn't know, and a multiple that turns the sign turns the inequality
+    { target: 'x^{2}-4>0', eq: ['2x^{2}-8>0', '-2x^{2}+8<0'], ne: ['x-2>0'] },
+    { target: 'x^{2}+2x>0', eq: ['2x^{2}+4x>0'], ne: ['x+2>0'] },
+    {
+      target: '\\frac{x+3}{x-1}>0',
+      eq: ['\\frac{x+3}{1-x}<0', '\\frac{2x+6}{2x-2}>0', '\\left(x+3\\right)\\left(x-1\\right)>0'],
+      ne: ['x+3>0', '\\frac{x+3}{1-x}>0'],
+    },
+    { target: '\\frac{1}{x}>2', ne: ['x<\\frac{1}{2}', '1>2x'] },
+    // the solutions read from where each side is zero or not defined: 1/x is positive where x is
+    { target: '\\frac{1}{x}>0', eq: ['x>0', '\\frac{2}{x}>0'], ne: ['x<0'] },
+    { target: '\\frac{1}{x-1}<0', eq: ['x<1'], ne: ['x>1'] },
+    // a denominator without real zeros keeps its sign
+    { target: '\\frac{x+3}{x^{2}+1}>0', eq: ['x+3>0'] },
     // 2-way inequalities in two variables
     {
       target: '2x+3y≤4+y',

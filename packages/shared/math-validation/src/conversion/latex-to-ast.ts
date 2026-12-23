@@ -499,10 +499,27 @@ export const DEFAULT_OPTS: Opts = {
   exactNumbers: false,
 };
 
+type ParserState = { lexer_state: { input: string; location: number }; token: Token };
+
+type StatementOutcome = ParserState & ({ result: unknown } | { error: unknown });
+
+// The tree is nested arrays of strings and numbers.
+const cloneTree = <T>(tree: T): T => (Array.isArray(tree) ? (tree.map(cloneTree) as T) : tree);
+
 export class LatexToAst {
   private lexer: lexer;
   private token!: Token;
   private opts: Opts;
+  /**
+   * What each statement read in this `convert()` came to, by where it starts and its options: its
+   * tree or its error, and the lexer state and token it left.
+   *
+   * A statement that fails is read again, with `|` as an operator, and a statement that stays
+   * unfinished is read again by every statement around it. A statement's reading depends only on
+   * where it starts and its options, so it comes to the same again, and the parser takes its outcome
+   * from here instead of reading it a second time.
+   */
+  private statements = new Map<string, StatementOutcome>();
   constructor(opts?: Partial<Opts>) {
     this.opts = { ...DEFAULT_OPTS, ...opts };
 
@@ -538,18 +555,22 @@ export class LatexToAst {
   }
 
   public convert(input: string, pars?: any) {
-    this.lexer.set_input(input);
-    this.advance();
+    try {
+      this.lexer.set_input(input);
+      this.advance();
 
-    var result = this.statement_list(pars);
-    if (this.token.token_type !== 'EOF') {
-      throw new ParseError(
-        "Invalid location of '" + this.token.original_text + "'",
-        this.lexer.location
-      );
+      const result = this.statement_list(pars);
+      if (this.token.token_type !== 'EOF') {
+        throw new ParseError(
+          "Invalid location of '" + this.token.original_text + "'",
+          this.lexer.location
+        );
+      }
+
+      return flatten(result);
+    } finally {
+      this.statements.clear();
     }
-
-    return flatten(result);
   }
 
   statement_list(pars?: any): any {
@@ -580,6 +601,39 @@ export class LatexToAst {
       return ['ldots'];
     }
 
+    // The lexer's location is where the current token ends, so with the token it fixes the input
+    // left to read.
+    const key = [
+      this.lexer.location,
+      this.token.token_type,
+      this.token.token_text,
+      this.token.original_text,
+      inside_absolute_value,
+      unknownCommands,
+    ].join('\u0000');
+
+    const known = this.statements.get(key);
+    if (known) {
+      // leave the parser where reading the statement left it, as reading it again would
+      this.set_state(known);
+      if ('error' in known) {
+        throw known.error;
+      }
+      return cloneTree(known.result);
+    }
+
+    try {
+      const result = this.readStatement(inside_absolute_value, unknownCommands);
+      // a copy, since the caller can change the tree it gets
+      this.statements.set(key, { ...this.return_state(), result: cloneTree(result) });
+      return result;
+    } catch (error) {
+      this.statements.set(key, { ...this.return_state(), error });
+      throw error;
+    }
+  }
+
+  private readStatement(inside_absolute_value: number, unknownCommands: string): any {
     var original_state: any;
 
     try {

@@ -1,4 +1,4 @@
-import { mathjs, numeric } from '../mathjs.js';
+import { mathjs, numeric, numericText } from '../mathjs.js';
 import type { MathNode } from 'mathjs';
 import { simplify as customSimplify } from './simplify.js';
 
@@ -94,7 +94,7 @@ const evaluateAtPoints = (expr: MathNode, points: Record<string, number>[]) => {
   let compiled: any;
 
   try {
-    compiled = numeric.compile(expr.toString());
+    compiled = numeric.compile(numericText(expr));
   } catch {
     return points.map(() => NaN);
   }
@@ -109,8 +109,34 @@ const evaluateAtPoints = (expr: MathNode, points: Record<string, number>[]) => {
   });
 };
 
+// whether two expressions are real numbers at the same sample points: \sqrt{x}^2 is not where x is
+// negative, and x is
+export const haveSameDomain = (exprA: MathNode, exprB: MathNode, variables: string[]): boolean => {
+  const points = getSamplePoints(variables);
+  const valuesB = evaluateAtPoints(exprB, points);
+  return evaluateAtPoints(exprA, points).every(
+    (a, i) => Number.isFinite(a) === Number.isFinite(valuesB[i])
+  );
+};
+
 const areClose = (a: number, b: number, tolerance: number) =>
   Math.abs(a - b) <= tolerance * Math.max(1, Math.abs(a), Math.abs(b));
+
+// how close values at sample points must be to be the same, as haveProportionalValues compares ratios
+const SAMPLE_TOLERANCE = 1e-9;
+
+/**
+ * The one value an expression has at each sample point where it is a real number, as x + 5 - x has 5,
+ * or undefined when it has more than one, or none. Two such expressions have proportional values,
+ * which can't tell an equation without solutions from another one.
+ */
+export const sampledConstant = (expr: MathNode, variables: string[]): number | undefined => {
+  const values = evaluateAtPoints(expr, getSamplePoints(variables)).filter(Number.isFinite);
+
+  return values.length > 0 && values.every((value) => areClose(value, values[0], SAMPLE_TOLERANCE))
+    ? values[0]
+    : undefined;
+};
 
 // points where either side can't be evaluated to a real number (e.g. sqrt of a negative number) are skipped;
 // with sameDomain, a point where only one side is a real number counts as a difference instead
@@ -166,7 +192,7 @@ export const haveProportionalValues = (
     positiveOnly = false,
   }: { allowVariableFactor?: boolean; positiveOnly?: boolean } = {}
 ): boolean => {
-  const tolerance = 1e-9;
+  const tolerance = SAMPLE_TOLERANCE;
   const points = getSamplePoints(variables);
   const firstValues = evaluateAtPoints(firstExpression, points);
   const secondValues = evaluateAtPoints(secondExpression, points);
@@ -251,7 +277,7 @@ const getNumerator = (expr: MathNode): MathNode | undefined => {
   try {
     // @types/mathjs leaves out the numerator and denominator of the detailed result
     const { numerator, denominator } = numeric.rationalize(
-      expr.toString(),
+      numericText(expr),
       {},
       true
     ) as unknown as {
@@ -315,34 +341,86 @@ export const getVariables = (equation: MathNode) => {
   return variableNames.sort();
 };
 
-export const getCoefficients = (equation: MathNode, isInequality: boolean) => {
-  // coefficients will be determined if equation has only one variable
+// rationalize's reading of an expression in one variable or, when it can't read it, of the expression
+// simplified to separate the variable, as when the variable is isolated in a fraction; `first` tells
+// which. undefined when neither can be read.
+type Reading = { coefficients: number[]; denominator?: MathNode | null };
 
+const rationalized = (
+  equation: MathNode,
+  isInequality: boolean
+): { reading: Reading; first: boolean } | undefined => {
   try {
-    const rationalizedEquation = m.rationalize(equation, {}, true);
-
-    let coefficients = rationalizedEquation.coefficients;
-    let allNegatives = coefficients.every((coefficient: number) => coefficient < 0);
-
-    return allNegatives
-      ? coefficients.map((coefficient: number) => Math.abs(coefficient))
-      : coefficients;
+    return { reading: m.rationalize(equation, {}, true), first: true };
   } catch {
-    // rationalize may fail if variable is isolated in a fraction
-    // we give it another try to rationalize after applying a new round of simplify to separate the variable
-    equation = m.simplify(
-      equation,
-      isInequality ? [...COEFFICIENT_RULES] : [...EQUATION_COEFFICIENT_RULES]
-    );
-
     try {
-      const rationalizedEquation = m.rationalize(equation, {}, true);
-      return rationalizedEquation.coefficients;
-    } catch {}
+      const separated = m.simplify(
+        equation,
+        isInequality ? [...COEFFICIENT_RULES] : [...EQUATION_COEFFICIENT_RULES]
+      );
+      return { reading: m.rationalize(separated, {}, true), first: false };
+    } catch {
+      return undefined;
+    }
+  }
+};
+
+/**
+ * An expression in one variable as rationalize reads it: the coefficients of its numerator, lowest power
+ * first, as getCoefficients gives them; those of its denominator when the variable is in one, as
+ * [-1, 1] for (x+3)/(x-1); and `exact` when rationalize read the expression as it is, not separated by
+ * the rules that can drop a sign.
+ */
+export const getRationalReading = (
+  equation: MathNode,
+  isInequality: boolean
+): { coefficients: number[]; denominator?: number[]; exact: boolean } => {
+  // coefficients will be determined if equation has only one variable
+  const read = rationalized(equation, isInequality);
+
+  if (!read) {
+    return { coefficients: [1, 0], exact: false };
   }
 
-  return [1, 0];
+  const { coefficients, denominator } = read.reading;
+  let denominatorCoefficients: number[] | undefined;
+
+  try {
+    const below = denominator ? m.rationalize(denominator, {}, true).coefficients : undefined;
+    denominatorCoefficients = below && below.length > 1 ? below : undefined;
+  } catch {
+    denominatorCoefficients = undefined;
+  }
+
+  if (!read.first) {
+    return { coefficients, denominator: denominatorCoefficients, exact: false };
+  }
+
+  const allNegatives = coefficients.every((coefficient: number) => coefficient < 0);
+
+  return {
+    // -x - 3 = 0 is x + 3 = 0, but -x - 3 > 0 is not x + 3 > 0: an inequality keeps its signs
+    coefficients:
+      allNegatives && !isInequality
+        ? coefficients.map((coefficient: number) => Math.abs(coefficient))
+        : coefficients,
+    denominator: denominatorCoefficients,
+    exact: true,
+  };
 };
+
+export const getCoefficients = (equation: MathNode, isInequality: boolean) =>
+  getRationalReading(equation, isInequality).coefficients;
+
+/** Whether x = 0, for the expression's one variable x, makes it 0: x^2 - 3x is, x - 3 and x^2/x aren't. */
+export const isZeroAtZero = (expr: MathNode, variable: string): boolean => {
+  const [value] = evaluateAtPoints(expr, [{ [variable]: 0 }]);
+  return Number.isFinite(value) && Math.abs(value) < 1e-12;
+};
+
+/** The value of an expression at a point, NaN where it is not a real number. */
+export const valueAt = (expr: MathNode, point: Record<string, number>): number =>
+  evaluateAtPoints(expr, [point])[0];
 
 // quadratic equation solver for a second-order polynomial equation such as ax^2 + bx + c = 0 for x, where a is not zero
 // quadratic formula

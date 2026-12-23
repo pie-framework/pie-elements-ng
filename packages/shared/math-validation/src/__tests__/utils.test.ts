@@ -1,5 +1,6 @@
 import { AstToMathJs } from '../conversion/ast-to-mathjs.js';
 import { LatexToAst } from '../conversion/latex-to-ast.js';
+import { mathjs, numeric, numericText } from '../mathjs.js';
 import { simplify } from '../symbolic/simplify.js';
 
 import {
@@ -365,5 +366,34 @@ describe('areEquationsNumericallyEquivalent', () => {
     );
 
     expect(result).toEqual(false);
+  });
+});
+
+describe('numericText', () => {
+  const read = (latex: string) =>
+    numeric.evaluate(numericText(atm.convert(lta.convert(latex))), { x: 3 });
+
+  // the numbers of a converted answer print as fractions without brackets, as 2/1 ^ x for 2^{x}
+  it.each([
+    ['2^{x}', 8],
+    ['2^{3}', 8],
+    ['\\frac{x}{0.5}', 6],
+    ['\\frac{x}{0.25}', 12],
+    ['x^{0.5}', Math.sqrt(3)],
+    ['x^{-0.5}', 1 / Math.sqrt(3)],
+    ['-3x^{-1}', -1],
+    ['\\left(x+1\\right)^{2^{2}}', 256],
+    // ast-to-mathjs writes 2.50 as tzn(2.5, 1)
+    ['2.50x', 7.5],
+  ])('reads %s with the value it has', (latex, value) => {
+    expect(read(latex)).toBeCloseTo(value, 12);
+  });
+
+  it('keeps a negative number in brackets', () => {
+    const node = new mathjs.OperatorNode('^', 'pow', [
+      new mathjs.ConstantNode(-3),
+      new mathjs.ConstantNode(2),
+    ]);
+    expect(numeric.evaluate(numericText(node))).toBe(9);
   });
 });
