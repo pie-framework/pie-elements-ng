@@ -183,15 +183,15 @@ export interface ExplicitConstructedResponseConfiguration {
   alternates?: ConfigureProp;
   /** Maximum Length Per Choice Configuration: the settings panel control for `maxLengthPerChoiceEnabled` */
   maxLengthPerChoice?: ConfigureProp;
-  /** The settings panel control for `ignoreCase` */
+  /** The settings panel control for `ignoreCase`, hidden by default; `settings: true` offers it */
   ignoreCase?: ConfigureProp;
-  /** The settings panel control for `collapseWhitespace` */
+  /** The settings panel control for `collapseWhitespace`, hidden by default; `settings: true` offers it */
   collapseWhitespace?: ConfigureProp;
-  /** The settings panel control for `ignoreSlashSpacing` */
+  /** The settings panel control for `ignoreSlashSpacing`, hidden by default; `settings: true` offers it */
   ignoreSlashSpacing?: ConfigureProp;
-  /** The settings panel control for `ignoreAccents` */
+  /** The settings panel control for `ignoreAccents`, hidden by default; `settings: true` offers it */
   ignoreAccents?: ConfigureProp;
-  /** The settings panel control for `foldLetterVariantsEnabled`; `settings: false` hides it and leaves the model values in force */
+  /** The settings panel control for `foldLetterVariantsEnabled`, hidden by default; `settings: true` offers it, and hiding it leaves the model values in force */
   foldLetterVariants?: ConfigureProp;
   /** Maximum number of response areas */
   maxResponseAreas?: number;

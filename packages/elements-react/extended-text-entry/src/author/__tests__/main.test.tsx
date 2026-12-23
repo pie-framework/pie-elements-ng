@@ -30,7 +30,10 @@ const LABEL = defaults.configuration.playerPasteFormatting.label;
 
 describe('Main settings', () => {
   it('turns paste formatting off for students', () => {
-    const onModelChanged = renderMain();
+    const onModelChanged = renderMain({
+      ...defaults.configuration,
+      playerPasteFormatting: { ...defaults.configuration.playerPasteFormatting, settings: true },
+    });
     const toggle = screen.getByRole('switch', { name: LABEL });
 
     expect(toggle).not.toBeChecked();
@@ -39,11 +42,8 @@ describe('Main settings', () => {
     expect(onModelChanged).toHaveBeenCalledWith(expect.objectContaining({ playerPasteFormattingDisabled: true }));
   });
 
-  it('leaves the setting out when the host hides it', () => {
-    renderMain({
-      ...defaults.configuration,
-      playerPasteFormatting: { ...defaults.configuration.playerPasteFormatting, settings: false },
-    });
+  it('leaves the setting out unless the host offers it', () => {
+    renderMain();
 
     expect(screen.queryByText(LABEL)).toBeNull();
   });

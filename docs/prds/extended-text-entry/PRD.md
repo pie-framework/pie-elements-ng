@@ -25,10 +25,10 @@ This PRD adds an item-level setting that makes the response paste plain text. Se
 
 - **Model**: `playerPasteFormattingDisabled`, boolean, default `false`. Named after `playerSpellCheckDisabled`. Only `true` turns it on, so a stored `null` keeps formatting, the case PIE-978 hit for spellcheck.
 - **Session**: unchanged.
-- **Configuration**: `playerPasteFormatting: { settings, label }`, with `settings: true` and the label "Students paste plain text" by default. `settings: false` hides the toggle and leaves the model value in force.
+- **Configuration**: `playerPasteFormatting: { settings, label }`, with `settings: false` and the label "Students paste plain text" by default. A host offers the toggle with `settings: true`; while it is hidden, the model value stays in force.
 - **Controller**: passes `pasteFormattingDisabled` to the delivery model.
 - **Delivery** (`gather`): with the setting on, a paste into the response arrives as paragraphs and line breaks with no inline formatting. Math copied from rendered PIE content, such as the prompt, stays math. In `view` and `evaluate` the response is read-only, so the setting has no effect.
-- **Authoring surface**: one toggle in the Settings group of the settings panel, next to "Disable Student Spellcheck".
+- **Authoring surface**: where the host offers it, one toggle in the Settings group of the settings panel, next to "Disable Student Spellcheck".
 
 ## Worked example
 
@@ -44,3 +44,4 @@ The response's accessible name, role and structure are the same under either set
 
 - Raised as proposal from PIE-1145.
 - Accepted — implemented as proposed; both open questions resolved as proposed: the author toggle ships with `settings: true`, and the model default stays `false`.
+- Revised (PIE-1883) — the author toggle is now hidden until a host offers it.

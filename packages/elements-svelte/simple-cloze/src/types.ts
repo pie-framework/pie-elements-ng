@@ -47,7 +47,7 @@ export interface SimpleClozeConfiguration {
   prompt?: SimpleClozeFieldConfigure;
   /** Settings Panel control for teacher instructions; `label` titles the editor */
   teacherInstructions?: ConfigureProp;
-  /** Settings Panel control for `foldLetterVariants`; `settings: false` hides it and leaves the model value in force */
+  /** Settings Panel control for `foldLetterVariants`, hidden by default; `settings: true` offers it, and hiding it leaves the model value in force */
   foldLetterVariants?: ConfigureProp;
   /** Indicates if the settings panel is not available */
   settingsPanelDisabled?: boolean;

@@ -99,7 +99,7 @@ describe('simple-cloze author model contract', () => {
     const { element } = await mount({
       prompt: { label: 'Question' },
       teacherInstructions: { label: 'Notes for teachers' },
-      foldLetterVariants: { label: 'Accept spelling variants' },
+      foldLetterVariants: { settings: true, label: 'Accept spelling variants' },
     });
 
     expect(switchLabels(element)).toEqual([
@@ -123,14 +123,13 @@ describe('simple-cloze author model contract', () => {
   it('leaves out settings the configuration does not offer', async () => {
     const { element } = await mount({
       prompt: { settings: false },
-      foldLetterVariants: { settings: false },
     });
 
     expect(switchLabels(element)).toEqual(['Teacher Instructions']);
   });
 
   it('offers Arabic spelling variants off, and announces turning them on', async () => {
-    const { element, updates } = await mount();
+    const { element, updates } = await mount({ foldLetterVariants: { settings: true } });
     const toggle = switchFor(element, 'Accept Arabic Spelling Variants');
 
     expect(switchLabels(element)).toEqual([
@@ -147,7 +146,7 @@ describe('simple-cloze author model contract', () => {
   });
 
   it('describes the Arabic spelling variants toggle with the variants it accepts', async () => {
-    const { element } = await mount();
+    const { element } = await mount({ foldLetterVariants: { settings: true } });
     const toggle = switchFor(element, 'Accept Arabic Spelling Variants');
     const help = document.getElementById(toggle.getAttribute('aria-describedby') ?? '');
 
