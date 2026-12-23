@@ -1,7 +1,10 @@
 // A stand-in for MathLive's <math-field>, whose editor needs layout happy-dom does not have. It
 // keeps what the answer fields use: the latex value, the prompts (answer blocks) and their
 // values, insertion at the caret, and the asynchronous `input` event MathLive fires on an edit.
-const PROMPT = /\\placeholder\[([^\]]*)\]\{([^{}]*)\}/g;
+// As in latex, an answer can hold nested groups, and an escaped brace does not close one.
+const TEXT = String.raw`\\[\s\S]|[^{}\\]`;
+const GROUP = String.raw`\{(?:${TEXT}|\{(?:${TEXT})*\})*\}`;
+const PROMPT = new RegExp(String.raw`\\placeholder\[([^\]]*)\]\{((?:${TEXT}|${GROUP})*)\}`, 'g');
 
 export class FakeMathfieldElement {
   constructor() {

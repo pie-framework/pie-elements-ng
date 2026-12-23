@@ -60,6 +60,51 @@ const groupEnd = (latex, open) => {
   return -1;
 };
 
+const MERGED_BACKSLASH_REGEX =
+  /\\\\(?=(left|right|placeholder)(?![a-zA-Z]))|\\(left|right|begin|end)(?![a-zA-Z])|\\(?=[\d+-])|\\[\s\S]/g;
+
+/**
+ * Drop a lone backslash that merged with what follows it. Before a digit or a sign it makes an
+ * unknown command. Before `\left`, `\right` or `\placeholder` it makes a row separator and leaves
+ * the fence open: `(9\` is saved as `\left(9\\right)`. In an environment `\\` can be a real row
+ * separator followed by the word, so it stays there.
+ *
+ * @param {string} latex
+ * @returns {string}
+ */
+const splitMergedBackslashes = (latex) => {
+  // The fences and environments open at this point.
+  const open = [];
+  const track = (name) => {
+    if (name === 'left' || name === 'begin') {
+      open.push(name);
+    } else if (name === 'right' || name === 'end') {
+      open.pop();
+    }
+  };
+
+  return latex.replace(MERGED_BACKSLASH_REGEX, (match, merged, command) => {
+    if (merged) {
+      const inside = open[open.length - 1];
+
+      if (inside === 'begin' || (merged === 'right' && inside !== 'left')) {
+        return match;
+      }
+
+      track(merged);
+
+      return '\\';
+    }
+
+    track(command);
+
+    return match === '\\' ? '' : match;
+  });
+};
+
+/** `\left` or `\right` at the end of the latex before a brace, which makes that brace a delimiter. */
+const endsWithFence = (latex, end) => latex.endsWith('\\left', end) || latex.endsWith('\\right', end);
+
 /**
  * Drop the backslash that swallowed the closing brace of each group left open, or
  * add the brace when no `\}` can be the cause. One pass, since the latex can be long.
@@ -78,6 +123,10 @@ const closeOpenGroups = (latex) => {
 
     if (latex[i] === '\\') {
       i += 1;
+
+      if (endsWithFence(latex, i - 1)) {
+        continue;
+      }
 
       if (group && latex[i] === '{') {
         group.literal += 1;
@@ -121,8 +170,9 @@ const closeOpenGroups = (latex) => {
 /**
  * Remove a backslash that has no command after it, which MathLive keeps when a
  * typed `\` is committed on its own. At the end of an answer (`90\`) or of a group
- * (`\frac{1}{4\}`) it escapes the brace that follows, so the answer box around it
- * never closes. Escapes that are complete (`\ `, `\{`, `\\`) stay.
+ * (`\frac{1}{4\}`) it escapes the brace that follows, and in a fence it merges with
+ * the `\right`, so the answer box around it never closes. Escapes that are complete
+ * (`\ `, `\{`, `\\`) stay.
  *
  * @param {string} latex
  * @returns {string}
@@ -138,7 +188,7 @@ export const dropDanglingBackslashes = (latex) => {
     trailing += 1;
   }
 
-  return closeOpenGroups(trailing % 2 ? latex.slice(0, -1) : latex);
+  return closeOpenGroups(splitMergedBackslashes(trailing % 2 ? latex.slice(0, -1) : latex));
 };
 
 /**
@@ -1100,8 +1150,9 @@ export const fromMathLive = (latex) => {
     return latex || '';
   }
 
-  const match = latex.trim().match(DISPLAYLINES_REGEX);
-  let out = latex;
+  // Before looking for rows: a backslash in the last one can hide the end of `\displaylines`.
+  let out = dropDanglingBackslashes(latex);
+  const match = out.trim().match(DISPLAYLINES_REGEX);
 
   // `\\` is a line break only as a top-level row of `\displaylines`; anywhere
   // else (a matrix, an array) it is the environment's own row separator.
@@ -1109,8 +1160,6 @@ export const fromMathLive = (latex) => {
     out = splitTopLevel(match[1], '\\\\')
       .map((s) => dropDanglingBackslashes(s.trim()))
       .join(NEWLINE_EMBED);
-  } else {
-    out = dropDanglingBackslashes(out);
   }
 
   // Answer blocks: \placeholder[id]{x} -> \MathQuillMathField[id]{x}

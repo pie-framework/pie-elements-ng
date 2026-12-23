@@ -13,6 +13,9 @@ vi.mock('mathlive', async (importOriginal) => ({
 // The first render waits for MathLive's module graph to load.
 const LOAD = { timeout: 10_000 };
 
+// What fake-mathlive gives of MathLive's <math-field>.
+type AnswerField = { getPrompts(): string[]; getPromptValue(id: string): string };
+
 // main.tsx is untyped, so its class declares no props.
 const MathTemplated = Main as unknown as React.ComponentType<{
   model: object;
@@ -69,10 +72,17 @@ describe('math-templated answer blocks', () => {
     expect(first.querySelectorAll('[data-answer-block-index]')).toHaveLength(2);
   });
 
-  it.each(['90\\', '\\', '\\frac{1}{4\\}'])('stay editable when a saved answer is %s', async (saved) => {
+  it.each([
+    ['90\\', '90'],
+    ['\\', ''],
+    ['\\frac{1}{4\\}', '\\frac{1}{4}'],
+    ['\\left(9\\\\right)', '\\left(9\\right)'],
+  ])('stay editable when a saved answer is %s', async (saved, shown) => {
     const { container } = render(item('gather', [saved, '34']));
 
     await waitFor(() => expect(container.querySelectorAll('math-field')).toHaveLength(2), LOAD);
+    const fields = [...container.querySelectorAll('math-field')] as unknown as AnswerField[];
+    expect(fields.map((field) => field.getPrompts().map((id) => field.getPromptValue(id)))).toEqual([[shown], ['34']]);
     expect(container.textContent).not.toContain('MathQuillMathField');
   });
 

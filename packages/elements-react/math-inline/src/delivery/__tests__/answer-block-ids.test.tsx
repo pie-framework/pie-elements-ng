@@ -13,6 +13,9 @@ vi.mock('mathlive', async (importOriginal) => ({
 // The first render waits for MathLive's module graph to load.
 const LOAD = { timeout: 10_000 };
 
+// What fake-mathlive gives of MathLive's <math-field>.
+type AnswerField = { getPrompts(): string[]; getPromptValue(id: string): string };
+
 // main.tsx is untyped, so its class declares no props.
 const MathInline = Main as unknown as React.ComponentType<{ model: object; session: object; onSessionChange: () => void }>;
 
@@ -81,11 +84,20 @@ describe('math-inline answer blocks', () => {
     }
   });
 
-  it.each(['90\\', '\\', '\\frac{1}{4\\}'])('stay editable when a saved answer is %s', async (saved) => {
+  it.each([
+    ['90\\', '90'],
+    ['\\', ''],
+    ['\\frac{1}{4\\}', '\\frac{1}{4}'],
+    ['\\left(9\\\\right)', '\\left(9\\right)'],
+  ])('stay editable when a saved answer is %s', async (saved, shown) => {
     const { container } = render(item('gather', [saved, '34']));
 
     await waitFor(() => expect(container.querySelector('math-field')).not.toBeNull(), LOAD);
-    expect((container.querySelector('math-field') as unknown as { getPrompts(): string[] }).getPrompts()).toContain('r2');
+    const field = container.querySelector('math-field') as unknown as AnswerField;
+    expect(field.getPrompts().map((id) => [id, field.getPromptValue(id)])).toEqual([
+      ['r1', shown],
+      ['r2', '34'],
+    ]);
     expect(container.textContent).not.toContain('MathQuillMathField');
   });
 

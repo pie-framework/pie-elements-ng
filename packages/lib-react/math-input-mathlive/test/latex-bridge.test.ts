@@ -38,23 +38,56 @@ describe('latex-bridge', () => {
       ['\\frac{1\\}{4\\}', '\\frac{1}{4}'],
       ['\\frac{\\{2\\}}{4\\}', '\\frac{\\{2\\}}{4}'],
       ['\\frac{1}{', '\\frac{1}{}'],
+      ['\\left(9\\\\right)', '\\left(9\\right)'],
+      ['\\frac{\\left\\lbrack9\\\\right\\rbrack}{2}', '\\frac{\\left\\lbrack9\\right\\rbrack}{2}'],
+      ['\\left(\\left(9\\\\right)\\\\right)', '\\left(\\left(9\\right)\\right)'],
+      ['9\\\\left(5\\right)', '9\\left(5\\right)'],
+      ['90\\4', '904'],
+      ['x^{2\\+3}', 'x^{2+3}'],
+      ['\\left\\{\\frac{1}{4\\}\\right\\}', '\\left\\{\\frac{1}{4}\\right\\}'],
+      ['\\frac{44\\}{\\sqrt{4\\}\\{1\\}}', '\\frac{44}{\\sqrt{4}\\{1\\}}'],
+      ['\\frac{\\sqrt{9\\}\\}{4\\}', '\\frac{\\sqrt{9}}{4}'],
     ])('are dropped from %s', (saved, repaired) => {
       expect(dropDanglingBackslashes(saved)).toEqual(repaired);
       expect(fromMathLive(saved)).toEqual(repaired);
     });
 
-    it.each(['90\\ ', '\\{', '9\\}', '\\\\', '\\{1,2\\}', '\\frac{1}{4\\}}', '\\frac{\\left\\{1\\right.}{2}', '5}', '90'])(
-      'leave %s as it is',
-      (latex) => {
-        expect(dropDanglingBackslashes(latex)).toEqual(latex);
-      },
-    );
+    it.each([
+      '90\\ ',
+      '\\{',
+      '9\\}',
+      '\\\\',
+      '\\{1,2\\}',
+      '\\frac{1}{4\\}}',
+      '\\frac{\\left\\{1\\right.}{2}',
+      '5}',
+      '90',
+      '\\left(9\\\\\\right)',
+      '\\left(9\\ \\right)',
+      '\\\\rightarrow',
+      '9\\\\right)',
+      '\\begin{array}{l}1\\\\2\\\\-3\\end{array}',
+      '\\left(\\begin{matrix}a\\\\right\\end{matrix}\\right)',
+      '\\begin{matrix}a\\\\left\\end{matrix}',
+    ])('leave %s as it is', (latex) => {
+      expect(dropDanglingBackslashes(latex)).toEqual(latex);
+    });
+
+    it.each([
+      ['\\displaylines{90\\ \\\\ 5}', '90\\embed{newLine}[]5'],
+      ['\\displaylines{5\\\\ 90\\}', '5\\embed{newLine}[]90'],
+      ['\\displaylines{\\frac{1}{4\\} \\\\ \\left(5\\\\right)}', '\\frac{1}{4}\\embed{newLine}[]\\left(5\\right)'],
+      ['90\\\\placeholder{}', '90'],
+    ])('are dropped from %s when it is saved', (latex, saved) => {
+      expect(fromMathLive(latex)).toEqual(saved);
+    });
 
     it('are dropped from long latex without rescanning it', () => {
       const n = 100_000;
 
       expect(dropDanglingBackslashes(`${'\\'.repeat(n)}x`)).toHaveLength(n + 1);
       expect(dropDanglingBackslashes('{4\\}'.repeat(n))).toEqual('{4}'.repeat(n));
+      expect(dropDanglingBackslashes('\\left(9\\\\right)'.repeat(n))).toEqual('\\left(9\\right)'.repeat(n));
     });
 
     it('leave the answer fields around them readable', () => {
