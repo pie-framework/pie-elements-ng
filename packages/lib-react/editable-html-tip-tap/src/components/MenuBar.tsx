@@ -759,15 +759,15 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
       width: '24px',
       height: '24px',
     },
-    '&:hover': {
-      color: color.text(),
-    },
-    '&:disabled, &:disabled:hover': {
+    '&:disabled': {
       opacity: 0.4,
       color: color.disabled(),
       cursor: 'not-allowed',
     },
-    '&:focus': {
+    // Rollover shows the keyboard focus ring and keeps the icon's colour, which tells a pressed
+    // button (PIE-1868). A pointer press leaves focus in the text (see handleMouseDown), so the ring
+    // stays only while the pointer is on the button.
+    '&:focus, &:hover:not(:disabled)': {
       /*
        * A focus ring is the one thing a keyboard user cannot do without, so it takes
        * the registered focus token rather than a grey. `--pie-button-focus-outline`
