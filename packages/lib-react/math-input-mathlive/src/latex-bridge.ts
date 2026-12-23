@@ -60,14 +60,24 @@ const groupEnd = (latex, open) => {
   return -1;
 };
 
-/** A `\` that took the backslash of the command after it, which its argument gives away. */
+/**
+ * A `\` that took the backslash of the command after it, as in `9\\right)` and `9\\frac{1}{2}`.
+ * After a real row break these would be plain words with a delimiter or an argument, or a `%`, `#`
+ * or `$` that is not valid on its own. The delimiter of a `\right` can be a command
+ * (`\\right\rbrack`), but not one that starts something else: `\\right\end{matrix}` is a row that
+ * holds the word `right`.
+ */
 const MERGED_BEFORE_COMMAND =
-  /(\\\\)(?=(?:begin|end|answerBlock)\{|placeholder[[{]|(?:left|right)(?:[()[\]|.<>/]|\\(?!(?:left|right|begin|end|placeholder)(?![a-zA-Z])|[\s\\]))|%)/;
+  /(\\\\)(?=[a-zA-Z]{3,}\{|placeholder\[|(?:frac|sqrt)[\d[]|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\]))|[%#$])/;
 /** A `\` before a character that is no math command with it, or at the end. */
-const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_]|$)/;
+const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$)/;
+/** A `\^` with nothing to raise. Without its `\`, the `^` would take in the brace after it. */
+const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\|$))/;
 const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
 const BACKSLASH_REGEX = new RegExp(
-  [MERGED_BEFORE_COMMAND, LONE_BACKSLASH, TEXT_GROUP, /\\[\s\S]/].map(({ source }) => source).join('|'),
+  [MERGED_BEFORE_COMMAND, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TEXT_GROUP, /\\[\s\S]/]
+    .map(({ source }) => source)
+    .join('|'),
   'g',
 );
 
@@ -90,13 +100,19 @@ const BACKSLASH_REGEX = new RegExp(
 const splitMergedBackslashes = (latex) => {
   // Where the last text group ends.
   let textEnd = 0;
+  // A `\left` after the last `\right` would open a fence that never closes, so that one stays a word.
+  const lastRight = latex.lastIndexOf('\\right');
 
   return latex.replace(BACKSLASH_REGEX, (match, merged, at) => {
     if (merged) {
-      return '\\';
+      return at > lastRight && latex.startsWith('left', at + 2) ? match : '\\';
     }
 
     const inText = at < textEnd;
+
+    if (match === '\\^' && !inText) {
+      return '^{}';
+    }
 
     if (match === '\\') {
       return inText && at < latex.length - 1 ? match : '';
@@ -163,8 +179,8 @@ const closeOpenGroups = (latex) => {
  * Remove a backslash that has no command after it, which MathLive keeps when a
  * typed `\` is committed on its own. At the end of an answer (`90\`) or of a group
  * (`\frac{1}{4\}`) it escapes the brace that follows, and in a fence it merges with
- * the `\right`, so the answer box around it never closes. Escapes that are complete
- * (`\ `, `\{`, `\\`) stay.
+ * the `\right`, so the answer box around it never closes. A group that is still open
+ * gets its brace back. Escapes that are complete (`\ `, `\{`, a row break) stay.
  *
  * @param {string} latex
  * @returns {string}
@@ -386,7 +402,7 @@ export const answerBlockLatex = (id, savedAnswer) => {
  * @param {string} [savedAnswer] stored latex of the answer
  * @returns {string}
  */
-export const answerFieldLatex = (id, savedAnswer) => `${MQ_FIELD}[${id}]{${dropDanglingBackslashes(savedAnswer)}}`;
+export const answerFieldLatex = (id, savedAnswer = '') => `${MQ_FIELD}[${id}]{${dropDanglingBackslashes(savedAnswer)}}`;
 
 /** Default id used when stored latex has an unnamed field. */
 export const DEFAULT_FIELD_ID = 'r1';
