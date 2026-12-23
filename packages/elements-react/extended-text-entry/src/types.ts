@@ -203,7 +203,7 @@ export interface ExtendedTextEntryConfiguration {
   spellCheck?: ConfigurePropWithEnabled;
   /** Configuration for the player's spellcheck; `enabled` is not read */
   playerSpellCheck?: ConfigurePropWithEnabled;
-  /** Configuration for the player's plain-text paste */
+  /** Settings Panel control for `playerPasteFormattingDisabled`, hidden by default; `settings: true` offers it */
   playerPasteFormatting?: ConfigureProp;
   /** Dimensions configuration */
   dimensions?: ConfigureProp;

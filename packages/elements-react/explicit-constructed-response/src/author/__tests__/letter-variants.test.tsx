@@ -39,6 +39,9 @@ const mount = (model: Record<string, unknown> = {}, configuration: Record<string
   return { onModelChanged, main: ref.current as Main };
 };
 
+// Hidden by default: a host offers the switch through its configuration.
+const OFFERED = { foldLetterVariants: { ...defaults.configuration.foldLetterVariants, settings: true } };
+
 // Without a measured width the layout puts the settings on a tab of their own.
 const openSettings = () => fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
 
@@ -50,7 +53,7 @@ const areaSwitches = () => screen.queryAllByRole('switch', { name: /^Accept Arab
 
 describe('Arabic spelling variants authoring', () => {
   it('offers the panel switch off, described by the variants it accepts, with no per-area toggles', () => {
-    const { onModelChanged } = mount();
+    const { onModelChanged } = mount({}, OFFERED);
     expect(areaSwitches()).toHaveLength(0);
     openSettings();
     const panelSwitch = screen.getByRole('switch', { name: 'Accept Arabic Spelling Variants' });
@@ -69,10 +72,10 @@ describe('Arabic spelling variants authoring', () => {
     expect(screen.getByRole('switch', { name: 'Accept spelling variants' })).toBeInTheDocument();
   });
 
-  it('leaves the panel switch out when the configuration does not offer it', () => {
-    mount({}, { foldLetterVariants: { settings: false } });
+  it('leaves the panel switch out unless the configuration offers it', () => {
+    mount();
     openSettings();
-    expect(screen.getByRole('switch', { name: 'Ignore Accents' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Maximum Length Per Choice' })).toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: 'Accept Arabic Spelling Variants' })).toBeNull();
   });
 

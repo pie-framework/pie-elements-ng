@@ -99,23 +99,23 @@ export default {
       label: 'Maximum Length Per Choice',
     },
     ignoreCase: {
-      settings: true,
+      settings: false,
       label: 'Ignore Case',
     },
     collapseWhitespace: {
-      settings: true,
+      settings: false,
       label: 'Ignore Extra Spaces',
     },
     ignoreSlashSpacing: {
-      settings: true,
+      settings: false,
       label: 'Ignore Spaces Around /',
     },
     ignoreAccents: {
-      settings: true,
+      settings: false,
       label: 'Ignore Accents',
     },
     foldLetterVariants: {
-      settings: true,
+      settings: false,
       label: 'Accept Arabic Spelling Variants',
     },
     maxResponseAreas: 10,

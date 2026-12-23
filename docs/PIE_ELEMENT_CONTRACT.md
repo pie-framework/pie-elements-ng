@@ -100,6 +100,8 @@ Each edit dispatches one `ModelUpdatedEvent` from `@pie-element/shared-configure
 
 `configuration` is the host's customization of the authoring view, merged over the element's defaults. Its entries follow `@pie-lib/config-ui`: an entry's `label` names its field in the design view and its setting in the settings panel, `settings: true` offers that setting, and `settingsPanelDisabled: true` hides the panel. Svelte author elements build the panel from `@pie-lib/config-ui-svelte`.
 
+A setting added to a published element ships with `settings: false`, so an upgrade adds nothing to a product's authoring panel until its host sets `settings: true`. Hiding a setting leaves saved model values in force. [Opt-in Authoring Options](AUTHORING_OPTIONS.md) lists these settings, what each does and how a host offers it.
+
 Layout, styling and the settings an element defines are the element's choice.
 
 `@pie-element/shared-test-utils` checks the property and event rules with `assertAuthorElementProperties(tag)` and `assertAuthorModelUpdate({ tag, model, configuration, edit })`. Each Svelte author element's tests run them.
