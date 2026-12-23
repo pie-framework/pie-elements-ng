@@ -50,6 +50,13 @@ describe('latex-bridge', () => {
       },
     );
 
+    it('are dropped from long latex without rescanning it', () => {
+      const n = 100_000;
+
+      expect(dropDanglingBackslashes(`${'\\'.repeat(n)}x`)).toHaveLength(n + 1);
+      expect(dropDanglingBackslashes('{4\\}'.repeat(n))).toEqual('{4}'.repeat(n));
+    });
+
     it('leave the answer fields around them readable', () => {
       const latex = `${answerFieldLatex('r1', '90\\')}+${answerFieldLatex('r2', '\\frac{1}{4\\}')}=${answerFieldLatex('r3')}`;
 

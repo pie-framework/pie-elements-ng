@@ -61,16 +61,17 @@ const groupEnd = (latex, open) => {
 };
 
 /**
- * Index of the `\}` that swallowed the closing brace of a group left open, -1 when
- * a group is open but no `\}` can be the cause, or null when every group closes.
+ * Drop the backslash that swallowed the closing brace of each group left open, or
+ * add the brace when no `\}` can be the cause. One pass, since the latex can be long.
  *
  * @param {string} latex
- * @returns {number | null}
+ * @returns {string}
  */
-const swallowedGroupEnd = (latex) => {
-  // One entry per open group: its unpaired `\}`s, those of the groups closed inside
-  // it, and how many `\{` still wait for their `\}`.
+const closeOpenGroups = (latex) => {
+  // Per open group: its unpaired `\}`s, how many `\{` still wait for their `\}`, and
+  // where the unpaired `\}`s of the groups closed inside it start in `closed`.
   const open = [];
+  const closed = [];
 
   for (let i = 0; i < latex.length; i++) {
     const group = open[open.length - 1];
@@ -88,20 +89,33 @@ const swallowedGroupEnd = (latex) => {
         }
       }
     } else if (latex[i] === '{') {
-      open.push({ own: [], nested: [], literal: 0 });
+      open.push({ own: [], literal: 0, closedFrom: closed.length });
     } else if (latex[i] === '}' && group) {
       open.pop();
-      open[open.length - 1]?.nested.push(...group.nested, ...group.own);
+      group.own.forEach((at) => closed.push(at));
     }
   }
 
-  if (!open.length) {
-    return null;
+  const swallowing = new Set();
+  let missing = 0;
+
+  while (open.length) {
+    const { own, closedFrom } = open.pop();
+
+    if (own.length) {
+      swallowing.add(own.pop());
+    } else if (closed.length > closedFrom) {
+      swallowing.add(closed.pop());
+    } else {
+      missing += 1;
+    }
+
+    own.forEach((at) => closed.push(at));
   }
 
-  const { own, nested } = open[open.length - 1];
+  const kept = swallowing.size ? latex.split('').filter((_, i) => !swallowing.has(i)).join('') : latex;
 
-  return own.at(-1) ?? nested.at(-1) ?? -1;
+  return kept + '}'.repeat(missing);
 };
 
 /**
@@ -118,15 +132,13 @@ export const dropDanglingBackslashes = (latex) => {
     return latex || '';
   }
 
-  let out = latex.match(/\\*$/)[0].length % 2 ? latex.slice(0, -1) : latex;
-  let end = swallowedGroupEnd(out);
+  let trailing = 0;
 
-  while (end !== null) {
-    out = end === -1 ? `${out}}` : out.slice(0, end) + out.slice(end + 1);
-    end = swallowedGroupEnd(out);
+  while (latex[latex.length - 1 - trailing] === '\\') {
+    trailing += 1;
   }
 
-  return out;
+  return closeOpenGroups(trailing % 2 ? latex.slice(0, -1) : latex);
 };
 
 /**
