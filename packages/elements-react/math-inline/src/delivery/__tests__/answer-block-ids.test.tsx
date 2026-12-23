@@ -124,6 +124,27 @@ describe('math-inline answer blocks', () => {
     await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
   });
 
+  it('show a submitted Simple answer with a typed ~ in full', async () => {
+    const { container } = render(
+      <MathInline
+        model={{
+          disabled: true,
+          config: {
+            id: '1',
+            expression: '{{response}}',
+            responseType: 'Simple',
+            responses: [{ id: '1', answer: 'x', alternates: {} }],
+            env: { mode: 'view', role: 'student' },
+          },
+        }}
+        session={{ response: '5\\~7\\' }}
+        onSessionChange={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
+  });
+
   it('keep their ids across re-renders', () => {
     const { container, rerender } = render(item('gather', ['12', '34']));
     const before = [...ids(container), ...describedBy(container)];

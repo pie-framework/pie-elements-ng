@@ -23,6 +23,7 @@ import {
   DEFAULT_FIELD_ID,
   answerBlockLatex,
   answerFieldLatex,
+  loadableAnswer,
   dropDanglingBackslashes,
   withVisibleEmptySlots,
 } from '../src/latex-bridge';
@@ -197,6 +198,10 @@ describe('latex-bridge', () => {
       expect(answerBlockLatex('r1', saved)).toContain(`\\enspace ${loaded}}`);
       expect(fromMathLive(loaded)).toEqual(fromMathLive(saved));
       expect(fromMathLive(loaded)).not.toMatch(/\{\}|\u200b/);
+    });
+
+    it.each([[5, '5'], [0, '0'], [undefined, ''], [null, '']])('load an answer stored as %s', (saved, shown) => {
+      expect(loadableAnswer(saved)).toEqual(shown);
     });
 
     it('do not save the zero-width space a typed ~ is loaded with', () => {

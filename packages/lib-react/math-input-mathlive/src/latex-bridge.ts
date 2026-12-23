@@ -396,7 +396,7 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * @returns {string}
  */
 export const loadableAnswer = (savedAnswer) =>
-  dropDanglingBackslashes(savedAnswer, '\\~{}').replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
+  dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}').replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
 
 /**
  * Static latex for a filled response area: the answer inside the same box a
