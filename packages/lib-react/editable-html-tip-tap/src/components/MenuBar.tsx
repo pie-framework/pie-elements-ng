@@ -29,7 +29,7 @@ import RightToLeft from '@mui/icons-material/FormatTextdirectionRToL';
 import TranslateIcon from '@mui/icons-material/Translate';
 
 import { useEditorState } from '@tiptap/react';
-import { inlineSideOfArrow } from '@pie-element/shared-utils';
+import { hoverTooltips, inlineSideOfArrow } from '@pie-element/shared-utils';
 
 import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
 import { ToolbarIcon } from './respArea/ToolbarIcon.js';
@@ -251,6 +251,10 @@ function MenuBar({
 
   const customStyles = toolbarOpts.minWidth !== undefined ? { minWidth: toolbarOpts.minWidth } : {};
   const toolbarZoom = useToolbarZoom();
+
+  // The buttons' tooltips are drawn in the toolbar, so they grow with browser zoom and hold their
+  // 200% size past it, as the toolbar does (PIE-1867).
+  useEffect(() => (toolbarRef.current ? hoverTooltips(toolbarRef.current) : undefined), []);
 
   // Arrows move along the toolbar's inline axis, so ArrowRight steps back in a right-to-left one.
   const handleToolbarKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -607,7 +611,7 @@ function MenuBar({
                 onChange?.(editor.getHTML());
               }}
               aria-label="Delete response area"
-              title="Delete response area"
+              data-tooltip="Delete response area"
             >
               <Delete />
             </button>
@@ -637,7 +641,7 @@ function MenuBar({
                     type="button"
                     disabled={disabled}
                     aria-label={btn.label}
-                    title={btn.label}
+                    data-tooltip={btn.label}
                     aria-pressed={btn.toggle ? !!active : undefined}
                     onClick={(e) => {
                       e.preventDefault();
@@ -654,7 +658,7 @@ function MenuBar({
             <button
               type="button"
               aria-label="Insert response area"
-              title="Insert response area"
+              data-tooltip="Insert response area"
               onClick={() => {
                 editor.chain().focus().insertResponseArea(responseAreaProps.type).run();
               }}

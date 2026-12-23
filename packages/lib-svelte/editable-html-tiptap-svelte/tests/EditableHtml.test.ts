@@ -114,7 +114,7 @@ describe('EditableHtml onChange', () => {
     const { editor, target } = mountEditor({ markup: '<p>Hello</p>', onChange });
     selectAll(editor);
 
-    const bold = target.querySelector('button[title="Bold"]') as HTMLButtonElement;
+    const bold = target.querySelector('button[aria-label="Bold"]') as HTMLButtonElement;
     bold.click();
 
     expect(onChange).toHaveBeenCalledWith('<p><strong>Hello</strong></p>');
@@ -125,7 +125,7 @@ describe('EditableHtml onChange', () => {
     const { target } = mountEditor({ markup: '<p>Hello</p>', onChange });
     onChange.mockClear();
 
-    (target.querySelector('button[title="Done"]') as HTMLButtonElement).click();
+    (target.querySelector('button[aria-label="Done"]') as HTMLButtonElement).click();
 
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -171,7 +171,7 @@ describe('EditableHtml toolbar focus', () => {
     expect(toolbar.classList.contains('focused')).toBe(true);
     expect(toolbar.inert).toBe(false);
 
-    (target.querySelector('button[title="Bold"]') as HTMLButtonElement).focus();
+    (target.querySelector('button[aria-label="Bold"]') as HTMLButtonElement).focus();
     flushSync();
     expect(toolbar.classList.contains('focused')).toBe(true);
     expect(toolbar.inert).toBe(false);
@@ -238,6 +238,49 @@ describe('EditableHtml toolbar under browser zoom', () => {
     const { target } = mountEditor({ markup: '<p>Hello</p>' });
 
     expect(toolbarZoom(target)).toBe('');
+  });
+});
+
+// PIE-1867: a `title` tooltip is drawn by the browser at one size, whatever the zoom.
+describe('EditableHtml toolbar tooltips', () => {
+  const toolbarOf = (target: HTMLElement) =>
+    target.querySelector('[role="toolbar"]') as HTMLElement;
+  const tooltip = () => document.querySelector<HTMLElement>('[data-pie-tooltip]');
+  const hover = (el: Element) =>
+    el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+
+  it('names every button with the text of its tooltip, and none has a title', () => {
+    const { target } = mountEditor({ markup: '<p>Hello</p>' });
+    const buttons = [...toolbarOf(target).querySelectorAll('button')];
+
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button.getAttribute('aria-label')).toBeTruthy();
+      expect(button.getAttribute('data-tooltip')).toBe(button.getAttribute('aria-label'));
+      expect(button.hasAttribute('title')).toBe(false);
+    }
+  });
+
+  it('shows a button’s name in the toolbar, where the toolbar’s zoom reaches it', async () => {
+    const { target, editor } = mountEditor({ markup: '<p>Hello</p>' });
+    editor.view.dom.focus();
+    flushSync();
+
+    hover(target.querySelector('button[aria-label="Bold"]') as HTMLButtonElement);
+
+    await vi.waitFor(() => expect(tooltip()?.textContent).toBe('Bold'));
+    expect(tooltip()?.parentElement).toBe(toolbarOf(target));
+    expect(tooltip()?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('does not open while the toolbar is hidden', async () => {
+    const { target } = mountEditor({ markup: '<p>Hello</p>' });
+    expect(toolbarOf(target).inert).toBe(true);
+
+    hover(target.querySelector('button[aria-label="Bold"]') as HTMLButtonElement);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(tooltip()).toBeNull();
   });
 });
 
@@ -483,11 +526,11 @@ describe('EditableHtml styles', () => {
     style.textContent = compiledCss(hash);
     document.head.appendChild(style);
 
-    (target.querySelector('button[title="Text Alignment"]') as HTMLButtonElement).click();
+    (target.querySelector('button[aria-label="Text Alignment"]') as HTMLButtonElement).click();
     flushSync();
 
     const buttons = ['Done', 'Align Left', 'Align Center', 'Align Right'].map(
-      (title) => target.querySelector(`button[title="${title}"]`) as HTMLButtonElement
+      (name) => target.querySelector(`button[aria-label="${name}"]`) as HTMLButtonElement
     );
     for (const button of buttons) {
       // An inline `style` overrode the stylesheet's padding and colour tokens.

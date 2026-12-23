@@ -11,6 +11,7 @@ export { wrapBareFlexText } from './flex-text.js';
 export { isComposingKeyEvent } from './ime.js';
 export { inlineSideOfArrow, isRightToLeft, type InlineSide } from './inline-direction.js';
 export { watchZoomCap, zoomCap } from './browser-zoom.js';
+export { hoverTooltips, TOOLTIP_ATTRIBUTE, TOOLTIP_ELEMENT_ATTRIBUTE } from './hover-tooltips.js';
 export {
   AUTHORED_BORDER_ATTR,
   AUTHORED_FILL_ATTR,

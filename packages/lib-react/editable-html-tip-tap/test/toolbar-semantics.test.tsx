@@ -62,8 +62,9 @@ describe('EditableHtml toolbar', () => {
     const labels = () => [...toolbar().querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
     await waitFor(() => expect(labels()).toEqual([...names, done]));
     const buttons = [...toolbar().querySelectorAll('button')];
-    // The done button is an icon with no tooltip.
-    expect(buttons.map((b) => b.getAttribute('title'))).toEqual([...names, null]);
+    // The tooltips are drawn by the page (PIE-1867); the done button is an icon with no tooltip.
+    expect(buttons.map((b) => b.getAttribute('data-tooltip'))).toEqual([...names, null]);
+    expect(buttons.filter((b) => b.hasAttribute('title'))).toEqual([]);
   });
 
   it('is inert while the editor lacks focus, and open while focus is anywhere in the editor', async () => {

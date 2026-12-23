@@ -15,10 +15,12 @@ The editor toolbar is a `role="toolbar"` named "Editing tools" in the item's lan
 
 The toolbar grows with browser zoom up to 200% and holds that size past it, so at 400% zoom it leaves the response the room it needs ([PIE-1866](https://illuminate.atlassian.net/browse/PIE-1866)). The same holds for the toolbar of every authoring field. `apps/element-demo/test/e2e/editor-toolbar-zoom.spec.ts` checks it under Chromium's own tab zoom, and checks that a frame narrower than the window keeps the full-size toolbar at 100%.
 
+The toolbar buttons' tooltips, and the special-character picker's preview of the character under the pointer, grow with browser zoom up to 200% and hold that size past it too ([PIE-1867](https://illuminate.atlassian.net/browse/PIE-1867)). A `title` tooltip is drawn by the browser at one size whatever the zoom, so the editors draw their own: `hoverTooltips` in `@pie-element/shared-utils`. A tooltip opens for the mouse, not for keyboard focus, as a `title` tooltip does; it repeats the button's `aria-label`, so it is `aria-hidden`. It stays while the pointer is on the button or on the tooltip, and Escape closes it without moving focus (WCAG 1.4.13). `apps/element-demo/test/e2e/editor-tooltip-zoom.spec.ts` checks both under Chromium's own tab zoom.
+
 The math and special-character keypad keys draw the [THEMING.md](../THEMING.md) focus chain on keyboard focus ([PIE-1200](https://illuminate.atlassian.net/browse/PIE-1200)). Math fields are MathLive `<math-field>` elements from `@pie-lib/math-input-mathlive`, which draw their own caret, bars and border.
 
 ## Not Covered / Manual
 
 - Confirm rich-text editor keyboard shortcuts, focus mode, and announcement behavior with screen readers.
 - Confirm feedback remains clear for long responses and does not interrupt text navigation unexpectedly.
-- Confirm the toolbar holds its 200% size at 400% zoom in Firefox and Safari. The automated check is Chromium only; a browser that leaves its zoom out of `outerWidth / innerWidth` or `devicePixelRatio` shows the toolbar at full size.
+- Confirm the toolbar and its tooltips hold their 200% size at 400% zoom in Firefox and Safari. The automated check is Chromium only; a browser that leaves its zoom out of `outerWidth / innerWidth` or `devicePixelRatio` shows the toolbar at full size.
