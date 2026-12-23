@@ -1,0 +1,135 @@
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+
+// MathJax loads off a CDN and has no bearing on the announcements.
+vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
+
+const { default: DragInTheBlank } = await import('../drag-in-the-blank');
+
+// A screen reader in browse mode can send Enter to the page as a click alone: no key event reaches dnd-kit's
+// keyboard sensor, so no drag starts and the choice is selected by the click path. That path says and does
+// what a keyboard drag does (PIE-1022 rows 9 to 12, 17, 18).
+const props = {
+  markup: 'One {{0}} two {{1}}',
+  choices: [
+    { id: 'a', value: 'alpha' },
+    { id: 'b', value: 'beta' },
+  ],
+  value: {},
+  language: 'en-US',
+};
+
+const regionOf = (text: string | RegExp) => screen.getByText(text).closest('[role="status"]');
+
+describe('a choice selected by click', () => {
+  it('is cancelled by Escape, which says it is no longer selected', () => {
+    const onChange = vi.fn();
+
+    render(<DragInTheBlank {...props} onChange={onChange} />);
+    const tile = screen.getByRole('button', { name: 'Answer choice: alpha' });
+    tile.focus();
+    fireEvent.click(tile);
+
+    fireEvent.keyDown(document.activeElement as HTMLElement, { code: 'Escape', key: 'Escape' });
+
+    expect(regionOf('Answer choice alpha is no longer selected. Use TAB to move to an answer choice.')).toHaveAttribute(
+      'aria-live',
+      'assertive',
+    );
+
+    // Nothing is selected any more, so a blank has nothing to take.
+    fireEvent.click(screen.getByRole('button', { name: 'Blank 2 is empty' }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('has a blank that takes focus say what Enter will do there', () => {
+    render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+
+    act(() => screen.getByRole('button', { name: 'Blank 2 is empty' }).focus());
+
+    expect(
+      regionOf('Selected blank 2. Press ENTER to move selected answer choice alpha here or TAB to move to a different blank.'),
+    ).toHaveAttribute('aria-live', 'assertive');
+  });
+
+  it('leaves a blank that takes focus quiet while nothing is selected', () => {
+    const { container } = render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+
+    act(() => screen.getByRole('button', { name: 'Blank 2 is empty' }).focus());
+
+    expect(container.textContent).not.toContain('Selected blank');
+  });
+
+  it('leaves a blank quiet when a pointer, not a key, gave it focus', () => {
+    const { container } = render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+    const blank = screen.getByRole('button', { name: 'Blank 2 is empty' });
+
+    fireEvent.mouseDown(blank);
+    act(() => blank.focus());
+
+    expect(container.textContent).not.toContain('Selected blank');
+  });
+
+  describe('and the choice pool', () => {
+    const UNPLACED = 'Press ENTER to leave selected answer choice unplaced or TAB to move to a blank. Selected answer choice: alpha';
+
+    it('is a tab stop that says what Enter does there, once a choice from the pool is selected', () => {
+      render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+
+      expect(screen.queryByRole('button', { name: UNPLACED })).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+
+      expect(screen.getByRole('button', { name: UNPLACED })).toHaveAttribute('tabindex', '0');
+    });
+
+    it('takes a placed answer back to the pool with Enter, and says so', () => {
+      const onChange = vi.fn();
+
+      render(<DragInTheBlank {...props} value={{ 0: 'a' }} onChange={onChange} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha in blank 1' }));
+
+      const stop = screen.getByRole('button', {
+        name: 'Press ENTER to remove selected answer choice from blank 1 or TAB to move to a different blank. Selected answer choice: alpha',
+      });
+      fireEvent.keyDown(stop, { code: 'Enter', key: 'Enter' });
+
+      expect(onChange).toHaveBeenCalledWith({});
+      expect(regionOf(/^Removed answer choice alpha from blank 1\./)).toHaveAttribute('aria-live', 'assertive');
+    });
+
+    it('lets Space leave a choice from the pool unplaced, and says it is no longer selected', () => {
+      const onChange = vi.fn();
+
+      render(<DragInTheBlank {...props} onChange={onChange} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+
+      fireEvent.keyDown(screen.getByRole('button', { name: UNPLACED }), { code: 'Space', key: ' ' });
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(regionOf('Answer choice alpha is no longer selected. Use TAB to move to an answer choice.')).toBeTruthy();
+    });
+
+    it('stays where focus is once it has been used, so focus is not dropped to the page', () => {
+      render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+      const stop = screen.getByRole('button', { name: UNPLACED });
+      act(() => stop.focus());
+
+      fireEvent.keyDown(stop, { code: 'Enter', key: 'Enter' });
+
+      const END = 'End of available answer choices. Use TAB to move to an answer choice.';
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement).toHaveAttribute('aria-label', END);
+
+      // It goes once focus does, so it is no tab stop when nothing is selected.
+      act(() => (document.activeElement as HTMLElement).blur());
+
+      expect(screen.queryByRole('button', { name: END })).not.toBeInTheDocument();
+    });
+  });
+});

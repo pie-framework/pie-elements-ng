@@ -28,7 +28,7 @@ export default {
   placedA11y: 'Antwoordkeuze {choice} geplaatst in leeg vak {number}',
   movedA11y: 'Antwoordkeuze {choice} verplaatst van leeg vak {from} naar leeg vak {to}.',
   removedA11y: 'Antwoordkeuze {choice} verwijderd uit leeg vak {number}.',
-  remainingA11y: '{filled} van {total} lege vakken hebben een antwoordkeuze. {available} beschikbare antwoordkeuzes. Gebruik TAB om een antwoordkeuze te selecteren.',
+  remainingA11y: '{filled} van {total} lege vakken hebben een antwoordkeuze. {available} beschikbare antwoordkeuzes. Gebruik TAB om naar een antwoordkeuze te gaan.',
   completeA11y: 'Antwoord is compleet. {total} van {total} lege vakken hebben een antwoordkeuze.',
-  deselectedA11y: 'Antwoordkeuze {choice} is niet meer geselecteerd. Gebruik TAB om een antwoordkeuze te selecteren.',
+  deselectedA11y: 'Antwoordkeuze {choice} is niet meer geselecteerd. Gebruik TAB om naar een antwoordkeuze te gaan.',
 } satisfies MessageCatalog;

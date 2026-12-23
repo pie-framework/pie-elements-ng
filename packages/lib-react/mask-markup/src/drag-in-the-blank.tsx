@@ -58,6 +58,7 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
       selectedItem,
       onSelectClick,
       onPlacementClick,
+      onTargetFocus,
       eliminatedChoices = [],
       maskingMode = false,
     } = props;
@@ -92,6 +93,7 @@ const Masked = withMask('blank', (props) => (node, data, onChange) => {
         selectedItem={selectedItem}
         onSelectClick={onSelectClick}
         onPlacementClick={onPlacementClick}
+        onTargetFocus={onTargetFocus}
         maskId={maskId}
         position={choice ? positionAmong(props.choices, choice.id) : undefined}
         blocked={maskId !== undefined && eliminatedChoices.includes(maskId)}
@@ -108,7 +110,7 @@ export default class DragInTheBlank extends React.Component {
       activeDragItem: null,
       dropAnimation: undefined,
       selectedItem: null,
-      // What a placement just did, as `{ id, text }`, for the element's live region, which empties itself
+      // What a selection or placement just did, as `{ id, text }`, for the element's live region, which empties itself
       // shortly after each message; the drag provider's region says the drag as it unfolds.
       announcement: undefined,
       // Where dnd-kit renders its live region and drag instructions, once it is in the document.
@@ -155,6 +157,32 @@ export default class DragInTheBlank extends React.Component {
     eliminatedChoices: [],
     eliminatedText: {},
     maskingMode: false,
+  };
+
+  componentDidMount() {
+    // The element's own document, which an iframe's is not the global one; kept for the unmount, by which
+    // the root's ref is already cleared.
+    this.escapeDocument = this.rootRef?.ownerDocument ?? document;
+    this.escapeDocument.addEventListener('keydown', this.cancelClickSelectionOnEscape);
+  }
+
+  componentWillUnmount() {
+    this.escapeDocument?.removeEventListener('keydown', this.cancelClickSelectionOnEscape);
+  }
+
+  // A choice selected by a click (a screen reader's Enter can reach the page as a click alone, and then no
+  // keyboard drag starts) is cancelled by Escape, as a keyboard drag is by dnd-kit's own handler.
+  cancelClickSelectionOnEscape: any = (event) => {
+    const { selectedItem, activeDragItem } = this.state;
+
+    if (event.code !== 'Escape' || !selectedItem || activeDragItem) return;
+
+    const { t, config } = this.getAnnouncementContext();
+
+    this.cancelSelection();
+    this.setState({
+      announcement: nextAnnouncement(describeDeselection(t, config, selectedItem.choice?.id)),
+    });
   };
 
   componentDidUpdate(prevProps) {
@@ -390,6 +418,21 @@ export default class DragInTheBlank extends React.Component {
     this.toggleItemSelection(data);
   };
 
+  // A blank takes focus while a choice is selected by click: it says what Enter does there, as a keyboard drag
+  // says on reaching it. A live drag, and the blank a placed answer was picked up from, say it themselves.
+  onTargetFocus: any = (targetId) => {
+    const { selectedItem, activeDragItem } = this.state;
+
+    if (!selectedItem || activeDragItem) return;
+    if (selectedItem.fromChoice === false && String(selectedItem.id) === String(targetId)) return;
+
+    const { t, config } = this.getAnnouncementContext();
+
+    this.setState({
+      announcement: nextAnnouncement(describeFocusTarget(t, config, selectedItem, { id: targetId })),
+    });
+  };
+
   onPlacementClick: any = (targetId) => {
     if (this.isClickSoonAfterDragEnd()) return;
 
@@ -514,6 +557,7 @@ export default class DragInTheBlank extends React.Component {
         selectedItem={this.state.selectedItem}
         onSelectClick={this.onItemClick}
         onPlacementClick={this.onPlacementClick}
+        poolStop={!!this.state.selectedItem && !this.state.activeDragItem}
         markup={markup}
         language={language}
         eliminatedChoices={eliminatedChoices}
@@ -543,7 +587,9 @@ export default class DragInTheBlank extends React.Component {
               {describeIntro(t, announcementConfig, announcementValue)}
             </div>
           )}
-          <LiveAnnouncer politeness="polite" announcement={this.state.announcement} />
+          {/* What a selection, drop, keypress or click did, said at once: it is the answer to the student's last key and, on
+              VoiceOver, would otherwise queue behind the speech of the focus that the action moved. */}
+          <LiveAnnouncer politeness="assertive" announcement={this.state.announcement} />
           <div ref={this.setDndAnnouncer} className={MATHJAX_IGNORE} style={visuallyHidden} />
           {choicesFirst && choicesPool}
           <Masked
@@ -571,6 +617,7 @@ export default class DragInTheBlank extends React.Component {
             selectedItem={this.state.selectedItem}
             onSelectClick={this.onItemClick}
             onPlacementClick={this.onPlacementClick}
+            onTargetFocus={this.onTargetFocus}
             eliminatedChoices={eliminatedChoices}
             maskingMode={maskingMode}
           />

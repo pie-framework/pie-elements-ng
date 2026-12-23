@@ -195,7 +195,7 @@ describe('drag-in-the-blank answer masking', () => {
   it('says an empty blank takes no answer while the masking mode is on', async () => {
     const element = await mount({ '0': '0' }, 'gather', { duplicates: false });
     const emptyBlank = () => screen.getByRole('button', { name: 'Blank 2 is empty' });
-    const filledBlank = () => screen.getByRole('group', { name: /Blank 1/ });
+    const filledBlank = () => screen.getByText(/^Blank 1 contains/).parentElement as HTMLElement;
 
     expect(emptyBlank().hasAttribute('aria-disabled')).toBe(false);
     element.pieSupportMode('text-to-speech', true);
