@@ -29,6 +29,7 @@ let editorElement: HTMLElement;
 let editor = $state<Editor | null>(null);
 let hasFocus = $state(false);
 let showAlignMenu = $state(false);
+const alignMenuId = $props.id();
 
 // The browser zoom past which the toolbar stops growing, as in the React editor: held at its 200%
 // size, it leaves the text the room it needs at 400% zoom (PIE-1866).
@@ -547,6 +548,8 @@ function handleDoneClick() {
               class="pie-toolbar-btn"
               onclick={() => showAlignMenu = !showAlignMenu}
               aria-label="Text Alignment"
+              aria-expanded={showAlignMenu}
+              aria-controls={showAlignMenu ? alignMenuId : undefined}
               data-tooltip="Text Alignment"
             >
               {#if editorState.textAlign === 'right'}
@@ -559,7 +562,7 @@ function handleDoneClick() {
               <span class="dropdown-arrow">▼</span>
             </button>
             {#if showAlignMenu}
-              <div class="align-menu">
+              <div class="align-menu" id={alignMenuId}>
                 <button
                   type="button"
                   class="align-menu-btn"

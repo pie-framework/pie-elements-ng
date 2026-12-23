@@ -51,6 +51,32 @@ const surfaces: Surface[] = [
   },
 ];
 
+/** A toolbar's alignment menu, its options and the buttons beside it, by their tooltips. */
+const alignmentMenus = [
+  {
+    name: 'simple-cloze authoring field (Svelte editor)',
+    route: '/simple-cloze/author',
+    text: (page: Page) => page.locator('.pie-editable-html [contenteditable="true"]').first(),
+    toolbar: '.pie-editable-html .toolbar.focused',
+    trigger: 'Text Alignment',
+    left: 'Align Left',
+    center: 'Align Center',
+    right: 'Align Right',
+    neighbours: ['Insert Image', 'Bullet List', 'Numbered List', 'Undo'],
+  },
+  {
+    name: 'passage authoring field (React editor)',
+    route: '/passage/author',
+    text: (page: Page) => page.locator('[contenteditable="true"]').nth(1),
+    toolbar: '.pie-toolbar.focused',
+    trigger: 'Text alignment',
+    left: 'Align to start',
+    center: 'Center',
+    right: 'Align to end',
+    neighbours: ['Spanish characters (ñ)', 'Special characters (€)', 'Undo', 'Redo'],
+  },
+];
+
 type Box = {
   left: number;
   top: number;
@@ -154,6 +180,43 @@ test.describe('editor toolbar tooltips', () => {
       await page.keyboard.press('Escape');
       await expect(page.locator('[data-pie-tooltip]')).toHaveCount(0);
       await expect(text).toBeFocused();
+    });
+  }
+
+  for (const menu of alignmentMenus) {
+    test(`${menu.name}: no tooltip covers the open alignment menu, so one click aligns`, async ({
+      page,
+    }) => {
+      await page.goto(menu.route);
+      const text = menu.text(page);
+      await text.waitFor({ timeout: 60_000 });
+      await text.focus();
+      const toolbar = page.locator(menu.toolbar).first();
+      await expect(toolbar).toBeVisible();
+      const button = (name: string) => toolbar.locator(`[data-tooltip="${name}"]`);
+      const tip = page.locator('[data-pie-tooltip]');
+      const alignment = () =>
+        text
+          .locator(':scope > *')
+          .first()
+          .evaluate((block) => getComputedStyle(block).textAlign);
+
+      await button(menu.trigger).click();
+      await button(menu.right).click();
+      await expect.poll(alignment).toMatch(/^(right|end)$/);
+
+      await button(menu.trigger).click();
+      await button(menu.center).hover();
+      await expect(tip).toHaveText(menu.center);
+      for (const name of [menu.trigger, ...menu.neighbours]) {
+        await button(name).hover();
+        await page.waitForTimeout(600);
+        await expect(tip).toHaveCount(0);
+      }
+
+      await button(menu.left).click({ timeout: 5_000 });
+      await expect.poll(alignment).toMatch(/^(left|start)$/);
+      await expect(button(menu.left)).toBeHidden();
     });
   }
 

@@ -195,6 +195,37 @@ describe('hoverTooltips', () => {
     expect(tip()).toBeNull();
   });
 
+  it('while a menu is open, opens only for its options, so none covers the menu', async () => {
+    root.insertAdjacentHTML(
+      'beforeend',
+      '<div id="align-options"><button type="button" aria-label="Center" data-tooltip="Center"></button></div>'
+    );
+    const align = button('Align');
+    align.setAttribute('aria-controls', 'align-options');
+    move(null, button('Bold'));
+    vi.advanceTimersByTime(300);
+    expect(tip()?.textContent).toBe('Bold');
+
+    align.setAttribute('aria-expanded', 'true');
+    await vi.waitFor(() => expect(tip()).toBeNull());
+    move(button('Bold'), button('Italic'));
+    vi.advanceTimersByTime(500);
+    expect(tip()).toBeNull();
+    move(button('Italic'), align);
+    vi.advanceTimersByTime(500);
+    expect(tip()).toBeNull();
+    move(align, button('Center'));
+    vi.advanceTimersByTime(300);
+    expect(tip()?.textContent).toBe('Center');
+
+    leave(button('Center'));
+    vi.advanceTimersByTime(500);
+    align.setAttribute('aria-expanded', 'false');
+    move(null, button('Bold'));
+    vi.advanceTimersByTime(300);
+    expect(tip()?.textContent).toBe('Bold');
+  });
+
   it('closes when the toolbar becomes inert or the button goes away', async () => {
     move(null, button('Bold'));
     vi.advanceTimersByTime(300);

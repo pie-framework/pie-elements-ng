@@ -273,6 +273,28 @@ describe('EditableHtml toolbar tooltips', () => {
     expect(tooltip()?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('while the alignment menu is open, shows only its options’ tooltips', async () => {
+    const { target, editor } = mountEditor({ markup: '<p>Hello</p>' });
+    editor.view.dom.focus();
+    flushSync();
+    const align = target.querySelector('button[aria-label="Text Alignment"]') as HTMLButtonElement;
+    expect(align.getAttribute('aria-expanded')).toBe('false');
+
+    align.click();
+    flushSync();
+    expect(align.getAttribute('aria-expanded')).toBe('true');
+    const menu = document.getElementById(align.getAttribute('aria-controls') ?? '');
+    expect(menu?.querySelector('button[aria-label="Align Center"]')).toBeTruthy();
+
+    for (const name of ['Text Alignment', 'Bullet List']) {
+      hover(target.querySelector(`button[aria-label="${name}"]`) as HTMLButtonElement);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(tooltip()).toBeNull();
+    }
+    hover(target.querySelector('button[aria-label="Align Center"]') as HTMLButtonElement);
+    await vi.waitFor(() => expect(tooltip()?.textContent).toBe('Align Center'));
+  });
+
   it('does not open while the toolbar is hidden', async () => {
     const { target } = mountEditor({ markup: '<p>Hello</p>' });
     expect(toolbarOf(target).inert).toBe(true);

@@ -65,10 +65,11 @@ type TooltipElement = HTMLElement & {
  * the element keeps its own `aria-label`.
  *
  * It opens for the mouse and the pen, not for touch or keyboard focus, as a `title` tooltip does,
- * and not for a disclosure button whose group is open. It stays while the pointer is on the element
- * or on the tooltip, and Escape closes it without moving focus (WCAG 1.4.13). Pressing the element
- * closes it too. Either way it stays closed until the pointer leaves the element. It closes when the
- * element goes away or its toolbar becomes `inert`.
+ * and, while a menu in `root` is open (a button with `aria-expanded="true"`), only for the options
+ * in the element its `aria-controls` names, so no tooltip covers the menu. It stays while the
+ * pointer is on the element or on the tooltip, and Escape closes it without moving focus (WCAG
+ * 1.4.13). Pressing the element closes it too. Either way it stays closed until the pointer leaves
+ * the element. It closes when the element goes away or its toolbar becomes `inert`.
  *
  * Returns the function that removes the tooltip and its listeners.
  */
@@ -103,11 +104,16 @@ export function hoverTooltips(root: HTMLElement): () => void {
     return trigger && root.contains(trigger) ? trigger : null;
   };
 
+  const outsideOpenMenu = (el: Element) => {
+    const opener = root.querySelector('[aria-expanded="true"]');
+    if (!opener) return false;
+    const id = opener.getAttribute('aria-controls');
+    const menu = id ? (root.getRootNode() as Document | ShadowRoot).getElementById(id) : null;
+    return !menu?.contains(el);
+  };
+
   const canShow = (el: Element) =>
-    el.isConnected &&
-    !el.closest('[inert]') &&
-    el.getAttribute('aria-expanded') !== 'true' &&
-    !!textOf(el);
+    el.isConnected && !el.closest('[inert]') && !outsideOpenMenu(el) && !!textOf(el);
 
   const clearTimers = () => {
     win.clearTimeout(showTimer);
