@@ -13,9 +13,12 @@ The response editor is named by the visible prompt, or "Your response" in the it
 
 The editor toolbar is a `role="toolbar"` named "Editing tools" in the item's language, with no tab stop of its own. It is `inert` while the editor lacks focus, so Tab skips its hidden buttons, and stays open while focus is anywhere in the editor ([PIE-1180](https://illuminate.atlassian.net/browse/PIE-1180)).
 
+The toolbar grows with browser zoom up to 200% and holds that size past it, so at 400% zoom it leaves the response the room it needs ([PIE-1866](https://illuminate.atlassian.net/browse/PIE-1866)). The same holds for the toolbar of every authoring field. `apps/element-demo/test/e2e/editor-toolbar-zoom.spec.ts` checks it under Chromium's own tab zoom, and checks that a frame narrower than the window keeps the full-size toolbar at 100% and, on a 2x screen, grows with the page up to 200%. In a frame under a page of another origin, which hides its window's size, the toolbar is not held.
+
 The math and special-character keypad keys draw the [THEMING.md](../THEMING.md) focus chain on keyboard focus ([PIE-1200](https://illuminate.atlassian.net/browse/PIE-1200)). Math fields are MathLive `<math-field>` elements from `@pie-lib/math-input-mathlive`, which draw their own caret, bars and border.
 
 ## Not Covered / Manual
 
 - Confirm rich-text editor keyboard shortcuts, focus mode, and announcement behavior with screen readers.
 - Confirm feedback remains clear for long responses and does not interrupt text navigation unexpectedly.
+- Confirm the toolbar holds its 200% size at 400% zoom in Firefox and Safari. The automated check is Chromium only; a browser that leaves its zoom out of `outerWidth / innerWidth` or `devicePixelRatio` shows the toolbar at full size.

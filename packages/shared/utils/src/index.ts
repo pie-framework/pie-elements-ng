@@ -11,6 +11,7 @@ export * from './prompt-audio.js';
 export { wrapBareFlexText } from './flex-text.js';
 export { isComposingKeyEvent } from './ime.js';
 export { inlineSideOfArrow, isRightToLeft, type InlineSide } from './inline-direction.js';
+export { watchZoomCap, zoomCap } from './browser-zoom.js';
 export {
   AUTHORED_BORDER_ATTR,
   AUTHORED_FILL_ATTR,

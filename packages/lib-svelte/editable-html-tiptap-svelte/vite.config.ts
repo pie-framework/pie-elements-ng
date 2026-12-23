@@ -19,7 +19,7 @@ export default defineConfig({
     sourcemap: true,
     rolldownOptions: {
       external: (id) => {
-        return /^svelte($|\/)/.test(id) || /^@tiptap\//.test(id);
+        return /^svelte($|\/)/.test(id) || /^@tiptap\//.test(id) || /^@pie-element\//.test(id);
       },
       output: {
         format: 'es',

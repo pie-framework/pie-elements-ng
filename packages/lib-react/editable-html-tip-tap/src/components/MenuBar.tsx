@@ -37,6 +37,7 @@ import { logicalAlignment, selectionDirection } from '../extensions/text-directi
 import { writtenLanguage } from '../utils/content-languages.js';
 import { returnFocusToText } from '../utils/focus.js';
 import { insertTypedCharacter } from '../utils/toolbar-typing.js';
+import { useToolbarZoom } from '../utils/toolbar-zoom.js';
 import { arabicConfig, spanishConfig, specialConfig } from './characters/characterUtils.js';
 import TextAlignControl from './icons/TextAlign.js';
 import ToolbarDisclosure from './ToolbarDisclosure.js';
@@ -249,6 +250,7 @@ function MenuBar({
   });
 
   const customStyles = toolbarOpts.minWidth !== undefined ? { minWidth: toolbarOpts.minWidth } : {};
+  const toolbarZoom = useToolbarZoom();
 
   // Arrows move along the toolbar's inline axis, so ArrowRight steps back in a right-to-left one.
   const handleToolbarKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -584,7 +586,7 @@ function MenuBar({
     <div
       ref={toolbarRef}
       className={names}
-      style={{ ...customStyles }}
+      style={{ ...customStyles, ...toolbarZoom }}
       onMouseDown={handleMouseDown}
       {...{ [TOOLBAR_ATTRIBUTE]: '' }}
     >

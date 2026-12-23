@@ -11,6 +11,7 @@ import Image from '@tiptap/extension-image';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { Placeholder } from '@tiptap/extensions';
+import { watchZoomCap, zoomCap } from '@pie-element/shared-utils';
 import { ExternalPaste } from './external-paste.js';
 import { SemanticTable, SemanticTableHeader } from './semantic-table.js';
 import type { EditableHtmlProps } from './types.js';
@@ -28,6 +29,17 @@ let editorElement: HTMLElement;
 let editor = $state<Editor | null>(null);
 let hasFocus = $state(false);
 let showAlignMenu = $state(false);
+
+// The browser zoom past which the toolbar stops growing, as in the React editor: held at its 200%
+// size, it leaves the text the room it needs at 400% zoom (PIE-1866).
+const TOOLBAR_MAX_ZOOM = 2;
+let toolbarZoom = $state(zoomCap(TOOLBAR_MAX_ZOOM));
+
+$effect(() =>
+  watchZoomCap(TOOLBAR_MAX_ZOOM, (factor) => {
+    toolbarZoom = factor;
+  })
+);
 
 // TipTap adds `role="textbox"` only when it builds the view: `setOptions`, which `setEditable`
 // also calls, re-applies `editorProps` as given, so the role is repeated here.
@@ -335,6 +347,7 @@ function handleDoneClick() {
       tabindex="-1"
       class="toolbar"
       class:focused={hasFocus}
+      style:zoom={toolbarZoom < 1 ? toolbarZoom : undefined}
       inert={!hasFocus}
       onmousedown={handleMouseDown}
     >

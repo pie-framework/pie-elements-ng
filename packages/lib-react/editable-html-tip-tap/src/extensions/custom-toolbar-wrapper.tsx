@@ -6,6 +6,7 @@ import Delete from '@mui/icons-material/Delete';
 import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
 import { styled } from '@mui/material/styles';
 import { DoneButton } from '../components/common/done-button.js';
+import { useToolbarZoom } from '../utils/toolbar-zoom.js';
 
 const StyledToolbar: any = styled('div', {
   shouldForwardProp: (prop) => !['showDone', 'toolbarAlignment', 'isFocused', 'autoWidth', 'isHidden'].includes(prop),
@@ -51,6 +52,7 @@ const SharedContainer: any = styled('div')({
 function CustomToolbarWrapper(props) {
   const { children, deletable, toolbarOpts, autoWidth, isFocused, doneButtonRef, onDelete, showDone, onDone, style } = props;
   const customStyles = toolbarOpts.minWidth !== undefined ? { minWidth: toolbarOpts.minWidth } : {};
+  const toolbarZoom = useToolbarZoom();
 
   return (
     <StyledToolbar
@@ -60,7 +62,7 @@ function CustomToolbarWrapper(props) {
       isFocused={toolbarOpts.alwaysVisible || isFocused}
       autoWidth={autoWidth}
       isHidden={toolbarOpts.isHidden === true}
-      style={{ ...customStyles, ...style }}
+      style={{ ...customStyles, ...style, ...toolbarZoom }}
     >
       {children}
 
