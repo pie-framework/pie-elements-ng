@@ -3,8 +3,10 @@
  * past it, so at 400% zoom the toolbar does not take the room the text needs.
  *
  * The zoom is Chromium's own tab zoom (see browser-zoom.ts). A button's on-screen size is its CSS
- * size times the zoom, on the 1x screen the helper's window has.
+ * size times the zoom, on the 1x screen the helper's window has unless a test asks for a 2x one.
  */
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { expect, type FrameLocator, type Locator, type Page, test } from '@playwright/test';
 import { withBrowserZoom } from './browser-zoom';
 import { getModelFromSource, switchTab, updateModelInSource } from './test-helpers';
@@ -154,4 +156,86 @@ test.describe('editor toolbar under browser zoom', () => {
       expect(await buttonWidth(toolbar, surface)).toBeCloseTo(wide, 1);
     });
   }
+
+  // A 320px frame's own width ratio is 4 at every zoom, and a 2x screen's pixel ratio is twice the
+  // zoom, so the frame's own numbers read 200% as 400%: the toolbar once kept its 100% size at 200%.
+  for (const surface of [ete, svelteAuthor]) {
+    test(`${surface.name}: in a 320px frame on a 2x screen, grows to 200% zoom and holds that size at 400%`, async ({
+      baseURL,
+    }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium', 'tab zoom is a Chromium extension API');
+
+      await withBrowserZoom(
+        baseURL as string,
+        testInfo,
+        async (page, setZoom) => {
+          await page.goto(surface.route);
+          await page.setContent(
+            `<iframe src="${page.url()}" style="width: 320px; height: 880px; border: 0"></iframe>`
+          );
+          const frame = page.frameLocator('iframe');
+          const toolbar = await openToolbar(frame, surface);
+          const at100 = await buttonWidth(toolbar, surface);
+
+          // The CSS size stays, so the on-screen size doubles.
+          await setZoom(2);
+          expect(
+            await frame.locator('body').evaluate(() => [outerWidth / innerWidth, devicePixelRatio])
+          ).toEqual([4, 4]);
+          await expect.poll(() => buttonWidth(toolbar, surface)).toBeCloseTo(at100, 1);
+          await expect(toolbar).not.toHaveAttribute('style', /zoom/);
+
+          await setZoom(4);
+          await expect.poll(() => buttonWidth(toolbar, surface)).toBeCloseTo(at100 / 2, 1);
+        },
+        { screenScale: 2 }
+      );
+    });
+  }
+
+  // A page of another origin hides its window's size from the frame, and nothing else there tells
+  // zoom from screen density, so the toolbar grows with the page past 200%, as it did before the cap.
+  test(`${ete.name}: under a page of another origin, keeps growing past 200% zoom`, async ({
+    baseURL,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'tab zoom is a Chromium extension API');
+
+    // A page on another port is of another origin. It is served from the local network, as a page
+    // from outside it may not frame localhost.
+    const body = `<!doctype html><iframe src="${new URL(ete.route, baseURL)}" style="width: 320px; height: 880px; border: 0"></iframe>`;
+    const server = createServer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'text/html' }).end(body);
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const host = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
+
+    try {
+      await withBrowserZoom(baseURL as string, testInfo, async (page, setZoom) => {
+        await page.goto(host.href);
+        const frame = page.frameLocator('iframe');
+        // A frame of another site is focused by a click; a scripted focus leaves its toolbar closed.
+        await ete.text(frame).click();
+        const toolbar = await openToolbar(frame, ete);
+        const at100 = await buttonWidth(toolbar, ete);
+        const readsTop = () =>
+          frame.locator('body').evaluate(() => {
+            try {
+              return typeof window.top?.innerWidth === 'number';
+            } catch {
+              return false;
+            }
+          });
+        expect(await readsTop()).toBe(false);
+
+        await setZoom(4);
+        await expect.poll(() => frame.locator('body').evaluate(() => devicePixelRatio)).toBe(4);
+        // Nothing changes to wait for: the toolbar would take its cap within a frame or two.
+        await page.waitForTimeout(500);
+        await expect(toolbar).not.toHaveAttribute('style', /zoom/);
+        expect(await buttonWidth(toolbar, ete)).toBeCloseTo(at100, 1);
+      });
+    } finally {
+      server.close();
+    }
+  });
 });

@@ -23,6 +23,11 @@ type ZoomTabs = {
 /** The browser window's width in screen pixels; the page is 1280 / zoom CSS pixels wide. */
 export const WINDOW_WIDTH = 1280;
 
+export type BrowserZoomOptions = {
+  /** The screen's density, 1 by default; 2 is a 2x laptop screen, whose window is 2560 pixels. */
+  screenScale?: number;
+};
+
 export async function withBrowserZoom(
   baseURL: string,
   testInfo: TestInfo,
@@ -30,7 +35,8 @@ export async function withBrowserZoom(
     page: Page,
     setZoom: (factor: number) => Promise<void>,
     capture: (name: string) => Promise<void>
-  ) => Promise<void>
+  ) => Promise<void>,
+  { screenScale = 1 }: BrowserZoomOptions = {}
 ) {
   const folder = await mkdtemp(join(tmpdir(), 'pie-browser-zoom-'));
   const extension = join(folder, 'extension');
@@ -61,6 +67,7 @@ export async function withBrowserZoom(
       deviceScaleFactor: undefined,
       args: [
         `--window-size=${WINDOW_WIDTH},1024`,
+        ...(screenScale === 1 ? [] : [`--force-device-scale-factor=${screenScale}`]),
         `--disable-extensions-except=${extension}`,
         `--load-extension=${extension}`,
       ],
@@ -96,7 +103,7 @@ export async function withBrowserZoom(
 
         expect(actual).toBeCloseTo(factor);
         await expect.poll(() => page.evaluate(() => innerWidth)).toBe(WINDOW_WIDTH / factor);
-        await expect.poll(() => page.evaluate(() => devicePixelRatio)).toBe(factor);
+        await expect.poll(() => page.evaluate(() => devicePixelRatio)).toBe(factor * screenScale);
       };
 
       await check(page, setZoom, capture);
