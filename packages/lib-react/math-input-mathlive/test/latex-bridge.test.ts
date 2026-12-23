@@ -42,9 +42,21 @@ describe('latex-bridge', () => {
       ['\\frac{\\left\\lbrack9\\\\right\\rbrack}{2}', '\\frac{\\left\\lbrack9\\right\\rbrack}{2}'],
       ['\\left(\\left(9\\\\right)\\\\right)', '\\left(\\left(9\\right)\\right)'],
       ['9\\\\left(5\\right)', '9\\left(5\\right)'],
+      ['9\\\\left(5\\\\right)', '9\\left(5\\right)'],
+      ['\\left(\\rightarrow9\\\\right)', '\\left(\\rightarrow9\\right)'],
+      ['9\\\\begin{matrix}a\\\\ b\\end{matrix}', '9\\begin{matrix}a\\\\ b\\end{matrix}'],
       ['90\\4', '904'],
+      ['x\\-3', 'x-3'],
+      ['\\left(9\\=5\\right)', '\\left(9=5\\right)'],
+      ['\\left(9\\^2\\right)', '\\left(9^2\\right)'],
+      ['2\\(3+4)', '2(3+4)'],
+      ['\\[2,3)', '[2,3)'],
+      ['\\sqrt[3\\]{8}', '\\sqrt[3]{8}'],
+      ["\\text{\\'e}\\=2", "\\text{\\'e}=2"],
+      ['\\text{9\\', '\\text{9}'],
       ['x^{2\\+3}', 'x^{2+3}'],
       ['\\left\\{\\frac{1}{4\\}\\right\\}', '\\left\\{\\frac{1}{4}\\right\\}'],
+      ['\\sqrt{\\left\\{1\\right\\}9\\}', '\\sqrt{\\left\\{1\\right\\}9}'],
       ['\\frac{44\\}{\\sqrt{4\\}\\{1\\}}', '\\frac{44}{\\sqrt{4}\\{1\\}}'],
       ['\\frac{\\sqrt{9\\}\\}{4\\}', '\\frac{\\sqrt{9}}{4}'],
     ])('are dropped from %s', (saved, repaired) => {
@@ -65,7 +77,11 @@ describe('latex-bridge', () => {
       '\\left(9\\\\\\right)',
       '\\left(9\\ \\right)',
       '\\\\rightarrow',
+      '\\left(9\\\\rightarrow3\\right)',
       '9\\\\right)',
+      '9\\\\pi',
+      '9\\,5\\%\\ \\$\\|',
+      "\\text{\\textbf{\\'e} \\(x\\) a\\-b}",
       '\\begin{array}{l}1\\\\2\\\\-3\\end{array}',
       '\\left(\\begin{matrix}a\\\\right\\end{matrix}\\right)',
       '\\begin{matrix}a\\\\left\\end{matrix}',
@@ -87,6 +103,7 @@ describe('latex-bridge', () => {
 
       expect(dropDanglingBackslashes(`${'\\'.repeat(n)}x`)).toHaveLength(n + 1);
       expect(dropDanglingBackslashes('{4\\}'.repeat(n))).toEqual('{4}'.repeat(n));
+      expect(dropDanglingBackslashes('\\text{'.repeat(n))).toHaveLength(7 * n);
       expect(dropDanglingBackslashes('\\left(9\\\\right)'.repeat(n))).toEqual('\\left(9\\right)'.repeat(n));
     });
 

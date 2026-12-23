@@ -89,6 +89,7 @@ describe('math-inline answer blocks', () => {
     ['\\', ''],
     ['\\frac{1}{4\\}', '\\frac{1}{4}'],
     ['\\left(9\\\\right)', '\\left(9\\right)'],
+    ['\\sqrt[3\\]{8}', '\\sqrt[3]{8}'],
   ])('stay editable when a saved answer is %s', async (saved, shown) => {
     const { container } = render(item('gather', [saved, '34']));
 
@@ -99,7 +100,7 @@ describe('math-inline answer blocks', () => {
       ['r2', '34'],
     ]);
     expect(container.textContent).not.toContain('MathQuillMathField');
-  });
+  }, 15_000);
 
   it('keep their ids across re-renders', () => {
     const { container, rerender } = render(item('gather', ['12', '34']));

@@ -61,13 +61,20 @@ const groupEnd = (latex, open) => {
 };
 
 const MERGED_BACKSLASH_REGEX =
-  /\\\\(?=(left|right|placeholder)(?![a-zA-Z]))|\\(left|right|begin|end)(?![a-zA-Z])|\\(?=[\d+-])|\\[\s\S]/g;
+  /\\\\(?=(left|right|begin|placeholder)(?![a-zA-Z]))|\\(left|right|begin|end)(?![a-zA-Z])|\\(?:text[a-z]*|mbox|hbox)\{|\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_]|$)|\\[\s\S]/g;
 
 /**
- * Drop a lone backslash that merged with what follows it. Before a digit or a sign it makes an
- * unknown command. Before `\left`, `\right` or `\placeholder` it makes a row separator and leaves
- * the fence open: `(9\` is saved as `\left(9\\right)`. In an environment `\\` can be a real row
- * separator followed by the word, so it stays there.
+ * Drop a lone backslash at the end, or one that merged with what follows it:
+ *
+ *  - Before a character that is no math command with it (a digit, `=`, `(`, the `]` of a root
+ *    index), MathLive reads an unknown command, a text accent or a math delimiter, which can take
+ *    in the rest of the box. Text keeps its accents: `\text{\'e}`.
+ *  - Before `\left`, `\right`, `\begin` or `\placeholder` it makes a row separator and the command
+ *    is lost: `(9\` is saved as `\left(9\\right)`, a fence that never closes. In an environment
+ *    `\\` can be a real row separator followed by the word, so it stays there.
+ *
+ * Before any other command (`9\\pi`) it stays too: the box still closes, and authored latex can
+ * hold a line break directly before a letter.
  *
  * @param {string} latex
  * @returns {string}
@@ -75,6 +82,8 @@ const MERGED_BACKSLASH_REGEX =
 const splitMergedBackslashes = (latex) => {
   // The fences and environments open at this point.
   const open = [];
+  // Where the last text group ends.
+  let textEnd = 0;
   const track = (name) => {
     if (name === 'left' || name === 'begin') {
       open.push(name);
@@ -83,7 +92,7 @@ const splitMergedBackslashes = (latex) => {
     }
   };
 
-  return latex.replace(MERGED_BACKSLASH_REGEX, (match, merged, command) => {
+  return latex.replace(MERGED_BACKSLASH_REGEX, (match, merged, command, at) => {
     if (merged) {
       const inside = open[open.length - 1];
 
@@ -98,7 +107,17 @@ const splitMergedBackslashes = (latex) => {
 
     track(command);
 
-    return match === '\\' ? '' : match;
+    if (match === '\\') {
+      return at < textEnd && at < latex.length - 1 ? match : '';
+    }
+
+    if (match.length > 2 && match.endsWith('{') && at >= textEnd) {
+      const end = groupEnd(latex, at + match.length - 1);
+
+      textEnd = end === -1 ? latex.length : end;
+    }
+
+    return match;
   });
 };
 
@@ -113,10 +132,10 @@ const endsWithFence = (latex, end) => latex.endsWith('\\left', end) || latex.end
  * @returns {string}
  */
 const closeOpenGroups = (latex) => {
-  // Per open group: its unpaired `\}`s, how many `\{` still wait for their `\}`, and
-  // where the unpaired `\}`s of the groups closed inside it start in `closed`.
+  // Per open group: how many `\{` still wait for their `\}`, and where its part of `unpaired`,
+  // the positions of the `\}`s without a `\{`, starts.
   const open = [];
-  const closed = [];
+  const unpaired = [];
 
   for (let i = 0; i < latex.length; i++) {
     const group = open[open.length - 1];
@@ -124,24 +143,23 @@ const closeOpenGroups = (latex) => {
     if (latex[i] === '\\') {
       i += 1;
 
-      if (endsWithFence(latex, i - 1)) {
+      if (!group || endsWithFence(latex, i - 1)) {
         continue;
       }
 
-      if (group && latex[i] === '{') {
+      if (latex[i] === '{') {
         group.literal += 1;
-      } else if (group && latex[i] === '}') {
+      } else if (latex[i] === '}') {
         if (group.literal > 0) {
           group.literal -= 1;
         } else {
-          group.own.push(i - 1);
+          unpaired.push(i - 1);
         }
       }
     } else if (latex[i] === '{') {
-      open.push({ own: [], literal: 0, closedFrom: closed.length });
-    } else if (latex[i] === '}' && group) {
+      open.push({ literal: 0, from: unpaired.length });
+    } else if (latex[i] === '}') {
       open.pop();
-      group.own.forEach((at) => closed.push(at));
     }
   }
 
@@ -149,17 +167,11 @@ const closeOpenGroups = (latex) => {
   let missing = 0;
 
   while (open.length) {
-    const { own, closedFrom } = open.pop();
-
-    if (own.length) {
-      swallowing.add(own.pop());
-    } else if (closed.length > closedFrom) {
-      swallowing.add(closed.pop());
+    if (unpaired.length > open.pop().from) {
+      swallowing.add(unpaired.pop());
     } else {
       missing += 1;
     }
-
-    own.forEach((at) => closed.push(at));
   }
 
   const kept = swallowing.size ? latex.split('').filter((_, i) => !swallowing.has(i)).join('') : latex;
@@ -182,13 +194,7 @@ export const dropDanglingBackslashes = (latex) => {
     return latex || '';
   }
 
-  let trailing = 0;
-
-  while (latex[latex.length - 1 - trailing] === '\\') {
-    trailing += 1;
-  }
-
-  return closeOpenGroups(splitMergedBackslashes(trailing % 2 ? latex.slice(0, -1) : latex));
+  return closeOpenGroups(splitMergedBackslashes(latex));
 };
 
 /**
@@ -1151,6 +1157,7 @@ export const fromMathLive = (latex) => {
   }
 
   // Before looking for rows: a backslash in the last one can hide the end of `\displaylines`.
+  // Again per row: trimming one that ends in `\ ` leaves its backslash.
   let out = dropDanglingBackslashes(latex);
   const match = out.trim().match(DISPLAYLINES_REGEX);
 

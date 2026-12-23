@@ -50,6 +50,9 @@ the latex with `answerBlockLatex(id, answer)`, which tags it `data-answer-block`
 `data-answer-block-index`. This replaces rendering an empty embed and calling `applyStaticMath` on
 a span inside it, which has no MathLive equivalent.
 
+Build an editable answer field with `answerFieldLatex(id, answer)`. Like `answerBlockLatex` and
+`fromMathLive()`, it removes a stray backslash (`90\`) that would leave the box unclosed.
+
 A line break inside a group, such as an answer field holding several lines, becomes a one-column
 `array`, because `\displaylines` rows only work at the top level. `mq.Static`'s `latex()` rebuilds
 the stored latex from its `latex` prop with the current answers filled in, so everything outside
