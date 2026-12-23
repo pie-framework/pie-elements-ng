@@ -265,7 +265,7 @@ export default class Static extends React.Component {
     Object.keys(values).forEach((id) => {
       const value = values[id];
 
-      if (value === this.promptValues[id] || value === fromMathLive(this.mathField.getPromptValue(id))) {
+      if (value === this.promptValues[id] || fromMathLive(value) === fromMathLive(this.mathField.getPromptValue(id))) {
         return;
       }
 

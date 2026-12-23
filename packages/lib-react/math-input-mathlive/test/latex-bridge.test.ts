@@ -24,6 +24,7 @@ import {
   answerBlockLatex,
   answerFieldLatex,
   dropDanglingBackslashes,
+  withVisibleEmptySlots,
 } from '../src/latex-bridge';
 
 describe('latex-bridge', () => {
@@ -59,6 +60,11 @@ describe('latex-bridge', () => {
       ['9\\\\#5', '9\\#5'],
       ['9\\\\$5', '9\\$5'],
       ['x\\^', 'x^{}'],
+      ['x\\^\\', 'x^{}'],
+      ['9\\\\left[3\\right]', '9\\left[3\\right]'],
+      ['9\\\\sqrt[3]{8}', '9\\sqrt[3]{8}'],
+      ['9\\\\enclose{longdiv}{8}', '9\\enclose{longdiv}{8}'],
+      ["\\text{\\'e", "\\text{\\'e}"],
       ['\\frac{x\\^}{2}', '\\frac{x^{}}{2}'],
       ['\\frac{x\\^\\}{2}', '\\frac{x^{}}{2}'],
       ['\\left(x\\^\\right)', '\\left(x^{}\\right)'],
@@ -113,6 +119,12 @@ describe('latex-bridge', () => {
       'AB\\~DE',
       '\\Delta',
       '9\\\\left[5]',
+      '9\\\\sqrt[]',
+      '9\\\\sqrt[3',
+      '\\left(9\\\\sqrt[3]\\right)',
+      '9\\\\enclose{longdiv}',
+      '9\\\\frac5',
+      '9\\\\frac{5}',
       'a\\\\right\\\\b',
       'a\\\\right\\ b',
       'a\\\\right\\left(3\\right)',
@@ -145,6 +157,7 @@ describe('latex-bridge', () => {
       ['9\\\\placeholder[r1]{}', '9\\MathQuillMathField[r1]{}'],
       ['9\\\\frac12', '9\\frac{1}{2}'],
       ['9\\\\sqrt4', '9\\sqrt{4}'],
+      ['9\\\\sqrt[\\placeholder{}]\\placeholder{}', '9\\\\sqrt[]'],
       ['9\\\\%response\\%', '9\\%response\\%'],
     ])('are dropped from %s when it is saved', (latex, saved) => {
       expect(fromMathLive(latex)).toEqual(saved);
@@ -171,12 +184,21 @@ describe('latex-bridge', () => {
       ['\\left(9\\~A\\right)', '\\left(9\\~{}A\\right)'],
       ['\\frac{9\\~}{2}', '\\frac{9\\~{}}{2}'],
       ['9\\~\\', '9\\~{}'],
+      ['\\left(9\\~^2\\right)', '\\left(9\\~{}{}^2\\right)'],
+      ['9\\~_{2}5', '9\\~{}{}_{2}5'],
+      ["9\\~'", "9\\~{}{}'"],
     ])('load the typed ~ in %s with an empty argument, which is not saved', (saved, loaded) => {
       expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${loaded}}`);
       expect(answerFieldLatex('r1', loaded)).toEqual(answerFieldLatex('r1', saved));
       expect(answerBlockLatex('r1', saved)).toContain(`\\enspace ${loaded}}`);
       expect(fromMathLive(loaded)).toEqual(fromMathLive(saved));
       expect(fromMathLive(loaded)).not.toContain('{}');
+    });
+
+    it.each(['9\\~A', '9\\~^2'])('do not mark the empty arguments of the typed ~ in %s as slots', (saved) => {
+      const block = answerBlockLatex('r1', saved);
+
+      expect(withVisibleEmptySlots(block)).toEqual(block);
     });
 
     it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\~A'])('keep the ~ in %s', (latex) => {

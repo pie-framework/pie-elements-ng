@@ -65,10 +65,11 @@ const groupEnd = (latex, open) => {
  * After a real row break these would be plain words with a delimiter or an argument, or a `%`, `#`
  * or `$` that is not valid on its own. The delimiter of a `\right` can be a command
  * (`\\right\rbrack`), but not one that starts something else: `\\right\end{matrix}` is a row that
- * holds the word `right`.
+ * holds the word `right`. A command that lacks an argument (`9\\sqrt[3]`) would take in what follows
+ * the answer, so that one stays.
  */
 const MERGED_BEFORE_COMMAND =
-  /(\\\\)(?=[a-zA-Z]{3,}\{|placeholder\[|(?:frac|sqrt)[\d[]|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\]))|[%#$])/;
+  /(\\\\)(?=(?!enclose\{[a-z]*\}(?![[{])|[dt]?frac\{[^{}]*\}(?![\da-zA-Z{]))[a-zA-Z]{3,}\{|placeholder\[|frac\d[\da-zA-Z{]|sqrt(?:\d|\[[^\][]*\][\da-zA-Z{])|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\]))|[%#$])/;
 /**
  * A `\` before a character that is no math command with it, at the end, or at the end of a matrix
  * cell: MathLive writes one space before an `&` and one after a row break, so in `1\ & 2` and
@@ -76,9 +77,9 @@ const MERGED_BEFORE_COMMAND =
  */
 const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$| &|\\\\ )/;
 /** A `\^` with nothing to raise. Without its `\`, the `^` would take in the brace after it. */
-const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\|$))/;
-/** A typed `~`, as it is stored or with the empty argument it is loaded with. */
-const TYPED_TILDE = /(\\~)(?:\{\}|(?!\{))/;
+const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\|\\?$))/;
+/** A typed `~`, as it is stored or with the empty arguments it is loaded with. */
+const TYPED_TILDE = /(\\~)(?:(?:\{\})+|(?!\{))/;
 const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
 const BACKSLASH_REGEX = new RegExp(
   [MERGED_BEFORE_COMMAND, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TYPED_TILDE, TEXT_GROUP, /\\[\s\S]/]
@@ -386,14 +387,16 @@ const ANSWER_BLOCK_EMBED_REGEX = /\\embed\{answerBlock\}\[([^\]]*)\]/g;
 const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
 
 /**
- * A saved answer as it can be placed in a box. MathLive writes a typed `~` as `\~` but reads that
- * back as an accent over what follows, which can be the `\right` of a fence. With an empty argument
- * it reads a tilde.
+ * A saved answer as it can be placed in a box. MathLive writes a typed `~` as `\~`, but reads that
+ * back as an accent that takes in what follows: `9\~5` loses its 5, and `\~\right)` its fence. An
+ * empty argument keeps what follows out of the accent. MathLive drops an exponent, subscript or prime
+ * right after that argument, so those get an empty group of their own.
  *
  * @param {string} [savedAnswer]
  * @returns {string}
  */
-const loadableAnswer = (savedAnswer) => dropDanglingBackslashes(savedAnswer, '\\~{}');
+const loadableAnswer = (savedAnswer) =>
+  dropDanglingBackslashes(savedAnswer, '\\~{}').replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}{}');
 
 /**
  * Static latex for a filled response area: the answer inside the same box a
@@ -454,7 +457,8 @@ export const DEFAULT_FIELD_ID = 'r1';
  * Live mathfields need none of this - MathLive manages empty slots itself.
  */
 const EMPTY_SLOT = '\\htmlData{pie-empty=1}{\\rule{0.55em}{0.55em}}';
-const EMPTY_GROUP_REGEX = /\{\s*\}/g;
+/** An empty argument. The ones after a `\~` only end the accent (see `loadableAnswer`), so they are no slots. */
+const EMPTY_GROUP_REGEX = /(\\~(?:\{\})?)?\{\s*\}/g;
 // The smallest boxes are the ones in a subscript (`x_{}`, `\log_{}`) or exponent
 // (`x^{}`): they sit at script size, so the 0.55em square reads cramped. They get
 // 0.4em more height, and `\rule[-d]` decides which side it grows on:
@@ -511,7 +515,7 @@ export const withVisibleEmptySlots = (latex) =>
     .replace(EMPTY_OVERLINE_REGEX, `${EMPTY_OVERLINE_LABEL_STRUT}\\overline{${EMPTY_OVERLINE_BAR_STRUT}${EMPTY_SLOT}}`)
     .replace(EMPTY_SUBSCRIPT_REGEX, `_{${EMPTY_SUBSCRIPT_SLOT}}${EMPTY_SUBSCRIPT_STRUT}`)
     .replace(EMPTY_SUPERSCRIPT_REGEX, `^{${EMPTY_SUPERSCRIPT_SLOT}}`)
-    .replace(EMPTY_GROUP_REGEX, `{${EMPTY_SLOT}}`)
+    .replace(EMPTY_GROUP_REGEX, (group, tilde) => (tilde ? group : `{${EMPTY_SLOT}}`))
     .replace(EMPTY_FENCE_REGEX, (_m, open, close) => `\\left${open}${EMPTY_FENCE_SLOT}\\right${close}`);
 
 /**

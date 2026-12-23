@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import Static from '../src/mf/static';
+import { answerFieldLatex } from '../src/latex-bridge';
 
 /**
  * The answer-block contract: `\MathQuillMathField[id]{}` in stored latex becomes
@@ -297,6 +298,17 @@ describe('Static: answer blocks / prompts', () => {
 
       expect(s.mathField.value).toEqual('untouched');
       expect(s.mathField.values).toEqual({ r1: '41' });
+    });
+
+    it('leaves the field alone when the prop echoes a typed ~ in the form it is loaded with', () => {
+      const s = make({ latex: `x=${answerFieldLatex('r1', '9')}` });
+
+      s.mathField = stubField({ r1: '9\\~5' });
+      s.mathField.setPromptValue = vi.fn();
+      s.promptValues = { r1: '9\\~5' };
+      update(s, `x=${answerFieldLatex('r1', '9\\~5')}`);
+
+      expect(s.mathField.setPromptValue).not.toHaveBeenCalled();
     });
 
     it('puts an answer changed elsewhere into its prompt only', () => {
