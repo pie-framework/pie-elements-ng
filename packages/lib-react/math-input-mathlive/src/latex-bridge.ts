@@ -60,8 +60,16 @@ const groupEnd = (latex, open) => {
   return -1;
 };
 
-const MERGED_BACKSLASH_REGEX =
-  /\\\\(?=(left|right|begin|placeholder)(?![a-zA-Z]))|\\(left|right|begin|end)(?![a-zA-Z])|\\(?:text[a-z]*|mbox|hbox)\{|\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_]|$)|\\[\s\S]/g;
+/** A `\` that took the backslash of the command after it, which its argument gives away. */
+const MERGED_BEFORE_COMMAND =
+  /(\\\\)(?=(?:begin|end|answerBlock)\{|placeholder[[{]|(?:left|right)(?:[()[\]|.<>/]|\\(?!(?:left|right|begin|end|placeholder)(?![a-zA-Z])|[\s\\]))|%)/;
+/** A `\` before a character that is no math command with it, or at the end. */
+const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_]|$)/;
+const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
+const BACKSLASH_REGEX = new RegExp(
+  [MERGED_BEFORE_COMMAND, LONE_BACKSLASH, TEXT_GROUP, /\\[\s\S]/].map(({ source }) => source).join('|'),
+  'g',
+);
 
 /**
  * Drop a lone backslash at the end, or one that merged with what follows it:
@@ -69,49 +77,32 @@ const MERGED_BACKSLASH_REGEX =
  *  - Before a character that is no math command with it (a digit, `=`, `(`, the `]` of a root
  *    index), MathLive reads an unknown command, a text accent or a math delimiter, which can take
  *    in the rest of the box. Text keeps its accents: `\text{\'e}`.
- *  - Before `\left`, `\right`, `\begin` or `\placeholder` it makes a row separator and the command
- *    is lost: `(9\` is saved as `\left(9\\right)`, a fence that never closes. In an environment
- *    `\\` can be a real row separator followed by the word, so it stays there.
+ *  - Before a command it makes a row separator and the command is lost: `(9\` is saved as
+ *    `\left(9\\right)`, a fence that never closes. A row that starts with the word `right` has no
+ *    delimiter after it, so it stays.
  *
- * Before any other command (`9\\pi`) it stays too: the box still closes, and authored latex can
- * hold a line break directly before a letter.
+ * Before a command without such an argument (`9\\pi`) it stays too: the box still closes, and
+ * authored latex can hold a line break directly before a letter.
  *
  * @param {string} latex
  * @returns {string}
  */
 const splitMergedBackslashes = (latex) => {
-  // The fences and environments open at this point.
-  const open = [];
   // Where the last text group ends.
   let textEnd = 0;
-  const track = (name) => {
-    if (name === 'left' || name === 'begin') {
-      open.push(name);
-    } else if (name === 'right' || name === 'end') {
-      open.pop();
-    }
-  };
 
-  return latex.replace(MERGED_BACKSLASH_REGEX, (match, merged, command, at) => {
+  return latex.replace(BACKSLASH_REGEX, (match, merged, at) => {
     if (merged) {
-      const inside = open[open.length - 1];
-
-      if (inside === 'begin' || (merged === 'right' && inside !== 'left')) {
-        return match;
-      }
-
-      track(merged);
-
       return '\\';
     }
 
-    track(command);
+    const inText = at < textEnd;
 
     if (match === '\\') {
-      return at < textEnd && at < latex.length - 1 ? match : '';
+      return inText && at < latex.length - 1 ? match : '';
     }
 
-    if (match.length > 2 && match.endsWith('{') && at >= textEnd) {
+    if (match.length > 2 && !inText) {
       const end = groupEnd(latex, at + match.length - 1);
 
       textEnd = end === -1 ? latex.length : end;
@@ -121,8 +112,8 @@ const splitMergedBackslashes = (latex) => {
   });
 };
 
-/** `\left` or `\right` at the end of the latex before a brace, which makes that brace a delimiter. */
-const endsWithFence = (latex, end) => latex.endsWith('\\left', end) || latex.endsWith('\\right', end);
+// A brace right after `\left` or `\right` is a delimiter, so it is no part of a group or a set.
+const GROUP_TOKEN_REGEX = /\\(?:left|right)\\[{}]|\\[\s\S]|[{}]/g;
 
 /**
  * Drop the backslash that swallowed the closing brace of each group left open, or
@@ -137,46 +128,35 @@ const closeOpenGroups = (latex) => {
   const open = [];
   const unpaired = [];
 
-  for (let i = 0; i < latex.length; i++) {
+  for (const { 0: token, index } of latex.matchAll(GROUP_TOKEN_REGEX)) {
     const group = open[open.length - 1];
 
-    if (latex[i] === '\\') {
-      i += 1;
-
-      if (!group || endsWithFence(latex, i - 1)) {
-        continue;
-      }
-
-      if (latex[i] === '{') {
-        group.literal += 1;
-      } else if (latex[i] === '}') {
-        if (group.literal > 0) {
-          group.literal -= 1;
-        } else {
-          unpaired.push(i - 1);
-        }
-      }
-    } else if (latex[i] === '{') {
+    if (token === '{') {
       open.push({ literal: 0, from: unpaired.length });
-    } else if (latex[i] === '}') {
+    } else if (token === '}') {
       open.pop();
+    } else if (group && token === '\\{') {
+      group.literal += 1;
+    } else if (group && token === '\\}') {
+      if (group.literal > 0) {
+        group.literal -= 1;
+      } else {
+        unpaired.push(index);
+      }
     }
   }
 
-  const swallowing = new Set();
-  let missing = 0;
+  const chars = latex.split('');
 
   while (open.length) {
     if (unpaired.length > open.pop().from) {
-      swallowing.add(unpaired.pop());
+      chars[unpaired.pop()] = '';
     } else {
-      missing += 1;
+      chars.push('}');
     }
   }
 
-  const kept = swallowing.size ? latex.split('').filter((_, i) => !swallowing.has(i)).join('') : latex;
-
-  return kept + '}'.repeat(missing);
+  return chars.join('');
 };
 
 /**
