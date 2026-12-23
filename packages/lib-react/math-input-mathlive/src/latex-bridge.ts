@@ -69,13 +69,19 @@ const groupEnd = (latex, open) => {
  */
 const MERGED_BEFORE_COMMAND =
   /(\\\\)(?=[a-zA-Z]{3,}\{|placeholder\[|(?:frac|sqrt)[\d[]|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\]))|[%#$])/;
-/** A `\` before a character that is no math command with it, or at the end. */
-const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$)/;
+/**
+ * A `\` before a character that is no math command with it, at the end, or at the end of a matrix
+ * cell: MathLive writes one space before an `&` and one after a row break, so in `1\ & 2` and
+ * `2\\\ 3` the space is not part of the answer. A typed space there is `1\  & 2`.
+ */
+const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$| &|\\\\ )/;
 /** A `\^` with nothing to raise. Without its `\`, the `^` would take in the brace after it. */
 const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\|$))/;
+/** A typed `~`, as it is stored or with the empty argument it is loaded with. */
+const TYPED_TILDE = /(\\~)(?:\{\}|(?!\{))/;
 const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
 const BACKSLASH_REGEX = new RegExp(
-  [MERGED_BEFORE_COMMAND, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TEXT_GROUP, /\\[\s\S]/]
+  [MERGED_BEFORE_COMMAND, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TYPED_TILDE, TEXT_GROUP, /\\[\s\S]/]
     .map(({ source }) => source)
     .join('|'),
   'g',
@@ -90,20 +96,22 @@ const BACKSLASH_REGEX = new RegExp(
  *  - Before a command it makes a row separator and the command is lost: `(9\` is saved as
  *    `\left(9\\right)`, a fence that never closes. A row that starts with the word `right` has no
  *    delimiter after it, so it stays.
+ *  - Before a `^` with nothing to raise, the pair becomes an empty superscript, `^{}`.
  *
  * Before a command without such an argument (`9\\pi`) it stays too: the box still closes, and
  * authored latex can hold a line break directly before a letter.
  *
  * @param {string} latex
+ * @param {string} tilde what to write for a typed `~`
  * @returns {string}
  */
-const splitMergedBackslashes = (latex) => {
+const repairMergedBackslashes = (latex, tilde) => {
   // Where the last text group ends.
   let textEnd = 0;
   // A `\left` after the last `\right` would open a fence that never closes, so that one stays a word.
   const lastRight = latex.lastIndexOf('\\right');
 
-  return latex.replace(BACKSLASH_REGEX, (match, merged, at) => {
+  return latex.replace(BACKSLASH_REGEX, (match, merged, typedTilde, at) => {
     if (merged) {
       return at > lastRight && latex.startsWith('left', at + 2) ? match : '\\';
     }
@@ -112,6 +120,10 @@ const splitMergedBackslashes = (latex) => {
 
     if (match === '\\^' && !inText) {
       return '^{}';
+    }
+
+    if (typedTilde) {
+      return inText ? match : tilde;
     }
 
     if (match === '\\') {
@@ -183,14 +195,15 @@ const closeOpenGroups = (latex) => {
  * gets its brace back. Escapes that are complete (`\ `, `\{`, a row break) stay.
  *
  * @param {string} latex
+ * @param {string} [tilde] what to write for a typed `~`, by default the stored form
  * @returns {string}
  */
-export const dropDanglingBackslashes = (latex) => {
+export const dropDanglingBackslashes = (latex, tilde = '\\~') => {
   if (typeof latex !== 'string' || !latex) {
     return latex || '';
   }
 
-  return closeOpenGroups(splitMergedBackslashes(latex));
+  return closeOpenGroups(repairMergedBackslashes(latex, tilde));
 };
 
 /**
@@ -373,6 +386,16 @@ const ANSWER_BLOCK_EMBED_REGEX = /\\embed\{answerBlock\}\[([^\]]*)\]/g;
 const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
 
 /**
+ * A saved answer as it can be placed in a box. MathLive writes a typed `~` as `\~` but reads that
+ * back as an accent over what follows, which can be the `\right` of a fence. With an empty argument
+ * it reads a tilde.
+ *
+ * @param {string} [savedAnswer]
+ * @returns {string}
+ */
+const loadableAnswer = (savedAnswer) => dropDanglingBackslashes(savedAnswer, '\\~{}');
+
+/**
  * Static latex for a filled response area: the answer inside the same box a
  * `\answerBlock` draws, tagged `data-answer-block` with the response id.
  *
@@ -385,7 +408,7 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * @returns {string}
  */
 export const answerBlockLatex = (id, savedAnswer) => {
-  const answer = dropDanglingBackslashes(savedAnswer);
+  const answer = loadableAnswer(savedAnswer);
   // A line break inside the box cannot be a top-level `\displaylines` row, so a
   // multiline answer becomes a one-column array.
   const lines = answer ? splitTopLevel(answer, NEWLINE_EMBED) : [];
@@ -402,7 +425,7 @@ export const answerBlockLatex = (id, savedAnswer) => {
  * @param {string} [savedAnswer] stored latex of the answer
  * @returns {string}
  */
-export const answerFieldLatex = (id, savedAnswer = '') => `${MQ_FIELD}[${id}]{${dropDanglingBackslashes(savedAnswer)}}`;
+export const answerFieldLatex = (id, savedAnswer = '') => `${MQ_FIELD}[${id}]{${loadableAnswer(savedAnswer)}}`;
 
 /** Default id used when stored latex has an unnamed field. */
 export const DEFAULT_FIELD_ID = 'r1';

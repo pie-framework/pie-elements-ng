@@ -77,6 +77,18 @@ describe('latex-bridge', () => {
       ['\\sqrt{\\left\\{1\\right\\}9\\}', '\\sqrt{\\left\\{1\\right\\}9}'],
       ['\\frac{44\\}{\\sqrt{4\\}\\{1\\}}', '\\frac{44}{\\sqrt{4}\\{1\\}}'],
       ['\\frac{\\sqrt{9\\}\\}{4\\}', '\\frac{\\sqrt{9}}{4}'],
+      ['\\left(1\\right)\\\\left(2\\right)', '\\left(1\\right)\\left(2\\right)'],
+      ['\\left(9\\\\right.', '\\left(9\\right.'],
+      ['\\left(9\\\\right<', '\\left(9\\right<'],
+      ['\\left(9\\\\right>', '\\left(9\\right>'],
+      ['\\left(9\\\\right/', '\\left(9\\right/'],
+      ['\\frac{x\\^ }{2}', '\\frac{x^{} }{2}'],
+      ['\\begin{matrix}x\\^\\end{matrix}', '\\begin{matrix}x^{}\\end{matrix}'],
+      ['x\\^\\rightarrow', 'x^\\rightarrow'],
+      ['\\begin{matrix}1\\ & 2\\\\ 3\\ & 4\\end{matrix}', '\\begin{matrix}1 & 2\\\\ 3 & 4\\end{matrix}'],
+      ['\\begin{matrix}1 & 2\\\\\\ 3 & 4\\end{matrix}', '\\begin{matrix}1 & 2\\\\ 3 & 4\\end{matrix}'],
+      ['\\frac{\\{2\\}\\}{3}', '\\frac{\\{2\\}}{3}'],
+      ['\\frac{1\\}+2\\}{3}', '\\frac{1\\}+2}{3}'],
     ])('are dropped from %s', (saved, repaired) => {
       expect(dropDanglingBackslashes(saved)).toEqual(repaired);
       expect(fromMathLive(saved)).toEqual(repaired);
@@ -115,6 +127,11 @@ describe('latex-bridge', () => {
       '\\begin{matrix}a\\\\& b\\\\\\end{matrix}',
       '\\left(\\begin{matrix}a\\\\right\\end{matrix}\\right)',
       '\\begin{matrix}a\\\\left\\end{matrix}',
+      'a\\\\right\\right)',
+      'a\\\\right\\sqrt[3]{8}',
+      '\\text{\\^}',
+      '\\text{a\\ & b}',
+      '\\begin{matrix}1\\  & 2\\\\ \\ 3 & 4\\end{matrix}',
     ])('leave %s as it is', (latex) => {
       expect(dropDanglingBackslashes(latex)).toEqual(latex);
     });
@@ -125,6 +142,7 @@ describe('latex-bridge', () => {
       ['\\displaylines{\\frac{1}{4\\} \\\\ \\left(5\\\\right)}', '\\frac{1}{4}\\embed{newLine}[]\\left(5\\right)'],
       ['90\\\\placeholder{}', '90'],
       ['9\\\\answerBlock{r1}', '9\\embed{answerBlock}[r1]'],
+      ['9\\\\placeholder[r1]{}', '9\\MathQuillMathField[r1]{}'],
       ['9\\\\frac12', '9\\frac{1}{2}'],
       ['9\\\\sqrt4', '9\\sqrt{4}'],
       ['9\\\\%response\\%', '9\\%response\\%'],
@@ -146,6 +164,24 @@ describe('latex-bridge', () => {
 
       expect(fieldValues(latex)).toEqual({ r1: '90', r2: '\\frac{1}{4}', r3: '' });
       expect(answerBlockLatex('r1', '90\\')).toEqual(answerBlockLatex('r1', '90'));
+      expect(answerBlockLatex('r1', '\\left(9\\\\right)')).toEqual(answerBlockLatex('r1', '\\left(9\\right)'));
+    });
+
+    it.each([
+      ['\\left(9\\~A\\right)', '\\left(9\\~{}A\\right)'],
+      ['\\frac{9\\~}{2}', '\\frac{9\\~{}}{2}'],
+      ['9\\~\\', '9\\~{}'],
+    ])('load the typed ~ in %s with an empty argument, which is not saved', (saved, loaded) => {
+      expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${loaded}}`);
+      expect(answerFieldLatex('r1', loaded)).toEqual(answerFieldLatex('r1', saved));
+      expect(answerBlockLatex('r1', saved)).toContain(`\\enspace ${loaded}}`);
+      expect(fromMathLive(loaded)).toEqual(fromMathLive(saved));
+      expect(fromMathLive(loaded)).not.toContain('{}');
+    });
+
+    it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\~A'])('keep the ~ in %s', (latex) => {
+      expect(answerFieldLatex('r1', latex)).toEqual(`\\MathQuillMathField[r1]{${latex}}`);
+      expect(fromMathLive(latex)).toEqual(latex);
     });
   });
 
