@@ -6,6 +6,7 @@
 
 export * from './utils.js';
 export * from './sanitize-model-html.js';
+export { filterCssAttributes, sanitizeStyleAttribute } from './sanitize-style-attribute.js';
 export * from './prompt-audio.js';
 export { wrapBareFlexText } from './flex-text.js';
 export { isComposingKeyEvent } from './ime.js';
