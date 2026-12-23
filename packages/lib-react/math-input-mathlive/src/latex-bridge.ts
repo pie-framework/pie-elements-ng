@@ -61,6 +61,75 @@ const groupEnd = (latex, open) => {
 };
 
 /**
+ * Index of the `\}` that swallowed the closing brace of a group left open, -1 when
+ * a group is open but no `\}` can be the cause, or null when every group closes.
+ *
+ * @param {string} latex
+ * @returns {number | null}
+ */
+const swallowedGroupEnd = (latex) => {
+  // One entry per open group: its unpaired `\}`s, those of the groups closed inside
+  // it, and how many `\{` still wait for their `\}`.
+  const open = [];
+
+  for (let i = 0; i < latex.length; i++) {
+    const group = open[open.length - 1];
+
+    if (latex[i] === '\\') {
+      i += 1;
+
+      if (group && latex[i] === '{') {
+        group.literal += 1;
+      } else if (group && latex[i] === '}') {
+        if (group.literal > 0) {
+          group.literal -= 1;
+        } else {
+          group.own.push(i - 1);
+        }
+      }
+    } else if (latex[i] === '{') {
+      open.push({ own: [], nested: [], literal: 0 });
+    } else if (latex[i] === '}' && group) {
+      open.pop();
+      open[open.length - 1]?.nested.push(...group.nested, ...group.own);
+    }
+  }
+
+  if (!open.length) {
+    return null;
+  }
+
+  const { own, nested } = open[open.length - 1];
+
+  return own.at(-1) ?? nested.at(-1) ?? -1;
+};
+
+/**
+ * Remove a backslash that has no command after it, which MathLive keeps when a
+ * typed `\` is committed on its own. At the end of an answer (`90\`) or of a group
+ * (`\frac{1}{4\}`) it escapes the brace that follows, so the answer box around it
+ * never closes. Escapes that are complete (`\ `, `\{`, `\\`) stay.
+ *
+ * @param {string} latex
+ * @returns {string}
+ */
+export const dropDanglingBackslashes = (latex) => {
+  if (typeof latex !== 'string' || !latex) {
+    return latex || '';
+  }
+
+  let out = latex.match(/\\*$/)[0].length % 2 ? latex.slice(0, -1) : latex;
+  let end = swallowedGroupEnd(out);
+
+  while (end !== null) {
+    out = end === -1 ? `${out}}` : out.slice(0, end) + out.slice(end + 1);
+    end = swallowedGroupEnd(out);
+  }
+
+  return out;
+};
+
+/**
  * Replace every `<command>[id]{content}`, where content may hold nested groups
  * (an answer such as `\frac{1}{2}`), with what `fn(id, content)` returns.
  *
@@ -248,10 +317,11 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * MathLive's markup.
  *
  * @param {string} id response id, e.g. `r1`
- * @param {string} [answer] stored latex of the answer
+ * @param {string} [savedAnswer] stored latex of the answer
  * @returns {string}
  */
-export const answerBlockLatex = (id, answer) => {
+export const answerBlockLatex = (id, savedAnswer) => {
+  const answer = dropDanglingBackslashes(savedAnswer);
   // A line break inside the box cannot be a top-level `\displaylines` row, so a
   // multiline answer becomes a one-column array.
   const lines = answer ? splitTopLevel(answer, NEWLINE_EMBED) : [];
@@ -260,6 +330,15 @@ export const answerBlockLatex = (id, answer) => {
 
   return `\\htmlData{answer-block=${id}}{\\boxed{\\htmlData{answer-block-index=${id}}{\\textsf{R}}\\enspace ${content}}}`;
 };
+
+/**
+ * Latex for an editable response area holding the saved answer.
+ *
+ * @param {string} id response id, e.g. `r1`
+ * @param {string} [savedAnswer] stored latex of the answer
+ * @returns {string}
+ */
+export const answerFieldLatex = (id, savedAnswer) => `${MQ_FIELD}[${id}]{${dropDanglingBackslashes(savedAnswer)}}`;
 
 /** Default id used when stored latex has an unnamed field. */
 export const DEFAULT_FIELD_ID = 'r1';
@@ -1016,8 +1095,10 @@ export const fromMathLive = (latex) => {
   // else (a matrix, an array) it is the environment's own row separator.
   if (match) {
     out = splitTopLevel(match[1], '\\\\')
-      .map((s) => s.trim())
+      .map((s) => dropDanglingBackslashes(s.trim()))
       .join(NEWLINE_EMBED);
+  } else {
+    out = dropDanglingBackslashes(out);
   }
 
   // Answer blocks: \placeholder[id]{x} -> \MathQuillMathField[id]{x}

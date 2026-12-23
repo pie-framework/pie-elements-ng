@@ -3,7 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, fieldIds } from '@pie-lib/math-input-mathlive';
+import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, answerFieldLatex, fieldIds } from '@pie-lib/math-input-mathlive';
 import { Feedback as FeedbackImport, Collapsible as CollapsibleImport, Readable as ReadableImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -112,7 +112,7 @@ function prepareForStatic(model, state) {
           return answerBlockLatex(`r${answerBlocks++}`, answer && answer.value);
         }
 
-        return `\\MathQuillMathField[r${answerBlocks++}]{${(answer && answer.value) || ''}}`;
+        return answerFieldLatex(`r${answerBlocks++}`, answer && answer.value);
       })
       .replace(NEWLINE_LATEX, '\\embed{newLine}[]');
   }

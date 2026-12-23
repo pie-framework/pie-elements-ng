@@ -81,6 +81,14 @@ describe('math-inline answer blocks', () => {
     }
   });
 
+  it.each(['90\\', '\\', '\\frac{1}{4\\}'])('stay editable when a saved answer is %s', async (saved) => {
+    const { container } = render(item('gather', [saved, '34']));
+
+    await waitFor(() => expect(container.querySelector('math-field')).not.toBeNull(), LOAD);
+    expect((container.querySelector('math-field') as unknown as { getPrompts(): string[] }).getPrompts()).toContain('r2');
+    expect(container.textContent).not.toContain('MathQuillMathField');
+  });
+
   it('keep their ids across re-renders', () => {
     const { container, rerender } = render(item('gather', ['12', '34']));
     const before = [...ids(container), ...describedBy(container)];

@@ -69,6 +69,13 @@ describe('math-templated answer blocks', () => {
     expect(first.querySelectorAll('[data-answer-block-index]')).toHaveLength(2);
   });
 
+  it.each(['90\\', '\\', '\\frac{1}{4\\}'])('stay editable when a saved answer is %s', async (saved) => {
+    const { container } = render(item('gather', [saved, '34']));
+
+    await waitFor(() => expect(container.querySelectorAll('math-field')).toHaveLength(2), LOAD);
+    expect(container.textContent).not.toContain('MathQuillMathField');
+  });
+
   it('keep their ids across re-renders', () => {
     const { container, rerender } = render(item('gather', ['12', '34']));
     const before = ids(container);

@@ -22,9 +22,42 @@ import {
   NEWLINE_EMBED,
   DEFAULT_FIELD_ID,
   answerBlockLatex,
+  answerFieldLatex,
+  dropDanglingBackslashes,
 } from '../src/latex-bridge';
 
 describe('latex-bridge', () => {
+  describe('backslashes with no command', () => {
+    it.each([
+      ['\\', ''],
+      ['90\\', '90'],
+      ['\\\\\\', '\\\\'],
+      ['\\frac{1}{4\\}', '\\frac{1}{4}'],
+      ['\\frac{1\\}{4}', '\\frac{1}{4}'],
+      ['\\sqrt{\\frac{1}{4\\}}', '\\sqrt{\\frac{1}{4}}'],
+      ['\\frac{1\\}{4\\}', '\\frac{1}{4}'],
+      ['\\frac{\\{2\\}}{4\\}', '\\frac{\\{2\\}}{4}'],
+      ['\\frac{1}{', '\\frac{1}{}'],
+    ])('are dropped from %s', (saved, repaired) => {
+      expect(dropDanglingBackslashes(saved)).toEqual(repaired);
+      expect(fromMathLive(saved)).toEqual(repaired);
+    });
+
+    it.each(['90\\ ', '\\{', '9\\}', '\\\\', '\\{1,2\\}', '\\frac{1}{4\\}}', '\\frac{\\left\\{1\\right.}{2}', '5}', '90'])(
+      'leave %s as it is',
+      (latex) => {
+        expect(dropDanglingBackslashes(latex)).toEqual(latex);
+      },
+    );
+
+    it('leave the answer fields around them readable', () => {
+      const latex = `${answerFieldLatex('r1', '90\\')}+${answerFieldLatex('r2', '\\frac{1}{4\\}')}=${answerFieldLatex('r3')}`;
+
+      expect(fieldValues(latex)).toEqual({ r1: '90', r2: '\\frac{1}{4}', r3: '' });
+      expect(answerBlockLatex('r1', '90\\')).toEqual(answerBlockLatex('r1', '90'));
+    });
+  });
+
   describe('toMathLive', () => {
     it('passes plain latex through', () => {
       expect(toMathLive('\\frac{1}{2}')).toEqual('\\frac{1}{2}');
