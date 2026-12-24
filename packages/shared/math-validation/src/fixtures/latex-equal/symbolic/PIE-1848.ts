@@ -1,0 +1,52 @@
+// A symbol with a longer name, such as \theta, \alpha, \text{cm} or f^{-1}, wasn't counted as a variable
+// when two equations or inequalities were compared. Only the other variables' coefficients were
+// checked, so any number was accepted: `x=7\theta` equalled `x=5\theta` and `A=30\text{cm}^2` equalled
+// `A=24\text{cm}^2`. An equation in such a symbol alone, as `2\theta=10`, matched nothing (PIE-1848).
+// The spaces at the ends of `\text{ cm }`, and a run of spaces in it, don't change the name.
+export default {
+  mode: 'symbolic',
+  tests: [
+    {
+      target: 'x=5\\theta',
+      eq: ['5\\theta=x', '2x=10\\theta', 'x-5\\theta=0', '\\frac{x}{5}=\\theta'],
+      ne: ['x=7\\theta', 'x=5\\theta+1', 'x=-5\\theta', 'x=5\\alpha', 'y=5\\theta', 'x=5'],
+    },
+    {
+      target: 'x>5\\theta',
+      eq: ['2x>10\\theta', '5\\theta<x', 'x-5\\theta>0'],
+      ne: ['x>7\\theta', 'x<5\\theta', 'x\\ge5\\theta', '-x>-5\\theta'],
+    },
+    { target: 'x\\ge5\\theta', ne: ['x\\ge7\\theta'] },
+    { target: 'x<5\\theta', ne: ['x<7\\theta'] },
+    { target: 'x=5\\alpha\\cdot2', eq: ['x=10\\alpha'], ne: ['x=7\\alpha\\cdot2'] },
+    { target: 'y=7\\theta', ne: ['y=7\\theta+1', 'y=7\\theta^2'] },
+    {
+      target: 'A=24\\text{cm}^2',
+      eq: ['2A=48\\text{cm}^2', '24\\text{cm}^2=A', 'A=24\\text{ cm}^2'],
+      ne: ['A=30\\text{cm}^2', 'A=24\\text{cm}^3', 'A=24\\text{m}^2', 'A=24'],
+    },
+    {
+      target: 'x=5\\text{cm}',
+      eq: ['x=5\\text{ cm}', 'x=5\\ \\text{cm}', 'x=5\\text{cm }'],
+      ne: ['x=7\\text{cm}', 'x=5\\text{mm}', 'x=5'],
+    },
+    { target: 'x>5\\text{cm}', ne: ['x>7\\text{cm}'] },
+    { target: '5\\text{cm}', eq: ['5\\text{ cm}'], ne: ['7\\text{cm}', '5\\text{mm}'] },
+    // two longer names
+    {
+      target: '\\text{area}=5\\theta',
+      eq: ['2\\text{area}=10\\theta'],
+      ne: ['\\text{area}=7\\theta'],
+    },
+    // an equation or inequality in one longer name
+    {
+      target: '\\theta=5',
+      eq: ['2\\theta=10', '5=\\theta', '\\theta-5=0'],
+      ne: ['\\theta=6', 'x=5', '\\alpha=5'],
+    },
+    { target: '\\theta>5', eq: ['2\\theta>10', '5<\\theta'], ne: ['\\theta>6', '\\theta<5'] },
+    { target: '\\theta^2=4', eq: ['2\\theta^2=8'], ne: ['\\theta^2=9'] },
+    { target: '1<\\theta<3', eq: ['2<2\\theta<6'], ne: ['1<\\theta<4', '1<x<3'] },
+    { target: 'f^{-1}(x)=2x', eq: ['2x=f^{-1}(x)'], ne: ['f^{-1}(x)=3x'] },
+  ],
+};

@@ -280,6 +280,23 @@ const isPlainExpression = (node: MathNode) =>
   !node.isArrayNode &&
   !RELATIONS.includes(node.fn ?? '');
 
+const TEXT_NAME = /^text\{([\s\S]*)\}$/;
+
+// TeX sets the spaces at the ends of \text{ cm } as spacing and a run of spaces as one, so they don't
+// change the name: \text{ cm} is the unit \text{cm}. Literal validation keeps them apart (PIE-1848).
+const textName = (name: string) => {
+  const text = TEXT_NAME.exec(name)?.[1];
+  return text === undefined ? name : `text{${text.trim().replace(/\s+/g, ' ')}}`;
+};
+
+const hasLooseTextName = (n: any) => n.isSymbolNode && textName(n.name) !== n.name;
+
+// the node itself when no name changes, since normalize changes the node it is given
+const withTextNames = (node: any) =>
+  typeof node?.filter !== 'function' || node.filter(hasLooseTextName).length === 0
+    ? node
+    : node.transform((n: any) => (hasLooseTextName(n) ? new m.SymbolNode(textName(n.name)) : n));
+
 export const isMathEqual = (a: any, b: any) => {
   let as: MathNode;
   let bs: MathNode;
@@ -297,6 +314,9 @@ export const isMathEqual = (a: any, b: any) => {
     log('[isMathEqual] Mismatched unit comparison:', a?.toString?.(), b?.toString?.());
     return false;
   }
+
+  a = withTextNames(a);
+  b = withTextNames(b);
 
   // when either side is too large, neither is multiplied out, so that both keep a comparable form
   const expand = !isTooLargeToExpand(a) && !isTooLargeToExpand(b);

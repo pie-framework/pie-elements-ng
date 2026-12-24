@@ -11,6 +11,10 @@ export default {
     { target: 'x<-1', ne: ['x>-1'], knownIssue: 'PIE-1465' },
     { target: '-2x<4', ne: ['x<-2'], knownIssue: 'PIE-1465' },
     { target: '2<x<5', ne: ['-2<-x<-5'], knownIssue: 'PIE-1465' },
+    // three or more variables, counting longer names such as \theta (PIE-1848): an equation matches only
+    // when it is written the same way, after sorting
+    { target: 'x=2y+3z', eq: ['x-2y=3z', '2x=4y+6z'], knownIssue: 'PIE-1465' },
+    { target: 'x=2\\theta+3\\alpha', eq: ['x-2\\theta=3\\alpha'], knownIssue: 'PIE-1465' },
     // ordered pairs: literal mode already rejects this (literal/PIE-1367.ts)
     { target: '(1,2)', ne: ['(2,1)'], knownIssue: 'PIE-1465' },
     // argument order: latexEqual('y=(\sqrt{x})^2', 'y=x') is true, the reverse is false.

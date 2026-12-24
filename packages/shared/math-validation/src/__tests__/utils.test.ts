@@ -78,6 +78,14 @@ describe('getVariables', () => {
     ${'((y^2 + z) / x) - 1'} | ${['x', 'y', 'z']}
     ${'109h'}                | ${['h']}
     ${'m+n+10'}              | ${['m', 'n']}
+    ${'x+5\\theta'}          | ${['theta', 'x']}
+    ${'24\\text{cm}^2'}      | ${['text{cm}']}
+    ${'5\\alpha\\cdot2'}     | ${['alpha']}
+    ${'f^{-1}(x)'}           | ${['f^{-1}', 'x']}
+    ${'y+x_1'}               | ${['x[1/1]', 'y']}
+    ${'2\\pi r'}             | ${['r']}
+    ${'\\sin(\\theta)'}      | ${['theta']}
+    ${'\\sqrt{x}+\\infty'}   | ${['x']}
   `('$expression => $variables', ({ expression, variables }) => {
     const equation = atm.convert(lta.convert(expression));
     const variablesName = getVariables(equation);
@@ -365,5 +373,61 @@ describe('areEquationsNumericallyEquivalent', () => {
     );
 
     expect(result).toEqual(false);
+  });
+});
+
+// mathjs doesn't read back the names of \text{cm}, x_1 or f^{-1} as they are written out (PIE-1848)
+describe('numeric checks with variables whose names mathjs does not read back', () => {
+  const expression = (latex: string) =>
+    transformEqualityInExpression(atm.convert(lta.convert(latex)));
+
+  it('"A=24cm^2" and "2A=48cm^2" are equivalent, "A=30cm^2" is not', () => {
+    const variables = ['A', 'text{cm}'];
+    const key = expression('A=24\\text{cm}^2');
+
+    expect(
+      areEquationsNumericallyEquivalent(key, expression('2A=48\\text{cm}^2'), variables)
+    ).toEqual(true);
+    expect(
+      areEquationsNumericallyEquivalent(key, expression('A=30\\text{cm}^2'), variables)
+    ).toEqual(false);
+  });
+
+  it('"A/cm=3" and "A=3cm" are equivalent: both sides were multiplied by the denominator', () => {
+    const result = areEquationsNumericallyEquivalent(
+      expression('\\frac{A}{\\text{cm}}=3'),
+      expression('A=3\\text{cm}'),
+      ['A', 'text{cm}']
+    );
+
+    expect(result).toEqual(true);
+  });
+
+  it('"y=5x_1" and "y=7x_1" are not equivalent', () => {
+    const variables = ['x[1/1]', 'y'];
+
+    expect(
+      areEquationsNumericallyEquivalent(expression('y=5x_1'), expression('2y=10x_1'), variables)
+    ).toEqual(true);
+    expect(
+      areEquationsNumericallyEquivalent(expression('y=5x_1'), expression('y=7x_1'), variables)
+    ).toEqual(false);
+  });
+
+  it('"f^{-1}(x)=2x" and "f^{-1}(x)=3x" are not equivalent', () => {
+    const result = areEquationsNumericallyEquivalent(
+      expression('f^{-1}(x)=2x'),
+      expression('f^{-1}(x)=3x'),
+      ['f^{-1}', 'x']
+    );
+
+    expect(result).toEqual(false);
+  });
+
+  it('"(cm+1)^2" and "cm^2+2cm+1" are equivalent', () => {
+    const a = atm.convert(lta.convert('(\\text{cm}+1)^2'));
+    const b = atm.convert(lta.convert('\\text{cm}^2+2\\text{cm}+1'));
+
+    expect(areNumericallyEquivalent(a, b, ['text{cm}'])).toEqual(true);
   });
 });
