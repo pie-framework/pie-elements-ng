@@ -127,6 +127,14 @@ const evaluateAtPoints = (expr: MathNode, points: Record<string, number>[]) => {
   });
 };
 
+// whether an expression in one variable has no value where the variable is 0, as x^2/(2x)
+export const hasNoValueAtZero = (expr: MathNode) => {
+  const variables = getVariables(expr);
+  return (
+    variables.length === 1 && !Number.isFinite(evaluateAtPoints(expr, [{ [variables[0]]: 0 }])[0])
+  );
+};
+
 const areClose = (a: number, b: number, tolerance: number) =>
   Math.abs(a - b) <= tolerance * Math.max(1, Math.abs(a), Math.abs(b));
 

@@ -15,14 +15,21 @@ import {
 
 const m: any = mathjs;
 
-// [0, b, a] is ax^2+bx; for an equation, ax^2 alone (b = 0) has only the root 0, as ax does
-const hasNoConstantTerm = (coefficients: number[], isInequality: boolean) =>
-  coefficients.length === 3 && coefficients[0] === 0 && (isInequality || coefficients[1] !== 0);
+// [0, b, a] is ax^2+bx; for an equation, ax^2 alone (b = 0) has only the root 0, as ax does.
+// A constant such as 0.1+0.2-0.3 cancels only to rounding noise, so it counts as 0 here
+const hasNoConstantTerm = ([c, b, a, ...rest]: number[], isInequality: boolean) =>
+  rest.length === 0 &&
+  a !== undefined &&
+  Math.abs(c) <= 1e-13 * Math.max(Math.abs(b), Math.abs(a)) &&
+  (isInequality || b !== 0);
 
+// noValueAtZero says, for each equation as it was written, whether it has no value at 0, as
+// \frac{x^2}{2x}=1; normalize cancels x^3/x to x^2, so it is read before (PIE-1848)
 export const compareEquations = (
   firstEquation: MathNode,
   secondEquation: MathNode,
-  isInequality: boolean
+  isInequality: boolean,
+  noValueAtZero: [boolean, boolean] = [false, false]
 ) => {
   let equivalence: boolean = false;
 
@@ -64,11 +71,15 @@ export const compareEquations = (
       }
 
       // ax^2+bx=0 is solved below as ax+b=0, which drops its root 0, and ax^2+bx>0 is not ax+b>0.
-      // That is right only when both sides have this shape (x^2=0 is still x=0): a single one
-      // never matches, so x^2=x is not x=1 and x^2+x>0 is not x>-1 (PIE-1848)
+      // That is right only when both sides have this shape (x^2=0 is still x=0), or for an equation
+      // that has no value at 0, as \frac{x^2}{2x}=1, where 0 is no root to lose. A single side that
+      // loses a root never matches, so x^2=x is not x=1 and x^2+x>0 is not x>-1 (PIE-1848)
+      const losesRootZero = (coefficients: number[], hasNoValueAtZero: boolean) =>
+        hasNoConstantTerm(coefficients, isInequality) && !hasNoValueAtZero;
+
       if (
-        hasNoConstantTerm(firstEquationCoefficients, isInequality) !==
-        hasNoConstantTerm(secondEquationCoefficients, isInequality)
+        losesRootZero(firstEquationCoefficients, noValueAtZero[0]) !==
+        losesRootZero(secondEquationCoefficients, noValueAtZero[1])
       ) {
         return false;
       }

@@ -42,6 +42,10 @@ export default {
     },
     { target: 'x=5', eq: ['x=5\\text{ }', 'x\\text{ }=5'], ne: ['x=6\\text{ }'] },
     { target: '5\\text{cm}', eq: ['5\\text{ }\\text{cm}'], ne: ['7\\text{ }\\text{cm}'] },
+    // spaces alone are not the number 1
+    { target: 'x=1', ne: ['x=\\text{ }\\text{ }'] },
+    { target: '1', ne: ['\\text{ }\\text{ }'] },
+    { target: 'x=2', ne: ['x=\\text{ }\\text{ }+1'] },
     // two longer names
     {
       target: '\\text{area}=5\\theta',
@@ -89,5 +93,12 @@ export default {
     },
     { target: 'x^2+x>0', eq: ['2x^2+2x>0'], ne: ['x^2-x>0'] },
     { target: 'x^2=0', eq: ['x=0'] },
+    // a constant that cancels to rounding noise is no constant term
+    { target: 'x^2+x=0', eq: ['x^2+x+0.1+0.2=0.3'] },
+    { target: 'x^2=x', eq: ['x^2+0.1+0.2=x+0.3'], ne: ['\\frac{x-1}{x}=0'] },
+    // where a denominator rules out 0, 0 is not a root to lose
+    { target: 'x=2', eq: ['\\frac{x^2}{2x}=1'] },
+    { target: 'x=1', eq: ['\\frac{x^3}{x}=x'] },
+    { target: '\\theta=2', eq: ['\\frac{\\theta^2}{2\\theta}=1'] },
   ],
 };

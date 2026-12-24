@@ -11,7 +11,7 @@ import {
   haveSameDenominatorZeros,
   isTooLargeToExpand,
 } from './expansion.js';
-import { areNumericallyEquivalent, getVariables } from './utils.js';
+import { areNumericallyEquivalent, getVariables, hasNoValueAtZero } from './utils.js';
 
 const m: any = mathjs;
 const log = logger('mv:symbolic');
@@ -304,13 +304,13 @@ const tidyText = (node: any): any => {
     return tidied;
   }
   const factors = tidied.args.filter((arg: any) => !isEmptyText(arg));
-  if (factors.length === tidied.args.length) {
+  // spaces alone are kept: they are no factor of 1
+  if (factors.length === tidied.args.length || factors.length === 0) {
     return tidied;
   }
-  if (factors.length < 2) {
-    return factors[0] ?? new m.ConstantNode(1);
-  }
-  return new m.OperatorNode('*', 'multiply', factors, tidied.implicit);
+  return factors.length === 1
+    ? factors[0]
+    : new m.OperatorNode('*', 'multiply', factors, tidied.implicit);
 };
 
 // the node itself when no name changes, since normalize changes the node it is given
@@ -339,6 +339,12 @@ export const isMathEqual = (a: any, b: any) => {
 
   a = withTextNames(a);
   b = withTextNames(b);
+
+  // read before normalize, which cancels x^3/x to x^2 (compareEquations says why)
+  const isEquation = a?.fn === 'equal' && b?.fn === 'equal';
+  const noValueAt = (e: any) =>
+    isEquation && hasNoValueAtZero(new m.OperatorNode('-', 'subtract', e.args));
+  const noValueAtZero: [boolean, boolean] = [noValueAt(a), noValueAt(b)];
 
   // when either side is too large, neither is multiplied out, so that both keep a comparable form
   const expand = !isTooLargeToExpand(a) && !isTooLargeToExpand(b);
@@ -375,7 +381,7 @@ export const isMathEqual = (a: any, b: any) => {
 
   // if both expressions are equations
   if (as.fn === 'equal' && bs.fn === 'equal') {
-    return compareEquations(as, bs, false);
+    return compareEquations(as, bs, false, noValueAtZero);
   }
 
   // if both expressions are inequalities treat greater sign as equal sign
