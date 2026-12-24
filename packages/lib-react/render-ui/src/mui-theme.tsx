@@ -13,7 +13,8 @@ export const MUI_ROOT_CLASS = 'pie-mui-root';
 // dark token reuses its main colour.
 const role = (main, light = main, dark = main) => ({ main, light, dark, contrastText: color.white() });
 
-const insetFocusRing = { '&.Mui-focusVisible': { outlineOffset: '-2px' } };
+// pie-theme draws a page-coloured band around a focused control, outside an inset ring, so it goes.
+const insetFocusRing = { '&.Mui-focusVisible': { outlineOffset: '-2px', boxShadow: 'none' } };
 
 const focusRing = { outline: `2px solid ${color.keyboardFocusOutline()}`, outlineOffset: '2px' };
 
