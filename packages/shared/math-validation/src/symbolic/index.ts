@@ -291,11 +291,33 @@ const textName = (name: string) => {
 
 const hasLooseTextName = (n: any) => n.isSymbolNode && textName(n.name) !== n.name;
 
+const isEmptyText = (n: any) => n.isSymbolNode && n.name === 'text{}';
+
+// children first, since transform doesn't reach the children of a node it replaces. An empty
+// \text{ } between factors, as in 5\text{ }\text{cm}, is a space, not a variable (PIE-1848)
+const tidyText = (node: any): any => {
+  if (node.isSymbolNode) {
+    return hasLooseTextName(node) ? new m.SymbolNode(textName(node.name)) : node;
+  }
+  const tidied = node.map((child: any) => tidyText(child));
+  if (!tidied.isOperatorNode || tidied.fn !== 'multiply') {
+    return tidied;
+  }
+  const factors = tidied.args.filter((arg: any) => !isEmptyText(arg));
+  if (factors.length === tidied.args.length) {
+    return tidied;
+  }
+  if (factors.length < 2) {
+    return factors[0] ?? new m.ConstantNode(1);
+  }
+  return new m.OperatorNode('*', 'multiply', factors, tidied.implicit);
+};
+
 // the node itself when no name changes, since normalize changes the node it is given
 const withTextNames = (node: any) =>
   typeof node?.filter !== 'function' || node.filter(hasLooseTextName).length === 0
     ? node
-    : node.transform((n: any) => (hasLooseTextName(n) ? new m.SymbolNode(textName(n.name)) : n));
+    : tidyText(node);
 
 export const isMathEqual = (a: any, b: any) => {
   let as: MathNode;

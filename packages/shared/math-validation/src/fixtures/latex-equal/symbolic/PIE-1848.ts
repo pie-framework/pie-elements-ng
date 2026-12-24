@@ -34,6 +34,14 @@ export default {
     },
     { target: 'x>5\\text{cm}', ne: ['x>7\\text{cm}'] },
     { target: '5\\text{cm}', eq: ['5\\text{ cm}'], ne: ['7\\text{cm}', '5\\text{mm}'] },
+    // an empty \text{ } is a space, not a variable
+    {
+      target: 'x=5\\text{cm}',
+      eq: ['x=5\\text{ }\\text{cm}', 'x=5\\text{cm}\\text{ }'],
+      ne: ['x=7\\text{ }\\text{cm}', 'x=5\\text{ }\\text{mm}'],
+    },
+    { target: 'x=5', eq: ['x=5\\text{ }', 'x\\text{ }=5'], ne: ['x=6\\text{ }'] },
+    { target: '5\\text{cm}', eq: ['5\\text{ }\\text{cm}'], ne: ['7\\text{ }\\text{cm}'] },
     // two longer names
     {
       target: '\\text{area}=5\\theta',
