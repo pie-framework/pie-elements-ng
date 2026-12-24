@@ -163,9 +163,9 @@ onMount(() => {
       if (onChange) {
         onChange(html);
       }
-      updateEditorState();
     },
-    onSelectionUpdate: () => {
+    // Every transaction, so a mark toggled with nothing selected shows at once.
+    onTransaction: () => {
       updateEditorState();
     },
     onFocus: () => {
@@ -371,7 +371,6 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={addRowAfter}
             title="Add Row"
@@ -381,7 +380,6 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={deleteRow}
             title="Delete Row"
@@ -391,7 +389,6 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={addColumnAfter}
             title="Add Column"
@@ -401,7 +398,6 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={deleteColumn}
             title="Delete Column"
@@ -411,7 +407,6 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={deleteTable}
             title="Delete Table"
@@ -421,7 +416,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.tableHasBorder}
+            aria-pressed={editorState.tableHasBorder}
             disabled={!editorState.canTable}
             onclick={toggleTableBorder}
             title="Toggle Table Border"
@@ -435,7 +430,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isBold}
+            aria-pressed={editorState.isBold}
             disabled={!editorState.canBold}
             onclick={toggleBold}
             title="Bold"
@@ -445,7 +440,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isItalic}
+            aria-pressed={editorState.isItalic}
             disabled={!editorState.canItalic}
             onclick={toggleItalic}
             title="Italic"
@@ -455,7 +450,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isStrike}
+            aria-pressed={editorState.isStrike}
             disabled={!editorState.canStrike}
             onclick={toggleStrike}
             title="Strikethrough"
@@ -465,7 +460,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isCode}
+            aria-pressed={editorState.isCode}
             disabled={!editorState.canCode}
             onclick={toggleCode}
             title="Code"
@@ -475,7 +470,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isUnderline}
+            aria-pressed={editorState.isUnderline}
             onclick={toggleUnderline}
             title="Underline"
           >
@@ -484,7 +479,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isSubScript}
+            aria-pressed={editorState.isSubScript}
             onclick={toggleSubscript}
             title="Subscript"
           >
@@ -493,7 +488,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isSuperScript}
+            aria-pressed={editorState.isSuperScript}
             onclick={toggleSuperscript}
             title="Superscript"
           >
@@ -502,7 +497,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isHeading3}
+            aria-pressed={editorState.isHeading3}
             onclick={toggleHeading3}
             title="Heading"
           >
@@ -539,6 +534,7 @@ function handleDoneClick() {
                 <button
                   type="button"
                   class="align-menu-btn"
+                  aria-pressed={editorState.textAlign === 'left'}
                   onclick={() => setTextAlign('left')}
                   title="Align Left"
                 >
@@ -547,6 +543,7 @@ function handleDoneClick() {
                 <button
                   type="button"
                   class="align-menu-btn"
+                  aria-pressed={editorState.textAlign === 'center'}
                   onclick={() => setTextAlign('center')}
                   title="Align Center"
                 >
@@ -555,6 +552,7 @@ function handleDoneClick() {
                 <button
                   type="button"
                   class="align-menu-btn"
+                  aria-pressed={editorState.textAlign === 'right'}
                   onclick={() => setTextAlign('right')}
                   title="Align Right"
                 >
@@ -567,7 +565,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isBulletList}
+            aria-pressed={editorState.isBulletList}
             onclick={toggleBulletList}
             title="Bullet List"
           >
@@ -576,7 +574,7 @@ function handleDoneClick() {
           <button
             type="button"
             class="pie-toolbar-btn"
-            class:active={editorState.isOrderedList}
+            aria-pressed={editorState.isOrderedList}
             onclick={toggleOrderedList}
             title="Numbered List"
           >
@@ -664,10 +662,32 @@ function handleDoneClick() {
     cursor: pointer;
     justify-content: space-between;
     /* render-ui's color.editorToolbar(): #efefef over white, darkening with a dark background. */
-    background: var(
+    --eht-toolbar-fill: var(
       --editable-html-toolbar-bg,
       color-mix(in srgb, rgb(127 127 127) 12.5%, var(--pie-background, #ffffff))
     );
+    /* render-ui's color.editorToolbarInk() and editorToolbarPressed(). */
+    --eht-toolbar-ink: color-mix(
+      in srgb,
+      var(--pie-text, black) var(--pie-fixed-hue-collapse, 0%),
+      rgb(
+        from var(--pie-text, black)
+        calc(r + (73 - r) * clamp(0, (0.5 - (r + g + b) / 765) * 100, 1))
+        calc(g + (91 - g) * clamp(0, (0.5 - (r + g + b) / 765) * 100, 1))
+        calc(b + (143 - b) * clamp(0, (0.5 - (r + g + b) / 765) * 100, 1))
+      )
+    );
+    --eht-toolbar-pressed: color-mix(
+      in srgb,
+      color-mix(in srgb, var(--pie-text, black) 25%, var(--eht-toolbar-fill)) var(--pie-fixed-hue-collapse, 0%),
+      rgb(
+        from color-mix(in srgb, var(--pie-text, black) 25%, var(--eht-toolbar-fill))
+        calc(r + (179 - r) * clamp(0, ((r + g + b) / 765 - 0.5) * 100, 1))
+        calc(g + (183 - g) * clamp(0, ((r + g + b) / 765 - 0.5) * 100, 1))
+        calc(b + (197 - b) * clamp(0, ((r + g + b) / 765 - 0.5) * 100, 1))
+      )
+    );
+    background: var(--eht-toolbar-fill);
     min-width: 280px;
     margin: 5px 0 0 0;
     padding: 2px;
@@ -706,8 +726,7 @@ function handleDoneClick() {
     -webkit-appearance: none;
     -moz-appearance: none;
 
-    /* 80% --pie-text holds 3:1 on the toolbar fill in every pie-players scheme; --pie-disabled does not. */
-    color: color-mix(in srgb, var(--pie-text, black) 80%, var(--pie-background, #ffffff)) !important;
+    color: var(--eht-toolbar-ink) !important;
     display: inline-flex !important;
     padding: 2px !important;
     background: none !important;
@@ -753,9 +772,21 @@ function handleDoneClick() {
     cursor: not-allowed;
   }
 
-  .pie-editable-html :global(.pie-toolbar-btn.active) {
-    background: var(--pie-primary, #3f51b5);
-    color: var(--pie-background, #ffffff);
+  /* The ring is inset, so the focus ring stays outside it. */
+  .pie-editable-html :global(.toolbar button.pie-toolbar-btn[aria-pressed='true']),
+  .pie-editable-html :global(.align-menu-btn[aria-pressed='true']) {
+    background: var(--eht-toolbar-pressed) !important;
+    box-shadow: inset 0 0 0 1.5px var(--eht-toolbar-ink) !important;
+    border-radius: 4px;
+  }
+
+  /* High-contrast mode drops the fill and ring, so a pressed button takes the system highlight. */
+  @media (forced-colors: active) {
+    .pie-editable-html :global(.toolbar button.pie-toolbar-btn[aria-pressed='true']),
+    .pie-editable-html :global(.align-menu-btn[aria-pressed='true']) {
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
   }
 
   .pie-editable-html :global(.pie-toolbar-btn svg) {
@@ -809,7 +840,7 @@ function handleDoneClick() {
   }
 
   .pie-editable-html :global(.align-menu-btn) {
-    color: var(--pie-disabled, grey);
+    color: var(--eht-toolbar-ink);
     display: inline-flex;
     padding: 4px;
     background: none;

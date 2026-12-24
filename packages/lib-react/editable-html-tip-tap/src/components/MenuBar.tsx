@@ -31,7 +31,15 @@ import TranslateIcon from '@mui/icons-material/Translate';
 import { useEditorState } from '@tiptap/react';
 import { inlineSideOfArrow } from '@pie-element/shared-utils';
 
-import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
+import {
+  PIE_TOOLBAR__CLASS,
+  TOOLBAR_BACKGROUND,
+  TOOLBAR_INK,
+  TOOLBAR_PRESSED_FILL,
+  TOOLBAR_PRESSED_FORCED_COLORS,
+  TOOLBAR_PRESSED_RING,
+  TOOLBAR_SHADOW,
+} from '../constants.js';
 import { ToolbarIcon } from './respArea/ToolbarIcon.js';
 import { logicalAlignment, selectionDirection } from '../extensions/text-direction.js';
 import { writtenLanguage } from '../utils/content-languages.js';
@@ -748,7 +756,7 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
     width: '100%',
   },
   '& .toolbarButton': {
-    color: 'grey',
+    color: TOOLBAR_INK,
     display: 'inline-flex',
     padding: '2px',
     background: 'none',
@@ -776,9 +784,12 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
        */
       outline: `2px solid ${color.buttonFocusOutline()}`,
     },
-  },
-  '& .active': {
-    color: color.text(),
+    '&[aria-pressed="true"]': {
+      background: TOOLBAR_PRESSED_FILL,
+      boxShadow: TOOLBAR_PRESSED_RING,
+      borderRadius: '4px',
+      ...TOOLBAR_PRESSED_FORCED_COLORS,
+    },
   },
   '& .disabled': {
     opacity: 0.7,
@@ -870,10 +881,14 @@ const StyledMenuBarRoot: any = styled('div')(() => ({
   },
   '& .toolbarDisclosureList': {
     flexDirection: 'column',
+    // Text options show the ring alone: text on the pressed fill is under 4.5:1.
     '& .toolbarButton': {
-      color: color.text(),
       padding: '4px 8px',
       whiteSpace: 'nowrap',
+      '&[aria-pressed="true"]': {
+        background: 'none',
+        ...TOOLBAR_PRESSED_FORCED_COLORS,
+      },
     },
   },
 }));
