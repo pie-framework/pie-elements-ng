@@ -15,7 +15,7 @@ The package is ES modules only. LaTeX is parsed into an AST (`src/conversion/lat
 
 Both modes read `\dfrac` and `\tfrac` as `\frac`, and `\lbrack`, `\rbrack`, `\lbrace` and `\rbrace`, which the MathLive editor writes for typed brackets and braces, as `[`, `]`, `\{` and `\}`. They read `,`, `{,}` or `\,` between groups of three digits as a thousands separator, so `1{,}000` is `1000`; any other comma separates list items, as does the Arabic comma `،`. Two or more items in square brackets, such as the closed interval `[a,b]`, keep their order and match only another list in square brackets, not `(a,b)` or `a,b`. A whole number before a fraction is a mixed number, also with a spacing command between them when the fraction is numeric (`2\ \frac{1}{2}`). Variables are single Latin or Arabic letters, and `\text{}` takes letters of any script. Digits are ASCII only: math-inline and math-templated fold other digit systems and the Arabic decimal and thousands marks before they compare.
 
-Both modes read `pi`, `!=` and `+-` as `\pi`, `\ne` and `\pm`. MathQuill saved those characters as they were typed, and the MathLive editor turns them into the commands. The argument of `\text{}`, `\operatorname{}` and other text or name commands is kept as written.
+Both modes read `pi`, `!=` and `+-` as `\pi`, `\ne` and `\pm`. MathQuill saved those characters as they were typed, and the MathLive editor turns them into the commands. The argument of `\text{}`, `\operatorname{}` and other text or name commands is kept as written; symbolic validation only drops the spaces at the ends of a `\text{}` argument and reads a run of spaces as one, so `\text{ cm}` is `\text{cm}`, and it reads an empty `\text{ }` between factors as a space, so `5\text{ }\text{cm}` is `5\text{cm}`.
 
 ## Modes
 
@@ -29,6 +29,11 @@ Both modes read `pi`, `!=` and `+-` as `\pi`, `\ne` and `\pm`. MathQuill saved t
 
 - linear equations in one or two variables, and quadratic equations
 - two-way inequalities in one or two variables, and compound inequalities in one variable
+
+Besides single letters, a Greek letter such as `\theta`, a `\text{}` unit such as `\text{cm}` and `f^{-1}` are variables too: any name but a function's, `\pi` and `\infty`. So `x=7\theta` does not match `x=5\theta`. An equation with three or more variables matches only an equation written the same way, after sorting.
+
+It also handles:
+
 - trigonometric and inverse trigonometric functions and identities, with angles in radians or in degrees written `°` or `\degree`
 - the product, quotient and power rules for logarithms, and `\log` as `\log_{10}`
 - `\pm` and `\mp`: an expression with them stands for two expressions, one with the upper signs and one with the lower signs, and two such expressions are equal when they give the same pair. So `x=\pm3` matches `\pm3=x` and `x=\mp3`, but not `x=\pm4` or `x=-3`

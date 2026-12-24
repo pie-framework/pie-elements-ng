@@ -1,0 +1,104 @@
+// A symbol with a longer name, such as \theta, \alpha, \text{cm} or f^{-1}, wasn't counted as a variable
+// when two equations or inequalities were compared. Only the other variables' coefficients were
+// checked, so any number was accepted: `x=7\theta` equalled `x=5\theta` and `A=30\text{cm}^2` equalled
+// `A=24\text{cm}^2`. An equation in such a symbol alone, as `2\theta=10`, matched nothing (PIE-1848).
+// The spaces at the ends of `\text{ cm }`, and a run of spaces in it, don't change the name.
+// Longer names now reach the comparison of one-variable inequalities, which accepted the opposite
+// direction for a bound of 0 or below (x<-3 against x>-3, a PIE-1465 known issue); that is fixed too.
+export default {
+  mode: 'symbolic',
+  tests: [
+    {
+      target: 'x=5\\theta',
+      eq: ['5\\theta=x', '2x=10\\theta', 'x-5\\theta=0', '\\frac{x}{5}=\\theta'],
+      ne: ['x=7\\theta', 'x=5\\theta+1', 'x=-5\\theta', 'x=5\\alpha', 'y=5\\theta', 'x=5'],
+    },
+    {
+      target: 'x>5\\theta',
+      eq: ['2x>10\\theta', '5\\theta<x', 'x-5\\theta>0'],
+      ne: ['x>7\\theta', 'x<5\\theta', 'x\\ge5\\theta', '-x>-5\\theta'],
+    },
+    { target: 'x\\ge5\\theta', ne: ['x\\ge7\\theta'] },
+    { target: 'x<5\\theta', ne: ['x<7\\theta'] },
+    { target: 'x=5\\alpha\\cdot2', eq: ['x=10\\alpha'], ne: ['x=7\\alpha\\cdot2'] },
+    { target: 'y=7\\theta', ne: ['y=7\\theta+1', 'y=7\\theta^2'] },
+    {
+      target: 'A=24\\text{cm}^2',
+      eq: ['2A=48\\text{cm}^2', '24\\text{cm}^2=A', 'A=24\\text{ cm}^2'],
+      ne: ['A=30\\text{cm}^2', 'A=24\\text{cm}^3', 'A=24\\text{m}^2', 'A=24'],
+    },
+    {
+      target: 'x=5\\text{cm}',
+      eq: ['x=5\\text{ cm}', 'x=5\\ \\text{cm}', 'x=5\\text{cm }'],
+      ne: ['x=7\\text{cm}', 'x=5\\text{mm}', 'x=5'],
+    },
+    { target: 'x>5\\text{cm}', ne: ['x>7\\text{cm}'] },
+    { target: '5\\text{cm}', eq: ['5\\text{ cm}'], ne: ['7\\text{cm}', '5\\text{mm}'] },
+    // an empty \text{ } is a space, not a variable
+    {
+      target: 'x=5\\text{cm}',
+      eq: ['x=5\\text{ }\\text{cm}', 'x=5\\text{cm}\\text{ }'],
+      ne: ['x=7\\text{ }\\text{cm}', 'x=5\\text{ }\\text{mm}'],
+    },
+    { target: 'x=5', eq: ['x=5\\text{ }', 'x\\text{ }=5'], ne: ['x=6\\text{ }'] },
+    { target: '5\\text{cm}', eq: ['5\\text{ }\\text{cm}'], ne: ['7\\text{ }\\text{cm}'] },
+    // spaces alone are not the number 1
+    { target: 'x=1', ne: ['x=\\text{ }\\text{ }'] },
+    { target: '1', ne: ['\\text{ }\\text{ }'] },
+    { target: 'x=2', ne: ['x=\\text{ }\\text{ }+1'] },
+    // two longer names
+    {
+      target: '\\text{area}=5\\theta',
+      eq: ['2\\text{area}=10\\theta'],
+      ne: ['\\text{area}=7\\theta'],
+    },
+    // an equation or inequality in one longer name
+    {
+      target: '\\theta=5',
+      eq: ['2\\theta=10', '5=\\theta', '\\theta-5=0'],
+      ne: ['\\theta=6', 'x=5', '\\alpha=5'],
+    },
+    { target: '\\theta>5', eq: ['2\\theta>10', '5<\\theta'], ne: ['\\theta>6', '\\theta<5'] },
+    { target: '\\theta^2=4', eq: ['2\\theta^2=8'], ne: ['\\theta^2=9'] },
+    { target: '1<\\theta<3', eq: ['2<2\\theta<6'], ne: ['1<\\theta<4', '1<x<3'] },
+    { target: 'f^{-1}(x)=2x', eq: ['2x=f^{-1}(x)'], ne: ['f^{-1}(x)=3x'] },
+    // inequality direction, which longer names now reach: the opposite direction matched when the
+    // bound is 0 or below, so x<-3 equalled x>-3 for any variable (PIE-1465)
+    { target: 'x>-3', eq: ['-x<3', '2x>-6', '-3<x'], ne: ['x<-3', '-x>3', 'x\\ge-3'] },
+    { target: '\\theta>-3', eq: ['-\\theta<3'], ne: ['\\theta<-3', '-\\theta>3'] },
+    { target: 'x>0', eq: ['2x>0', '0<x'], ne: ['x<0', '-x>0'] },
+    { target: 'x\\ge0', ne: ['x\\le0'] },
+    { target: 'x\\le-\\frac{1}{2}', eq: ['2x\\le-1'], ne: ['x\\ge-\\frac{1}{2}'] },
+    { target: '-x>3', eq: ['x<-3'], ne: ['x>-3'] },
+    { target: 'x>-\\pi', ne: ['x<-\\pi'] },
+    { target: 'x<5', eq: ['-x>-5'], ne: ['x>5'] },
+    // without a constant term, an equation also has the root 0: \theta^2=\theta is \theta=0 or \theta=1.
+    // It was solved as \theta=1, which lost the root 0, for any variable (x^2=x matched x=1)
+    { target: '\\theta=1', ne: ['\\theta^2=\\theta'] },
+    { target: '\\theta=-1', ne: ['\\theta(\\theta+1)=0'] },
+    { target: '\\theta=4', ne: ['2\\theta^2=8\\theta'] },
+    { target: '\\theta=3', ne: ['\\theta^2-3\\theta=0'] },
+    { target: '\\text{cm}=1', ne: ['\\text{cm}^2=\\text{cm}'] },
+    { target: 'x=1', ne: ['x^2=x'] },
+    { target: 'x=-1', ne: ['x(x+1)=0'] },
+    { target: '\\theta>-1', ne: ['\\theta^2+\\theta>0'] },
+    { target: '\\theta>1', ne: ['\\theta^2-\\theta>0'] },
+    { target: 'x>-1', ne: ['x^2+x>0'] },
+    { target: 'x>0', ne: ['x^2>0'] },
+    // with the root 0 on both sides, they still compare
+    {
+      target: '\\theta^2=\\theta',
+      eq: ['2\\theta^2=2\\theta', '\\theta(\\theta-1)=0'],
+      ne: ['\\theta^2=2\\theta'],
+    },
+    { target: 'x^2+x>0', eq: ['2x^2+2x>0'], ne: ['x^2-x>0'] },
+    { target: 'x^2=0', eq: ['x=0'] },
+    // a constant that cancels to rounding noise is no constant term
+    { target: 'x^2+x=0', eq: ['x^2+x+0.1+0.2=0.3'] },
+    { target: 'x^2=x', eq: ['x^2+0.1+0.2=x+0.3'], ne: ['\\frac{x-1}{x}=0'] },
+    // where a denominator rules out 0, 0 is not a root to lose
+    { target: 'x=2', eq: ['\\frac{x^2}{2x}=1'] },
+    { target: 'x=1', eq: ['\\frac{x^3}{x}=x'] },
+    { target: '\\theta=2', eq: ['\\frac{\\theta^2}{2\\theta}=1'] },
+  ],
+};
