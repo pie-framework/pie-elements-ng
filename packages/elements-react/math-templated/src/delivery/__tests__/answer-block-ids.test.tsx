@@ -55,17 +55,15 @@ describe('math-templated answer blocks', () => {
     const first = render(item('view', ['12', '34'])).container;
     const second = render(item('view', ['56', '78'])).container;
 
-    // MathLive renders the static math once it has loaded.
+    // MathLive renders the static math once it has loaded. Wait for both items: each is
+    // its own React root, and on a busy machine the second can commit in a later
+    // scheduler slice than the first.
     await waitFor(() =>
-      expect([answerBlock(first, 'r0'), answerBlock(first, 'r1')]).toEqual([
-        expect.stringContaining('12'),
-        expect.stringContaining('34'),
+      expect([first, second].map((root) => [answerBlock(root, 'r0'), answerBlock(root, 'r1')])).toEqual([
+        [expect.stringContaining('12'), expect.stringContaining('34')],
+        [expect.stringContaining('56'), expect.stringContaining('78')],
       ]), LOAD,
     );
-    expect([answerBlock(second, 'r0'), answerBlock(second, 'r1')]).toEqual([
-      expect.stringContaining('56'),
-      expect.stringContaining('78'),
-    ]);
     expect(first.querySelectorAll('[data-answer-block-index]')).toHaveLength(2);
   });
 
