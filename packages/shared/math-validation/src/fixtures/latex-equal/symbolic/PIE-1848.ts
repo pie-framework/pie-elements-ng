@@ -60,5 +60,26 @@ export default {
     { target: '-x>3', eq: ['x<-3'], ne: ['x>-3'] },
     { target: 'x>-\\pi', ne: ['x<-\\pi'] },
     { target: 'x<5', eq: ['-x>-5'], ne: ['x>5'] },
+    // without a constant term, an equation also has the root 0: \theta^2=\theta is \theta=0 or \theta=1.
+    // It was solved as \theta=1, which lost the root 0, for any variable (x^2=x matched x=1)
+    { target: '\\theta=1', ne: ['\\theta^2=\\theta'] },
+    { target: '\\theta=-1', ne: ['\\theta(\\theta+1)=0'] },
+    { target: '\\theta=4', ne: ['2\\theta^2=8\\theta'] },
+    { target: '\\theta=3', ne: ['\\theta^2-3\\theta=0'] },
+    { target: '\\text{cm}=1', ne: ['\\text{cm}^2=\\text{cm}'] },
+    { target: 'x=1', ne: ['x^2=x'] },
+    { target: 'x=-1', ne: ['x(x+1)=0'] },
+    { target: '\\theta>-1', ne: ['\\theta^2+\\theta>0'] },
+    { target: '\\theta>1', ne: ['\\theta^2-\\theta>0'] },
+    { target: 'x>-1', ne: ['x^2+x>0'] },
+    { target: 'x>0', ne: ['x^2>0'] },
+    // with the root 0 on both sides, they still compare
+    {
+      target: '\\theta^2=\\theta',
+      eq: ['2\\theta^2=2\\theta', '\\theta(\\theta-1)=0'],
+      ne: ['\\theta^2=2\\theta'],
+    },
+    { target: 'x^2+x>0', eq: ['2x^2+2x>0'], ne: ['x^2-x>0'] },
+    { target: 'x^2=0', eq: ['x=0'] },
   ],
 };
