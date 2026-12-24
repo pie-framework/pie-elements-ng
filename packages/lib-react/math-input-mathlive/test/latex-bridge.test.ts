@@ -6,6 +6,7 @@ import { lessThan, greaterThan } from '../src/keys/comparison';
 import { notEqual } from '../src/keys/misc';
 import {
   toMathLive,
+  toFieldValue,
   fromMathLive,
   fieldIds,
   fieldTemplate,
@@ -97,6 +98,19 @@ describe('latex-bridge', () => {
       ['\\begin{matrix}1 & 2\\\\\\ 3 & 4\\end{matrix}', '\\begin{matrix}1 & 2\\\\ 3 & 4\\end{matrix}'],
       ['\\frac{\\{2\\}\\}{3}', '\\frac{\\{2\\}}{3}'],
       ['\\frac{1\\}+2\\}{3}', '\\frac{1\\}+2}{3}'],
+      ['9\\\\cdot7', '9\\cdot7'],
+      ['9\\\\pi', '9\\pi'],
+      ['9\\\\le7', '9\\le7'],
+      ['9\\\\log_2', '9\\log_2'],
+      ['\\\\rightarrow', '\\rightarrow'],
+      ['\\left(9\\\\rightarrow3\\right)', '\\left(9\\rightarrow3\\right)'],
+      ['\\left(9\\\\leftarrow3\\right)', '\\left(9\\leftarrow3\\right)'],
+      ['\\frac{9\\\\rbrace}{2}', '\\frac{9\\rbrace}{2}'],
+      ['9\\\\~7', '9\\~7'],
+      ['9\\\\\\~7', '9\\\\\\~7'],
+      ['\\begin{matrix}1\\\\ 2\\end{matrix}\\\\pi', '\\begin{matrix}1\\\\ 2\\end{matrix}\\pi'],
+      ['9\\\\begin{matrix}1\\end{matrix}\\\\pi', '9\\begin{matrix}1\\end{matrix}\\pi'],
+      ['\\(x\\)', '(x)'],
     ])('are dropped from %s', (saved, repaired) => {
       expect(dropDanglingBackslashes(saved)).toEqual(repaired);
       expect(fromMathLive(saved)).toEqual(repaired);
@@ -114,10 +128,15 @@ describe('latex-bridge', () => {
       '90',
       '\\left(9\\\\\\right)',
       '\\left(9\\ \\right)',
-      '\\\\rightarrow',
-      '\\left(9\\\\rightarrow3\\right)',
       '9\\\\right',
-      '9\\\\pi',
+      '9\\\\pie',
+      '9\\\\ \\pi',
+      '\\begin{matrix}9\\\\pi\\end{matrix}',
+      '\\begin{matrix}9\\\\~5\\end{matrix}',
+      '\\begin{array}{l}a\\\\$5\\end{array}',
+      '\\begin{matrix}1&2\\\\#&3\\end{matrix}',
+      '\\text{a\\\\%5}',
+      '\\text{9\\\\pi}',
       'AB\\~DE',
       '\\Delta',
       '9\\\\left[5]',
@@ -192,12 +211,24 @@ describe('latex-bridge', () => {
       ['\\left(9\\~^2\\right)', '\\left(9\\~{}\u200b^2\\right)'],
       ['9\\~_{2}5', '9\\~{}\u200b_{2}5'],
       ["9\\~'", "9\\~{}\u200b'"],
+      ['9\\\\~7', '9\\~{}7'],
     ])('load the typed ~ in %s so that what follows stays out of the accent, and save it unchanged', (saved, loaded) => {
       expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${loaded}}`);
       expect(answerFieldLatex('r1', loaded)).toEqual(answerFieldLatex('r1', saved));
       expect(answerBlockLatex('r1', saved)).toContain(`\\enspace ${loaded}}`);
       expect(fromMathLive(loaded)).toEqual(fromMathLive(saved));
       expect(fromMathLive(loaded)).not.toMatch(/\{\}|\u200b/);
+    });
+
+    it.each([
+      ['\\(x^2\\)+\\[y\\]', '\\(x^2\\)+\\[y\\]'],
+      ['2\\(3+4)\\(x\\)', '2\\(3+4)(x\\)'],
+      ['\\(x\\)+\\(3+4)', '\\(x\\)+(3+4)'],
+      ['\\[2,3\\)', '[2,3)'],
+      ['x\\)+\\(y', 'x)+(y'],
+      ['\\text{\\(x\\)}\\(3', '\\text{\\(x\\)}(3'],
+    ])('keep a pair of math delimiters in the item text %s', (latex, value) => {
+      expect(toFieldValue(latex, true)).toEqual(value);
     });
 
     it.each([[5, '5'], [0, '0'], [undefined, ''], [null, '']])('load an answer stored as %s', (saved, shown) => {
@@ -215,7 +246,7 @@ describe('latex-bridge', () => {
       expect(withVisibleEmptySlots(block)).toEqual(block);
     });
 
-    it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\~A'])('keep the ~ in %s', (latex) => {
+    it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\\\text{\\~A}'])('keep the ~ in %s', (latex) => {
       expect(answerFieldLatex('r1', latex)).toEqual(`\\MathQuillMathField[r1]{${latex}}`);
       expect(fromMathLive(latex)).toEqual(latex);
     });

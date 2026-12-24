@@ -62,14 +62,13 @@ const groupEnd = (latex, open) => {
 
 /**
  * A `\` that took the backslash of the command after it, as in `9\\right)` and `9\\frac{1}{2}`.
- * After a real row break these would be plain words with a delimiter or an argument, or a `%`, `#`
- * or `$` that is not valid on its own. The delimiter of a `\right` can be a command
- * (`\\right\rbrack`), but not one that starts something else: `\\right\end{matrix}` is a row that
- * holds the word `right`. A command that lacks an argument (`9\\sqrt[3]`) would take in what follows
- * the answer, so that one stays.
+ * After a real row break these would be plain words with a delimiter or an argument. The delimiter
+ * of a `\right` can be a command (`\\right\rbrack`), but not one that starts something else:
+ * `\\right\end{matrix}` is a row that holds the word `right`. A command that lacks an argument
+ * (`9\\sqrt[3]`) would take in what follows the answer, so that one stays.
  */
 const MERGED_BEFORE_COMMAND =
-  /(\\\\)(?=(?!enclose\{[a-z]*\}(?![[{])|[dt]?frac\{[^{}]*\}(?![\da-zA-Z{]))[a-zA-Z]{3,}\{|placeholder\[|frac\d[\da-zA-Z{]|sqrt(?:\d|\[[^\][]*\][\da-zA-Z{])|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\]))|[%#$])/;
+  /(\\\\)(?=(?!enclose\{[a-z]*\}(?![[{])|[dt]?frac\{[^{}]*\}(?![\da-zA-Z{]))[a-zA-Z]{3,}\{|(?:placeholder|MathQuillMathField)\[|frac\d[\da-zA-Z{]|sqrt(?:\d|\[[^\][]*\][\da-zA-Z{])|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\])))/;
 /**
  * A `\` before a character that is no math command with it, at the end, or at the end of a matrix
  * cell: MathLive writes one space before an `&` and one after a row break, so in `1\ & 2` and
@@ -81,8 +80,26 @@ const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\
 /** A typed `~`, as it is stored or with the empty argument it is loaded with. */
 const TYPED_TILDE = /(\\~)(?:\{\}|(?!\{))/;
 const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
+/** The keypad's commands without an argument, and those MathLive makes of typed text such as `pi` or `<=`. */
+const SYMBOLS = (
+  'Colon Delta Gamma Lambda Leftarrow Leftrightarrow Longrightarrow Omega Phi Pi Psi Rightarrow Sigma ' +
+  'Theta Vert Xi aleph alpha angle approx arccos arcsin arctan arg ast backslash beta bigcap bigcup ' +
+  'bigvee bigwedge bot bowtie cap cdot cdots chi circ coloneq cong cos cosh cot coth csc cup degree ' +
+  'delta det diamond differentialD div divide doubleprime downarrow epsilon equiv eta exists exp ' +
+  'exponentialE forall gamma gcd ge geq gg gt iff imaginaryI imaginaryJ infty int iota kappa lambda ' +
+  'land langle lbrace lbrack lceil ldots le leftarrow leftrightarrow leq lfloor lg lim liminf limsup ll ' +
+  'ln log longleftarrow longrightarrow lor lt ltimes mapsto max measuredangle min models mu nabla ' +
+  'napprox ncong ne neg neq nexists notin nparallel nsim nu odot omega ominus oplus oslash otimes ' +
+  'parallel parallelogram partial perp perpendicular phi pi pm prec preceq prime prod propto psi ' +
+  'questeq rangle rbrace rbrack rceil rfloor rho rightarrow rightarrowtail rtimes sec sigma sim sin ' +
+  'sinh slash square star subset subseteq succeq sum supset supseteq tan tanh tau therefore theta times ' +
+  'to top triangle twoheadrightarrow twoheadrightarrowtail uparrow upsilon varepsilon varphi vartheta ' +
+  'vdash vee wedge xi zeta'
+).split(' ');
+/** A `\` that took the backslash of a symbol or of a typed `~`: `9\\cdot7`, `9\\%`, `9\\~7`. */
+const MERGED_BEFORE_SYMBOL = new RegExp(`(\\\\\\\\)(?:(?=(?:${SYMBOLS.join('|')})(?![a-zA-Z])|[%#$])|(~)(?:\\{\\}|(?!\\{)))`);
 const BACKSLASH_REGEX = new RegExp(
-  [MERGED_BEFORE_COMMAND, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TYPED_TILDE, TEXT_GROUP, /\\[\s\S]/]
+  [MERGED_BEFORE_COMMAND, MERGED_BEFORE_SYMBOL, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TYPED_TILDE, TEXT_GROUP, /\\[\s\S]/]
     .map(({ source }) => source)
     .join('|'),
   'g',
@@ -99,25 +116,46 @@ const BACKSLASH_REGEX = new RegExp(
  *    delimiter after it, so it stays.
  *  - Before a `^` with nothing to raise, the pair becomes an empty superscript, `^{}`.
  *
- * Before a command without such an argument (`9\\pi`) it stays: authored latex can hold a line break
- * directly before a letter.
+ * Before a symbol (`9\\pi`) it stays inside an environment, where authored latex can have a row that
+ * starts with the word or with a `$`.
  *
  * @param {string} latex
  * @param {string} tilde what to write for a typed `~`
+ * @param {boolean} delimiters keep a pair of math delimiters, `\(x\)` or `\[x\]`
  * @returns {string}
  */
-const repairMergedBackslashes = (latex, tilde) => {
+const repairMergedBackslashes = (latex, tilde, delimiters) => {
   // Where the last text group ends.
   let textEnd = 0;
   // A `\left` after the last `\right` would open a fence that never closes, so that one stays a word.
   const lastRight = latex.lastIndexOf('\\right');
+  const lastClose = { ')': latex.lastIndexOf('\\)'), ']': latex.lastIndexOf('\\]') };
+  // The end of the pair of math delimiters around this position.
+  let close = '';
+  let environments = 0;
 
-  return latex.replace(BACKSLASH_REGEX, (match, merged, typedTilde, at) => {
+  return latex.replace(BACKSLASH_REGEX, (match, merged, beforeSymbol, mergedTilde, typedTilde, at) => {
+    const name = at + (merged ? 2 : 1);
+
+    if (latex.startsWith('begin{', name)) {
+      environments += 1;
+    } else if (latex.startsWith('end{', name)) {
+      environments -= 1;
+    }
+
     if (merged) {
       return at > lastRight && latex.startsWith('left', at + 2) ? match : '\\';
     }
 
     const inText = at < textEnd;
+
+    if (beforeSymbol) {
+      if (inText || environments > 0) {
+        return match;
+      }
+
+      return mergedTilde ? tilde : '\\';
+    }
 
     if (match === '\\^' && !inText) {
       return '^{}';
@@ -128,6 +166,17 @@ const repairMergedBackslashes = (latex, tilde) => {
     }
 
     if (match === '\\') {
+      const next = latex[at + 1];
+
+      if (delimiters && !inText) {
+        const end = { '(': ')', '[': ']' }[next];
+
+        if (close ? next === close : lastClose[end] > at) {
+          close = close ? '' : end;
+          return match;
+        }
+      }
+
       return inText && at < latex.length - 1 ? match : '';
     }
 
@@ -197,14 +246,15 @@ const closeOpenGroups = (latex) => {
  *
  * @param {string} latex
  * @param {string} [tilde] what to write for a typed `~`, by default the stored form
+ * @param {boolean} [delimiters] keep a pair of math delimiters, as item text can have
  * @returns {string}
  */
-export const dropDanglingBackslashes = (latex, tilde = '\\~') => {
+export const dropDanglingBackslashes = (latex, tilde = '\\~', delimiters = false) => {
   if (typeof latex !== 'string' || !latex) {
     return latex || '';
   }
 
-  return closeOpenGroups(repairMergedBackslashes(latex, tilde));
+  return closeOpenGroups(repairMergedBackslashes(latex, tilde, delimiters));
 };
 
 /**
@@ -393,10 +443,22 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * right after that argument, so a zero-width space goes between them. `fromMathLive` removes it.
  *
  * @param {string} [savedAnswer]
+ * @param {boolean} [delimiters] keep a pair of math delimiters
  * @returns {string}
  */
-export const loadableAnswer = (savedAnswer) =>
-  dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}').replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
+export const loadableAnswer = (savedAnswer, delimiters = false) =>
+  dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}', delimiters).replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
+
+/**
+ * Stored latex as the value of a mathfield. Only for writing to the field: a component keeps
+ * comparing and returning its `latex` prop as stored, so what a student types is not written back
+ * over the caret, and math-inline's `completeAnswer` keeps the item's text as authored.
+ *
+ * @param {string} [latex]
+ * @param {boolean} [delimiters] keep a pair of math delimiters, which MathLive does not draw
+ * @returns {string}
+ */
+export const toFieldValue = (latex, delimiters = false) => toMathLive(loadableAnswer(latex, delimiters));
 
 /**
  * Static latex for a filled response area: the answer inside the same box a

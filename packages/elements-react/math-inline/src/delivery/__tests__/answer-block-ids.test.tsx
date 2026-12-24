@@ -20,14 +20,18 @@ type AnswerField = { getPrompts(): string[]; getPromptValue(id: string): string 
 const MathInline = Main as unknown as React.ComponentType<{ model: object; session: object; onSessionChange: () => void }>;
 
 // Every item on a page carries the same element id and the same response ids, r1 and r2.
-const item = (mode: 'gather' | 'view', answers: [string, string]) => (
+const item = (
+  mode: 'gather' | 'view' | 'evaluate',
+  answers: [string | number, string],
+  expression = '{{response}} + 1 = {{response}}',
+) => (
   <MathInline
     model={{
-      disabled: mode === 'view',
-      view: mode === 'view',
+      disabled: mode !== 'gather',
+      view: mode !== 'gather',
       config: {
         id: '1',
-        expression: '{{response}} + 1 = {{response}}',
+        expression,
         responseType: 'Advanced Multi',
         responses: [{ id: '1', answer: 'x', alternates: {} }],
         env: { mode, role: 'student' },
@@ -88,6 +92,7 @@ describe('math-inline answer blocks', () => {
     ['90\\', '90'],
     ['\\', ''],
     ['\\left(9\\\\right)', '\\left(9\\right)'],
+    [0, '0'],
   ])('stay editable when a saved answer is %s', async (saved, shown) => {
     // Load MathLive before the field mounts, as on a page that already shows math.
     await (await import('@pie-lib/math-input-mathlive')).loadMathLive();
@@ -99,6 +104,32 @@ describe('math-inline answer blocks', () => {
       ['r1', shown],
       ['r2', '34'],
     ]);
+  }, 15_000);
+
+  it('keep a saved 0 in evaluate mode, back in gather mode and with other item text', async () => {
+    await (await import('@pie-lib/math-input-mathlive')).loadMathLive();
+    const { container, rerender } = render(item('gather', [0, '34']));
+    const shown = () => {
+      const field = container.querySelector('math-field') as unknown as AnswerField | null;
+      return field?.getPromptValue('r1');
+    };
+
+    await waitFor(() => expect(shown()).toEqual('0'), LOAD);
+    rerender(item('evaluate', [0, '34']));
+    await waitFor(() => expect(answerBlock(container, 'r1')).toContain('0'), LOAD);
+    rerender(item('gather', [0, '34']));
+    await waitFor(() => expect(shown()).toEqual('0'), LOAD);
+    rerender(item('gather', [0, '34'], '{{response}} + 2 = {{response}}'));
+    await waitFor(() => expect(shown()).toEqual('0'), LOAD);
+  }, 15_000);
+
+  it('keep the text before a block out of the block', async () => {
+    await (await import('@pie-lib/math-input-mathlive')).loadMathLive();
+    const { container } = render(item('gather', ['12', '34'], '5\\~{{response}} = \\{{response}}'));
+
+    await waitFor(() => expect(container.querySelector('math-field')).not.toBeNull(), LOAD);
+    const field = container.querySelector('math-field') as unknown as { value: string };
+    expect(field.value.replace(/\s/g, '')).toEqual('5\\~{}\\placeholder[r1]{12}=\\placeholder[r2]{34}');
   }, 15_000);
 
   // Read as an accent, the stored `\~` takes in the 7.
@@ -124,7 +155,11 @@ describe('math-inline answer blocks', () => {
     await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
   });
 
-  it('show a submitted Simple answer with a typed ~ in full', async () => {
+  it.each([
+    ['5\\~7\\', /^5.7$/],
+    ['\\(2,3\\)', /^\(2,3\)$/],
+    [0, /^0$/],
+  ])('show a submitted Simple answer of %s in full', async (response, shown) => {
     const { container } = render(
       <MathInline
         model={{
@@ -137,12 +172,12 @@ describe('math-inline answer blocks', () => {
             env: { mode: 'view', role: 'student' },
           },
         }}
-        session={{ response: '5\\~7\\' }}
+        session={{ response }}
         onSessionChange={vi.fn()}
       />,
     );
 
-    await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
+    await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(shown), LOAD);
   });
 
   it('keep their ids across re-renders', () => {

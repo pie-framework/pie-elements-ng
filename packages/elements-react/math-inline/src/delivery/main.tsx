@@ -127,12 +127,7 @@ function parseAnswers(session, model) {
 
     (model.config.expression || '').replace(REGEX, () => {
       answers[`r${answerBlocks}`] = {
-        value:
-          (session &&
-            session.answers &&
-            session.answers[`r${answerBlocks}`] &&
-            session.answers[`r${answerBlocks}`].value) ||
-          '',
+        value: String(session?.answers?.[`r${answerBlocks}`]?.value ?? ''),
       };
 
       answerBlocks += 1;
@@ -211,7 +206,7 @@ export class Main extends React.Component {
       // build out local state model using responses declared in expression
       (nextConfig.expression || '').replace(REGEX, () => {
         newAnswers[`r${answerBlocks}`] = {
-          value: (answers && answers[`r${answerBlocks}`] && answers[`r${answerBlocks}`].value) || '',
+          value: String(answers?.[`r${answerBlocks}`]?.value ?? ''),
         };
         answerBlocks++;
       });

@@ -18,7 +18,8 @@ import { keepCaretWhileKeypadFocused } from './inactive-caret.js';
 import { trackVerticalMoves } from './vertical-move.js';
 import { describeMathField, labelMathField } from './field-label.js';
 import {
-  toMathLive,
+  toFieldValue,
+  loadableAnswer,
   fromMathLive,
   fieldIds,
   fieldTemplate,
@@ -155,7 +156,7 @@ export default class Static extends React.Component {
     this.mathField.smartSuperscript = false;
     // Same as the editor: no autocomplete for a latex command typed after `\` (see mf/input.jsx).
     this.mathField.popoverPolicy = 'off';
-    this.mathField.value = toMathLive(this.props.latex);
+    this.mathField.value = toFieldValue(this.props.latex, true);
 
     // The mathfield renders in shadow DOM, so page CSS cannot reach it - the
     // stretchy-accent fix has to be injected there directly.
@@ -227,7 +228,11 @@ export default class Static extends React.Component {
     } else if (fieldTemplate(this.props.latex) === fieldTemplate(prevProps.latex)) {
       this.syncPrompts();
     } else {
-      this.mathField.value = toMathLive(this.props.latex);
+      this.mathField.value = toFieldValue(this.props.latex, true);
+      // Kept as reported, since the latex prop has a typed `~` in the form it is loaded with.
+      this.promptValues = Object.fromEntries(
+        Object.entries(fieldValues(this.props.latex)).map(([id, value]) => [id, fromMathLive(value)]),
+      );
       this.parkCaret();
     }
   }
@@ -263,14 +268,14 @@ export default class Static extends React.Component {
     const values = fieldValues(this.props.latex);
 
     Object.keys(values).forEach((id) => {
-      const value = values[id];
+      const stored = fromMathLive(values[id]);
 
-      if (value === this.promptValues[id] || fromMathLive(value) === fromMathLive(this.mathField.getPromptValue(id))) {
+      if (stored === this.promptValues[id] || stored === fromMathLive(this.mathField.getPromptValue(id))) {
         return;
       }
 
-      this.mathField.setPromptValue(id, toMathLive(value), {});
-      this.promptValues[id] = value;
+      this.mathField.setPromptValue(id, toFieldValue(values[id]), {});
+      this.promptValues[id] = stored;
     });
   }
 
@@ -474,7 +479,7 @@ export default class Static extends React.Component {
     const answer = copiedAnswer(text || latex);
 
     if (answer) {
-      field.insert(text ? toMathLive(answer) : answer, {
+      field.insert(text ? toFieldValue(answer) : answer, {
         format: 'latex',
         insertionMode: 'replaceSelection',
         selectionMode: 'after',
@@ -548,8 +553,9 @@ export default class Static extends React.Component {
   }
 
   renderMarkup() {
-    const visual = latexToMarkup(this.props.latex);
-    const mathMl = visual && latexToMathMl(this.props.latex);
+    const latex = loadableAnswer(this.props.latex, true);
+    const visual = latexToMarkup(latex);
+    const mathMl = visual && latexToMathMl(latex);
     // Static markup reads as its glyphs in DOM order, so it is hidden from
     // assistive technology in favour of MathML, as MathLive's own <math-span> does.
     const markup = mathMl ? `<span aria-hidden="true">${visual}</span><span style="${SR_ONLY}">${mathMl}</span>` : visual;
@@ -656,7 +662,7 @@ export default class Static extends React.Component {
           return fromMathLive(this.mathField.getPromptValue(id));
         }
 
-        this.mathField.setPromptValue(id, toMathLive(value), {});
+        this.mathField.setPromptValue(id, toFieldValue(value), {});
 
         return value;
       },

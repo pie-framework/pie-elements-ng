@@ -320,7 +320,7 @@ export class Main extends React.Component {
         const responseKey = Main.getResponseKey(response);
         const sessionAnswerForResponse = sessionAnswers && sessionAnswers[`r${responseKey}`];
 
-        answers[`r${responseKey}`] = { value: sessionAnswerForResponse?.value || '' };
+        answers[`r${responseKey}`] = { value: String(sessionAnswerForResponse?.value ?? '') };
       });
     }
 
@@ -366,7 +366,7 @@ export class Main extends React.Component {
         const sessionAnswerForResponse = answers && answers[`r${responseKey}`];
 
         // build out local state model using responses declared in markup
-        newAnswers[`r${responseKey}`] = { value: sessionAnswerForResponse?.value || '' };
+        newAnswers[`r${responseKey}`] = { value: String(sessionAnswerForResponse?.value ?? '') };
       });
 
       this.setState(
