@@ -727,12 +727,18 @@ function handleDoneClick() {
     text-transform: none !important;
   }
 
-  /* The reset's colour is !important, so a plain hover colour never applies. */
-  .pie-editable-html :global(.pie-toolbar-btn:hover:not(:disabled)) {
-    color: var(--pie-text, black) !important;
-  }
-
-  .pie-editable-html :global(.toolbar button.pie-toolbar-btn:focus-visible) {
+  /*
+   * Rollover shows the keyboard focus ring and keeps the icon's colour, so it does not look like a
+   * pressed button (PIE-1868). The toolbar keeps focus in the text on a pointer press, so the ring
+   * stays only while the pointer is on the button. The Done button and the alignment options share
+   * the ring, for rollover and for keyboard focus.
+   */
+  .pie-editable-html :global(.toolbar button.pie-toolbar-btn:focus-visible),
+  .pie-editable-html :global(.toolbar button.pie-toolbar-btn:hover:not(:disabled)),
+  .pie-editable-html :global(.done-btn:focus-visible),
+  .pie-editable-html :global(.done-btn:hover),
+  .pie-editable-html :global(.align-menu-btn:focus-visible),
+  .pie-editable-html :global(.align-menu-btn:hover) {
     outline: 2px solid
       var(--pie-focus-keyboard-outline, var(--pie-focus-outline, var(--pie-button-focus-outline, var(--pie-focus-checked-border, #1565c0))));
     outline-offset: 2px;
@@ -770,15 +776,6 @@ function handleDoneClick() {
     background: none;
     border: none;
     cursor: pointer;
-  }
-
-  .pie-editable-html :global(.done-btn:hover) {
-    background-color: color-mix(
-      in srgb,
-      var(--editable-html-toolbar-check, var(--pie-correct-icon, #00bb00)) 8%,
-      transparent
-    );
-    border-radius: 4px;
   }
 
   .pie-editable-html :global(.done-btn svg) {
@@ -822,11 +819,6 @@ function handleDoneClick() {
     justify-content: center;
     min-width: 32px;
     min-height: 32px;
-  }
-
-  .pie-editable-html :global(.align-menu-btn:hover) {
-    color: var(--pie-text, #000000);
-    background-color: var(--pie-background-dark, rgba(0, 0, 0, 0.04));
   }
 
   /* ProseMirror editor styles */

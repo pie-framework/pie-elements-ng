@@ -510,11 +510,29 @@ describe('EditableHtml styles', () => {
     for (const focused of [
       '.toolbar button.pie-toolbar-btn:focus-visible',
       '.ProseMirror:focus-visible',
+      // Rollover shows the keyboard focus ring (PIE-1868), and so do the Done and align buttons.
+      '.toolbar button.pie-toolbar-btn:hover:not(:disabled)',
+      '.done-btn:focus-visible',
+      '.done-btn:hover',
+      '.align-menu-btn:focus-visible',
+      '.align-menu-btn:hover',
     ]) {
-      const rule = rules.find(({ selector }) => selector.endsWith(focused));
-      expect(rule?.body).toContain(ring);
-      expect(rule?.body).toContain('outline-offset: 2px;');
+      const rule = rules.find(({ selector }) =>
+        selector.split(',').some((part) => part.trim().endsWith(focused))
+      );
+      expect(rule?.body, focused).toContain(ring);
+      expect(rule?.body, focused).toContain('outline-offset: 2px;');
     }
+  });
+
+  // A rolled-over button that changed colour looked pressed (PIE-1868).
+  it('changes no button colour on rollover', () => {
+    const css = compiledCss().replace(/\/\*[\s\S]*?\*\//g, '');
+    const recoloured = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(
+      ([, selector, body]) => selector.includes(':hover') && /(^|;)\s*(color|background)/.test(body)
+    );
+
+    expect(recoloured.map(([, selector]) => selector.trim())).toEqual([]);
   });
 
   // pie-players' built-in --pie-text and --pie-background pairs, and the editor with no theme.
