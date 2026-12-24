@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 // MathJax loads off a CDN and has no bearing on the toolbar.
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
@@ -86,6 +86,49 @@ describe('editing toolbar tooltips', () => {
     await waitFor(() => expect(tooltip()?.textContent).toBe('Italic'));
     expect(toolbar.style.zoom).toBe('0.5');
     expect(toolbar.contains(tooltip())).toBe(true);
+  });
+
+  // The picker opens below the toolbar, where the tooltips of the buttons above it would cover its keys.
+  it('opens none while a character picker is open', async () => {
+    render(
+      <EditableHtml
+        markup="<p>Hello</p>"
+        onChange={vi.fn()}
+        activePlugins={['bold', 'languageCharacters']}
+        languageCharactersProps={[{ language: 'spanish' }]}
+      />,
+    );
+    const box = await waitFor(() => screen.getByRole('textbox'));
+    act(() => box.focus());
+    const toolbar = document.querySelector('.pie-toolbar') as HTMLElement;
+    await waitFor(() => expect(toolbar.hasAttribute('inert')).toBe(false));
+    const opener = button(toolbar, 'Spanish characters (ñ)');
+    expect(opener.getAttribute('aria-expanded')).toBe('false');
+
+    act(() => {
+      fireEvent.click(opener, { detail: 1 });
+    });
+    const picker = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('.insert-character-dialog');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+    expect(opener.getAttribute('aria-expanded')).toBe('true');
+    expect(opener.getAttribute('aria-controls')).toBe(picker.id);
+
+    hover(button(toolbar, 'Bold'));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(tooltip()).toBeNull();
+
+    act(() => {
+      fireEvent.keyDown(opener, { key: 'Escape' });
+    });
+    await waitFor(() => expect(document.querySelector('.insert-character-dialog')).toBeNull());
+    expect(opener.getAttribute('aria-expanded')).toBe('false');
+    expect(opener.hasAttribute('aria-controls')).toBe(false);
+
+    hover(button(toolbar, 'Bold'));
+    await waitFor(() => expect(tooltip()?.textContent).toBe('Bold'));
   });
 
   it('does not open while the toolbar is hidden', async () => {

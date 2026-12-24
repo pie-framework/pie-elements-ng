@@ -220,6 +220,46 @@ test.describe('editor toolbar tooltips', () => {
     });
   }
 
+  // The picker opens below the toolbar, outside it, where the tooltips of the buttons above it open.
+  test('passage authoring title (React editor): no tooltip covers the open character picker, so one click inserts', async ({
+    page,
+  }) => {
+    await page.goto('/passage/author');
+    const text = page.locator('[contenteditable="true"]').first();
+    await text.waitFor({ timeout: 60_000 });
+    await text.focus();
+    const toolbar = page.locator('.pie-toolbar.focused').first();
+    await expect(toolbar).toBeVisible();
+    const button = (name: string) => toolbar.locator(`[data-tooltip="${name}"]`);
+    const tip = page.locator('[data-pie-tooltip]');
+
+    const opener = button('Special characters (€)');
+    await opener.click();
+    await expect(opener).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.insert-character-dialog button').first()).toBeVisible();
+    for (const name of ['Spanish characters (ñ)', 'Undo', 'Special characters (€)']) {
+      await button(name).hover();
+      await page.waitForTimeout(600);
+      await expect(tip).toHaveCount(0);
+    }
+
+    // From the button straight down onto the top edge of the key below it, where its tooltip opened.
+    const below = await opener.evaluate((el) => {
+      const from = el.getBoundingClientRect();
+      const x = from.left + from.width / 2;
+      const keys = [...document.querySelectorAll('.insert-character-dialog button')];
+      const key = keys.find(
+        (k) => k.getBoundingClientRect().left <= x && x <= k.getBoundingClientRect().right
+      );
+      return key && { x, y: key.getBoundingClientRect().top + 2, label: key.textContent ?? '' };
+    });
+    if (!below) throw new Error('no key below the button');
+    expect(await text.textContent()).not.toContain(below.label);
+    await page.mouse.move(below.x, below.y, { steps: 5 });
+    await page.mouse.click(below.x, below.y);
+    await expect(text).toContainText(below.label);
+  });
+
   // The preview is in `<body>`, outside the element. Its white fill once took the page's text colour,
   // light in a dark scheme, for about 1.2:1.
   test('extended-text-entry special characters: the preview reads in the dark scheme', async ({

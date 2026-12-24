@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import classNames from 'clsx';
 import { styled, useTheme } from '@mui/material/styles';
 import { NodeSelection } from 'prosemirror-state';
@@ -118,6 +118,7 @@ function MenuBar({
   language,
 }) {
   const [showPicker, setShowPicker] = useState(false);
+  const pickerId = useId();
   const [pickerTrigger, setPickerTrigger] = useState({ el: null, keyboard: false });
   const [dismissed, setDismissed] = useState(false);
   // Bumped once the language's catalog lands, for an element that did not preload it.
@@ -482,18 +483,21 @@ function MenuBar({
         icon: <CharacterIcon letter="ñ" />,
         label: buttonLabel('spanishCharacters'),
         hidden: () => !activePlugins?.includes('languageCharacters'),
+        picker: spanishConfig,
         onClick: (_editor, e) => openPicker(spanishConfig, e),
       },
       {
         icon: <CharacterIcon letter="€" />,
         label: buttonLabel('specialCharacters'),
         hidden: () => activePlugins?.filter((p) => p === 'languageCharacters').length !== 2,
+        picker: specialConfig,
         onClick: (_editor, e) => openPicker(specialConfig, e),
       },
       {
         icon: <CharacterIcon letter="ع" />,
         label: buttonLabel('arabicCharacters'),
         hidden: () => !activePlugins?.includes('arabicCharacters'),
+        picker: arabicConfig,
         onClick: (_editor, e) => openPicker(arabicConfig, e),
       },
       {
@@ -634,6 +638,7 @@ function MenuBar({
 
                 const disabled = btn.isDisabled?.(editorState);
                 const active = btn.isActive?.(editorState);
+                const expanded = btn.picker ? showPicker === btn.picker : undefined;
 
                 return (
                   <button
@@ -643,6 +648,8 @@ function MenuBar({
                     aria-label={btn.label}
                     data-tooltip={btn.label}
                     aria-pressed={btn.toggle ? !!active : undefined}
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? pickerId : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       btn.onClick(editor, e);
@@ -691,6 +698,7 @@ function MenuBar({
       )}
       {showPicker && (
         <CharacterPicker
+          id={pickerId}
           editor={editor}
           triggerEl={pickerTrigger.el}
           focusOnOpen={pickerTrigger.keyboard}
