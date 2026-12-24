@@ -10,6 +10,7 @@ import type { Editor } from '@tiptap/core';
 import { flushSync, mount, unmount } from 'svelte';
 import { compile } from 'svelte/compiler';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as color from '../../../lib-react/render-ui/src/color';
 import EditableHtml from '../src/EditableHtml.svelte';
 import { reactiveProps } from './reactive-props.svelte';
 
@@ -436,9 +437,10 @@ describe('EditableHtml styles', () => {
 
   it('anchors every selector under the component root', () => {
     const css = compiledCss().replace(/\/\*[\s\S]*?\*\//g, '');
-    const selectors = (css.match(/[^{}]+(?=\{)/g) ?? []).flatMap((list) =>
-      list.split(',').map((selector) => selector.trim())
-    );
+    // @media is not a selector; the rules inside it are still checked.
+    const selectors = (css.match(/[^{}]+(?=\{)/g) ?? [])
+      .filter((list) => !list.trim().startsWith('@'))
+      .flatMap((list) => list.split(',').map((selector) => selector.trim()));
 
     expect(selectors.length).toBeGreaterThan(0);
     expect(selectors.filter((selector) => !/^\.pie-editable-html\.svelte-/.test(selector))).toEqual(
@@ -535,57 +537,107 @@ describe('EditableHtml styles', () => {
     expect(recoloured.map(([, selector]) => selector.trim())).toEqual([]);
   });
 
-  // pie-players' built-in --pie-text and --pie-background pairs, and the editor with no theme.
-  const schemes = [
-    ['no theme', '#000000', '#ffffff'],
-    ['dark base', '#ffffff', '#000000'],
-    ['black-on-white', '#000000', '#ffffff'],
-    ['white-on-black', '#ffffff', '#000000'],
-    ['rose-on-green', '#3d0022', '#ccffcc'],
-    ['yellow-on-blue', '#ffff00', '#000066'],
-    ['black-on-rose', '#000000', '#ffccdd'],
-    ['light-gray-on-dark-gray', '#e0e0e0', '#333333'],
-    ['grey-on-light-grey', '#4a4a4a', '#ebebeb'],
-    ['purple-on-light-green', '#8e2464', '#cce8d4'],
-    ['black-on-violet', '#000000', '#d4a9de'],
-    ['yellow-on-navy', '#ffff55', '#33508a'],
-  ] as const;
-
-  it('keeps enabled toolbar icons at 3:1 or more on the toolbar fill under every scheme', () => {
+  // render-ui's tests check these colours' contrast under every theme.
+  it("takes the toolbar fill, ink and pressed fill from render-ui's helpers", () => {
     const css = compiledCss().replace(/\/\*[\s\S]*?\*\//g, '');
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
     const body = (selector: string) =>
       rules.find(([, list]) => list.trim().endsWith(selector))?.[2].replace(/\s+/g, ' ') ?? '';
-    // The share of the first colour in a property's `color-mix(in srgb, <colour> N%, ...)`.
-    const share = (rule: string, property: string) =>
-      Number(
-        new RegExp(`${property}: [^;]*color-mix\\(in srgb, [^;]*?\\) ([\\d.]+)%`).exec(rule)?.[1]
-      ) / 100;
-    const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-    const mix = (a: number[], b: number[], p: number) => a.map((c, i) => c * p + b[i] * (1 - p));
-    const luminance = (c: number[]) =>
-      c
-        .map((v) => v / 255)
-        .map((s) => (s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4))
-        .reduce((sum, s, i) => sum + s * [0.2126, 0.7152, 0.0722][i], 0);
-    const contrast = (a: number[], b: number[]) => {
-      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-      return (hi + 0.05) / (lo + 0.05);
-    };
+    const declared = (name: string) =>
+      new RegExp(`${name}:([^;]*);`)
+        .exec(body('.toolbar'))?.[1]
+        .trim()
+        .replace(/\(\s+/g, '(')
+        .replace(/\s+\)/g, ')');
 
-    const button = body('.toolbar button.pie-toolbar-btn');
-    expect(button).toContain('var(--pie-text, black)');
-    expect(button).not.toContain('--pie-disabled');
+    expect(declared('--eht-toolbar-fill')).toBe(
+      `var(--editable-html-toolbar-bg, ${color.editorToolbar()})`
+    );
+    expect(declared('--eht-toolbar-ink')).toBe(color.editorToolbarInk());
+    expect(declared('--eht-toolbar-pressed')).toBe(
+      color.editorToolbarPressed('var(--eht-toolbar-fill)')
+    );
+    expect(body('.toolbar button.pie-toolbar-btn')).toContain(
+      'color: var(--eht-toolbar-ink) !important;'
+    );
     expect(body('.toolbar button.pie-toolbar-btn:disabled')).toContain(
       'color: var(--pie-disabled, grey) !important;'
     );
+    expect(body('.align-menu-btn')).toContain('color: var(--eht-toolbar-ink);');
+  });
 
-    const [fillShare, iconShare] = [share(body('.toolbar'), 'background'), share(button, 'color')];
-    expect([fillShare, iconShare]).toEqual([0.125, 0.8]);
-    const failing = schemes.filter(([, text, background]) => {
-      const fill = mix([127, 127, 127], rgb(background), fillShare);
-      return contrast(mix(rgb(text), rgb(background), iconShare), fill) < 3;
-    });
-    expect(failing.map(([name]) => name)).toEqual([]);
+  it('fills a pressed button and rings it inside the rollover and focus ring', () => {
+    const css = compiledCss().replace(/\/\*[\s\S]*?\*\//g, '');
+    const pressed = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([list]) =>
+      list.includes(".toolbar button.pie-toolbar-btn[aria-pressed='true']")
+    );
+
+    expect(pressed?.[1]).toContain(".align-menu-btn[aria-pressed='true']");
+    expect(pressed?.[2].replace(/\s+/g, ' ')).toContain(
+      'background: var(--eht-toolbar-pressed) !important;'
+    );
+    expect(pressed?.[2].replace(/\s+/g, ' ')).toContain(
+      'box-shadow: inset 0 0 0 1.5px var(--eht-toolbar-ink) !important;'
+    );
+  });
+
+  it('gives a pressed button the system highlight in high-contrast mode', () => {
+    const css = compiledCss().replace(/\/\*[\s\S]*?\*\//g, '');
+    const forced = /@media \(forced-colors: active\)\s*\{([^{}]+)\{([^{}]*)\}\s*\}/.exec(css);
+
+    expect(forced?.[1]).toContain(".toolbar button.pie-toolbar-btn[aria-pressed='true']");
+    expect(forced?.[1]).toContain(".align-menu-btn[aria-pressed='true']");
+    expect(forced?.[2].replace(/\s+/g, ' ').trim()).toBe(
+      'background: Highlight !important; color: HighlightText !important;'
+    );
+  });
+});
+
+describe('EditableHtml pressed buttons', () => {
+  const pressed = (target: HTMLElement, title: string) =>
+    target.querySelector(`button[title="${title}"]`)?.getAttribute('aria-pressed');
+
+  it('presses Bold as soon as it is clicked with nothing selected', () => {
+    const { target, editor } = mountEditor({ markup: '<p>Hello</p>' });
+    editor.commands.setTextSelection(3);
+    flushSync();
+    expect(pressed(target, 'Bold')).toBe('false');
+
+    (target.querySelector('button[title="Bold"]') as HTMLButtonElement).click();
+    flushSync();
+    expect(pressed(target, 'Bold')).toBe('true');
+  });
+
+  it('presses the formatting of the text the cursor is in', () => {
+    const { target, editor } = mountEditor({ markup: '<ul><li><p><em>Hello</em></p></li></ul>' });
+    editor.commands.setTextSelection(4);
+    flushSync();
+
+    expect(pressed(target, 'Italic')).toBe('true');
+    expect(pressed(target, 'Bullet List')).toBe('true');
+    expect(pressed(target, 'Bold')).toBe('false');
+    expect(pressed(target, 'Numbered List')).toBe('false');
+  });
+
+  it('presses the current alignment in the alignment menu', () => {
+    const { target, editor } = mountEditor({ markup: '<p style="text-align: center">Hello</p>' });
+    editor.commands.setTextSelection(3);
+    (target.querySelector('button[title="Text Alignment"]') as HTMLButtonElement).click();
+    flushSync();
+
+    expect(
+      ['Align Left', 'Align Center', 'Align Right'].map((title) => pressed(target, title))
+    ).toEqual(['false', 'true', 'false']);
+  });
+
+  it('marks no table operation as pressed, only the table border toggle', () => {
+    const { target, editor } = mountEditor({ markup: '<p>Hello</p>' });
+    editor.chain().focus().insertTable({ rows: 2, cols: 2 }).run();
+    flushSync();
+
+    for (const title of ['Add Row', 'Delete Row', 'Add Column', 'Delete Column', 'Delete Table']) {
+      expect(pressed(target, title), title).toBeNull();
+    }
+    expect(pressed(target, 'Toggle Table Border')).not.toBeNull();
   });
 });

@@ -70,8 +70,10 @@ export const defaults = {
   KEYPAD_EMPTY_PLACEHOLDER: 'rgb(251, 153, 188)',
   KEYPAD_BUTTON_HOVER: 'rgb(214, 218, 239)',
   KEYPAD_BUTTON_OPERATOR_HOVER: 'rgb(255, 197, 217)',
-  // the editable-html formatting toolbar
+  // the editable-html toolbar, its button ink and pressed fill
   EDITOR_TOOLBAR: '#efefef',
+  EDITOR_TOOLBAR_INK: '#495B8F',
+  EDITOR_TOOLBAR_PRESSED: '#B3B7C5',
   // these are used for graphing UI elements
   BUTTON_BORDER: 'rgba(0, 0, 0, 0.23)',
   BUTTON_HOVER_BG: 'rgba(0, 0, 0, 0.08)',
@@ -217,8 +219,26 @@ export const keypadButtonOperatorHover = () =>
 const inkShade = 'clamp(0.6, (r + g + b) / 450, 1)';
 export const keypadInk = () =>
   `rgb(from ${text()} calc(r * ${inkShade}) calc(g * ${inkShade}) calc(b * ${inkShade}))`;
-// 12.5% keeps the toolbar's grey rest icons above 3:1 under a dark background.
+// 12.5% keeps the toolbar's icons above 3:1 under a dark background.
 export const editorToolbar = () => overBackground(defaults.EDITOR_TOOLBAR, 0.125);
+
+/**
+ * `literal` on a light page with no colour scheme, otherwise `origin`. Schemes set the collapse to
+ * 100%; a dark Base Theme does not, so `originOnLight` says how `origin` reads on a light page.
+ */
+const onLightPage = (origin, literal, originOnLight: 'dark' | 'light') => {
+  const lightness = '(r + g + b) / 765';
+  const away = originOnLight === 'dark' ? `0.5 - ${lightness}` : `${lightness} - 0.5`;
+  const share = `clamp(0, (${away}) * 100, 1)`;
+  const fixed = channels(literal).map((c, i) => `calc(${'rgb'[i]} + (${c} - ${'rgb'[i]}) * ${share})`);
+  return `color-mix(in srgb, ${origin} ${pv('fixed-hue-collapse', '0%')}, rgb(from ${origin} ${fixed.join(' ')}))`;
+};
+
+// The editor toolbar's button ink.
+export const editorToolbarInk = () => onLightPage(text(), defaults.EDITOR_TOOLBAR_INK, 'dark');
+// A pressed toolbar button's fill: under a theme, 25% of the text into the toolbar fill.
+export const editorToolbarPressed = (toolbarFill = editorToolbar()) =>
+  onLightPage(`color-mix(in srgb, ${text()} 25%, ${toolbarFill})`, defaults.EDITOR_TOOLBAR_PRESSED, 'light');
 export const buttonBorder = () => pv('button-border', defaults.BUTTON_BORDER);
 export const buttonHoverBg = () => pv('button-hover-bg', defaults.BUTTON_HOVER_BG);
 // The MUI theme's contained button, keeping its former greys with no theme. Its hover reads the same
