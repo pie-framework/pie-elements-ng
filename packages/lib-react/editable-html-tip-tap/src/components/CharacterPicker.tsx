@@ -60,7 +60,7 @@ const getArrowTarget = (buttons, currentIndex, key, columns) => {
   return buttons[wrapIndex(currentIndex + steps[key], buttons.length)];
 };
 
-export function CharacterPicker({ editor, opts, onClose, triggerEl, focusOnOpen }) {
+export function CharacterPicker({ id, editor, opts, onClose, triggerEl, focusOnOpen }) {
   if (!opts?.characters?.length) {
     return null;
   }
@@ -319,6 +319,7 @@ export function CharacterPicker({ editor, opts, onClose, triggerEl, focusOnOpen 
       {ReactDOM.createPortal(
         <div
           ref={containerRef}
+          id={id}
           className="insert-character-dialog"
           data-toolbar-for={editor.instanceId}
           onPointerDown={() => {
@@ -399,6 +400,7 @@ export function CharacterPicker({ editor, opts, onClose, triggerEl, focusOnOpen 
 }
 
 CharacterPicker.propTypes = {
+  id: PropTypes.string,
   editor: PropTypes.object,
   opts: PropTypes.object,
   onClose: PropTypes.func.isRequired,
