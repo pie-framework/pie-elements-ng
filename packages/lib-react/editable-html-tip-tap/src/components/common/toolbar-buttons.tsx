@@ -5,13 +5,14 @@ import { debug } from '@pie-element/shared-utils';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 import { color } from '@pie-lib/render-ui';
+import { TOOLBAR_INK, TOOLBAR_PRESSED_FORCED_COLORS, TOOLBAR_PRESSED_RING } from '../../constants.js';
 
 const focusRing = { outline: `2px solid ${color.buttonFocusOutline()}` };
 
 const StyledButton: any = styled('button', {
   shouldForwardProp: (prop) => !['active', 'disabled', 'extraStyles'].includes(prop),
 })(({ active, disabled }) => ({
-  color: active ? color.text() : color.disabled(),
+  color: disabled ? color.disabled() : TOOLBAR_INK,
   display: 'inline-flex',
   padding: '2px',
   background: 'none',
@@ -24,6 +25,8 @@ const StyledButton: any = styled('button', {
   },
   '&:focus': focusRing,
   ...(disabled ? { opacity: 0.7 } : { '&:hover': focusRing }),
+  // Text buttons show the ring alone: text on the pressed fill is under 4.5:1.
+  ...(active && !disabled && { boxShadow: TOOLBAR_PRESSED_RING, borderRadius: '4px', ...TOOLBAR_PRESSED_FORCED_COLORS }),
 }));
 
 const log = debug('pie-elements:editable-html:raw-button');
