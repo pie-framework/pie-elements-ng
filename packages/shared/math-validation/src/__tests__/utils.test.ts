@@ -140,6 +140,14 @@ describe('getCoefficients', () => {
 
     expect(coefficientsList).toEqual([1, 0]);
   });
+
+  // -x-3=0 is x+3=0, but -x-3>0 is x<-3 (PIE-1848)
+  it('"-x-3": an equation drops the signs of all-negative coefficients, an inequality keeps them', () => {
+    const expression = atm.convert(lta.convert('-x-3'));
+
+    expect(getCoefficients(expression, false)).toEqual([3, 1]);
+    expect(getCoefficients(expression, true)).toEqual([-3, -1]);
+  });
 });
 
 describe('solveLinearEquation', () => {

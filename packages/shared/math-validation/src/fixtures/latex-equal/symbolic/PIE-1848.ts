@@ -3,6 +3,8 @@
 // checked, so any number was accepted: `x=7\theta` equalled `x=5\theta` and `A=30\text{cm}^2` equalled
 // `A=24\text{cm}^2`. An equation in such a symbol alone, as `2\theta=10`, matched nothing (PIE-1848).
 // The spaces at the ends of `\text{ cm }`, and a run of spaces in it, don't change the name.
+// Longer names now reach the comparison of one-variable inequalities, which accepted the opposite
+// direction for a bound of 0 or below (x<-3 against x>-3, a PIE-1465 known issue); that is fixed too.
 export default {
   mode: 'symbolic',
   tests: [
@@ -48,5 +50,15 @@ export default {
     { target: '\\theta^2=4', eq: ['2\\theta^2=8'], ne: ['\\theta^2=9'] },
     { target: '1<\\theta<3', eq: ['2<2\\theta<6'], ne: ['1<\\theta<4', '1<x<3'] },
     { target: 'f^{-1}(x)=2x', eq: ['2x=f^{-1}(x)'], ne: ['f^{-1}(x)=3x'] },
+    // inequality direction, which longer names now reach: the opposite direction matched when the
+    // bound is 0 or below, so x<-3 equalled x>-3 for any variable (PIE-1465)
+    { target: 'x>-3', eq: ['-x<3', '2x>-6', '-3<x'], ne: ['x<-3', '-x>3', 'x\\ge-3'] },
+    { target: '\\theta>-3', eq: ['-\\theta<3'], ne: ['\\theta<-3', '-\\theta>3'] },
+    { target: 'x>0', eq: ['2x>0', '0<x'], ne: ['x<0', '-x>0'] },
+    { target: 'x\\ge0', ne: ['x\\le0'] },
+    { target: 'x\\le-\\frac{1}{2}', eq: ['2x\\le-1'], ne: ['x\\ge-\\frac{1}{2}'] },
+    { target: '-x>3', eq: ['x<-3'], ne: ['x>-3'] },
+    { target: 'x>-\\pi', ne: ['x<-\\pi'] },
+    { target: 'x<5', eq: ['-x>-5'], ne: ['x>5'] },
   ],
 };

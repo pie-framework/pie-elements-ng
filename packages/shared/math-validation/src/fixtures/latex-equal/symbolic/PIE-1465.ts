@@ -7,9 +7,11 @@
 export default {
   mode: 'symbolic',
   tests: [
+    // inequality direction: the opposite direction matched when the bound is 0 or below, until the
+    // signs of the variable's coefficients were compared (PIE-1848)
+    { target: 'x<-1', ne: ['x>-1'] },
+    { target: '-2x<4', ne: ['x<-2'] },
     // inequality direction: both orders are accepted today
-    { target: 'x<-1', ne: ['x>-1'], knownIssue: 'PIE-1465' },
-    { target: '-2x<4', ne: ['x<-2'], knownIssue: 'PIE-1465' },
     { target: '2<x<5', ne: ['-2<-x<-5'], knownIssue: 'PIE-1465' },
     // three or more variables, counting longer names such as \theta (PIE-1848): an equation matches only
     // when it is written the same way, after sorting

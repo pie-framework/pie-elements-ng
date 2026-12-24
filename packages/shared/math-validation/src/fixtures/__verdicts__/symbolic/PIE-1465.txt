@@ -1,8 +1,8 @@
 # verdict	kind	mode [opts]	a	b, for latexEqual(a, b); written by latex-equal-verdicts.test.ts
-true	ne	symbolic	"x<-1"	"x>-1"
-true	ne/rev	symbolic	"x>-1"	"x<-1"
-true	ne	symbolic	"-2x<4"	"x<-2"
-true	ne/rev	symbolic	"x<-2"	"-2x<4"
+false	ne	symbolic	"x<-1"	"x>-1"
+false	ne/rev	symbolic	"x>-1"	"x<-1"
+false	ne	symbolic	"-2x<4"	"x<-2"
+false	ne/rev	symbolic	"x<-2"	"-2x<4"
 true	ne	symbolic	"2<x<5"	"-2<-x<-5"
 true	ne/rev	symbolic	"-2<-x<-5"	"2<x<5"
 false	eq	symbolic	"x=2y+3z"	"x-2y=3z"

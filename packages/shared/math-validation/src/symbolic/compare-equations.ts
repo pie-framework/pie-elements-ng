@@ -96,6 +96,10 @@ export const compareEquations = (
         );
       }
 
+      // the variable's coefficient, last in the list; read first, since solveLinearEquation shortens a list that starts with 0
+      const firstLeading = firstEquationCoefficients[firstEquationCoefficients.length - 1];
+      const secondLeading = secondEquationCoefficients[secondEquationCoefficients.length - 1];
+
       // if both equations are linear in one variable then we solve "x" for both. If x has the same value then equations are equivalent
       // solve linear equations
       const solutionForFirstEquation = solveLinearEquation(firstEquationCoefficients);
@@ -105,11 +109,20 @@ export const compareEquations = (
         solutionForFirstEquation === solutionForSecondEquation &&
         solutionForFirstEquation !== undefined;
 
+      // two inequalities with the same bound have the same solutions only when the variable's coefficients
+      // have the same sign: x+3>0 is x>-3, but -x-3>0 is x<-3. Sign patterns of both coefficients missed
+      // a bound of 0 or below, so x<-3 matched x>-3 (PIE-1465, fixed with PIE-1848)
+      if (isInequality) {
+        return (
+          equivalence &&
+          firstLeading !== undefined &&
+          secondLeading !== undefined &&
+          m.isPositive(firstLeading) === m.isPositive(secondLeading)
+        );
+      }
+
       // equations that are neither linear nor quadratic can't be solved above; compare them numerically instead
-      if (
-        !isInequality &&
-        (solutionForFirstEquation === undefined || solutionForSecondEquation === undefined)
-      ) {
+      if (solutionForFirstEquation === undefined || solutionForSecondEquation === undefined) {
         return areEquationsNumericallyEquivalent(
           firstExpression,
           secondExpression,
@@ -127,23 +140,6 @@ export const compareEquations = (
         secondExpression,
         firstEquationVariablesName,
         { allowVariableFactor: true, positiveOnly: isInequality }
-      );
-    }
-
-    // determine equivalence between 2-way inequalities with 1 or 2 variables:
-    // we treat 2-way inequalities the same way as linear equations in 1 or 2 variables; we find out the solutions that solve the inequality then compare them
-    // we have one distinct case, when multiplying both parts of an inequality with a negative number, the sign must change direction
-    if (equivalence && isInequality) {
-      // check if direction should be changed
-      return !(
-        (m.isPositive(firstEquationCoefficients[0]) &&
-          m.isNegative(firstEquationCoefficients[1]) &&
-          m.isNegative(secondEquationCoefficients[0]) &&
-          m.isPositive(secondEquationCoefficients[1])) ||
-        (m.isNegative(firstEquationCoefficients[0]) &&
-          m.isPositive(firstEquationCoefficients[1]) &&
-          m.isPositive(secondEquationCoefficients[0]) &&
-          m.isNegative(secondEquationCoefficients[1]))
       );
     }
   }

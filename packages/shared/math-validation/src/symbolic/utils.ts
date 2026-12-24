@@ -350,7 +350,8 @@ export const getCoefficients = (equation: MathNode, isInequality: boolean) => {
     let coefficients = rationalizedEquation.coefficients;
     let allNegatives = coefficients.every((coefficient: number) => coefficient < 0);
 
-    return allNegatives
+    // -x-3=0 is x+3=0, but -x-3>0 is x+3<0: multiplying by -1 reverses an inequality (PIE-1848)
+    return allNegatives && !isInequality
       ? coefficients.map((coefficient: number) => Math.abs(coefficient))
       : coefficients;
   } catch {
