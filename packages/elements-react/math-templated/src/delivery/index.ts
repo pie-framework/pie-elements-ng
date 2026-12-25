@@ -14,6 +14,7 @@ import {
   stampElementLanguage,
   subscribeInterfaceLocale,
 } from '@pie-element/shared-i18n';
+import { SessionEchoes } from '@pie-lib/math-input-mathlive';
 import Main from './main.js';
 
 export default class MathTemplated extends HTMLElement {
@@ -34,9 +35,15 @@ export default class MathTemplated extends HTMLElement {
       { delayMs: 1000 },
     );
     this.sessionChangedEventCaller = () => this._sessionNotifier.notify();
+    this._sessionEchoes = new SessionEchoes();
   }
 
   set model(m) {
+    // Answers to another question are no echo of these.
+    if (m?.id !== this._model?.id || m?.markup !== this._model?.markup) {
+      this._sessionEchoes.clear();
+    }
+
     this._model = m;
 
     this.render();
@@ -50,6 +57,8 @@ export default class MathTemplated extends HTMLElement {
   }
 
   set session(s) {
+    // A host handing back an earlier state of this session must not undo what was typed since.
+    this._sessionEchoes.receive(s, this._session);
     this._session = s;
 
     this.render();
@@ -69,6 +78,7 @@ export default class MathTemplated extends HTMLElement {
     Object.keys(session).map((key) => {
       this._session[key] = session[key];
     });
+    this._sessionEchoes.report(this._session);
 
     this.sessionChangedEventCaller();
     this.render();

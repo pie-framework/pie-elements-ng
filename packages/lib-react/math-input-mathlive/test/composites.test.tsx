@@ -147,14 +147,14 @@ describe('Input: controlled-value sync and events', () => {
 
     // \placeholder is MathLive-internal and must not reach the model
     expect(onChange).toHaveBeenCalledWith('\\longdiv{}');
-    expect(input.lastEmitted).toEqual('\\longdiv{}');
+    expect(input.echoes.take('\\longdiv{}')).toBe(true);
   });
 
   it('does not push a prop echo back into the field', () => {
     const input = withField();
 
     input.mathField.value = 'x';
-    input.lastEmitted = 'x';
+    input.echoes.push('x');
     input.props = { latex: 'x' };
 
     input.componentDidUpdate({ latex: '' });
@@ -166,12 +166,46 @@ describe('Input: controlled-value sync and events', () => {
     const input = withField();
 
     input.mathField.value = 'x';
-    input.lastEmitted = 'x';
+    input.echoes.push('x');
     input.props = { latex: 'y' };
 
     input.componentDidUpdate({ latex: 'x' });
 
     expect(input.mathField.value).toEqual('y');
+  });
+
+  it('keeps newer keys when the parent echoes an earlier value late, also twice', () => {
+    const input = withField();
+
+    for (const value of ['1', '12', '123']) {
+      input.mathField.value = value;
+      input.onInputEdit();
+    }
+
+    input.props = { latex: '1' };
+    input.componentDidUpdate({ latex: '' });
+    input.props = { latex: '12' };
+    input.componentDidUpdate({ latex: '1' });
+
+    expect(input.mathField.value).toEqual('123');
+  });
+
+  it('shows a value the parent restores after it set another one', () => {
+    const input = withField();
+
+    input.mathField.value = '12';
+    input.onInputEdit();
+
+    // The parent echoes 12, clears the answer, and restores it.
+    for (const [previous, latex] of [
+      ['', '12'],
+      ['12', ''],
+      ['', '12'],
+    ]) {
+      input.props = { latex };
+      input.componentDidUpdate({ latex: previous });
+      expect(input.mathField.value).toEqual(latex);
+    }
   });
 
   it('bridges stored latex on the way in', () => {

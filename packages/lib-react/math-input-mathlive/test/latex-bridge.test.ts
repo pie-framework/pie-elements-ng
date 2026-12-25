@@ -26,6 +26,7 @@ import {
   answerFieldLatex,
   loadableAnswer,
   dropDanglingBackslashes,
+  withTypedTildes,
   withVisibleEmptySlots,
 } from '../src/latex-bridge';
 
@@ -249,6 +250,23 @@ describe('latex-bridge', () => {
     it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\\\text{\\~A}'])('keep the ~ in %s', (latex) => {
       expect(answerFieldLatex('r1', latex)).toEqual(`\\MathQuillMathField[r1]{${latex}}`);
       expect(fromMathLive(latex)).toEqual(latex);
+    });
+  });
+
+  describe('a typed ~ inside MathLive', () => {
+    it.each([
+      ['1\\~2', '1\\typedTilde 2'],
+      ['1\\~^2', '1\\typedTilde ^2'],
+      ['1\\~\\frac{2}{7}', '1\\typedTilde \\frac{2}{7}'],
+      ['x\\~', 'x\\typedTilde '],
+    ])('goes into the field from %s as %s, and back', (stored, value) => {
+      expect(toFieldValue(stored)).toEqual(value);
+      expect(fromMathLive(value)).toEqual(stored);
+    });
+
+    it('is drawn as a tilde in a response area', () => {
+      expect(withTypedTildes(loadableAnswer('1\\~^2'))).toEqual('1\\typedTilde ^2');
+      expect(withTypedTildes('\\text{\\~n}')).toEqual('\\text{\\~n}');
     });
   });
 

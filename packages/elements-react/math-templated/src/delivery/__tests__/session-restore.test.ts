@@ -1,0 +1,118 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
+vi.mock('mathlive', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  MathfieldElement: (await import('./fake-mathlive')).FakeMathfieldElement,
+}));
+
+// Load MathLive before the first field mounts, as on a page that already shows math.
+beforeAll(async () => {
+  const { loadMathLive } = await import('@pie-lib/math-input-mathlive');
+  await loadMathLive();
+}, 10_000);
+
+const { default: MathTemplated } = await import('../index.js');
+
+type Session = { id?: string; answers?: Record<string, { value: string }>; response?: string };
+type Host = HTMLElement & { model: object; session: Session };
+type Field = HTMLElement & {
+  value: string;
+  position: number;
+  getPrompts(): string[];
+  getPromptValue(id: string): string;
+  insert(latex: string): boolean;
+};
+
+const TAG = 'test-math-templated-session-restore';
+customElements.define(TAG, MathTemplated as unknown as CustomElementConstructor);
+
+const model = {
+  id: '1',
+  markup: '<p>{{0}} + 1 = {{1}}</p>',
+  responses: {
+    0: { id: '1', answer: 'x', alternates: {} },
+    1: { id: '1', answer: 'x+1', alternates: {} },
+  },
+  env: { mode: 'gather', role: 'student' },
+};
+
+const answers = (first: string, second = '') => ({ r0: { value: first }, r1: { value: second } });
+
+const fields = (el: Host) => [...el.querySelectorAll<Field>('math-field')];
+
+/** What the answer boxes show, by response id. */
+const shown = (el: Host) =>
+  Object.fromEntries(fields(el).flatMap((field) => field.getPrompts().map((id) => [id, field.getPromptValue(id)])));
+
+async function mount(itemModel: object, session: Session, count: number) {
+  const el = document.createElement(TAG) as Host;
+  document.body.appendChild(el);
+  el.model = itemModel;
+  el.session = session;
+  await vi.waitFor(() => expect(fields(el)).toHaveLength(count));
+  return el;
+}
+
+/** Type into the first box, and wait until the element has stored it. */
+async function type(el: Host, key: string) {
+  const field = fields(el)[0];
+  field.position = 0;
+  field.insert(key);
+  const typed = shown(el).r0;
+  await vi.waitFor(() => expect(el.session.answers?.r0.value).toBe(typed));
+}
+
+/** Time for a session the host set to have rendered. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('math-templated session set while the answer box is shown', () => {
+  it('shows each answer the host sets, also one typed earlier and none at all', async () => {
+    const el = await mount(model, { id: 's', answers: answers('1') }, 2);
+    await type(el, '2');
+
+    for (const next of ['5', '', '12']) {
+      el.session = { id: 's', answers: answers(next, '9') };
+      await vi.waitFor(() => expect(shown(el)).toEqual({ r0: next, r1: '9' }));
+    }
+
+    el.session = { id: 's' };
+    await vi.waitFor(() => expect(shown(el)).toEqual({ r0: '', r1: '' }));
+  });
+
+  it('keeps newer keys when the host hands an earlier session back late', async () => {
+    const el = await mount(model, { id: 's' }, 2);
+    await type(el, '1');
+    const earlier = structuredClone(el.session);
+    await type(el, '2');
+    await type(el, '3');
+
+    // A host that polls hands the same session back more than once.
+    for (const late of [earlier, structuredClone(earlier)]) {
+      el.session = late;
+      await settle();
+      expect(shown(el).r0).toBe('123');
+      expect(late.answers?.r0.value).toBe('123');
+    }
+
+    await type(el, '4');
+    expect(el.session.answers?.r0.value).toBe('1234');
+  });
+
+  it('shows the answers to another question, even when they equal earlier keys', async () => {
+    const el = await mount(model, {}, 2);
+    await type(el, '1');
+    const earlier = structuredClone(el.session);
+    await type(el, '2');
+
+    el.model = { ...model, id: '2' };
+    el.session = earlier;
+
+    await settle();
+    expect(shown(el).r0).toBe('1');
+  });
+});

@@ -450,6 +450,23 @@ export const loadableAnswer = (savedAnswer, delimiters = false) =>
   dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}', delimiters).replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
 
 /**
+ * A typed `~` inside MathLive, the macro of that name in `PIE_MACROS`. MathLive's own `\~` loses an
+ * exponent or subscript typed after it, takes in the digit after it when `/` makes a fraction, and
+ * is drawn as an acute accent. Only a field and static markup know the macro: storage has `\~`.
+ */
+export const TYPED_TILDE_COMMAND = '\\typedTilde';
+const TYPED_TILDE_COMMAND_REGEX = /\\typedTilde(?![a-zA-Z]) ?/g;
+
+/**
+ * Draw a `~` that `loadableAnswer` prepared as a tilde.
+ *
+ * @param {string} latex
+ * @returns {string}
+ */
+export const withTypedTildes = (latex) =>
+  latex.replace(/\\~\{\}\u200b?/g, `${TYPED_TILDE_COMMAND} `);
+
+/**
  * Stored latex as the value of a mathfield. Only for writing to the field: a component keeps
  * comparing and returning its `latex` prop as stored, so what a student types is not written back
  * over the caret, and math-inline's `completeAnswer` keeps the item's text as authored.
@@ -458,7 +475,10 @@ export const loadableAnswer = (savedAnswer, delimiters = false) =>
  * @param {boolean} [delimiters] keep a pair of math delimiters, which MathLive does not draw
  * @returns {string}
  */
-export const toFieldValue = (latex, delimiters = false) => toMathLive(loadableAnswer(latex, delimiters));
+export const toFieldValue = (latex, delimiters = false) =>
+  toMathLive(
+    dropDanglingBackslashes(String(latex ?? '').replace(/\u200b/g, ''), `${TYPED_TILDE_COMMAND} `, delimiters),
+  );
 
 /**
  * Static latex for a filled response area: the answer inside the same box a
@@ -1243,7 +1263,7 @@ export const fromMathLive = (latex) => {
 
   // Before looking for rows: a backslash in the last one can hide the end of `\displaylines`.
   // Again per row: trimming one that ends in `\ ` leaves its backslash.
-  let out = dropDanglingBackslashes(latex.replace(/\u200b/g, ''));
+  let out = dropDanglingBackslashes(latex.replace(/\u200b/g, '').replace(TYPED_TILDE_COMMAND_REGEX, '\\~'));
   const match = out.trim().match(DISPLAYLINES_REGEX);
 
   // `\\` is a line break only as a top-level row of `\displaylines`; anywhere

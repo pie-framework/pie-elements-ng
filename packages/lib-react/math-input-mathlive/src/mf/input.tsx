@@ -16,6 +16,7 @@ import { toFieldValue, fromMathLive, keyToAction, KEYSTROKES } from '../latex-br
 import { trackWholeAtomSelection } from '../selection.js';
 import { trackLongDivision } from '../longdiv.js';
 import { keepCaretWhileKeypadFocused } from './inactive-caret.js';
+import { PendingEchoes } from '../pending-echoes.js';
 
 // MathLive's Tab and Shift+Tab group navigation. Tab still accepts a suggestion while a latex
 // command is typed (`ifMode: 'latex'`).
@@ -72,8 +73,8 @@ export class Input extends React.Component {
   constructor(props) {
     super(props);
     this.holderRef = React.createRef();
-    // Tracks the last latex we emitted, so prop echoes don't reset the cursor.
-    this.lastEmitted = undefined;
+    // What we reported, so a parent echoing it, however late, resets neither the caret nor newer keys.
+    this.echoes = new PendingEchoes();
   }
 
   async componentDidMount() {
@@ -94,9 +95,6 @@ export class Input extends React.Component {
     labelMathField(this.mathField, this.props.language, this.relabel);
     describeMathField(this.mathField, this.props.ariaDescribedBy);
     this.mathField.value = toFieldValue(this.props.latex);
-    // MathLive fires `input` a tick after an edit. A re-render in that gap must see the mounted latex
-    // as already in the field, or it writes it back over the first key pressed (PIE-1509).
-    this.lastEmitted = this.props.latex;
 
     if (this.props.readOnly) {
       this.mathField.readOnly = true;
@@ -172,15 +170,18 @@ export class Input extends React.Component {
       this.mathField.readOnly = !!readOnly;
     }
 
-    // Only push the prop back into the field when it genuinely differs from
-    // what the field already holds. This is the analogue of the old
-    // shouldComponentUpdate latex-equality guard and prevents cursor thrash.
-    if (latex !== undefined && latex !== null && latex !== this.lastEmitted) {
-      const next = toFieldValue(latex);
+    // Only a changed prop is written to the field: MathLive fires `input` a tick after an edit, so a
+    // re-render in that gap still has the latex from before it (PIE-1509).
+    if (latex === undefined || latex === null || latex === prevProps.latex || this.echoes.take(latex)) {
+      return;
+    }
 
-      if (next !== this.mathField.value) {
-        this.mathField.value = next;
-      }
+    this.echoes.clear();
+
+    const next = toFieldValue(latex);
+
+    if (latex !== this.latex() && next !== this.mathField.value) {
+      this.mathField.value = next;
     }
   }
 
@@ -229,7 +230,7 @@ export class Input extends React.Component {
 
     const latex = fromMathLive(this.mathField.getValue('latex'));
 
-    this.lastEmitted = latex;
+    this.echoes.push(latex);
 
     if (onChange) {
       onChange(latex);
