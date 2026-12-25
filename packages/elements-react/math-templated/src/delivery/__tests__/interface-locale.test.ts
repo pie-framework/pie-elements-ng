@@ -4,7 +4,8 @@ import { interfaceLocaleContext } from '@pie-element/shared-i18n';
 // MathJax loads off a CDN, and the response areas have no bearing on the chrome or the note.
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
 vi.mock('@pie-lib/mask-markup', () => ({ Customizable: () => null }));
-vi.mock('@pie-lib/math-input-mathlive', () => ({
+vi.mock('@pie-lib/math-input-mathlive', async (importOriginal) => ({
+  SessionEchoes: (await importOriginal<{ SessionEchoes: unknown }>()).SessionEchoes,
   mq: { Static: () => null },
   HorizontalKeypad: () => null,
   updateSpans: () => {},

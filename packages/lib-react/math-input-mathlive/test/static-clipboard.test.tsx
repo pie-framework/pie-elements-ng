@@ -174,6 +174,8 @@ describe('Static: a paste into an answer block', () => {
     ['x=\\MathQuillMathField[r1]{5}', '5'],
     ['$$\\placeholder[r0]{12}$$', '12'],
     ['\\placeholder[r0][correct]{12}', '12'],
+    // Read as an accent, a bare `\~` takes in the 7.
+    ['\\MathQuillMathField[r0]{5\\~7}', '5\\typedTilde 7'],
   ])('pastes only the box’s answer from %s', (text, answer) => {
     const { s, field } = withField({ position: 6 });
 

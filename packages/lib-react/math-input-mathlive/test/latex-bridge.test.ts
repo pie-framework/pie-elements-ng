@@ -6,6 +6,7 @@ import { lessThan, greaterThan } from '../src/keys/comparison';
 import { notEqual } from '../src/keys/misc';
 import {
   toMathLive,
+  toFieldValue,
   fromMathLive,
   fieldIds,
   fieldTemplate,
@@ -22,9 +23,253 @@ import {
   NEWLINE_EMBED,
   DEFAULT_FIELD_ID,
   answerBlockLatex,
+  answerFieldLatex,
+  loadableAnswer,
+  dropDanglingBackslashes,
+  withTypedTildes,
+  withVisibleEmptySlots,
 } from '../src/latex-bridge';
 
 describe('latex-bridge', () => {
+  describe('backslashes with no command', () => {
+    it.each([
+      ['\\', ''],
+      ['90\\', '90'],
+      ['\\\\\\', '\\\\'],
+      ['\\frac{1}{4\\}', '\\frac{1}{4}'],
+      ['\\frac{1\\}{4}', '\\frac{1}{4}'],
+      ['\\sqrt{\\frac{1}{4\\}}', '\\sqrt{\\frac{1}{4}}'],
+      ['\\frac{1\\}{4\\}', '\\frac{1}{4}'],
+      ['\\frac{\\{2\\}}{4\\}', '\\frac{\\{2\\}}{4}'],
+      ['\\frac{1}{', '\\frac{1}{}'],
+      ['\\frac{9\\}}{4', '\\frac{9\\}}{4}'],
+      ['\\left(9\\\\right)', '\\left(9\\right)'],
+      ['\\frac{\\left\\lbrack9\\\\right\\rbrack}{2}', '\\frac{\\left\\lbrack9\\right\\rbrack}{2}'],
+      ['\\left(\\left(9\\\\right)\\\\right)', '\\left(\\left(9\\right)\\right)'],
+      ['9\\\\left(5\\right)', '9\\left(5\\right)'],
+      ['9\\\\left(5\\\\right)', '9\\left(5\\right)'],
+      ['\\left(\\rightarrow9\\\\right)', '\\left(\\rightarrow9\\right)'],
+      ['9\\\\begin{matrix}a\\\\ b\\end{matrix}', '9\\begin{matrix}a\\\\ b\\end{matrix}'],
+      ['\\begin{bmatrix} & \\\\  & 9\\\\end{bmatrix}', '\\begin{bmatrix} & \\\\  & 9\\end{bmatrix}'],
+      ['\\begin{matrix}9\\\\left(3\\right)\\end{matrix}', '\\begin{matrix}9\\left(3\\right)\\end{matrix}'],
+      ['\\left\\{9\\\\right\\}', '\\left\\{9\\right\\}'],
+      ['9\\\\%', '9\\%'],
+      ['\\left|9\\\\right|', '\\left|9\\right|'],
+      ['\\left[9\\\\right]', '\\left[9\\right]'],
+      ['9\\\\left|3\\right|', '9\\left|3\\right|'],
+      ['9\\\\frac{1}{2}', '9\\frac{1}{2}'],
+      ['9\\\\sqrt[3]{8}', '9\\sqrt[3]{8}'],
+      ['9\\\\text{abc}', '9\\text{abc}'],
+      ['9\\\\#5', '9\\#5'],
+      ['9\\\\$5', '9\\$5'],
+      ['x\\^', 'x^{}'],
+      ['x\\^\\', 'x^{}'],
+      ['9\\\\left[3\\right]', '9\\left[3\\right]'],
+      ['9\\\\sqrt[10]{8}', '9\\sqrt[10]{8}'],
+      ['9\\\\enclose{longdiv}{8}', '9\\enclose{longdiv}{8}'],
+      ['9\\\\enclose{longdiv}[a]{8}', '9\\enclose{longdiv}[a]{8}'],
+      ["\\text{\\'e", "\\text{\\'e}"],
+      ['\\frac{x\\^}{2}', '\\frac{x^{}}{2}'],
+      ['\\frac{x\\^\\}{2}', '\\frac{x^{}}{2}'],
+      ['\\left(x\\^\\right)', '\\left(x^{}\\right)'],
+      ['\\begin{matrix}x\\^& y\\^\\\\ 2\\end{matrix}', '\\begin{matrix}x^{}& y^{}\\\\ 2\\end{matrix}'],
+      ['90\\4', '904'],
+      ['x\\-3', 'x-3'],
+      ['\\left(9\\=5\\right)', '\\left(9=5\\right)'],
+      ['\\left(9\\^2\\right)', '\\left(9^2\\right)'],
+      ['2\\(3+4)', '2(3+4)'],
+      ['\\[2,3)', '[2,3)'],
+      ['\\sqrt[3\\]{8}', '\\sqrt[3]{8}'],
+      ["\\text{\\'e}\\=2", "\\text{\\'e}=2"],
+      ['\\text{9\\', '\\text{9}'],
+      ['x^{2\\+3}', 'x^{2+3}'],
+      ['\\left\\{\\frac{1}{4\\}\\right\\}', '\\left\\{\\frac{1}{4}\\right\\}'],
+      ['\\sqrt{\\left\\{1\\right\\}9\\}', '\\sqrt{\\left\\{1\\right\\}9}'],
+      ['\\frac{44\\}{\\sqrt{4\\}\\{1\\}}', '\\frac{44}{\\sqrt{4}\\{1\\}}'],
+      ['\\frac{\\sqrt{9\\}\\}{4\\}', '\\frac{\\sqrt{9}}{4}'],
+      ['\\left(1\\right)\\\\left(2\\right)', '\\left(1\\right)\\left(2\\right)'],
+      ['\\left(9\\\\right.', '\\left(9\\right.'],
+      ['\\left(9\\\\right<', '\\left(9\\right<'],
+      ['\\left(9\\\\right>', '\\left(9\\right>'],
+      ['\\left(9\\\\right/', '\\left(9\\right/'],
+      ['\\frac{x\\^ }{2}', '\\frac{x^{} }{2}'],
+      ['\\begin{matrix}x\\^\\end{matrix}', '\\begin{matrix}x^{}\\end{matrix}'],
+      ['x\\^\\rightarrow', 'x^\\rightarrow'],
+      ['\\begin{matrix}1\\ & 2\\\\ 3\\ & 4\\end{matrix}', '\\begin{matrix}1 & 2\\\\ 3 & 4\\end{matrix}'],
+      ['\\begin{matrix}1 & 2\\\\\\ 3 & 4\\end{matrix}', '\\begin{matrix}1 & 2\\\\ 3 & 4\\end{matrix}'],
+      ['\\frac{\\{2\\}\\}{3}', '\\frac{\\{2\\}}{3}'],
+      ['\\frac{1\\}+2\\}{3}', '\\frac{1\\}+2}{3}'],
+      ['9\\\\cdot7', '9\\cdot7'],
+      ['9\\\\pi', '9\\pi'],
+      ['9\\\\le7', '9\\le7'],
+      ['9\\\\log_2', '9\\log_2'],
+      ['\\\\rightarrow', '\\rightarrow'],
+      ['\\left(9\\\\rightarrow3\\right)', '\\left(9\\rightarrow3\\right)'],
+      ['\\left(9\\\\leftarrow3\\right)', '\\left(9\\leftarrow3\\right)'],
+      ['\\frac{9\\\\rbrace}{2}', '\\frac{9\\rbrace}{2}'],
+      ['9\\\\~7', '9\\~7'],
+      ['9\\\\\\~7', '9\\\\\\~7'],
+      ['\\begin{matrix}1\\\\ 2\\end{matrix}\\\\pi', '\\begin{matrix}1\\\\ 2\\end{matrix}\\pi'],
+      ['9\\\\begin{matrix}1\\end{matrix}\\\\pi', '9\\begin{matrix}1\\end{matrix}\\pi'],
+      ['\\(x\\)', '(x)'],
+    ])('are dropped from %s', (saved, repaired) => {
+      expect(dropDanglingBackslashes(saved)).toEqual(repaired);
+      expect(fromMathLive(saved)).toEqual(repaired);
+    });
+
+    it.each([
+      '90\\ ',
+      '\\{',
+      '9\\}',
+      '\\\\',
+      '\\{1,2\\}',
+      '\\frac{1}{4\\}}',
+      '\\frac{\\left\\{1\\right.}{2}',
+      '5}',
+      '90',
+      '\\left(9\\\\\\right)',
+      '\\left(9\\ \\right)',
+      '9\\\\right',
+      '9\\\\pie',
+      '9\\\\ \\pi',
+      '\\begin{matrix}9\\\\pi\\end{matrix}',
+      '\\begin{matrix}9\\\\~5\\end{matrix}',
+      '\\begin{array}{l}a\\\\$5\\end{array}',
+      '\\begin{matrix}1&2\\\\#&3\\end{matrix}',
+      '\\text{a\\\\%5}',
+      '\\text{9\\\\pi}',
+      'AB\\~DE',
+      '\\Delta',
+      '9\\\\left[5]',
+      '9\\\\sqrt[]',
+      '9\\\\sqrt[3',
+      '\\left(9\\\\sqrt[3]\\right)',
+      '9\\\\enclose{longdiv}',
+      '9\\\\frac5',
+      '9\\\\frac{5}',
+      '9\\\\frac{12}',
+      '9\\\\dfrac{5}',
+      '9\\\\tfrac{5}',
+      'a\\\\right\\\\b',
+      'a\\\\right\\ b',
+      'a\\\\right\\left(3\\right)',
+      'a\\\\right\\frac{1}{2}',
+      '\\begin{array}{l}1\\\\\\frac{1}{2}\\end{array}',
+      '\\begin{array}{l}1\\\\ab{2}\\end{array}',
+      '9\\,5\\%\\ \\$\\|\\:\\;\\!\\>\\/\\#\\&\\_',
+      '\\frac{9\\}}{4}',
+      "\\textbf{\\'e}\\mbox{\\'e}\\hbox{\\'e}",
+      "\\text{\\textbf{\\'e} \\(x\\) a\\-b}",
+      '\\begin{array}{l}1\\\\2\\\\-3\\end{array}',
+      '\\begin{matrix}a\\\\& b\\\\\\end{matrix}',
+      '\\left(\\begin{matrix}a\\\\right\\end{matrix}\\right)',
+      '\\begin{matrix}a\\\\left\\end{matrix}',
+      'a\\\\right\\right)',
+      'a\\\\right\\sqrt[3]{8}',
+      '\\text{\\^}',
+      '\\text{a\\ & b}',
+      '\\begin{matrix}1\\  & 2\\\\ \\ 3 & 4\\end{matrix}',
+    ])('leave %s as it is', (latex) => {
+      expect(dropDanglingBackslashes(latex)).toEqual(latex);
+    });
+
+    it.each([
+      ['\\displaylines{90\\ \\\\ 5}', '90\\embed{newLine}[]5'],
+      ['\\displaylines{5\\\\ 90\\}', '5\\embed{newLine}[]90'],
+      ['\\displaylines{\\frac{1}{4\\} \\\\ \\left(5\\\\right)}', '\\frac{1}{4}\\embed{newLine}[]\\left(5\\right)'],
+      ['90\\\\placeholder{}', '90'],
+      ['9\\\\answerBlock{r1}', '9\\embed{answerBlock}[r1]'],
+      ['9\\\\placeholder[r1]{}', '9\\MathQuillMathField[r1]{}'],
+      ['9\\\\frac12', '9\\frac{1}{2}'],
+      ['9\\\\sqrt4', '9\\sqrt{4}'],
+      ['9\\\\sqrt[\\placeholder{}]\\placeholder{}', '9\\\\sqrt[]'],
+      ['9\\\\%response\\%', '9\\%response\\%'],
+    ])('are dropped from %s when it is saved', (latex, saved) => {
+      expect(fromMathLive(latex)).toEqual(saved);
+    });
+
+    it('are dropped from long latex without rescanning it', () => {
+      const n = 100_000;
+
+      expect(dropDanglingBackslashes(`${'\\'.repeat(n)}x`)).toHaveLength(n + 1);
+      expect(dropDanglingBackslashes('{4\\}'.repeat(n))).toEqual('{4}'.repeat(n));
+      expect(dropDanglingBackslashes('\\text{'.repeat(n))).toHaveLength(7 * n);
+      expect(dropDanglingBackslashes('\\left(9\\\\right)'.repeat(n))).toEqual('\\left(9\\right)'.repeat(n));
+    });
+
+    it('leave the answer fields around them readable', () => {
+      const latex = `${answerFieldLatex('r1', '90\\')}+${answerFieldLatex('r2', '\\frac{1}{4\\}')}=${answerFieldLatex('r3')}`;
+
+      expect(fieldValues(latex)).toEqual({ r1: '90', r2: '\\frac{1}{4}', r3: '' });
+      expect(answerBlockLatex('r1', '90\\')).toEqual(answerBlockLatex('r1', '90'));
+      expect(answerBlockLatex('r1', '\\left(9\\\\right)')).toEqual(answerBlockLatex('r1', '\\left(9\\right)'));
+    });
+
+    it.each([
+      ['\\left(9\\~A\\right)', '\\left(9\\~{}A\\right)'],
+      ['\\frac{9\\~}{2}', '\\frac{9\\~{}}{2}'],
+      ['9\\~\\', '9\\~{}'],
+      ['\\left(9\\~^2\\right)', '\\left(9\\~{}\u200b^2\\right)'],
+      ['9\\~_{2}5', '9\\~{}\u200b_{2}5'],
+      ["9\\~'", "9\\~{}\u200b'"],
+      ['9\\\\~7', '9\\~{}7'],
+    ])('load the typed ~ in %s so that what follows stays out of the accent, and save it unchanged', (saved, loaded) => {
+      expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${loaded}}`);
+      expect(answerFieldLatex('r1', loaded)).toEqual(answerFieldLatex('r1', saved));
+      expect(answerBlockLatex('r1', saved)).toContain(`\\enspace ${loaded}}`);
+      expect(fromMathLive(loaded)).toEqual(fromMathLive(saved));
+      expect(fromMathLive(loaded)).not.toMatch(/\{\}|\u200b/);
+    });
+
+    it.each([
+      ['\\(x^2\\)+\\[y\\]', '\\(x^2\\)+\\[y\\]'],
+      ['2\\(3+4)\\(x\\)', '2\\(3+4)(x\\)'],
+      ['\\(x\\)+\\(3+4)', '\\(x\\)+(3+4)'],
+      ['\\[2,3\\)', '[2,3)'],
+      ['x\\)+\\(y', 'x)+(y'],
+      ['\\text{\\(x\\)}\\(3', '\\text{\\(x\\)}(3'],
+    ])('keep a pair of math delimiters in the item text %s', (latex, value) => {
+      expect(toFieldValue(latex, true)).toEqual(value);
+    });
+
+    it.each([[5, '5'], [0, '0'], [undefined, ''], [null, '']])('load an answer stored as %s', (saved, shown) => {
+      expect(loadableAnswer(saved)).toEqual(shown);
+    });
+
+    it('do not save the zero-width space a typed ~ is loaded with', () => {
+      expect(fromMathLive('9\u200b^2')).toEqual('9^2');
+      expect(fromMathLive('\\frac{9\u200b^2}{\u200b}')).toEqual('\\frac{9^2}{}');
+    });
+
+    it.each(['9\\~A', '9\\~^2'])('do not mark the empty argument of the typed ~ in %s as a slot', (saved) => {
+      const block = answerBlockLatex('r1', saved);
+
+      expect(withVisibleEmptySlots(block)).toEqual(block);
+    });
+
+    it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\\\text{\\~A}'])('keep the ~ in %s', (latex) => {
+      expect(answerFieldLatex('r1', latex)).toEqual(`\\MathQuillMathField[r1]{${latex}}`);
+      expect(fromMathLive(latex)).toEqual(latex);
+    });
+  });
+
+  describe('a typed ~ inside MathLive', () => {
+    it.each([
+      ['1\\~2', '1\\typedTilde 2'],
+      ['1\\~^2', '1\\typedTilde ^2'],
+      ['1\\~\\frac{2}{7}', '1\\typedTilde \\frac{2}{7}'],
+      ['x\\~', 'x\\typedTilde '],
+    ])('goes into the field from %s as %s, and back', (stored, value) => {
+      expect(toFieldValue(stored)).toEqual(value);
+      expect(fromMathLive(value)).toEqual(stored);
+    });
+
+    it('is drawn as a tilde in a response area', () => {
+      expect(withTypedTildes(loadableAnswer('1\\~^2'))).toEqual('1\\typedTilde ^2');
+      expect(withTypedTildes('\\text{\\~n}')).toEqual('\\text{\\~n}');
+    });
+  });
+
   describe('toMathLive', () => {
     it('passes plain latex through', () => {
       expect(toMathLive('\\frac{1}{2}')).toEqual('\\frac{1}{2}');

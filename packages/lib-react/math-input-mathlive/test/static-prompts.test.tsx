@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import Static from '../src/mf/static';
+import { answerFieldLatex } from '../src/latex-bridge';
+import { loadMathLive } from '../src/mathlive-instance';
 
 /**
  * The answer-block contract: `\MathQuillMathField[id]{}` in stored latex becomes
@@ -277,6 +279,63 @@ describe('Static: answer blocks / prompts', () => {
     });
   });
 
+  // Read as an accent, a bare `\~` takes in the box after it, and `\\` before the box is a row break.
+  it.each([
+    ['5\\~\\MathQuillMathField[r1]{}', '5\\typedTilde \\placeholder[r1]{}', '5\\~2'],
+    ['y=\\\\MathQuillMathField[r1]{}', 'y=\\placeholder[r1]{}', 'y=\\2'],
+  ])('writes the item text in %s so that its answer block stays, and returns it as stored', (latex, value, whole) => {
+    const s = make({ latex: 'x' });
+
+    s.mathField = stubField({ r1: '2' });
+    s.interactive = true;
+    s.props = { ...s.props, latex };
+    s.componentDidUpdate({ ...s.props, latex: 'x' }, s.state);
+
+    expect(s.mathField.value).toEqual(value);
+    expect(s.latex()).toEqual(whole);
+  });
+
+  // Read as an accent, a bare `\~` takes in the 7. `\(` and `\)` only mark where math starts and ends.
+  it.each([
+    ['5\\~7', /^5.7$/],
+    ['\\(x\\)', /^x$/],
+  ])('shows math without answer blocks in full: %s', async (latex, shown) => {
+    await loadMathLive();
+    const s = make({ latex });
+    const host = document.createElement('div');
+
+    s.setState = ({ markup }) => {
+      host.innerHTML = markup;
+    };
+    s.renderMarkup();
+
+    expect(host.querySelector('.ML__latex')?.textContent).toMatch(shown);
+  });
+
+  it('shows an answer again after the item text changed and the answer was cleared', () => {
+    const onSubFieldChange = vi.fn();
+    const s = make({ latex: `x=${answerFieldLatex('r1', '5')}`, onSubFieldChange });
+    const update = (latex, values) => {
+      const prevProps = s.props;
+
+      s.props = { ...s.props, latex };
+      s.componentDidUpdate(prevProps, s.state);
+      Object.assign(s.mathField.values, values);
+    };
+
+    s.interactive = true;
+    s.mathField = stubField({ r1: '5' });
+    s.promptValues = { r1: '5' };
+
+    // A stub does not read its prompts from the value it is given.
+    update(`y=${answerFieldLatex('r1')}`, { r1: '' });
+    update(`y=${answerFieldLatex('r1', '5')}`, {});
+    expect(s.mathField.values.r1).toEqual('5');
+
+    s.onPromptInput();
+    expect(onSubFieldChange).not.toHaveBeenCalled();
+  });
+
   describe('a new latex prop while the field is live', () => {
     const update = (s, latex) => {
       const prevProps = s.props;
@@ -299,6 +358,46 @@ describe('Static: answer blocks / prompts', () => {
       expect(s.mathField.values).toEqual({ r1: '41' });
     });
 
+    it('leaves the field alone when the prop echoes a typed ~ in the form it is loaded with', () => {
+      const s = make({ latex: `x=${answerFieldLatex('r1', '9')}` });
+
+      s.mathField = stubField({ r1: '9\\~5' });
+      s.mathField.setPromptValue = vi.fn();
+      s.promptValues = { r1: '9\\~5' };
+      update(s, `x=${answerFieldLatex('r1', '9\\~5')}`);
+
+      expect(s.mathField.setPromptValue).not.toHaveBeenCalled();
+    });
+
+    it('keeps a key typed after a ~ before the prop echoes the earlier answer', () => {
+      const s = make({ latex: `x=${answerFieldLatex('r1', '9')}` });
+
+      s.mathField = stubField({ r1: '9\\~56' });
+      s.promptValues = { r1: '9\\~5' };
+      update(s, `x=${answerFieldLatex('r1', '9\\~5')}`);
+
+      expect(s.mathField.values.r1).toEqual('9\\~56');
+    });
+
+    it.each([
+      ['prompt', 'x='],
+      ['item text', 'y='],
+    ])('does not report a ~ set from outside as typed (%s)', (_where, text) => {
+      const onSubFieldChange = vi.fn();
+      const s = make({ latex: `x=${answerFieldLatex('r1', '9')}`, onSubFieldChange });
+
+      s.interactive = true;
+      s.mathField = stubField({ r1: '9' });
+      s.promptValues = { r1: '9' };
+      update(s, `${text}${answerFieldLatex('r1', '1\\~')}`);
+      // A stub does not read its prompts from the value it is given.
+      s.mathField.values.r1 = '1\\~{}';
+
+      // MathLive fires `input` a moment after a prompt is set.
+      s.onPromptInput();
+      expect(onSubFieldChange).not.toHaveBeenCalled();
+    });
+
     it('puts an answer changed elsewhere into its prompt only', () => {
       const s = make({ latex: 'x=\\MathQuillMathField[r1]{7}' });
 
@@ -318,6 +417,23 @@ describe('Static: answer blocks / prompts', () => {
       update(s, 'y=\\MathQuillMathField[r1]{}');
 
       expect(s.mathField.value).toEqual('y=\\placeholder[r1]{}');
+    });
+
+    // Setting a prompt moves MathLive's caret out of it.
+    it.each([
+      [true, [[15, 15]]],
+      [false, [[20, 20]]],
+    ])('puts the caret back in its block after an answer from outside (focused: %s)', (focused, ranges) => {
+      const s = make({ latex: '\\MathQuillMathField[r1]{}\\MathQuillMathField[r2]{7}' });
+
+      s.mathField = stubField({ r1: '', r2: '7' }, { ranges: [[20, 20]] });
+      s.mathField.hasFocus = () => focused;
+      s.focusedPrompt = 'r2';
+      s.promptValues = { r1: '', r2: '7' };
+      update(s, '\\MathQuillMathField[r1]{}\\MathQuillMathField[r2]{8}');
+
+      expect(s.mathField.values.r2).toEqual('8');
+      expect(s.mathField.selection.ranges).toEqual(ranges);
     });
   });
 
@@ -654,6 +770,88 @@ describe('Static: answer blocks / prompts', () => {
 
     it('is safe without a field', () => {
       expect(() => make().onKeyDown({ key: 'Escape' })).not.toThrow();
+    });
+  });
+
+  describe('keys that move the caret to the edge of the field', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    // stub ranges are [0,5] for r1, [10,15] for r2
+    const press = (init, { platform = 'MacIntel', at = 12 } = {}) => {
+      vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+
+      const s = make();
+      const event = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn(), ...init };
+
+      s.mathField = stubField({ r1: '1', r2: '23' }, { ranges: [[at, at]] });
+      s.onFieldEdge(event);
+
+      return { offset: s.mathField.selection.ranges[0][0], handled: event.preventDefault.mock.calls.length > 0 };
+    };
+
+    it.each([
+      [{ key: 'Home' }, 10],
+      [{ key: 'End' }, 15],
+      [{ key: 'ArrowLeft', metaKey: true }, 10],
+      [{ key: 'ArrowRight', metaKey: true }, 15],
+      [{ key: 'a', ctrlKey: true }, 10],
+      [{ key: 'e', ctrlKey: true }, 15],
+    ])('keep it in its answer block: %o', (init, offset) => {
+      expect(press(init)).toEqual({ offset, handled: true });
+    });
+
+    it.each([
+      [{ key: 'ArrowLeft' }],
+      [{ key: 'ArrowLeft', altKey: true }],
+      [{ key: 'Home', shiftKey: true }],
+      [{ key: 'a' }],
+      [{ key: 'a', metaKey: true }],
+    ])('leave %o to MathLive', (init) => {
+      expect(press(init)).toEqual({ offset: 12, handled: false });
+    });
+
+    it('leave Ctrl+A, which selects all, to MathLive on other platforms', () => {
+      expect(press({ key: 'a', ctrlKey: true }, { platform: 'Win32' })).toEqual({ offset: 12, handled: false });
+      expect(press({ key: 'End' }, { platform: 'Win32' })).toEqual({ offset: 15, handled: true });
+    });
+
+    it('do nothing outside every block', () => {
+      expect(press({ key: 'Home' }, { at: 20 })).toEqual({ offset: 20, handled: false });
+    });
+  });
+
+  describe('a selection that reaches past its answer block', () => {
+    const select = (selection, { focused = 'r2', mode = 'math' } = {}) => {
+      const s = make();
+
+      s.mathField = stubField({ r1: '1', r2: '23' }, selection);
+      s.mathField.mode = mode;
+      s.mathField.hasFocus = () => true;
+      s.focusedPrompt = focused;
+      s.onSelectionChange();
+
+      return s.mathField.selection;
+    };
+
+    it.each([
+      ['the end of the field', { ranges: [[12, 30]], direction: 'forward' }, { ranges: [[12, 15]], direction: 'forward' }],
+      ['its start', { ranges: [[0, 12]], direction: 'backward' }, { ranges: [[10, 12]], direction: 'backward' }],
+      ['both', { ranges: [[0, 30]] }, { ranges: [[10, 15]] }],
+      // The block itself, which a double click on an empty one selects.
+      ['the block itself', { ranges: [[9, 10]] }, { ranges: [[10, 10]] }],
+    ])('is cut back to the block: %s', (_name, selection, expected) => {
+      expect(select(selection)).toEqual(expected);
+    });
+
+    it.each([
+      ['inside the block', { ranges: [[11, 14]] }, {}],
+      ['a caret', { ranges: [[7, 7]] }, {}],
+      ['in LaTeX mode', { ranges: [[12, 30]] }, { mode: 'latex' }],
+      ['of a field whose blocks never had the caret', { ranges: [[6, 30]] }, { focused: null }],
+    ])('is left alone: %s', (_name, selection, options) => {
+      expect(select(selection, options)).toBe(selection);
     });
   });
 });

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { MathToolbar } from '@pie-lib/math-toolbar';
-import { mq } from '@pie-lib/math-input-mathlive';
+import { loadableAnswer, mq } from '@pie-lib/math-input-mathlive';
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 import { color, createUniqueId } from '@pie-lib/render-ui';
@@ -109,14 +109,14 @@ export class SimpleQuestionBlock extends React.Component {
             isCorrect={!emptyResponse && (correct || showCorrect)}
           >
             <mq.Static
-              latex={showCorrect ? responses && responses.length && responses[0].answer : session.response || ''}
+              latex={loadableAnswer(showCorrect ? responses?.[0]?.answer : session.response)}
             />
           </Static>
         ) : (
           <div id={this.mathToolBarId}>
             <MathToolbar
               classNames={{ editor: 'response-editor' }}
-              latex={session.response}
+              latex={session.response ?? ''}
               keypadMode={equationEditor}
               onChange={onSimpleResponseChange}
               onDone={() => {}}

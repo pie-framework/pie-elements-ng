@@ -3,7 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, fieldIds } from '@pie-lib/math-input-mathlive';
+import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, answerFieldLatex, fieldIds, loadableAnswer } from '@pie-lib/math-input-mathlive';
 import { Feedback as FeedbackImport, Collapsible as CollapsibleImport, Readable as ReadableImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -92,7 +92,7 @@ function prepareForStatic(model, state) {
     const modelExpression = expression;
 
     if (state.showCorrect) {
-      return responses && responses.length && responses[0].answer;
+      return responses && responses.length && loadableAnswer(responses[0].answer);
     }
 
     let answerBlocks = 1; // assume one at least
@@ -112,7 +112,7 @@ function prepareForStatic(model, state) {
           return answerBlockLatex(`r${answerBlocks++}`, answer && answer.value);
         }
 
-        return `\\MathQuillMathField[r${answerBlocks++}]{${(answer && answer.value) || ''}}`;
+        return answerFieldLatex(`r${answerBlocks++}`, answer && answer.value);
       })
       .replace(NEWLINE_LATEX, '\\embed{newLine}[]');
   }
@@ -121,18 +121,13 @@ function prepareForStatic(model, state) {
 function parseAnswers(session, model) {
   const answers = {};
 
-  if (model.config && model.config.expression) {
+  if (model?.config?.expression) {
     let answerBlocks = 1; // assume one at least
     // build out local state model using responses declared in expression
 
     (model.config.expression || '').replace(REGEX, () => {
       answers[`r${answerBlocks}`] = {
-        value:
-          (session &&
-            session.answers &&
-            session.answers[`r${answerBlocks}`] &&
-            session.answers[`r${answerBlocks}`].value) ||
-          '',
+        value: String(session?.answers?.[`r${answerBlocks}`]?.value ?? ''),
       };
 
       answerBlocks += 1;
@@ -174,15 +169,20 @@ export class Main extends React.Component {
     const { config } = this.props.model;
     const { config: nextConfig = {} } = nextProps.model || {};
 
-    const { session } = this.props;
-    const { session: nextSession = {} } = nextProps || {};
+    const nextSession = nextProps.session || {};
+    const { session } = this.state;
+    const nextAnswers = parseAnswers(nextSession, nextProps.model);
 
     // in case session props changed in parent, we need to catch this and update local state
-    // example: when env is changing in pieoneer
-    if (session && nextSession && !isEqual(session.answers, nextSession.answers)) {
-      this.setState({
-        session: { ...nextSession, answers: parseAnswers(nextSession, this.props.model) },
-      });
+    // example: when env is changing in pieoneer. Compared with the local state: the session prop is
+    // the object the student's answers are written to, so it can hold them before and after.
+    const isNewSession =
+      session.id !== nextSession.id ||
+      (session.response ?? '') !== (nextSession.response ?? '') ||
+      !isEqual(parseAnswers(session, nextProps.model), nextAnswers);
+
+    if (isNewSession) {
+      this.setState({ session: { ...nextSession, answers: nextAnswers } });
     }
 
     if ((config.env && config.env.mode !== 'evaluate') || (nextConfig.env && nextConfig.env.mode !== 'evaluate')) {
@@ -203,24 +203,14 @@ export class Main extends React.Component {
       (!config && nextConfig && nextConfig.responses) ||
       (config && nextConfig && config.expression !== nextConfig.expression)
     ) {
-      const newAnswers = {};
-      const answers = this.state.session.answers;
-
-      let answerBlocks = 1; // assume one at least
-
-      // build out local state model using responses declared in expression
-      (nextConfig.expression || '').replace(REGEX, () => {
-        newAnswers[`r${answerBlocks}`] = {
-          value: (answers && answers[`r${answerBlocks}`] && answers[`r${answerBlocks}`].value) || '',
-        };
-        answerBlocks++;
-      });
+      const newAnswers = parseAnswers(isNewSession ? nextSession : session, nextProps.model);
 
       this.setState(
         (state) => ({
           session: {
             ...state.session,
-            completeAnswer: this.mqStatic && this.mqStatic.latex(),
+            // The field still shows the previous answers, so a new session keeps its own.
+            completeAnswer: isNewSession ? nextSession.completeAnswer : this.mqStatic && this.mqStatic.latex(),
             answers: newAnswers,
           },
         }),

@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { isEmpty, isEqual } from '@pie-element/shared-lodash';
 import { styled } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
-import { mq, HorizontalKeypad, updateSpans, answerBlockLatex } from '@pie-lib/math-input-mathlive';
+import { mq, HorizontalKeypad, updateSpans, answerBlockLatex, answerFieldLatex, loadableAnswer } from '@pie-lib/math-input-mathlive';
 import { color, Collapsible as CollapsibleImport, Readable as ReadableImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -195,7 +195,7 @@ function prepareForStatic(model, state) {
   if (markup) {
     if (state.showCorrect) {
       return Object.keys(responses || {}).reduce((acc, responseKey) => {
-        acc[responseKey] = responses?.[responseKey]?.answer;
+        acc[responseKey] = loadableAnswer(responses?.[responseKey]?.answer);
 
         return acc;
       }, {});
@@ -226,7 +226,7 @@ function prepareForStatic(model, state) {
 
         return {
           ...acc,
-          [responseKey]: `\\MathQuillMathField[r${responseKey}]{${(answer && answer.value) || ''}}`,
+          [responseKey]: answerFieldLatex(`r${responseKey}`, answer && answer.value),
         };
       }
 
@@ -289,6 +289,16 @@ const smartHorizontalPlacementModifier = {
   },
 };
 
+/** The answer of each response area `markup` declares, taken from `session`. */
+const parseAnswers = (session, markup) =>
+  Object.fromEntries(
+    ((markup || '').match(REGEX) || []).map((response) => {
+      const id = `r${Main.getResponseKey(response)}`;
+
+      return [id, { value: String(session?.answers?.[id]?.value ?? '') }];
+    }),
+  );
+
 export class Main extends React.Component {
   // removes {{ and }} and returns only key response. Eg: {{0}} => 0
   static getResponseKey = (response) => (response || '').replaceAll('{{', '').replaceAll('}}', '');
@@ -310,22 +320,11 @@ export class Main extends React.Component {
   constructor(props) {
     super(props);
 
-    const answers = {};
     const { model, session } = props || {};
     const { markup, alwaysShowCorrect } = model || {};
-    const { answers: sessionAnswers } = session || {};
-
-    if (markup) {
-      (markup || '').replace(REGEX, (response) => {
-        const responseKey = Main.getResponseKey(response);
-        const sessionAnswerForResponse = sessionAnswers && sessionAnswers[`r${responseKey}`];
-
-        answers[`r${responseKey}`] = { value: sessionAnswerForResponse?.value || '' };
-      });
-    }
 
     this.state = {
-      session: { ...props.session, answers },
+      session: { ...session, answers: parseAnswers(session, markup) },
       activeAnswerBlock: '',
       showCorrect: alwaysShowCorrect || false,
     };
@@ -343,6 +342,18 @@ export class Main extends React.Component {
     const { markup = '', env = {} } = model || {};
     const { markup: nextMarkup = '', env: nextEnv = {}, alwaysShowCorrect: nextAlwaysShowCorrect = false } = nextModel;
 
+    const nextSession = nextProps.session || {};
+    const { session } = this.state;
+    const nextAnswers = parseAnswers(nextSession, nextMarkup);
+
+    // The host set another session or changed this one. Compared with the local state: the session
+    // prop is the object the student's answers are written to, so it can hold them before and after.
+    const isNewSession = session.id !== nextSession.id || !isEqual(parseAnswers(session, nextMarkup), nextAnswers);
+
+    if (isNewSession) {
+      this.setState({ session: { ...nextSession, answers: nextAnswers } });
+    }
+
     const isEvaluateMode = (env) => env && env.mode === 'evaluate';
 
     if (!isEvaluateMode(env) || !isEvaluateMode(nextEnv)) {
@@ -358,16 +369,7 @@ export class Main extends React.Component {
 
     // If markup changed, and we no longer have the same response area, the session needs to be updated
     if (!isEqual(matches, nextMatches)) {
-      const newAnswers = {};
-      const answers = this.state.session.answers;
-
-      (nextMatches || []).forEach((nextMatch) => {
-        const responseKey = Main.getResponseKey(nextMatch);
-        const sessionAnswerForResponse = answers && answers[`r${responseKey}`];
-
-        // build out local state model using responses declared in markup
-        newAnswers[`r${responseKey}`] = { value: sessionAnswerForResponse?.value || '' };
-      });
+      const newAnswers = parseAnswers(isNewSession ? nextSession : session, nextMarkup);
 
       this.setState(
         (state) => ({
