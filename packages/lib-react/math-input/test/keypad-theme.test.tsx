@@ -28,7 +28,7 @@ describe('keypad keys', () => {
 
     expect(focus.at(-1)).toContain(`outline:4px solid ${FOCUS_RING};`);
     expect(focus.at(-1)).toContain('outline-offset:-4px;');
-    expect(focus.at(-1)).not.toContain('box-shadow');
+    expect(focus.at(-1)).toContain('box-shadow:none;');
   });
 
   it.each([

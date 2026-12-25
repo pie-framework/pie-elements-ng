@@ -31,6 +31,8 @@ const keyFocus = {
   '&.Mui-focusVisible': {
     outline: `4px solid ${color.keyboardFocusOutline()}`,
     outlineOffset: '-4px',
+    // pie-theme's focus band would cover the neighbouring keys.
+    boxShadow: 'none',
   },
 };
 
