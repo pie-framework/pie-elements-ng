@@ -11,6 +11,7 @@ import {
   hasSymbolicExponent,
   areNumericallyEquivalent,
   areEquationsNumericallyEquivalent,
+  haveProportionalValues,
 } from './utils.js';
 
 const m: any = mathjs;
@@ -118,6 +119,23 @@ export const compareEquations = (
           rootsFirstEquation[1].re === rootsSecondEquation[1].re &&
           rootsFirstEquation[0].im.toFixed(13) === rootsSecondEquation[0].im.toFixed(13) &&
           rootsFirstEquation[1].im.toFixed(13) === rootsSecondEquation[1].im.toFixed(13)
+        );
+      }
+
+      // two quadratic inequalities such as (x-1)(x+3)<0 and 2(x-1)(x+3)<0 have the same solutions when
+      // one is a positive multiple of the other; without a constant term they are solved below (PIE-1848)
+      if (
+        isInequality &&
+        firstEquationCoefficients.length === 3 &&
+        secondEquationCoefficients.length === 3 &&
+        firstEquationCoefficients[0] !== 0 &&
+        secondEquationCoefficients[0] !== 0
+      ) {
+        return haveProportionalValues(
+          firstExpression,
+          secondExpression,
+          firstEquationVariablesName,
+          { positiveOnly: true }
         );
       }
 

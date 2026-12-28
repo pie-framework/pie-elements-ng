@@ -148,6 +148,21 @@ describe('getCoefficients', () => {
     expect(getCoefficients(expression, false)).toEqual([3, 1]);
     expect(getCoefficients(expression, true)).toEqual([-3, -1]);
   });
+
+  // mathjs rationalize can't read these as they are
+  it.each`
+    expression                 | coefficients
+    ${'-(x(x+3))'}             | ${[0, -3, -1]}
+    ${'-((x-1)(x+3))'}         | ${[3, -2, -1]}
+    ${'-(\\theta^2+3\\theta)'} | ${[0, -3, -1]}
+    ${'\\frac{-x-2}{2}'}       | ${[-1, -0.5]}
+  `('"$expression": an inequality keeps the leading minus', ({ expression, coefficients }) => {
+    expect(getCoefficients(atm.convert(lta.convert(expression)), true)).toEqual(coefficients);
+  });
+
+  it('"-(x(x+3))": an equation drops the leading minus', () => {
+    expect(getCoefficients(atm.convert(lta.convert('-(x(x+3))')), false)).toEqual([0, 3, 1]);
+  });
 });
 
 describe('solveLinearEquation', () => {

@@ -130,5 +130,118 @@ export default {
       ne: ['y=\\frac{3\\theta}{2}'],
     },
     { target: '\\theta=3\\frac{1}{2}', eq: ['\\theta=3.5'], ne: ['\\theta=1.5'] },
+    // the direction of a factored quadratic inequality: x(x+3)<0 is -3<x<0, and x(x+3)>0 is the rest.
+    // The minus of -(x(x+3))>0, the form x(x+3)<0 is compared in, was dropped, so the two matched
+    {
+      target: 'x(x+3)<0',
+      eq: [
+        'x^2<-3x',
+        'x^2+3x<0',
+        '0>x(x+3)',
+        '-x(x+3)>0',
+        'x(-x-3)>0',
+        '2x(x+3)<0',
+        '-2x(x+3)>0',
+        '\\frac{1}{2}x(x+3)<0',
+      ],
+      ne: [
+        'x(x+3)>0',
+        'x^2>-3x',
+        '-x(x+3)<0',
+        '2x(x+3)>0',
+        '\\frac{1}{2}x(x+3)>0',
+        'x(x+3)\\le0',
+        'x(x+5)<0',
+      ],
+    },
+    {
+      target: 'x(x+3)\\le0',
+      eq: ['x^2\\le-3x', '0\\ge x(x+3)', '-x(x+3)\\ge0', '2x(x+3)\\le0'],
+      ne: ['x(x+3)\\ge0', '-x(x+3)\\le0', 'x(x+3)<0'],
+    },
+    { target: 'x(x-3)<0', eq: ['x^2<3x', 'x(3-x)>0'], ne: ['x(x-3)>0', 'x(3-x)<0'] },
+    {
+      target: '(x-1)(x+3)<0',
+      eq: ['x^2+2x-3<0', '-(x-1)(x+3)>0', '(1-x)(x+3)>0', '2(x-1)(x+3)<0'],
+      ne: ['(x-1)(x+3)>0', 'x^2+2x-3>0', '-(x-1)(x+3)<0', '-2(x-1)(x+3)<0', '2(x-1)(x+5)<0'],
+    },
+    { target: 'x^2+3x<0', ne: ['x^2+5x<0', '(x+3)^2<0'] },
+    // multiplying an equation by -1 doesn't change it
+    {
+      target: 'x(x+3)=0',
+      eq: ['-x(x+3)=0', 'x^2=-3x', '0=2x(x+3)', '-x^2-3x=0'],
+      ne: ['x(x-3)=0', 'x=-3'],
+    },
+    { target: '(x-1)(x+3)=0', eq: ['-(x-1)(x+3)=0', '(1-x)(x+3)=0'], ne: ['(x-1)(x-3)=0'] },
+    // the same with a longer name
+    {
+      target: '\\theta(\\theta+3)<0',
+      eq: [
+        '\\theta^2<-3\\theta',
+        '\\theta^2+3\\theta<0',
+        '0>\\theta(\\theta+3)',
+        '-\\theta(\\theta+3)>0',
+        '\\theta(-\\theta-3)>0',
+        '2\\theta(\\theta+3)<0',
+        '-2\\theta(\\theta+3)>0',
+        '\\frac{1}{2}\\theta(\\theta+3)<0',
+      ],
+      ne: [
+        '\\theta(\\theta+3)>0',
+        '\\theta^2>-3\\theta',
+        '-\\theta(\\theta+3)<0',
+        '2\\theta(\\theta+3)>0',
+        '\\frac{1}{2}\\theta(\\theta+3)>0',
+        '\\theta(\\theta+3)\\le0',
+        '\\theta(\\theta+5)<0',
+      ],
+    },
+    {
+      target: '\\theta(\\theta+3)\\le0',
+      eq: [
+        '\\theta^2\\le-3\\theta',
+        '0\\ge \\theta(\\theta+3)',
+        '-\\theta(\\theta+3)\\ge0',
+        '2\\theta(\\theta+3)\\le0',
+      ],
+      ne: ['\\theta(\\theta+3)\\ge0', '-\\theta(\\theta+3)\\le0', '\\theta(\\theta+3)<0'],
+    },
+    {
+      target: '\\theta(\\theta-3)<0',
+      eq: ['\\theta^2<3\\theta', '\\theta(3-\\theta)>0'],
+      ne: ['\\theta(\\theta-3)>0', '\\theta(3-\\theta)<0'],
+    },
+    {
+      target: '(\\theta-1)(\\theta+3)<0',
+      eq: [
+        '\\theta^2+2\\theta-3<0',
+        '-(\\theta-1)(\\theta+3)>0',
+        '(1-\\theta)(\\theta+3)>0',
+        '2(\\theta-1)(\\theta+3)<0',
+      ],
+      ne: [
+        '(\\theta-1)(\\theta+3)>0',
+        '\\theta^2+2\\theta-3>0',
+        '-(\\theta-1)(\\theta+3)<0',
+        '-2(\\theta-1)(\\theta+3)<0',
+        '2(\\theta-1)(\\theta+5)<0',
+      ],
+    },
+    { target: '\\theta^2+3\\theta<0', ne: ['\\theta^2+5\\theta<0', '(\\theta+3)^2<0'] },
+    {
+      target: '\\theta(\\theta+3)=0',
+      eq: [
+        '-\\theta(\\theta+3)=0',
+        '\\theta^2=-3\\theta',
+        '0=2\\theta(\\theta+3)',
+        '-\\theta^2-3\\theta=0',
+      ],
+      ne: ['\\theta(\\theta-3)=0', '\\theta=-3'],
+    },
+    {
+      target: '(\\theta-1)(\\theta+3)=0',
+      eq: ['-(\\theta-1)(\\theta+3)=0', '(1-\\theta)(\\theta+3)=0'],
+      ne: ['(\\theta-1)(\\theta-3)=0'],
+    },
   ],
 };

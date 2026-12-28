@@ -6,7 +6,6 @@ const m: any = mathjs;
 
 // separates a variable from a fraction, for equations that rationalize rejects as they are
 const COEFFICIENT_RULES = Object.freeze([
-  { l: '-((n1)*(n2))', r: '(n1)*(n2)' },
   { l: '(n1-n2)/n3', r: 'n1/n3-n2/n3' },
   { l: '(n1+n2)/n3', r: 'n1/n3+n2/n3' },
   { l: '(n1-n2)*n3/n4', r: '(n1*n3)/n4-(n2*n3)/n4' },
@@ -14,7 +13,11 @@ const COEFFICIENT_RULES = Object.freeze([
 ]);
 
 // inequalities keep a leading minus, since dropping it would reverse their sign
-const EQUATION_COEFFICIENT_RULES = Object.freeze([...COEFFICIENT_RULES, { l: '-(n)', r: 'n' }]);
+const EQUATION_COEFFICIENT_RULES = Object.freeze([
+  { l: '-((n1)*(n2))', r: '(n1)*(n2)' },
+  ...COEFFICIENT_RULES,
+  { l: '-(n)', r: 'n' },
+]);
 
 const customRound = (number: number) => Math.round(number * 10000000000000) / 10000000000000;
 
@@ -353,6 +356,24 @@ export const getVariables = (equation: MathNode) => {
   return [...variableNames].sort();
 };
 
+// the coefficients of an expression that rationalize can't read because of its leading minus, as in
+// -(x(x+3)), which is how x(x+3)<0 is compared: read from its opposite, with their signs turned back
+const getCoefficientsFromOpposite = (expr: MathNode): number[] | undefined => {
+  const opposite = new m.OperatorNode('-', 'unaryMinus', [
+    renameVariables(expr, plainNames(getVariables(expr))),
+  ]);
+
+  try {
+    // @types/mathjs leaves out the coefficients of the detailed result
+    const { coefficients } = numeric.rationalize(opposite.toString(), {}, true) as unknown as {
+      coefficients: number[];
+    };
+    return coefficients.map((coefficient) => 0 - coefficient);
+  } catch {
+    return undefined;
+  }
+};
+
 export const getCoefficients = (equation: MathNode, isInequality: boolean) => {
   // coefficients will be determined if equation has only one variable
 
@@ -367,6 +388,12 @@ export const getCoefficients = (equation: MathNode, isInequality: boolean) => {
       ? coefficients.map((coefficient: number) => Math.abs(coefficient))
       : coefficients;
   } catch {
+    // an inequality needs its sign, which the rules below can lose (PIE-1848)
+    const coefficients = isInequality ? getCoefficientsFromOpposite(equation) : undefined;
+    if (coefficients) {
+      return coefficients;
+    }
+
     // rationalize may fail if variable is isolated in a fraction
     // we give it another try to rationalize after applying a new round of simplify to separate the variable
     equation = m.simplify(
