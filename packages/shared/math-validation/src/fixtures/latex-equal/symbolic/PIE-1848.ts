@@ -106,5 +106,29 @@ export default {
     { target: '\\theta^2=2\\theta', eq: ['\\theta^2=2.0\\theta'] },
     { target: 'x=2', eq: ['\\frac{x^2}{2.0x}=1'], ne: ['x^2=2.0x'] },
     { target: '\\theta=2', ne: ['\\theta^2=2.0\\theta', '\\theta^2-2.0\\theta=0'] },
+    // a whole number before a fraction with a name in it multiplies the fraction, whatever the name's
+    // length; only a fraction of numbers makes a mixed number
+    {
+      target: 's=60\\frac{\\text{mi}}{\\text{h}}',
+      eq: ['s=\\frac{60\\text{mi}}{\\text{h}}', 's=60\\cdot\\frac{\\text{mi}}{\\text{h}}'],
+      ne: ['s=60+\\frac{\\text{mi}}{\\text{h}}', 's=50\\frac{\\text{mi}}{\\text{h}}'],
+    },
+    {
+      target: 'y=3\\frac{\\theta}{2}',
+      eq: ['y=\\frac{3\\theta}{2}', 'y=1.5\\theta', '2y=3\\theta'],
+      ne: ['y=3+\\frac{\\theta}{2}', 'y=\\frac{7\\theta}{2}'],
+    },
+    { target: 'y=3\\frac{x}{2}', eq: ['y=\\frac{3x}{2}'], ne: ['y=3+\\frac{x}{2}'] },
+    { target: 'y>3\\frac{\\theta}{2}', eq: ['2y>3\\theta'], ne: ['y>3+\\frac{\\theta}{2}'] },
+    { target: '2\\frac{\\pi}{3}', eq: ['\\frac{2\\pi}{3}'], ne: ['2+\\frac{\\pi}{3}'] },
+    // the exponent belongs to the fraction, and the number to the exponent, as with 3\ \frac{x}{2}
+    { target: 'y=3\\frac{x}{2}^2', eq: ['y=\\frac{3x^2}{4}'], ne: ['y=\\frac{9x^2}{4}'] },
+    { target: 'y=x^3\\frac{z}{2}', eq: ['y=\\frac{x^3z}{2}'] },
+    {
+      target: 'y=3\\frac{1}{2}\\theta',
+      eq: ['y=\\frac{7\\theta}{2}', 'y=3.5\\theta'],
+      ne: ['y=\\frac{3\\theta}{2}'],
+    },
+    { target: '\\theta=3\\frac{1}{2}', eq: ['\\theta=3.5'], ne: ['\\theta=1.5'] },
   ],
 };

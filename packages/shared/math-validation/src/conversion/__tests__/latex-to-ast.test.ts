@@ -221,6 +221,32 @@ describe('keepMixedNumbers', () => {
   });
 });
 
+describe('multiplyNamedFractions', () => {
+  const parser = new LatexToAst({ multiplyNamedFractions: true });
+
+  it.each([
+    // a name in the fraction: a product, with each exponent on its own factor
+    ['3\\frac{x}{2}', ['*', 3, ['/', 'x', 2]]],
+    ['60\\frac{\\text{mi}}{\\text{h}}', ['*', 60, ['/', 'text{mi}', 'text{h}']]],
+    ['2\\frac{\\pi}{3}', ['*', 2, ['/', 'pi', 3]]],
+    ['3\\frac{x}{2}^2', ['*', 3, ['^', ['/', 'x', 2], 2]]],
+    ['x^3\\frac{y}{2}', ['*', ['^', 'x', 3], ['/', 'y', 2]]],
+    ['2\\frac{3\\frac{x}{2}}{5}', ['*', 2, ['/', ['*', 3, ['/', 'x', 2]], 5]]],
+    // parsed again after the first try at the bars fails
+    ['3\\frac{x}{2}|y', ['|', ['*', 3, ['/', 'x', 2]], 'y']],
+    // only numbers: a mixed number, as without the option
+    ['3\\frac{1}{2}', ['+', 3, ['/', 1, 2]]],
+    ['3\\frac{1}{2}x', ['*', ['+', 3, ['/', 1, 2]], 'x']],
+    ['3\\frac{1.0}{2}', ['+', 3, ['/', ['tzn', 1, 1], 2]]],
+  ])('%s => %j', (input, expected) => {
+    expect(parser.convert(input)).toEqual(expected);
+  });
+
+  it('reads a named fraction after a whole number as a sum by default', () => {
+    expect(lta.convert('3\\frac{x}{2}')).toEqual(['+', 3, ['/', 'x', 2]]);
+  });
+});
+
 describe('exactNumbers', () => {
   it.each([
     ['0.10000000000000001', ['decimal', '0.10000000000000001']],

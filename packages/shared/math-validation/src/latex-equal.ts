@@ -10,6 +10,8 @@ import { plusMinusReadings, typedAsCommands } from './typed-shortcuts.js';
 import type { Latex, Opts } from './options.js';
 
 const lta = new LatexToAst();
+// Literal validation still reads `3\frac{x}{2}` as a sum, as it reads a mixed number.
+const symbolicLta = new LatexToAst({ multiplyNamedFractions: true });
 const atm = new AstToMathJs();
 
 // The relation signs, as the lexer names them. Several have more than one spelling: `<` and `\lt`,
@@ -90,8 +92,9 @@ const compare = (a: Latex, b: Latex, opts: Opts): boolean => {
     }
   }
 
-  const al = lta.convert(a);
-  const bl = lta.convert(b);
+  const parser = opts.mode === 'literal' ? lta : symbolicLta;
+  const al = parser.convert(a);
+  const bl = parser.convert(b);
 
   if (differenceIsTooGreat(al, bl)) {
     return false;
