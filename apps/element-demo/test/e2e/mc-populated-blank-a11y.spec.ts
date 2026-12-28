@@ -72,6 +72,22 @@ test('axe: no violations in gather mode after selecting a choice', async ({ page
   expect(results.violations).toEqual([]);
 });
 
+// A native label's text stays in the accessibility tree next to the radio it names, so a screen
+// reader reads the choice twice in browse mode.
+for (const demo of [NO_AUDIO_DEMO, 'variant-sel-r1-plusggg']) {
+  test(`${demo}: each choice is in the accessibility tree once`, async ({ page }) => {
+    await openDeliverRoute(page, 'mc-populated-blank', demo);
+    await waitForMathRendering(page);
+    const choices = deliveryContainer(page).locator('.pie-choice');
+    await expect(choices.first()).toBeVisible();
+
+    for (const choice of await choices.all()) {
+      const text = (await choice.locator('.pie-choice-label').innerText()).trim();
+      expect(await choice.ariaSnapshot()).toBe(`- radio "${text}"`);
+    }
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Evaluate mode
 // ---------------------------------------------------------------------------
