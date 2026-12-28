@@ -1,4 +1,4 @@
-import { mathjs, numeric } from '../mathjs.js';
+import { mathjs, numeric, TRAILING_ZEROS_SCOPE } from '../mathjs.js';
 import type { MathNode } from 'mathjs';
 import { simplify as customSimplify } from './simplify.js';
 
@@ -114,9 +114,13 @@ const evaluateAtPoints = (expr: MathNode, points: Record<string, number>[]) => {
   }
 
   return points.map((point) => {
-    const scope = Object.fromEntries(
-      Object.entries(point).map(([variable, value]) => [names.get(variable), value])
-    );
+    // hasNoValueAtZero reads an equation as it was written, where 2.0 is still tzn(2, 1)
+    const scope = {
+      ...TRAILING_ZEROS_SCOPE,
+      ...Object.fromEntries(
+        Object.entries(point).map(([variable, value]) => [names.get(variable), value])
+      ),
+    };
 
     try {
       const result = compiled.evaluate(scope);

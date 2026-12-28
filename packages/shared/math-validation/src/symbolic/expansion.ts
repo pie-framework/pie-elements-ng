@@ -1,5 +1,5 @@
 import type { MathNode } from 'mathjs';
-import { mathjs, numeric } from '../mathjs.js';
+import { mathjs, numeric, TRAILING_ZEROS_SCOPE } from '../mathjs.js';
 import { sort } from '../node-sort.js';
 import { haveSameZeros, type Polynomial, toPolynomial } from './polynomial.js';
 import { getVariables, haveProportionalValues } from './utils.js';
@@ -33,7 +33,7 @@ const constantExponent = (node: MathNode): number | undefined => {
 
   try {
     // ast-to-mathjs writes 8.0 as tzn(8, 1)
-    const value = numeric.evaluate(node.toString(), { tzn: (n: number) => n });
+    const value = numeric.evaluate(node.toString(), { ...TRAILING_ZEROS_SCOPE });
     return typeof value === 'number' && !Number.isNaN(value) ? value : Number.POSITIVE_INFINITY;
   } catch {
     return Number.POSITIVE_INFINITY;

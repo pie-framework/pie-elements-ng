@@ -100,5 +100,11 @@ export default {
     { target: 'x=2', eq: ['\\frac{x^2}{2x}=1'] },
     { target: 'x=1', eq: ['\\frac{x^3}{x}=x'] },
     { target: '\\theta=2', eq: ['\\frac{\\theta^2}{2\\theta}=1'] },
+    // a trailing zero, as in 2.0, doesn't change where an equation has a value
+    { target: 'x^2=2x', eq: ['x^2=2.0x', '2x^2=4.0x', '4.90x^2=9.8x'], ne: ['x^2=3.0x'] },
+    { target: 'x(x-2)=0', eq: ['x^2=2.0x'] },
+    { target: '\\theta^2=2\\theta', eq: ['\\theta^2=2.0\\theta'] },
+    { target: 'x=2', eq: ['\\frac{x^2}{2.0x}=1'], ne: ['x^2=2.0x'] },
+    { target: '\\theta=2', ne: ['\\theta^2=2.0\\theta', '\\theta^2-2.0\\theta=0'] },
   ],
 };
