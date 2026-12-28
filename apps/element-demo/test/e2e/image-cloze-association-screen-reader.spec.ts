@@ -68,10 +68,16 @@ async function pressInTurn(page: Page, keys: string[]) {
   }
 }
 
-/** Focuses the choice named `text`, in the pool or in a drop area. */
+/**
+ * The choice named `text`, in the pool or in a drop area. The drag preview is a disabled copy with the same
+ * name that outlives the drop by its animation; focused, it would take the focus with it when it goes.
+ */
 const choice = (page: Page, text: string) =>
   deliveryContainer(page)
-    .getByRole('button', { name: new RegExp(`^Answer choice: ${text}( in drop area .*)?$`) })
+    .getByRole('button', {
+      name: new RegExp(`^Answer choice: ${text}( in drop area .*)?$`),
+      disabled: false,
+    })
     .first();
 
 /** What the learner hears for the focused element: its name, and the instruction read after it. */
