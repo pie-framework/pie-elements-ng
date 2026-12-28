@@ -65,14 +65,24 @@
 }
 
 /* vic.scss: .rli-vic-cloze { margin-left: 6px; margin-right: 6px } gives the
-   cloze breathing room from adjacent text or punctuation. The shared blank slot
-   has no inline margin, so set it here so the cloze→trailing-punctuation gap
-   matches the CQT. See CONTOOL-2572. The cloze has no inline padding either, where
-   ClozeMarker.svelte gives the blank 0.5rem. */
+   cloze breathing room from adjacent words. The shared blank slot has no inline
+   margin, so set it here. See CONTOOL-2572. The cloze has no inline padding either,
+   where ClozeMarker.svelte gives the blank 0.5rem. */
 .mc-populated-blank-root.variant-sel-vic .pie-template-line .pie-blank-slot {
-  margin-left: 6px;
-  margin-right: 6px;
+  margin-inline: 6px;
   padding-inline: 0;
+}
+
+/* Punctuation sits against the blank, as it does against a typed word (PIE-1824). */
+.mc-populated-blank-root.variant-sel-vic .pie-template-line .pie-blank-glue-open > .pie-blank-slot {
+  margin-inline-start: 0;
+}
+
+.mc-populated-blank-root.variant-sel-vic
+  .pie-template-line
+  .pie-blank-glue-close
+  > .pie-blank-slot {
+  margin-inline-end: 0;
 }
 
 /* vic.scss: .rli-vic-cloze > .rli-vic-content-element { color: #cc3333 }

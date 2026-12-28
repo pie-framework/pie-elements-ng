@@ -414,6 +414,8 @@ $effect(() => {
     <div class="template-line pie-template-line" aria-describedby={templateDescribedBy}
       >{@html sanitizeModelHtml(templateParts.before)}{#if hasGluedPunctuation}<span
           class="blank-glue pie-blank-glue"
+          class:pie-blank-glue-open={!!templateParts.open}
+          class:pie-blank-glue-close={!!templateParts.close}
           >{@html sanitizeModelHtml(templateParts.open)}{@render clozeMarker()}{@html sanitizeModelHtml(
             templateParts.close
           )}</span

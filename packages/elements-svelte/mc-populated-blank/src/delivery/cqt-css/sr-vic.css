@@ -28,9 +28,17 @@
 /* vic.scss: .rli-vic-cloze { margin-left:6px; margin-right:6px }, with no inline
    padding, where ClozeMarker.svelte gives the blank 0.5rem. See CONTOOL-2572. */
 .mc-populated-blank-root.variant-sr-vic .pie-template-line .pie-blank-slot {
-  margin-left: 6px;
-  margin-right: 6px;
+  margin-inline: 6px;
   padding-inline: 0;
+}
+
+/* Punctuation sits against the blank, as it does against a typed word (PIE-1824). */
+.mc-populated-blank-root.variant-sr-vic .pie-template-line .pie-blank-glue-open > .pie-blank-slot {
+  margin-inline-start: 0;
+}
+
+.mc-populated-blank-root.variant-sr-vic .pie-template-line .pie-blank-glue-close > .pie-blank-slot {
+  margin-inline-end: 0;
 }
 
 /* vic.scss: .rli-vic-cloze > .rli-vic-content-element { color: #cc3333 }
