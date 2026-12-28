@@ -71,4 +71,26 @@ describe('mc-populated-blank read-aloud context', () => {
     expect(radioName(element)).toBeNull();
     expect(element.querySelector('.pie-choice-label')?.innerHTML).toContain('<p>Alpha</p>');
   });
+
+  it('exposes the label again when moved to where nothing answers', async () => {
+    const element = await render(mountPlayer());
+    await vi.waitFor(() => expect(radioName(element)).toBe('Alpha'));
+
+    document.body.appendChild(element);
+
+    await vi.waitFor(() => expect(radioName(element)).toBeNull());
+    expect(hiddenText(element)).toBeUndefined();
+  });
+
+  it('keeps the label hidden when moved within the player', async () => {
+    const player = mountPlayer();
+    const element = await render(player);
+    await vi.waitFor(() => expect(radioName(element)).toBe('Alpha'));
+
+    player.appendChild(document.createElement('div')).appendChild(element);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    await vi.waitFor(() => expect(radioName(element)).toBe('Alpha'));
+    expect(hiddenText(element)).toBe('Alpha');
+  });
 });

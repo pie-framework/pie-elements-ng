@@ -50,6 +50,8 @@ class McPopulatedBlankElement extends DeliveryElement {
     super.disconnectedCallback();
     this.#disconnectReadAloud?.();
     this.#disconnectReadAloud = null;
+    // The next host may never answer.
+    this.readsMarkedHiddenText = false;
   }
 
   set model(m: McPopulatedBlankModel | undefined) {

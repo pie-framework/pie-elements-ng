@@ -42,7 +42,7 @@ const i18n = $derived(catalogs.forLocale(language));
 
 const showsImage = $derived(choiceMode === 'image' && !!choice.imageUrl);
 const imageAlt = $derived(choice.imageAlt || i18n.t('choiceImage', { id: choice.id }));
-const label = $derived(choiceContent(choice.labelHtml, readsMarkedHiddenText));
+const label = $derived(choiceContent(choice.labelHtml ?? '', readsMarkedHiddenText));
 const radioName = $derived(showsImage ? imageAlt : label.name);
 </script>
 
