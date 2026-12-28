@@ -36,6 +36,15 @@ export class ChoicesList extends React.Component {
   // while it has focus, named for the end of the pool.
   state = { stopHasFocus: false };
 
+  stopRef = React.createRef<HTMLDivElement>();
+
+  // A stop that leaves while it has focus, as when the item stops taking answers, gets no blur.
+  componentDidUpdate() {
+    if (this.state.stopHasFocus && !this.stopRef.current) {
+      this.setState({ stopHasFocus: false });
+    }
+  }
+
   render() {
     const {
       model,
@@ -100,6 +109,7 @@ export class ChoicesList extends React.Component {
         {/* Before the choices, so Tab from the last drop area reaches the pool before a choice in it. */}
         {stopName && (
           <div
+            ref={this.stopRef}
             role="button"
             tabIndex={0}
             aria-label={stopName}

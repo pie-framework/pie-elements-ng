@@ -2,7 +2,7 @@
 // choice is selected by the click path. That path has to say and do what a keyboard drag does.
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { Main } from '../main';
 
@@ -38,12 +38,19 @@ const setup = (value: Record<string, unknown> = {}) => {
   return { ...utils, onSessionChange, said };
 };
 
+// A real key press: a made-up one, as other items send to end their drags, is not the student's.
+const pressEscape = (target: EventTarget, init: KeyboardEventInit = {}) => {
+  const event = new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true, ...init });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  target.dispatchEvent(event);
+};
+
 describe('a choice selected by click', () => {
   it('is cancelled by Escape, which sends the student back to the answer choices (row 9)', () => {
     const { said } = setup();
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
-    fireEvent.keyDown(document, { code: 'Escape' });
+    act(() => pressEscape(document));
 
     expect(said()).toBe('Answer choice 1773 is no longer selected. Use TAB to move to an answer choice.');
     // Nothing is selected any more, so an empty drop area is no tab stop.
@@ -219,6 +226,57 @@ describe('a choice selected by click, after review', () => {
 
     expect(screen.getByRole('button', { name: unplacedStopName })).toBeInTheDocument();
     outside.remove();
+  });
+
+  it('keeps the selection for the made-up Escape another kind of item sends when it places an answer', () => {
+    setup();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
+    // As categorize, placement-ordering and image-cloze-association end a live keyboard drag.
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    });
+
+    expect(screen.getByRole('button', { name: unplacedStopName })).toBeInTheDocument();
+  });
+
+  it('is cancelled by Escape inside a shadow root', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const container = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('div'));
+    render(<MatchList model={model} session={{ value: {} }} onSessionChange={vi.fn()} />, { container });
+
+    const tile = within(container).getByRole('button', { name: 'Answer choice: 1773' });
+    fireEvent.click(tile);
+    // A browser shows a document listener the host as the target of an Escape pressed inside the shadow
+    // root; the event's path still runs through the tile. happy-dom does not retarget, so do it here.
+    const path: EventTarget[] = [];
+    for (let node: Node | null = tile; node; node = node instanceof ShadowRoot ? node.host : node.parentNode) {
+      path.push(node);
+    }
+    const escape = new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true, composed: true });
+    Object.defineProperty(escape, 'isTrusted', { value: true });
+    Object.defineProperty(escape, 'composedPath', { value: () => [...path, window] });
+    act(() => {
+      host.dispatchEvent(escape);
+    });
+
+    expect(within(container).queryByRole('button', { name: unplacedStopName })).not.toBeInTheDocument();
+    host.remove();
+  });
+
+  it('drops the pool focus outline when the focused pool stop leaves with the item turning read-only', () => {
+    const { rerender } = setup();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
+    const stop = screen.getByRole('button', { name: unplacedStopName });
+    const pool = stop.parentElement as HTMLElement;
+    fireEvent.focus(stop);
+    expect(pool.style.outlineStyle).toBe('solid');
+
+    rerender(<MatchList model={{ ...model, mode: 'evaluate' }} session={{ value: {} }} onSessionChange={vi.fn()} />);
+    rerender(<MatchList model={model} session={{ value: {} }} onSessionChange={vi.fn()} />);
+
+    expect(pool.style.outlineStyle).toBe('');
   });
 
   it('cues keyboard focus on a drop area pressed earlier without taking focus from it', async () => {

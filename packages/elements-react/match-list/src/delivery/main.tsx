@@ -185,12 +185,17 @@ export class Main extends React.Component {
     }
 
     // An Escape from outside the item, such as one closing a host's popover, is not about this selection.
-    // One from the page itself is: a screen reader's click need not move focus into the item.
+    // One from the page itself is: a screen reader's click need not move focus into the item. Only a real
+    // key press counts from there, since other drag-and-drop items end their own drags with a made-up Escape
+    // on the page. The event's path, not its target, says whether it came through the item: a document
+    // listener sees a target inside a shadow root as that root's host.
     const root = this.rootRef.current;
     const target = event.target;
     const fromPage = target === root?.ownerDocument || target === root?.ownerDocument?.body;
+    const throughItem =
+      !root || (typeof event.composedPath === 'function' ? event.composedPath().includes(root) : root.contains(target));
 
-    if (root && !fromPage && !root.contains(target)) {
+    if (fromPage ? !event.isTrusted : !throughItem) {
       return;
     }
 
