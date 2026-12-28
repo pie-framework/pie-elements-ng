@@ -3,3 +3,16 @@
 /* Import DaisyUI v5 styles and themes */
 @import "daisyui/daisyui.css";
 @import "daisyui/themes.css";
+
+/*
+ * Preflight's `* { border: 0 solid }` outranks the 1px a table's border="1" asks for, so
+ * authored tables lost their grid inside the player. Restoring it in the same layer keeps it
+ * weaker than any element or host style, as the browser's own default for the attribute is.
+ */
+@layer base {
+  table[border="1"],
+  table[border="1"] > * > tr > td,
+  table[border="1"] > * > tr > th {
+    border-width: 1px;
+  }
+}
