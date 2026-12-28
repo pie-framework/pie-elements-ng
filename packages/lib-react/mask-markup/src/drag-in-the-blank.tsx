@@ -168,6 +168,7 @@ export default class DragInTheBlank extends React.Component {
 
   componentWillUnmount() {
     this.escapeDocument?.removeEventListener('keydown', this.cancelClickSelectionOnEscape);
+    this.cancelFocusAfterDrop();
   }
 
   // A choice selected by a click (a screen reader's Enter can reach the page as a click alone, and then no
@@ -215,6 +216,7 @@ export default class DragInTheBlank extends React.Component {
     const { active } = event;
 
     // Compared by type, not instanceof: inside an iframe the event's constructor is another realm's.
+    this.cancelFocusAfterDrop();
     this.pointerDrag = /^(pointer|mouse|touch)/.test(event.activatorEvent?.type || '');
 
     if (active?.data?.current) {
@@ -330,6 +332,36 @@ export default class DragInTheBlank extends React.Component {
 
     this.announceResult(draggedData, targetId);
     this.commitPlacement(draggedData, targetId);
+
+    if (!this.pointerDrag && targetId !== undefined) {
+      this.focusBlankAfterDrop(targetId);
+    }
+  };
+
+  // The dragged choice leaves the pool, or dnd-kit puts focus back on the tile it lifted, so after a keyboard
+  // drop focus would be on the page. It stays in the blank that took the choice; dnd-kit restores its focus
+  // in an animation frame, so this runs after that.
+  focusBlankAfterDrop: any = (targetId) => {
+    const focus = () => {
+      const blank = Array.from(this.rootRef?.querySelectorAll('[data-pie-blank-id]') || []).find(
+        (node: any) => node.getAttribute('data-pie-blank-id') === String(targetId),
+      ) as HTMLElement | undefined;
+      const target = blank?.querySelector<HTMLElement>('[tabindex="0"]') || (blank?.getAttribute('tabindex') === '0' ? blank : null);
+
+      target?.focus();
+    };
+
+    this.cancelFocusAfterDrop();
+    this.focusFrame = requestAnimationFrame(() => {
+      this.focusFrame = requestAnimationFrame(focus);
+    });
+  };
+
+  cancelFocusAfterDrop: any = () => {
+    if (this.focusFrame !== undefined) {
+      cancelAnimationFrame(this.focusFrame);
+      this.focusFrame = undefined;
+    }
   };
 
   onDragCancel: any = () => {

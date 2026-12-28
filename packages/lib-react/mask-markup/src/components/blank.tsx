@@ -514,6 +514,23 @@ function DragDropBlank({
     }
   };
 
+  // With a choice selected by click, Enter on a filled blank puts the choice here, as its announcement says;
+  // otherwise dnd-kit's keyboard sensor would pick up the answer already in the blank. A live drag and the
+  // blank's own selected answer keep dnd-kit's handling.
+  const handleDragHandleKeyDown = (e) => {
+    const placesSelectedChoice =
+      !!selectedItem && !isSelected && !dragItem && !isNativeTabStop && isInnerDraggable && !blocked && !unavailable;
+
+    if (placesSelectedChoice && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleClick(e);
+      return;
+    }
+
+    dragListeners?.onKeyDown?.(e);
+  };
+
   const t = translatorFor(language, relabel);
   // A blank says what it holds, an image by its alt text and math spoken, and one with nothing to say (an
   // image without alt text) by its position; until its math has rendered it keeps its plain name and the
@@ -539,6 +556,7 @@ function DragDropBlank({
       // group's name it was read again, with "group", whenever focus entered the answer inside it.
       {...(isNativeTabStop ? { role: 'button', 'aria-label': blankName } : {})}
       {...(unavailable && { 'aria-disabled': true })}
+      data-pie-blank-id={id}
       tabIndex={isNativeTabStop ? 0 : -1}
       onClick={handleClick}
       onKeyDown={isNativeTabStop ? handleKeyDown : undefined}
@@ -578,6 +596,7 @@ function DragDropBlank({
         {...(maskId !== undefined && { [ANSWER_MASKING_CONTENT]: '' })}
         {...(isInnerDraggable ? { ...draggableAttributes(dragAttributes), ...tileA11y } : {})}
         {...dragListeners}
+        onKeyDown={handleDragHandleKeyDown}
       >
         <BlankContent
           id={id}

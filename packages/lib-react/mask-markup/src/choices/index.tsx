@@ -3,6 +3,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { findKey } from '@pie-element/shared-lodash';
+import { color } from '@pie-lib/render-ui';
 import Choice from './choice.js';
 import { DragDroppablePlaceholder } from '@pie-lib/drag';
 import { describeAvailableChoices, describeFocusTarget, positionAmong, translatorFor } from '../announcements.js';
@@ -107,7 +108,15 @@ export default class Choices extends React.Component {
       return foundChoice === undefined;
     });
     const besideMarkup = this.isBesideMarkup();
-    const elementStyle = { minWidth: '100px', ...this.getStyleForWrapper() };
+    const elementStyle = {
+      minWidth: '100px',
+      ...this.getStyleForWrapper(),
+      // The pool's tab stop is hidden, so focus on it shows on the pool it puts the choice down in.
+      ...(this.state.stopHasFocus && !disabled && {
+        outline: `3px solid ${color.buttonFocusOutline()}`,
+        outlineOffset: '2px',
+      }),
+    };
     // Only a live interaction has choices left to move to.
     const available = disabled
       ? null

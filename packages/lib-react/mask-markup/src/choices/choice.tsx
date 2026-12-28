@@ -49,8 +49,10 @@ const StyledMaskContainer: any = styled('span')(({ theme }) => ({
 
 const StyledChip: any = styled(Chip)(({selected}) => ({
   // White keeps the chip opaque when no theme is set; a selected chip is tinted, so it differs from one that
-  // only has keyboard focus by more than a hairline.
-  backgroundColor: selected ? color.primaryLight() : color.v('pie')('background', color.defaults.WHITE),
+  // only has keyboard focus by more than a hairline. The tint and the text on it are the theme's selected-choice
+  // pair, which mixes the text into the page by default: `primary-light` is unrelated to the text colour and
+  // was unreadable under the dark theme and several colour schemes.
+  backgroundColor: selected ? color.choiceSelectedBg() : color.v('pie')('background', color.defaults.WHITE),
   // A selected chip has a thick ring, drawn as an outline inside the border so selecting keeps the chip's
   // size, which a drag holds. An outline, unlike a box shadow, survives forced colours. Its opacity is
   // left alone: dimming the text would lower its contrast.
@@ -59,7 +61,7 @@ const StyledChip: any = styled(Chip)(({selected}) => ({
     outline: `3px solid ${color.buttonFocusOutline()}`,
     outlineOffset: '-3px',
   }),
-  color: color.text(),
+  color: selected ? color.choiceSelectedColor() : color.text(),
   alignItems: 'center',
   display: 'inline-flex',
   height: 'initial',

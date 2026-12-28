@@ -207,6 +207,20 @@ describe('DragInTheBlank live region from one drag to the next', () => {
     expect(results).toHaveLength(3);
   });
 
+  it('keeps focus in the blank that took a choice dropped by keyboard', async () => {
+    const { poolTile } = setup();
+
+    poolTile('alpha').focus();
+    press('Space', ' ');
+    press('Tab');
+    press('Space', ' ');
+
+    // dnd-kit puts focus back on the lifted tile in an animation frame; the blank takes it after that.
+    await vi.waitFor(() => {
+      expect(document.activeElement?.closest('[data-pie-blank-id="0"]')).not.toBeNull();
+    });
+  });
+
   it('says a click selection made after a keyboard drag was cancelled', () => {
     const { said, poolTile } = setup();
 

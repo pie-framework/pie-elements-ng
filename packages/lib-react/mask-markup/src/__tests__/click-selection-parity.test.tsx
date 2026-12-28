@@ -55,6 +55,62 @@ describe('a choice selected by click', () => {
     ).toHaveAttribute('aria-live', 'assertive');
   });
 
+  it('has Enter on a filled blank put the selected choice there, as the blank says', () => {
+    const onChange = vi.fn();
+
+    render(<DragInTheBlank {...props} value={{ 0: 'a' }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: beta' }));
+
+    const filled = document.querySelector('[data-pie-blank-id="0"] [tabindex="0"]') as HTMLElement;
+    act(() => filled.focus());
+    fireEvent.keyDown(filled, { code: 'Enter', key: 'Enter' });
+
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ 0: 'b' }));
+  });
+
+  it('leaves Enter to dnd-kit on a filled blank the answer eliminator blocks', () => {
+    const onChange = vi.fn();
+
+    render(<DragInTheBlank {...props} value={{ 0: 'a' }} eliminatedChoices={['placed:0']} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: beta' }));
+
+    const filled = document.querySelector('[data-pie-blank-id="0"] [tabindex]') as HTMLElement;
+    const event = new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true });
+    act(() => {
+      filled.dispatchEvent(event);
+    });
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('draws the selected choice in the theme\'s selected pair, not the primary tint', () => {
+    render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+    const tile = screen.getByRole('button', { name: 'Answer choice: alpha' });
+    const chip = () => tile.querySelector('.MuiChip-root') as HTMLElement;
+    const css = () => [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+    const rule = () => css().split('}').filter((r) => r.includes(`.${[...chip().classList].find((c) => c.startsWith('css-'))}`)).join('}');
+
+    expect(rule()).not.toContain('--pie-choice-selected-bg');
+    fireEvent.click(tile);
+
+    expect(rule()).toContain('--pie-choice-selected-bg');
+    expect(rule()).toContain('--pie-choice-selected-color');
+    expect(rule()).not.toContain('--pie-primary-light');
+  });
+
+  it('shows the pool\'s hidden tab stop by an outline on the pool while it has focus', () => {
+    render(<DragInTheBlank {...props} onChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+    const stop = screen.getByRole('button', { name: /^Press ENTER to leave selected answer choice unplaced/ });
+    const pool = stop.parentElement as HTMLElement;
+
+    expect(pool.style.outline).toBe('');
+    act(() => stop.focus());
+    expect(pool.style.outline).toContain('--pie-button-focus-outline');
+    act(() => stop.blur());
+    expect(pool.style.outline).toBe('');
+  });
+
   it('leaves a blank that takes focus quiet while nothing is selected', () => {
     const { container } = render(<DragInTheBlank {...props} onChange={vi.fn()} />);
 
