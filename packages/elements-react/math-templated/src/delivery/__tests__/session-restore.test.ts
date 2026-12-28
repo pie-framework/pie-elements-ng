@@ -129,4 +129,20 @@ describe('math-templated session set while the answer box is shown', () => {
     await settle();
     expect(shown(el).r0).toBe('1');
   });
+
+  it('shows the answers to another question of the controller with the same boxes', async () => {
+    // The controller's model has no id.
+    const { id: _id, ...viewModel } = model;
+    const controllerModel = (prompt: string) => ({ ...viewModel, prompt });
+    const el = await mount(controllerModel('<p>One</p>'), {}, 2);
+    await type(el, '1');
+    const earlier = structuredClone(el.session);
+    await type(el, '2');
+
+    el.model = controllerModel('<p>Two</p>');
+    el.session = earlier;
+
+    await settle();
+    expect(shown(el).r0).toBe('1');
+  });
 });

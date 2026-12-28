@@ -52,6 +52,8 @@ describe('latex-bridge', () => {
       ['9\\\\begin{matrix}a\\\\ b\\end{matrix}', '9\\begin{matrix}a\\\\ b\\end{matrix}'],
       ['\\begin{bmatrix} & \\\\  & 9\\\\end{bmatrix}', '\\begin{bmatrix} & \\\\  & 9\\end{bmatrix}'],
       ['\\begin{matrix}9\\\\left(3\\right)\\end{matrix}', '\\begin{matrix}9\\left(3\\right)\\end{matrix}'],
+      ['\\begin{matrix}9\\\\frac{1}{2} & 2\\\\ 3 & 4\\end{matrix}', '\\begin{matrix}9\\frac{1}{2} & 2\\\\ 3 & 4\\end{matrix}'],
+      ['\\begin{matrix}9\\\\text{ab} & 2\\end{matrix}', '\\begin{matrix}9\\text{ab} & 2\\end{matrix}'],
       ['\\left\\{9\\\\right\\}', '\\left\\{9\\right\\}'],
       ['9\\\\%', '9\\%'],
       ['\\left|9\\\\right|', '\\left|9\\right|'],
@@ -186,6 +188,15 @@ describe('latex-bridge', () => {
       ['9\\\\%response\\%', '9\\%response\\%'],
     ])('are dropped from %s when it is saved', (latex, saved) => {
       expect(fromMathLive(latex)).toEqual(saved);
+    });
+
+    it.each([
+      '\\begin{matrix}1\\ & 2\\\\ 3\\ & 4\\end{matrix}',
+      '\\begin{matrix}1 & 2\\\\\\ 3 & 4\\end{matrix}',
+    ])('are told from the spaces at the edge of a cell when %s is loaded', (saved) => {
+      expect(loadableAnswer(saved)).toEqual(saved);
+      expect(toFieldValue(saved)).toEqual(saved);
+      expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${saved}}`);
     });
 
     it('are dropped from long latex without rescanning it', () => {

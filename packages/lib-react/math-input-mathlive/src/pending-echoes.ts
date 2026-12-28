@@ -1,7 +1,21 @@
-// @ts-nocheck
-
 /** How long a reported value is still recognized when the parent hands it back. */
 export const ECHO_LIFETIME_MS = 5000;
+
+interface Echo {
+  value: string;
+  expires: number;
+}
+
+/** What a student entered, as `math-inline` and `math-templated` store it. */
+interface MathAnswers {
+  answers?: unknown;
+  response?: unknown;
+  completeAnswer?: unknown;
+}
+
+interface MathSession extends MathAnswers {
+  id?: string;
+}
 
 /**
  * The values a component reported to its parent and may still get back.
@@ -11,10 +25,10 @@ export const ECHO_LIFETIME_MS = 5000;
  * component never reported was set by the parent and has to be shown.
  */
 export class PendingEchoes {
-  entries = [];
+  entries: Echo[] = [];
 
   /** Record a value, before telling the parent. */
-  push(value) {
+  push(value: string): void {
     this.forgetExpired();
     this.entries.push({ value, expires: Date.now() + ECHO_LIFETIME_MS });
   }
@@ -23,7 +37,7 @@ export class PendingEchoes {
    * Whether `value` is an echo. Echoes arrive in the order they were reported, so this forgets
    * everything reported before it. It keeps the value itself: a parent may hand it back twice.
    */
-  take(value) {
+  take(value: string | undefined): boolean {
     this.forgetExpired();
 
     const index = this.entries.findIndex((entry) => entry.value === value);
@@ -37,28 +51,28 @@ export class PendingEchoes {
     return true;
   }
 
-  clear() {
+  clear(): void {
     this.entries = [];
   }
 
-  forgetExpired() {
+  forgetExpired(): void {
     const now = Date.now();
 
     this.entries = this.entries.filter(({ expires }) => expires > now);
   }
 }
 
-const clone = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const clone = <T>(value: T): T => (value === undefined ? value : JSON.parse(JSON.stringify(value)));
 
 /** The same text for the same content, whatever order a store returned the keys in. */
-const signature = (value) =>
-  JSON.stringify(value, (_key, v) =>
+const signature = (value: unknown): string =>
+  JSON.stringify(value, (_key, v: unknown) =>
     v && typeof v === 'object' && !Array.isArray(v)
       ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
       : v,
   );
 
-const sessionKey = ({ answers, response } = {}) => signature({ answers, response });
+const sessionKey = ({ answers, response }: MathAnswers = {}): string => signature({ answers, response });
 
 /**
  * `PendingEchoes` for the session of a math element: a host that keeps its own copy hands it back
@@ -70,11 +84,11 @@ const sessionKey = ({ answers, response } = {}) => signature({ answers, response
  * an echo until that state expires.
  */
 export class SessionEchoes {
-  pending = new PendingEchoes();
-  latest = undefined;
+  private pending = new PendingEchoes();
+  private latest: MathAnswers | undefined = undefined;
 
   /** Write the student's changes into the element's session. */
-  change(session, changes) {
+  change(session: MathSession, changes: MathAnswers): void {
     this.pending.push(sessionKey(session));
     Object.assign(session, changes);
 
@@ -86,10 +100,10 @@ export class SessionEchoes {
    * Receive the session a host sets. A late echo gets the newer answers written into it; any other
    * session is left as the host set it.
    *
-   * @param {object} next the session being set
-   * @param {object} [current] the element's session until now
+   * @param next the session being set
+   * @param current the element's session until now
    */
-  receive(next, current) {
+  receive(next: MathSession | null | undefined, current?: MathSession | null): void {
     const key = next ? sessionKey(next) : undefined;
     const latestKey = this.latest && sessionKey(this.latest);
 
@@ -118,7 +132,7 @@ export class SessionEchoes {
     }
   }
 
-  clear() {
+  clear(): void {
     this.pending.clear();
     this.latest = undefined;
   }

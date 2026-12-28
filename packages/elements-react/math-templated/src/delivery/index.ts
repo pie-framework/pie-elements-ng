@@ -39,8 +39,10 @@ export default class MathTemplated extends HTMLElement {
   }
 
   set model(m) {
-    // Answers to another question are no echo of these.
-    if (m?.id !== this._model?.id || m?.markup !== this._model?.markup) {
+    // Answers to another question are no echo of these. The controller's model has no id.
+    const question = (model) => [model?.id, model?.prompt, model?.markup].join('\n');
+
+    if (question(m) !== question(this._model)) {
       this._sessionEchoes.clear();
     }
 

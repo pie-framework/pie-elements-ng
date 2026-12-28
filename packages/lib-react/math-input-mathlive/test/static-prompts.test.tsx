@@ -779,13 +779,14 @@ describe('Static: answer blocks / prompts', () => {
     });
 
     // stub ranges are [0,5] for r1, [10,15] for r2
-    const press = (init, { platform = 'MacIntel', at = 12 } = {}) => {
+    const press = (init, { platform = 'MacIntel', at = 12, mode = 'math' } = {}) => {
       vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
 
       const s = make();
       const event = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn(), ...init };
 
       s.mathField = stubField({ r1: '1', r2: '23' }, { ranges: [[at, at]] });
+      s.mathField.mode = mode;
       s.onFieldEdge(event);
 
       return { offset: s.mathField.selection.ranges[0][0], handled: event.preventDefault.mock.calls.length > 0 };
@@ -819,6 +820,11 @@ describe('Static: answer blocks / prompts', () => {
 
     it('do nothing outside every block', () => {
       expect(press({ key: 'Home' }, { at: 20 })).toEqual({ offset: 20, handled: false });
+    });
+
+    // MathLive ends the command on these keys too, and moves the caret out of the block.
+    it('keep it in its answer block while a command is typed', () => {
+      expect(press({ key: 'Home' }, { mode: 'latex' })).toEqual({ offset: 10, handled: true });
     });
   });
 

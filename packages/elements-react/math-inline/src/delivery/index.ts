@@ -202,8 +202,10 @@ export default class MathInline extends HTMLElement {
   }
 
   set model(m) {
-    // Answers to another question are no echo of these.
-    if (m?.id !== this._model?.id || m?.config?.expression !== this._model?.config?.expression) {
+    // Answers to another question are no echo of these. The controller puts the question's id in `config`.
+    const question = (model) => [model?.id, model?.config?.id, model?.config?.expression].join('\n');
+
+    if (question(m) !== question(this._model)) {
       this._sessionEchoes.clear();
     }
 
