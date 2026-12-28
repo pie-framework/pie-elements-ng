@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogs } from '../../i18n/index.js';
 import {
   applyPlacement,
@@ -238,6 +238,19 @@ describe('author text', () => {
     const escaped = { ...config, answers: [{ id: 'a', title: '<p>x &lt; y</p>' }] };
 
     expect(describeSelection(t, escaped, 'a')).toBe('Selected answer choice x < y. Use TAB to choose a drop area.');
+  });
+
+  describe('without a DOM', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('leaves no tag behind, not even one nested inside another', () => {
+      vi.stubGlobal('DOMParser', undefined);
+      const nested = { ...config, answers: [{ id: 'a', title: '<p>Al<scr<script>ipt>pha</p>' }] };
+
+      expect(describeSelection(t, nested, 'a')).toBe('Selected answer choice Aliptpha. Use TAB to choose a drop area.');
+    });
   });
 });
 

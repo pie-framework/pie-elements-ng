@@ -31,8 +31,10 @@ const stripHtml = (html?: string) => {
     return '';
   }
 
+  // Without a DOM, drop the tags and then any angle bracket left over, so a nested `<scr<script>ipt>`
+  // cannot come back together as a tag. The result is only ever rendered as text.
   if (typeof DOMParser === 'undefined') {
-    return html.replace(/<[^>]*>/g, '').trim();
+    return html.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
   }
 
   return (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').trim();
