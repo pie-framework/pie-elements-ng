@@ -474,7 +474,8 @@ function DragDropBlank({
     } else if (selectedItem) {
       // Something else is selected — place it here, whether this blank is currently
       // empty or already filled (the same commitPlacement logic drag-and-drop uses).
-      if (e?.currentTarget && e.currentTarget === document.activeElement) {
+      // Only an empty blank changes role when it is filled; a filled one keeps its answer's own focus.
+      if (!choice && e?.currentTarget && e.currentTarget === e.currentTarget.ownerDocument.activeElement) {
         setHoldsFocus(true);
       }
 
