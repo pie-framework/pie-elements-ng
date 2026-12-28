@@ -18,7 +18,7 @@ export default {
     },
     foldLetterVariants: {
       label: 'Accept Arabic Spelling Variants',
-      settings: true,
+      settings: false,
     },
     settingsPanelDisabled: false,
   },

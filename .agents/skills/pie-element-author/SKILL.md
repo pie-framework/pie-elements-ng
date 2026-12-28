@@ -172,7 +172,7 @@ function emitModelUpdate(patch: Record<string, unknown>) {
 </script>
 ```
 
-Settings come from `configuration`: each entry's `label` names its field and its setting, and `settings: true` offers the setting. Lay the view out with `ConfigLayout` and `SettingsPanel` from `@pie-lib/config-ui-svelte`, hiding the panel when `config.settingsPanelDisabled` is true, and pass each rich-text field's label to `EditableHtml` as `ariaLabel`, since its visible label is not tied to the text box. `simple-cloze` is the smallest complete example. An author view that cannot edit yet still declares both properties and sets `supports.esm.author: false` in `src/runtime-support.ts`, as `mc-populated-blank` does.
+Settings come from `configuration`: each entry's `label` names its field and its setting, and `settings: true` offers the setting. A setting added to a published element defaults to `settings: false` and is listed in `docs/AUTHORING_OPTIONS.md` (`AGENTS.md`, New Authoring Options). Lay the view out with `ConfigLayout` and `SettingsPanel` from `@pie-lib/config-ui-svelte`, hiding the panel when `config.settingsPanelDisabled` is true, and pass each rich-text field's label to `EditableHtml` as `ariaLabel`, since its visible label is not tied to the text box. `simple-cloze` is the smallest complete example. An author view that cannot edit yet still declares both properties and sets `supports.esm.author: false` in `src/runtime-support.ts`, as `mc-populated-blank` does.
 
 ## Testing Requirements
 
@@ -204,6 +204,7 @@ Tests must cover all 10 dimensions from `AGENTS.md`. At minimum:
 - [ ] `assertAuthorModelUpdate` from `@pie-element/shared-test-utils` passes for an edit, and the returned event's `detail.update` is the whole edited model.
 - [ ] A second edit builds on the first.
 - [ ] Configured labels name the fields and settings, a `settings: false` entry leaves its setting out, and `settingsPanelDisabled: true` hides the panel.
+- [ ] A setting added to a published element is absent by default and appears with `settings: true`.
 - [ ] A placeholder author view runs `assertAuthorElementProperties` instead.
 
 **E2E / accessibility** (Playwright):

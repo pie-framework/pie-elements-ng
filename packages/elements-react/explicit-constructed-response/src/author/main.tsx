@@ -21,6 +21,14 @@ import type {
   ExplicitConstructedResponseModel,
 } from '../types.js';
 
+/** The help text under each answer-matching toggle, which states what the option accepts. */
+const MATCHING_HELP = {
+  ignoreCase: 'Capital and small letters match: "paris" is accepted for "Paris".',
+  collapseWhitespace: 'Repeated spaces count as one space.',
+  ignoreSlashSpacing: 'Spaces around a slash are ignored: "3 / 4" is accepted for "3/4".',
+  ignoreAccents: 'Accents are ignored: "cafe" is accepted for "café", and "ano" for "año".',
+};
+
 /** The model the author edits; the host sets `errors` from the controller's `validate()`. */
 export type AuthorModel = Partial<ExplicitConstructedResponseModel> & {
   choices: Choices;
@@ -362,10 +370,22 @@ export class Main extends React.Component<MainProps, State> {
     const panelSettings = {
       partialScoring: partialScoring.settings && toggle(partialScoring.label),
       maxLengthPerChoiceEnabled: maxLengthPerChoice.settings && toggle(maxLengthPerChoice.label),
-      ignoreCase: ignoreCase.settings && toggle(ignoreCase.label),
-      collapseWhitespace: collapseWhitespace.settings && toggle(collapseWhitespace.label),
-      ignoreSlashSpacing: ignoreSlashSpacing.settings && toggle(ignoreSlashSpacing.label),
-      ignoreAccents: ignoreAccents.settings && toggle(ignoreAccents.label),
+      ignoreCase: ignoreCase.settings && {
+        ...toggle(ignoreCase.label),
+        helperText: MATCHING_HELP.ignoreCase,
+      },
+      collapseWhitespace: collapseWhitespace.settings && {
+        ...toggle(collapseWhitespace.label),
+        helperText: MATCHING_HELP.collapseWhitespace,
+      },
+      ignoreSlashSpacing: ignoreSlashSpacing.settings && {
+        ...toggle(ignoreSlashSpacing.label),
+        helperText: MATCHING_HELP.ignoreSlashSpacing,
+      },
+      ignoreAccents: ignoreAccents.settings && {
+        ...toggle(ignoreAccents.label),
+        helperText: MATCHING_HELP.ignoreAccents,
+      },
       'language.enabled': language.settings && toggle(language.label, true),
       language: language.settings && language.enabled && dropdown(languageChoices.label, languageChoices.options),
       'responseAreaInputConfiguration.inputConfiguration.characters.disabled':

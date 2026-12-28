@@ -200,6 +200,14 @@ The environment's mode selects how a delivery element renders:
 
 Authoring is the separate author custom element (`./author`) and has no mode.
 
+### New Authoring Options
+
+A settings-panel option added to a published element ships hidden, with `settings: false` in its
+configuration defaults, because every host that upgrades would otherwise show authors a control its
+product has not planned for. A host offers it with `settings: true`. Add the option to
+[`docs/AUTHORING_OPTIONS.md`](docs/AUTHORING_OPTIONS.md) in the same change, and give its toggle
+help text where the label alone does not say what it does.
+
 ## Build System
 
 - **Vite**: each package's `build` script runs the lanes it has (Node/builder ESM, browser ESM, the browser editor-runtime variant, legacy print, IIFE), most from shared configs in `tools/vite` ([Build Pipeline](docs/PACKAGING_ARCHITECTURE.md#build-pipeline))

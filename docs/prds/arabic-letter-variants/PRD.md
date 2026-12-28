@@ -13,7 +13,7 @@ This PRD adds that choice to both elements. Sessions, delivery and the learner's
 - An author can make a response accept answers that differ from the key only in those four variants.
 - In explicit-constructed-response the choice is per response area, so one item can assess spelling in one blank and tolerate it in another.
 - Items without the setting, every item authored today included, score exactly as they do now.
-- Authors see the control without host changes; a host can still hide it.
+- The host decides whether authors see the control; it is hidden until the host offers it.
 
 ## Non-goals
 
@@ -27,9 +27,9 @@ This PRD adds that choice to both elements. Sessions, delivery and the learner's
 
 - **Model, simple-cloze**: `foldLetterVariants`, boolean, default `false`. Only `true` turns it on, so a stored `null` stays strict, the case PIE-978 hit for spellcheck.
 - **Model, explicit-constructed-response**: `foldLetterVariantsEnabled`, boolean, default `false`, the item-level switch, mirroring `maxLengthPerChoiceEnabled`. `foldLetterVariantsPerChoice`, `boolean[]`, indexed by response area, named after its sibling `maxLengthPerChoice` and following its area through add, delete and reorder in the markup. An area folds only when `foldLetterVariantsEnabled` is `true` and its entry is `true`, so switching the item off disables every area without erasing the per-area choices.
-- **Configuration**: `foldLetterVariants` in both elements, `{ settings, label }`, with `settings: true` and label "Accept Arabic Spelling Variants" by default, in the Title Case of the neighbouring panel labels. `settings: false` hides the control and leaves model values in force.
+- **Configuration**: `foldLetterVariants` in both elements, `{ settings, label }`, with `settings: false` and label "Accept Arabic Spelling Variants" by default, in the Title Case of the neighbouring panel labels. A host offers the control with `settings: true`; while it is hidden, model values stay in force.
 - **Controller**: passes `foldLetterVariants` to `normalizeResponse` on both sides of the comparison: simple-cloze in `getCorrectness`, explicit-constructed-response per area in `getScore` and `getLogTrace`, so `outcome()`, evaluate-mode correctness and the trace log agree. `validate()` and `createCorrectResponseSession()` are unchanged. The fields are not passed to the delivery model.
-- **Authoring surface**: both elements add the toggle to the settings panel's Settings group, off by default; in simple-cloze it sets `foldLetterVariants`, in explicit-constructed-response `foldLetterVariantsEnabled`. Turning it on in explicit-constructed-response shows an "Accept Arabic spelling variants" toggle in each response area's section beside "Maximum length (characters)", off until the author turns it on, and lists every area in that section, as `maxLengthPerChoiceEnabled` already does. Under each toggle, help text names the four variants: "Accepts أ إ آ ٱ as ا, ignores tashkeel, accepts ه for ة and ي for ى." The help text is fixed; hosts reword the label through configuration.
+- **Authoring surface**: where the host offers it, both elements add the toggle to the settings panel's Settings group, off by default; in simple-cloze it sets `foldLetterVariants`, in explicit-constructed-response `foldLetterVariantsEnabled`. Turning it on in explicit-constructed-response shows an "Accept Arabic spelling variants" toggle in each response area's section beside "Maximum length (characters)", off until the author turns it on, and lists every area in that section, as `maxLengthPerChoiceEnabled` already does. Under each toggle, help text names the four variants: "Accepts أ إ آ ٱ as ا, ignores tashkeel, accepts ه for ة and ي for ى." The help text is fixed; hosts reword the label through configuration.
 
 ## Worked example
 
@@ -43,7 +43,7 @@ The per-area toggle's accessible name carries the area number, "Accept Arabic sp
 
 ## Decisions
 
-- **Control shown by default**, `settings: true`. Every author gets one panel row, off by default, beside explicit-constructed-response's existing "Disable Spanish Characters"; the per-area toggles appear only once it is on. Turning it on by mistake has no effect on non-Arabic text, and hiding it would have made the feature depend on a configuration change in each host that authors Arabic.
+- **Control hidden by default**, `settings: false`. An element upgrade reaches every host's authors, and a control the host has not planned for arrives without its training or help pages. The cost is a configuration change in each host that authors Arabic.
 - **Help text lists the four variants.** Turning the fold on is an assessment-validity call, so the author sees exactly what it forgives.
 
 ## Open questions

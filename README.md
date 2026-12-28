@@ -196,6 +196,7 @@ See [docs/PRINT_SUPPORT.md](docs/PRINT_SUPPORT.md) for complete documentation.
 
 - [Architecture](docs/ARCHITECTURE.md) - Detailed architecture and design decisions
 - [Print Support](docs/PRINT_SUPPORT.md) - Print architecture and usage
+- [Opt-in Authoring Options](docs/AUTHORING_OPTIONS.md) - Settings hidden from authors until a host offers them
 - [Element Interfaces and JSON Schemas](docs/ELEMENT_SCHEMAS.md) - Declaring an element's model, configuration and session, and using the published schemas
 - [Real-device testing](docs/DEVICE_TESTING.md) - Which touch tests run on BrowserStack's devices, and what they may use
 

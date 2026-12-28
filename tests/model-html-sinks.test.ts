@@ -92,6 +92,7 @@ const isSanitized = (file: string, sink: string) =>
   SANITIZING_HELPERS.some(([listed, call]) => listed === file && sink.includes(call));
 
 describe('model HTML sinks', () => {
+  // Reading every source file outlasts the default timeout on a busy machine.
   test('sanitize what they write, or are listed as writing element-built markup', () => {
     const files = SOURCES.flatMap((pattern) =>
       globSync(pattern, { cwd: root, ignore: IGNORE })
@@ -118,5 +119,5 @@ describe('model HTML sinks', () => {
 
     expect(files.length).toBeGreaterThan(100);
     expect(unsanitized).toEqual([]);
-  });
+  }, 60_000);
 });

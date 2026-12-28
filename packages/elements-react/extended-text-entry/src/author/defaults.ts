@@ -70,7 +70,7 @@ export default {
     },
     playerPasteFormatting: {
       label: 'Students paste plain text',
-      settings: true,
+      settings: false,
     },
     equationEditor: {
       settings: false,
