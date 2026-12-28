@@ -14,8 +14,9 @@ async function gaps(page: Page, customType: string, template: string) {
   await page.waitForSelector('.pie-blank-slot', { timeout: 20_000 });
   await page.evaluate(
     ([customType, template]) => {
-      let el = document.querySelector('.mc-populated-blank-root') as any;
-      while (!el.localName.includes('-') || !el.model) el = el.parentElement;
+      const root = document.querySelector('.mc-populated-blank-root') as HTMLElement;
+      let el = root as HTMLElement & { model?: Record<string, unknown> };
+      while (!el.model) el = el.parentElement as HTMLElement;
       el.model = { ...el.model, customType, template };
     },
     [customType, template]
