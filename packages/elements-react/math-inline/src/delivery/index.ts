@@ -230,10 +230,7 @@ export default class MathInline extends HTMLElement {
   }
 
   sessionChanged(s) {
-    Object.keys(s).map((key) => {
-      this._session[key] = s[key];
-    });
-    this._sessionEchoes.report(this._session);
+    this._sessionEchoes.change(this._session, s);
 
     this.sessionChangedEventCaller();
     log('session: ', this._session);

@@ -103,6 +103,20 @@ describe('math-templated session set while the answer box is shown', () => {
     expect(el.session.answers?.r0.value).toBe('1234');
   });
 
+  it('keeps the first keys when the host hands back a session copied before them', async () => {
+    const el = await mount(model, { id: 's' }, 2);
+    const untouched = structuredClone(el.session);
+    await type(el, '1');
+    await type(el, '2');
+
+    el.session = untouched;
+    await settle();
+    expect(shown(el).r0).toBe('12');
+
+    await type(el, '3');
+    expect(el.session.answers?.r0.value).toBe('123');
+  });
+
   it('shows the answers to another question, even when they equal earlier keys', async () => {
     const el = await mount(model, {}, 2);
     await type(el, '1');

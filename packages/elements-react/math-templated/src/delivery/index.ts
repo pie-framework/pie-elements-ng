@@ -75,10 +75,7 @@ export default class MathTemplated extends HTMLElement {
 
   onSessionChange(session) {
     // you can add an extra step here to validate session
-    Object.keys(session).map((key) => {
-      this._session[key] = session[key];
-    });
-    this._sessionEchoes.report(this._session);
+    this._sessionEchoes.change(this._session, session);
 
     this.sessionChangedEventCaller();
     this.render();

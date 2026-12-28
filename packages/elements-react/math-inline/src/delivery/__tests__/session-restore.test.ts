@@ -104,6 +104,20 @@ describe('math-inline session set while the answer box is shown', () => {
     expect(el.session.answers?.r1.value).toBe('1234');
   });
 
+  it('keeps the first keys when the host hands back a session copied before them', async () => {
+    const el = await mount(model('Advanced Multi'), { id: 's' }, 1);
+    const untouched = structuredClone(el.session);
+    await type(el, '1');
+    await type(el, '2');
+
+    el.session = untouched;
+    await settle();
+    expect(shown(el).r1).toBe('12');
+
+    await type(el, '3');
+    expect(el.session.answers?.r1.value).toBe('123');
+  });
+
   it('shows the answers to another question, even when they equal earlier keys', async () => {
     const el = await mount(model('Advanced Multi'), {}, 1);
     await type(el, '1');
@@ -126,7 +140,12 @@ describe('math-inline session set while the answer box is shown', () => {
       await vi.waitFor(() => expect(el.session.response).toBe(value));
     };
 
+    const untouched = structuredClone(el.session);
     await typeSimple('1');
+    el.session = untouched;
+    await settle();
+    expect(field.value).toBe('1');
+
     const earlier = structuredClone(el.session);
     await typeSimple('12');
     el.session = earlier;

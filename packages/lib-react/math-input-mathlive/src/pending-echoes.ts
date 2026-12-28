@@ -62,16 +62,24 @@ const sessionKey = ({ answers, response } = {}) => signature({ answers, response
 
 /**
  * `PendingEchoes` for the session of a math element: a host that keeps its own copy hands it back
- * through the element's `session` property.
+ * through the element's `session` property. A host may copy a state at any time until the next key,
+ * so `pending` holds the states that keys replaced, the one the host set included, each from the
+ * moment it was replaced.
+ *
+ * A reset equals the state before the first key when that had no answers either, so it is taken for
+ * an echo until that state expires.
  */
 export class SessionEchoes {
   pending = new PendingEchoes();
   latest = undefined;
 
-  /** Record the session as the element just changed it. */
-  report({ answers, response, completeAnswer }) {
+  /** Write the student's changes into the element's session. */
+  change(session, changes) {
+    this.pending.push(sessionKey(session));
+    Object.assign(session, changes);
+
+    const { answers, response, completeAnswer } = session;
     this.latest = clone({ answers, response, completeAnswer });
-    this.pending.push(sessionKey(this.latest));
   }
 
   /**
@@ -92,13 +100,21 @@ export class SessionEchoes {
 
     const sameSession = next?.id === undefined || current?.id === undefined || next.id === current.id;
 
-    if (!next || !this.latest || !sameSession || !this.pending.take(key)) {
+    if (!next || !this.latest || !sameSession) {
       this.clear();
       return;
     }
 
-    if (key !== latestKey) {
+    if (this.pending.take(key)) {
       Object.assign(next, clone(this.latest));
+      return;
+    }
+
+    // Every replaced state is older than the latest one.
+    this.pending.clear();
+
+    if (key !== latestKey) {
+      this.latest = undefined;
     }
   }
 

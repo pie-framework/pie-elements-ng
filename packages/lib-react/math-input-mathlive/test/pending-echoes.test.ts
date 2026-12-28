@@ -61,16 +61,14 @@ describe('PendingEchoes', () => {
 describe('SessionEchoes', () => {
   const answers = (value: string) => ({ r1: { value } });
 
-  /** The element's own session after a student typed each value, and the echoes of it. */
+  const change = (value: string) => ({ answers: answers(value), completeAnswer: `x=${value}` });
+
+  /** The element's own session, restored with an answer, after a student typed each value. */
   const typed = (...values: string[]) => {
     const echoes = new SessionEchoes();
-    const session: Record<string, unknown> = { id: 's1' };
+    const session: Record<string, unknown> = { id: 's1', answers: answers('0') };
 
-    values.forEach((value) => {
-      session.answers = answers(value);
-      session.completeAnswer = `x=${value}`;
-      echoes.report(session);
-    });
+    values.forEach((value) => echoes.change(session, change(value)));
 
     return { echoes, session };
   };
@@ -86,26 +84,88 @@ describe('SessionEchoes', () => {
 
   it('writes the newer Simple response into a late echo', () => {
     const echoes = new SessionEchoes();
+    const session = {};
 
-    echoes.report({ response: '1' });
-    echoes.report({ response: '12' });
+    echoes.change(session, { response: '1' });
+    echoes.change(session, { response: '12' });
     const late = { response: '1' };
 
-    echoes.receive(late, { response: '12' });
+    echoes.receive(late, session);
 
     expect(late.response).toEqual('12');
   });
 
   it('recognizes an echo whose keys a store reordered', () => {
     const echoes = new SessionEchoes();
+    const session = {};
 
-    echoes.report({ answers: { r1: { value: '1' }, r2: { value: '' } } });
-    echoes.report({ answers: { r1: { value: '12' }, r2: { value: '' } } });
+    echoes.change(session, { answers: { r1: { value: '1' }, r2: { value: '' } } });
+    echoes.change(session, { answers: { r1: { value: '12' }, r2: { value: '' } } });
     const late = { answers: { r2: { value: '' }, r1: { value: '1' } } };
 
-    echoes.receive(late, {});
+    echoes.receive(late, session);
 
     expect(late.answers.r1.value).toEqual('12');
+  });
+
+  it.each([
+    ['with an answer', { id: 's1', answers: answers('0') }],
+    ['without answers', { id: 's1' }],
+  ])('writes the first keys into a copy from before them, of a session %s', (_name, session) => {
+    const echoes = new SessionEchoes();
+    const untouched = structuredClone(session);
+
+    echoes.receive(session, undefined);
+    echoes.change(session, change('1'));
+    echoes.receive(untouched, session);
+
+    expect(untouched).toEqual({ id: 's1', ...change('1') });
+  });
+
+  it('writes the newer answers into a copy made after a long pause, right before the next key', () => {
+    const { echoes, session } = typed('1');
+
+    vi.advanceTimersByTime(ECHO_LIFETIME_MS * 2);
+    const late = structuredClone(session);
+    echoes.change(session, change('12'));
+    vi.advanceTimersByTime(ECHO_LIFETIME_MS - 1);
+    echoes.receive(late, session);
+
+    expect(late.answers).toEqual(answers('12'));
+  });
+
+  it('recognizes a late echo of an answer the student typed twice', () => {
+    const { echoes, session } = typed('1', '12', '1');
+
+    echoes.receive({ id: 's1', answers: answers('1') }, session);
+    const late = { id: 's1', answers: answers('12') };
+    echoes.receive(late, session);
+
+    expect(late.answers).toEqual(answers('1'));
+  });
+
+  it('leaves a reset to no answers once the state before the first key expired', () => {
+    const echoes = new SessionEchoes();
+    const session = { id: 's1' };
+
+    echoes.change(session, change('1'));
+    vi.advanceTimersByTime(ECHO_LIFETIME_MS);
+    echoes.change(session, change('12'));
+    const reset = { id: 's1' };
+    echoes.receive(reset, session);
+
+    expect(reset).toEqual({ id: 's1' });
+  });
+
+  it('leaves an earlier answer set after the host handed back the latest one', () => {
+    const { echoes, session } = typed('1', '12');
+    const latest = structuredClone(session);
+    const earlier = { id: 's1', answers: answers('1') };
+
+    echoes.receive(latest, session);
+    echoes.receive(earlier, latest);
+
+    expect(earlier.answers).toEqual(answers('1'));
   });
 
   it('keeps recognizing late echoes after the host re-sent the object the element writes to', () => {
