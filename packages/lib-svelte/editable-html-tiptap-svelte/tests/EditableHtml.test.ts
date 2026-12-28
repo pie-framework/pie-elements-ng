@@ -659,8 +659,10 @@ describe('EditableHtml styles', () => {
 });
 
 describe('EditableHtml pressed buttons', () => {
-  const pressed = (target: HTMLElement, title: string) =>
-    target.querySelector(`button[title="${title}"]`)?.getAttribute('aria-pressed');
+  const button = (target: HTMLElement, name: string) =>
+    target.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
+  const pressed = (target: HTMLElement, name: string) =>
+    button(target, name)?.getAttribute('aria-pressed');
 
   it('presses Bold as soon as it is clicked with nothing selected', () => {
     const { target, editor } = mountEditor({ markup: '<p>Hello</p>' });
@@ -668,7 +670,7 @@ describe('EditableHtml pressed buttons', () => {
     flushSync();
     expect(pressed(target, 'Bold')).toBe('false');
 
-    (target.querySelector('button[title="Bold"]') as HTMLButtonElement).click();
+    button(target, 'Bold')?.click();
     flushSync();
     expect(pressed(target, 'Bold')).toBe('true');
   });
@@ -687,11 +689,11 @@ describe('EditableHtml pressed buttons', () => {
   it('presses the current alignment in the alignment menu', () => {
     const { target, editor } = mountEditor({ markup: '<p style="text-align: center">Hello</p>' });
     editor.commands.setTextSelection(3);
-    (target.querySelector('button[title="Text Alignment"]') as HTMLButtonElement).click();
+    button(target, 'Text Alignment')?.click();
     flushSync();
 
     expect(
-      ['Align Left', 'Align Center', 'Align Right'].map((title) => pressed(target, title))
+      ['Align Left', 'Align Center', 'Align Right'].map((name) => pressed(target, name))
     ).toEqual(['false', 'true', 'false']);
   });
 
@@ -700,8 +702,8 @@ describe('EditableHtml pressed buttons', () => {
     editor.chain().focus().insertTable({ rows: 2, cols: 2 }).run();
     flushSync();
 
-    for (const title of ['Add Row', 'Delete Row', 'Add Column', 'Delete Column', 'Delete Table']) {
-      expect(pressed(target, title), title).toBeNull();
+    for (const name of ['Add Row', 'Delete Row', 'Add Column', 'Delete Column', 'Delete Table']) {
+      expect(pressed(target, name), name).toBeNull();
     }
     expect(pressed(target, 'Toggle Table Border')).not.toBeNull();
   });
