@@ -5,7 +5,6 @@ import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { difference, isEqual } from '@pie-element/shared-lodash';
 import { styled } from '@mui/material/styles';
-import { DragOverlay } from '@dnd-kit/core';
 
 import { Collapsible as CollapsibleImport, color, createUniqueId, Feedback as FeedbackImport, hasMedia, hasText, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
@@ -41,7 +40,7 @@ const Feedback = unwrapReactInteropSymbol(FeedbackImport, 'Feedback') || unwrapR
 const Collapsible = unwrapReactInteropSymbol(CollapsibleImport, 'Collapsible') || unwrapReactInteropSymbol(renderUi.Collapsible, 'Collapsible');
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { createDragCollision, DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement } from '@pie-lib/drag';
+import { createDragCollision, DragPreviewOverlay, DragProvider, LiveAnnouncer, nextAnnouncement } from '@pie-lib/drag';
 import { authoredOrDefault } from '@pie-element/shared-i18n';
 import { catalogs } from '../i18n/index.js';
 
@@ -863,9 +862,9 @@ export class PlacementOrdering extends React.Component {
                 interactive region: that region scrolls horizontally, so it would clip the tile at its
                 edge and scroll under the drag as the tile overflowed it. Dropped tiles reflow at once,
                 so there is no drop animation to slide the preview back from. */}
-            <DragOverlay style={{ pointerEvents: 'none' }} dropAnimation={motionSafeDropAnimation(null)}>
+            <DragPreviewOverlay style={{ pointerEvents: 'none' }} dropAnimation={null}>
               {this.state.draggedTile ? <DragPreview tile={this.state.draggedTile} /> : null}
-            </DragOverlay>
+            </DragPreviewOverlay>
           </UiLayout>
         </PlacementOrderingContainer>
       </DragProvider>

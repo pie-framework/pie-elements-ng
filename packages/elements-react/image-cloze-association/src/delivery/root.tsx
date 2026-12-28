@@ -2,8 +2,7 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { DragOverlay } from '@dnd-kit/core';
-import { DragProvider, motionSafeDropAnimation, placedAnswerMaskingId } from '@pie-lib/drag';
+import { DragPreviewOverlay, DragProvider, placedAnswerMaskingId } from '@pie-lib/drag';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { color, createUniqueId, hasTextAlternative, Collapsible as CollapsibleImport, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport, hasText, hasMedia } from '@pie-lib/render-ui';
 
@@ -927,9 +926,9 @@ export class ImageClozeAssociationComponent extends React.Component {
         </StyledUiLayout>
         {/* Disable drop animation for valid drops to prevent visual snap-back */}
         {/* Keep default animation for invalid drops to show visual feedback */}
-        <DragOverlay dropAnimation={motionSafeDropAnimation(isValidDrop ? null : undefined)}>
+        <DragPreviewOverlay dropAnimation={isValidDrop ? null : undefined}>
           {this.renderDragOverlay()}
-        </DragOverlay>
+        </DragPreviewOverlay>
       </DragProvider>
     );
   }

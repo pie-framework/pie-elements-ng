@@ -12,6 +12,7 @@ import { useDraggableControl } from './draggable-control.js';
 import { useDropTarget } from './drop-target.js';
 import { createDragCollision } from './collision.js';
 import { motionSafeDropAnimation } from './drop-animation.js';
+import { DragPreviewOverlay } from './drag-preview-overlay.js';
 import {
   ANNOUNCEMENT_CLEAR_MS,
   WEBKIT_ANNOUNCEMENT_CLEAR_MS,
@@ -39,6 +40,7 @@ export type {
 } from './draggable-control.js';
 export type { DropTarget, DropTargetOptions, DropTargetProps } from './drop-target.js';
 export type { DragCollision, DragCollisionOptions, PointerCoordinates } from './collision.js';
+export type { DragPreviewOverlayProps } from './drag-preview-overlay.js';
 export type { Announcement, LiveAnnouncerProps } from './live-announcer.js';
 export type { MarkedDraggableAttributes } from './draggable-attributes.js';
 export type { AnswerMaskingOptions, AnswerMaskingTarget } from './answer-masking.js';
@@ -56,6 +58,7 @@ export {
   useDropTarget,
   createDragCollision,
   motionSafeDropAnimation,
+  DragPreviewOverlay,
   ANNOUNCEMENT_CLEAR_MS,
   WEBKIT_ANNOUNCEMENT_CLEAR_MS,
   announcementClearMs,

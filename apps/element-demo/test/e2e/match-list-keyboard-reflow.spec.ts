@@ -1,9 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import {
+  expectAnnounced,
   getSessionState,
   mountedElement,
   mountedElementSelector,
   openDeliverRoute,
+  pressInTurn,
+  recordAnnouncements,
   switchTab,
   updateModelInSource,
 } from './test-helpers';
@@ -37,10 +40,13 @@ const VIEWPORTS = [
 ];
 
 const responseAreas = (page: Page) => mountedElement(page).locator('[aria-labelledby]');
-const liveRegion = (page: Page) => page.locator('[id^="DndLiveRegion-"]');
+
+/** The element's announcer, which says the drag; dnd-kit's own region stays silent. */
+const ANNOUNCER = `${mountedElementSelector()} [role="status"]:not([id^="DndLiveRegion-"])`;
 
 /** Applies MODEL at the default viewport, where the Source tab is operable, then resizes. */
 async function openMatchList(page: Page, viewport: { width: number; height: number }) {
+  await recordAnnouncements(page, ANNOUNCER);
   await openDeliverRoute(page, 'match-list');
   await switchTab(page, 'source');
   await updateModelInSource(page, MODEL);
@@ -87,26 +93,22 @@ async function focusPoolChoice(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<st
   throw new Error(`${key} never reached a choice in the pool`);
 }
 
-/**
- * Picks up the focused choice with Space, moves it with Tab and drops it with Space. Each key waits
- * for dnd-kit's announcement of the one before, so it reaches an active, settled drag.
- */
-async function placeWithSpaceTabSpace(page: Page) {
-  await page.keyboard.press('Space');
-  // The element's i18n catalog words the announcements (choicesListA11y,
-  // overEmptyA11y): over the empty pool it says "Over Choices list. Currently
-  // empty."
-  await expect(liveRegion(page)).toContainText('Over Choices list');
-  await page.keyboard.press('Tab');
-  await expect(liveRegion(page)).not.toContainText('Choices list');
-  await page.keyboard.press('Space');
+/** Picks up the focused choice with Space, moves it with Tab and drops it with Space. */
+async function placeWithSpaceTabSpace(page: Page, choice: string) {
+  await pressInTurn(page, ['Space']);
+  await expectAnnounced(page, new RegExp(`^Selected answer choice ${choice}\\.`));
+  await pressInTurn(page, ['Tab']);
+  await expectAnnounced(page, new RegExp(`move selected answer choice ${choice} here`));
+  await pressInTurn(page, ['Space']);
 }
 
 async function expectPlacedInFirstArea(page: Page, choice: string, answerId: number) {
   await expect.poll(async () => (await getSessionState(page))?.value).toEqual({ 0: answerId });
   await expect(responseAreas(page).first()).toHaveText(choice);
-  // droppedA11y: "Dropped {choice} in {target}."
-  await expect(liveRegion(page)).toContainText(`Dropped ${choice} in`);
+  await expectAnnounced(
+    page,
+    new RegExp(`^Placed answer choice ${choice} in drop area for Object 1: Prompt one\\.`)
+  );
   await expect(mountedElement(page).locator('[data-tile-id$=":target-prompt-0"]')).toBeFocused();
 }
 
@@ -119,7 +121,7 @@ test.describe('match-list keyboard placement at 320 CSS px', () => {
     }) => {
       await openMatchList(page, viewport);
       expect(await focusPoolChoice(page, 'Tab')).toBe('Answer A');
-      await placeWithSpaceTabSpace(page);
+      await placeWithSpaceTabSpace(page, 'Answer A');
       await expectPlacedInFirstArea(page, 'Answer A', 0);
     });
 
@@ -128,7 +130,7 @@ test.describe('match-list keyboard placement at 320 CSS px', () => {
     }) => {
       await openMatchList(page, viewport);
       expect(await focusPoolChoice(page, 'Shift+Tab')).toBe('Answer B');
-      await placeWithSpaceTabSpace(page);
+      await placeWithSpaceTabSpace(page, 'Answer B');
       await expectPlacedInFirstArea(page, 'Answer B', 1);
     });
 

@@ -1,9 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import {
+  announcements,
   deliveryContainer,
+  expectAnnounced,
   getModelFromSource,
   getSessionState,
   openDeliverRoute,
+  pressInTurn,
+  recordAnnouncements,
   switchTab,
   updateModelInSource,
 } from './test-helpers';
@@ -19,38 +23,8 @@ const ANY_CHOICE = /^Answer choice: /;
 const BOTH = 'both zebras and horses';
 const HORSES = 'horses only';
 
-/** The text of dnd-kit's own live region, which carries the keyboard drag as it unfolds. */
-/**
- * Records every message @pie-lib/drag's announcer says. It carries the keyboard drag as it unfolds, and
- * empties itself 100 ms after each message (PIE-1547), so a message is caught as it lands rather than read
- * from the region later. Call before the page loads.
- */
-const recordDragMessages = (page: Page) =>
-  page.addInitScript(() => {
-    const said: string[] = [];
-    (window as unknown as { __dragSaid: string[] }).__dragSaid = said;
-    const last = new WeakMap<Element, string>();
-    new MutationObserver(() => {
-      for (const region of document.querySelectorAll('[id$="-announcer"][aria-live]')) {
-        const text = (region.textContent ?? '').trim();
-        if (text && text !== last.get(region)) said.push(text);
-        last.set(region, text);
-      }
-    }).observe(document, { subtree: true, childList: true, characterData: true });
-  });
-
-/** Every message the drag announcer has said, oldest first. */
-const dragMessages = (page: Page): Promise<string[]> =>
-  page.evaluate(() => (window as unknown as { __dragSaid?: string[] }).__dragSaid ?? []);
-
-/** The last message the drag announcer said. */
-const lastDragMessage = async (page: Page) => (await dragMessages(page)).at(-1) ?? '';
-
-/** Waits until the drag announcer's last message is `expected`. */
-const expectSaid = (page: Page, expected: string | RegExp) =>
-  expect
-    .poll(() => lastDragMessage(page))
-    [typeof expected === 'string' ? 'toBe' : 'toMatch'](expected as never);
+/** @pie-lib/drag's announcer, which carries the keyboard drag as it unfolds. */
+const DRAG_ANNOUNCER = '[id$="-announcer"][aria-live]';
 
 /** The element's own live region, which carries what a drop did. */
 const resultRegion = (page: Page) => deliveryContainer(page).locator('[role="status"]').first();
@@ -60,24 +34,10 @@ const areasHolding = async (page: Page): Promise<number[]> =>
     (a: { containerIndex: number }) => a.containerIndex
   );
 
-/** The keyboard sensor listens for keys from the task after a pick-up, so each key waits a moment. */
-async function pressInTurn(page: Page, keys: string[]) {
-  for (const key of keys) {
-    await page.keyboard.press(key);
-    await page.waitForTimeout(250);
-  }
-}
-
-/**
- * The choice named `text`, in the pool or in a drop area. The drag preview is a disabled copy with the same
- * name that outlives the drop by its animation; focused, it would take the focus with it when it goes.
- */
+/** Focuses the choice named `text`, in the pool or in a drop area. */
 const choice = (page: Page, text: string) =>
   deliveryContainer(page)
-    .getByRole('button', {
-      name: new RegExp(`^Answer choice: ${text}( in drop area .*)?$`),
-      disabled: false,
-    })
+    .getByRole('button', { name: new RegExp(`^Answer choice: ${text}( in drop area .*)?$`) })
     .first();
 
 /** What the learner hears for the focused element: its name, and the instruction read after it. */
@@ -89,7 +49,7 @@ const focusedName = (page: Page) =>
 
 test.describe('image-cloze-association: screen reader announcements', () => {
   test.beforeEach(async ({ page }) => {
-    await recordDragMessages(page);
+    await recordAnnouncements(page, DRAG_ANNOUNCER);
     await openDeliverRoute(page, 'image-cloze-association', 'venn');
     await expect(
       deliveryContainer(page).getByRole('button', { name: ANY_CHOICE }).first()
@@ -124,7 +84,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
     await expect(page.locator(`[id="${describedBy}"]`)).toHaveText('Press ENTER to select.');
 
     await page.keyboard.press('Enter');
-    await expectSaid(page, 'Selected answer choice grass. Use TAB to move to a drop area.');
+    await expectAnnounced(page, 'Selected answer choice grass. Use TAB to move to a drop area.');
   });
 
   test('rows 9 and 11: the areas and the pool are read while a choice is carried', async ({
@@ -132,7 +92,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
   }) => {
     await choice(page, 'grass').focus();
     await pressInTurn(page, ['Enter', 'Tab']);
-    await expectSaid(
+    await expectAnnounced(
       page,
       /^Selected drop area .+\. Press ENTER to move selected answer choice grass here or TAB to move to a different drop area\.$/
     );
@@ -141,7 +101,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
     for (let i = 0; i < 3; i += 1) {
       await pressInTurn(page, ['Tab']);
     }
-    await expectSaid(
+    await expectAnnounced(
       page,
       'Press ENTER to leave selected answer choice grass unplaced or TAB to move to a drop area.'
     );
@@ -150,7 +110,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
   test('rows 8 and 15: Esc, and Enter on the pool, both end the selection', async ({ page }) => {
     await choice(page, 'stripes').focus();
     await pressInTurn(page, ['Enter', 'Escape']);
-    await expectSaid(
+    await expectAnnounced(
       page,
       'Answer choice stripes is no longer selected. Use TAB to move to an answer choice.'
     );
@@ -167,7 +127,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
     // The carry starts over the pool, so Tab goes round the areas and back to it.
     for (let i = 0; i < 4; i += 1) {
       await pressInTurn(page, ['Tab']);
-      const text = await lastDragMessage(page);
+      const text = (await announcements(page)).at(-1);
       if (text?.startsWith('Press ENTER to leave')) break;
     }
     await pressInTurn(page, ['Enter']);
@@ -212,10 +172,10 @@ test.describe('image-cloze-association: screen reader announcements', () => {
     await pressInTurn(page, ['Enter']);
     for (let i = 0; i < 3; i += 1) {
       await pressInTurn(page, ['Tab']);
-      const text = await lastDragMessage(page);
+      const text = (await announcements(page)).at(-1);
       if (text?.startsWith('Press ENTER to remove')) break;
     }
-    await expectSaid(
+    await expectAnnounced(
       page,
       /^Press ENTER to remove selected answer choice grass from .+ drop area or TAB to move to a drop area\.$/
     );
@@ -259,7 +219,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
 
     await choice(page, 'grass').click();
     await expect(resultRegion(page)).toContainText('Selected answer choice grass.');
-    expect((await dragMessages(page)).join(' ')).not.toContain(
+    expect((await announcements(page)).join(' ')).not.toContain(
       'Press ENTER to move selected answer choice'
     );
     await expect(root.getByText(HORSES).first()).toBeVisible();
@@ -272,7 +232,7 @@ test.describe('image-cloze-association: screen reader announcements', () => {
 
     const heard = [
       await resultRegion(page).textContent(),
-      await lastDragMessage(page),
+      (await announcements(page)).at(-1),
       await focusedName(page),
     ];
     for (const text of heard) {
@@ -304,7 +264,7 @@ test.describe('image-cloze-association: screen reader announcements for a reusab
       .first();
 
   test.beforeEach(async ({ page }) => {
-    await recordDragMessages(page);
+    await recordAnnouncements(page, DRAG_ANNOUNCER);
     await openDeliverRoute(page, 'image-cloze-association', 'flamingos');
     await expect(poolTile(page)).toBeVisible();
   });
@@ -319,14 +279,14 @@ test.describe('image-cloze-association: screen reader announcements for a reusab
 
     await poolTile(page).focus();
     await pressInTurn(page, ['Enter']);
-    await expectSaid(page, 'Selected answer choice flamingo. Use TAB to move to drop area.');
+    await expectAnnounced(page, 'Selected answer choice flamingo. Use TAB to move to drop area.');
     await pressInTurn(page, ['Tab']);
-    await expectSaid(
+    await expectAnnounced(
       page,
       `Selected drop area ${AREA}. Press ENTER to move selected answer choice flamingo here or ESC to cancel.`
     );
     await pressInTurn(page, ['Tab']);
-    await expectSaid(
+    await expectAnnounced(
       page,
       'Press ENTER to leave selected answer choice flamingo unplaced or TAB to move to drop area.'
     );
@@ -365,7 +325,7 @@ test.describe('image-cloze-association: screen reader announcements for a reusab
     await placedTile(page).focus();
     // The carry starts over the area the copy is in; the next Tab reaches the pool.
     await pressInTurn(page, ['Enter', 'Tab']);
-    await expectSaid(
+    await expectAnnounced(
       page,
       `Press ENTER to remove selected answer choice flamingo from ${AREA} drop area or ESC to cancel.`
     );
@@ -390,7 +350,7 @@ test.describe('image-cloze-association: a reusable choice moved between drop are
   test('row 13: focus follows the copy to the other area, which says the move', async ({
     page,
   }) => {
-    await recordDragMessages(page);
+    await recordAnnouncements(page, DRAG_ANNOUNCER);
     await page.goto('/image-cloze-association/source?demo=venn');
     await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
     const model = await getModelFromSource(page);

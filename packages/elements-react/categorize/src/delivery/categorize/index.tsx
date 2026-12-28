@@ -4,11 +4,10 @@ import React from 'react';
 import { debug } from '@pie-element/shared-utils';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
-import { DragOverlay } from '@dnd-kit/core';
 import {restrictToParentElement, restrictToWindowEdges} from '@dnd-kit/modifiers';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
 import { buildState, removeChoiceFromCategory, moveChoiceToCategory } from '@pie-lib/categorize';
-import { createDragCollision, DragProvider, LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, placedAnswerMaskingId, uid } from '@pie-lib/drag';
+import { createDragCollision, DragPreviewOverlay, DragProvider, LiveAnnouncer, nextAnnouncement, placedAnswerMaskingId, uid } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, Collapsible as CollapsibleImport, hasText, hasMedia, PreviewPrompt as PreviewPromptImport, UiLayout as UiLayoutImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -918,7 +917,7 @@ class CategorizeProvider extends React.Component {
     const { isValidDrop, selectedItem } = this.state;
     // Disable drop animation for valid drops to prevent visual snap-back
     // Keep default animation for invalid drops to show visual feedback
-    const dropAnimation = motionSafeDropAnimation(isValidDrop ? null : undefined);
+    const dropAnimation = isValidDrop ? null : undefined;
 
     const { i18n, config } = this.getAnnouncementContext();
     const dragData = (event) => event?.data?.current;
@@ -1009,9 +1008,9 @@ class CategorizeProvider extends React.Component {
             onRegionKeyDown={this.onRegionKeyDown}
           />
           <LiveAnnouncer id={`categorize-${this.uid}-announcer`} announcement={this.state.announcement} />
-          <DragOverlay dropAnimation={dropAnimation}>
+          <DragPreviewOverlay dropAnimation={dropAnimation}>
             <DragPreviewWrapper>{this.renderDragOverlay()}</DragPreviewWrapper>
-          </DragOverlay>
+          </DragPreviewOverlay>
         </uid.Provider>
       </DragProvider>
     );
