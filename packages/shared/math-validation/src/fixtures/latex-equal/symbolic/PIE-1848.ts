@@ -243,5 +243,26 @@ export default {
       eq: ['-(\\theta-1)(\\theta+3)=0', '(1-\\theta)(\\theta+3)=0'],
       ne: ['(\\theta-1)(\\theta-3)=0'],
     },
+    // the constants of quadratic inequalities are compared whatever their size
+    {
+      target: 'x^2<1000000',
+      eq: ['2x^2<2000000', '-3x^2>-3000000', '\\frac{1}{2}x^2<500000', '\\pi x^2<1000000\\pi'],
+      ne: ['x^2<1000001', '2x^2<2000001', '-2x^2<-2000000'],
+    },
+    { target: 'x^2<250000', eq: ['4x^2<1000000'], ne: ['x^2<250001'] },
+    { target: '\\theta^2<1000000', eq: ['2\\theta^2<2000000'], ne: ['\\theta^2<1000001'] },
+    { target: '3.14r^2<1000000', eq: ['6.28r^2<2000000'], ne: ['3.14r^2<1000001'] },
+    { target: 'x^2+x<1000000', eq: ['3x^2+3x<3000000'], ne: ['x^2+x<1000001', '2x^2+x<2000000'] },
+    { target: '-2x^2+3000000>0', eq: ['x^2<1500000'], ne: ['-2x^2+3000100>0'] },
+    { target: 'x^2<0.0000000001', eq: ['2x^2<0.0000000002'], ne: ['x^2<0.0000000002'] },
+    {
+      target: '0.0000000001x^2<1',
+      eq: ['x^2<10000000000', '0.0000000002x^2<2'],
+      ne: ['x^2<10000000001'],
+    },
+    { target: 'x^2<\\frac{1}{3}', eq: ['3x^2<1'], ne: ['3x^2<1.0000000001'] },
+    { target: '9.2x^2+0.11x<100000000', ne: ['4.6x^2+0.05500000055x<50000000'] },
+    // a denominator with a variable can change the direction, so it has to be the same on both sides
+    { target: '\\frac{2(x^2-4)}{x}>0', eq: ['\\frac{x^2-4}{x}>0'], ne: ['x^2-4>0'] },
   ],
 };

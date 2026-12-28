@@ -1,5 +1,6 @@
 import { mathjs } from '../mathjs.js';
 import type { MathNode } from 'mathjs';
+import { hasVariableDenominator } from './expansion.js';
 import {
   getVariables,
   haveSameElements,
@@ -23,6 +24,23 @@ const hasNoConstantTerm = ([c, b, a, ...rest]: number[], isInequality: boolean) 
   a !== undefined &&
   Math.abs(c) <= 1e-13 * Math.max(Math.abs(b), Math.abs(a)) &&
   (isInequality || b !== 0);
+
+// whether one list is a positive multiple of the other, each coefficient against its counterpart.
+// Values at sample points can't tell: next to 1000000, a difference of 1 is lost in the tolerance
+const arePositiveMultiples = (first: number[], second: number[]) => {
+  const ratio = first[first.length - 1] / second[second.length - 1];
+
+  return (
+    ratio > 0 &&
+    first.every((coefficient, i) => {
+      const expected = ratio * second[i];
+      return (
+        Math.abs(coefficient - expected) <=
+        1e-13 * Math.max(Math.abs(coefficient), Math.abs(expected))
+      );
+    })
+  );
+};
 
 // noValueAtZero says, for each equation as it was written, whether it has no value at 0, as
 // \frac{x^2}{2x}=1; normalize cancels x^3/x to x^2, so it is read before (PIE-1848)
@@ -123,7 +141,8 @@ export const compareEquations = (
       }
 
       // two quadratic inequalities such as (x-1)(x+3)<0 and 2(x-1)(x+3)<0 have the same solutions when
-      // one is a positive multiple of the other; without a constant term they are solved below (PIE-1848)
+      // one is a positive multiple of the other; without a constant term they are solved below. The
+      // coefficients leave out a denominator such as the x of (x^2-4)/x, which only values show (PIE-1848)
       if (
         isInequality &&
         firstEquationCoefficients.length === 3 &&
@@ -131,11 +150,12 @@ export const compareEquations = (
         firstEquationCoefficients[0] !== 0 &&
         secondEquationCoefficients[0] !== 0
       ) {
-        return haveProportionalValues(
-          firstExpression,
-          secondExpression,
-          firstEquationVariablesName,
-          { positiveOnly: true }
+        return (
+          arePositiveMultiples(firstEquationCoefficients, secondEquationCoefficients) &&
+          (![firstExpression, secondExpression].some(hasVariableDenominator) ||
+            haveProportionalValues(firstExpression, secondExpression, firstEquationVariablesName, {
+              positiveOnly: true,
+            }))
         );
       }
 
