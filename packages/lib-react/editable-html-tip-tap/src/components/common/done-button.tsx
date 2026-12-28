@@ -18,6 +18,11 @@ const StyledIconButton: any = styled(IconButton)({
   // (WCAG 1.4.11). Hosts can still set `--editable-html-toolbar-check`.
   color: `var(--editable-html-toolbar-check, ${color.correctWithIcon()})`,
   padding: '4px',
+  '&:hover': {
+    backgroundColor: 'transparent',
+    outline: `2px solid ${color.keyboardFocusOutline()}`,
+    outlineOffset: '2px',
+  },
 });
 
 export const RawDoneButton = ({ onClick, doneButtonRef, language }) => {

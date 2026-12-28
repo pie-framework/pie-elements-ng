@@ -11,7 +11,7 @@ Students enter constructed responses into fields embedded inside rich prompt con
 
 Each response field is named by its position in reading order, such as "Response 2 of 3", in the item's language ([PIE-1154](https://illuminate.atlassian.net/browse/PIE-1154)). The name does not carry the surrounding sentence.
 
-Each field's toolbar is a `role="toolbar"` named "Editing tools" in the item's language, and is `inert` while its field lacks focus ([PIE-1180](https://illuminate.atlassian.net/browse/PIE-1180)).
+Each field's toolbar is a `role="toolbar"` named "Editing tools" in the item's language, and is `inert` while its field lacks focus ([PIE-1180](https://illuminate.atlassian.net/browse/PIE-1180)). Rolling over a toolbar button shows the ring the button shows on keyboard focus and leaves its colours as they are, so a rolled-over button does not look pressed ([PIE-1868](https://illuminate.atlassian.net/browse/PIE-1868)); `apps/element-demo/test/e2e/editor-toolbar-hover.spec.ts` checks it.
 
 With Spanish characters on, a field's toolbar grows with browser zoom up to 200% and holds that size past it, so at 400% zoom it leaves the sentence the room it needs ([PIE-1866](https://illuminate.atlassian.net/browse/PIE-1866)). `apps/element-demo/test/e2e/editor-toolbar-zoom.spec.ts` checks it under Chromium's own tab zoom.
 

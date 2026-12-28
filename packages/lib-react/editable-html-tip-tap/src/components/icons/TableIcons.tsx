@@ -5,9 +5,6 @@ import { styled } from '@mui/material/styles';
 
 const StyledPath: any = styled('path')({
   fill: 'grey',
-  '&:hover': {
-    fill: 'black',
-  },
 });
 
 const SvgIcon = (Component) => {

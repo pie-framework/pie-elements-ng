@@ -6,6 +6,8 @@ import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types';
 import { color } from '@pie-lib/render-ui';
 
+const focusRing = { outline: `2px solid ${color.buttonFocusOutline()}` };
+
 const StyledButton: any = styled('button', {
   shouldForwardProp: (prop) => !['active', 'disabled', 'extraStyles'].includes(prop),
 })(({ active, disabled }) => ({
@@ -20,16 +22,8 @@ const StyledButton: any = styled('button', {
     width: '24px',
     height: '24px',
   },
-  '&:hover': {
-    color: disabled ? color.disabled() : color.text(),
-  },
-  '&:focus': {
-    // See MenuBar: the focus ring takes the registered focus token, not a grey.
-    outline: `2px solid ${color.buttonFocusOutline()}`,
-  },
-  ...(disabled && {
-    opacity: 0.7,
-  }),
+  '&:focus': focusRing,
+  ...(disabled ? { opacity: 0.7 } : { '&:hover': focusRing }),
 }));
 
 const log = debug('pie-elements:editable-html:raw-button');
