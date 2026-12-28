@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import classNames from 'clsx';
 import { styled, useTheme } from '@mui/material/styles';
 import { NodeSelection } from 'prosemirror-state';
@@ -29,7 +29,7 @@ import RightToLeft from '@mui/icons-material/FormatTextdirectionRToL';
 import TranslateIcon from '@mui/icons-material/Translate';
 
 import { useEditorState } from '@tiptap/react';
-import { inlineSideOfArrow } from '@pie-element/shared-utils';
+import { hoverTooltips, inlineSideOfArrow } from '@pie-element/shared-utils';
 
 import { PIE_TOOLBAR__CLASS, TOOLBAR_BACKGROUND, TOOLBAR_SHADOW } from '../constants.js';
 import { ToolbarIcon } from './respArea/ToolbarIcon.js';
@@ -118,6 +118,7 @@ function MenuBar({
   language,
 }) {
   const [showPicker, setShowPicker] = useState(false);
+  const pickerId = useId();
   const [pickerTrigger, setPickerTrigger] = useState({ el: null, keyboard: false });
   const [dismissed, setDismissed] = useState(false);
   // Bumped once the language's catalog lands, for an element that did not preload it.
@@ -251,6 +252,10 @@ function MenuBar({
 
   const customStyles = toolbarOpts.minWidth !== undefined ? { minWidth: toolbarOpts.minWidth } : {};
   const toolbarZoom = useToolbarZoom();
+
+  // The buttons' tooltips are drawn in the toolbar, so they grow with browser zoom and hold their
+  // 200% size past it, as the toolbar does (PIE-1867).
+  useEffect(() => (toolbarRef.current ? hoverTooltips(toolbarRef.current) : undefined), []);
 
   // Arrows move along the toolbar's inline axis, so ArrowRight steps back in a right-to-left one.
   const handleToolbarKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -478,18 +483,21 @@ function MenuBar({
         icon: <CharacterIcon letter="ñ" />,
         label: buttonLabel('spanishCharacters'),
         hidden: () => !activePlugins?.includes('languageCharacters'),
+        picker: spanishConfig,
         onClick: (_editor, e) => openPicker(spanishConfig, e),
       },
       {
         icon: <CharacterIcon letter="€" />,
         label: buttonLabel('specialCharacters'),
         hidden: () => activePlugins?.filter((p) => p === 'languageCharacters').length !== 2,
+        picker: specialConfig,
         onClick: (_editor, e) => openPicker(specialConfig, e),
       },
       {
         icon: <CharacterIcon letter="ع" />,
         label: buttonLabel('arabicCharacters'),
         hidden: () => !activePlugins?.includes('arabicCharacters'),
+        picker: arabicConfig,
         onClick: (_editor, e) => openPicker(arabicConfig, e),
       },
       {
@@ -607,7 +615,7 @@ function MenuBar({
                 onChange?.(editor.getHTML());
               }}
               aria-label="Delete response area"
-              title="Delete response area"
+              data-tooltip="Delete response area"
             >
               <Delete />
             </button>
@@ -630,6 +638,7 @@ function MenuBar({
 
                 const disabled = btn.isDisabled?.(editorState);
                 const active = btn.isActive?.(editorState);
+                const expanded = btn.picker ? showPicker === btn.picker : undefined;
 
                 return (
                   <button
@@ -637,8 +646,10 @@ function MenuBar({
                     type="button"
                     disabled={disabled}
                     aria-label={btn.label}
-                    title={btn.label}
+                    data-tooltip={btn.label}
                     aria-pressed={btn.toggle ? !!active : undefined}
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? pickerId : undefined}
                     onClick={(e) => {
                       e.preventDefault();
                       btn.onClick(editor, e);
@@ -654,7 +665,7 @@ function MenuBar({
             <button
               type="button"
               aria-label="Insert response area"
-              title="Insert response area"
+              data-tooltip="Insert response area"
               onClick={() => {
                 editor.chain().focus().insertResponseArea(responseAreaProps.type).run();
               }}
@@ -687,6 +698,7 @@ function MenuBar({
       )}
       {showPicker && (
         <CharacterPicker
+          id={pickerId}
           editor={editor}
           triggerEl={pickerTrigger.el}
           focusOnOpen={pickerTrigger.keyboard}

@@ -11,7 +11,7 @@ import Image from '@tiptap/extension-image';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { Placeholder } from '@tiptap/extensions';
-import { watchZoomCap, zoomCap } from '@pie-element/shared-utils';
+import { hoverTooltips, watchZoomCap, zoomCap } from '@pie-element/shared-utils';
 import { ExternalPaste } from './external-paste.js';
 import { SemanticTable, SemanticTableHeader } from './semantic-table.js';
 import type { EditableHtmlProps } from './types.js';
@@ -29,6 +29,7 @@ let editorElement: HTMLElement;
 let editor = $state<Editor | null>(null);
 let hasFocus = $state(false);
 let showAlignMenu = $state(false);
+const alignMenuId = $props.id();
 
 // The browser zoom past which the toolbar stops growing, as in the React editor: held at its 200%
 // size, it leaves the text the room it needs at 400% zoom (PIE-1866).
@@ -40,6 +41,12 @@ $effect(() =>
     toolbarZoom = factor;
   })
 );
+
+// The buttons' tooltips are drawn in the toolbar, so they grow with browser zoom and hold their
+// 200% size past it, as the toolbar does (PIE-1867).
+let toolbarElement = $state<HTMLElement | null>(null);
+
+$effect(() => (toolbarElement ? hoverTooltips(toolbarElement) : undefined));
 
 // TipTap adds `role="textbox"` only when it builds the view: `setOptions`, which `setEditable`
 // also calls, re-applies `editorProps` as given, so the role is repeated here.
@@ -343,6 +350,7 @@ function handleDoneClick() {
   <!-- Toolbar (bottom position by default) -->
   {#if showToolbar && editor}
     <div
+      bind:this={toolbarElement}
       role="toolbar"
       tabindex="-1"
       class="toolbar"
@@ -360,7 +368,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             disabled={!editorState.canTable}
             onclick={insertTable}
-            title="Insert Table"
+            aria-label="Insert Table"
+            data-tooltip="Insert Table"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M10 10.02h5V21h-5zM17 21h3c1.1 0 2-.9 2-2v-9h-5v11zm3-18H5c-1.1 0-2 .9-2 2v3h19V5c0-1.1-.9-2-2-2zM3 19c0 1.1.9 2 2 2h3V10.02H3V19z"/></svg>'}
           </button>
@@ -374,7 +383,8 @@ function handleDoneClick() {
             class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={addRowAfter}
-            title="Add Row"
+            aria-label="Add Row"
+            data-tooltip="Add Row"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22,10A2,2 0 0,1 20,12H4A2,2 0 0,1 2,10V3H4V5H8V3H10V5H14V3H16V5H20V3H22V10M4,10H8V7H4V10M10,10H14V7H10V10M20,10V7H16V10H20M11,14H13V17H16V19H13V22H11V19H8V17H11V14Z"/></svg>'}
           </button>
@@ -384,7 +394,8 @@ function handleDoneClick() {
             class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={deleteRow}
-            title="Delete Row"
+            aria-label="Delete Row"
+            data-tooltip="Delete Row"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9.41,13L12,15.59L14.59,13L16,14.41L13.41,17L16,19.59L14.59,21L12,18.41L9.41,21L8,19.59L10.59,17L8,14.41L9.41,13M22,9A2,2 0 0,1 20,11H4A2,2 0 0,1 2,9V6A2,2 0 0,1 4,4H20A2,2 0 0,1 22,6V9M4,9H8V6H4V9M10,9H14V6H10V9M16,9H20V6H16V9Z"/></svg>'}
           </button>
@@ -394,7 +405,8 @@ function handleDoneClick() {
             class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={addColumnAfter}
-            title="Add Column"
+            aria-label="Add Column"
+            data-tooltip="Add Column"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11,2A2,2 0 0,1 13,4V20A2,2 0 0,1 11,22H2V2H11M4,10V14H11V10H4M4,16V20H11V16H4M4,4V8H11V4H4M15,11H18V8H20V11H23V13H20V16H18V13H15V11Z"/></svg>'}
           </button>
@@ -404,7 +416,8 @@ function handleDoneClick() {
             class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={deleteColumn}
-            title="Delete Column"
+            aria-label="Delete Column"
+            data-tooltip="Delete Column"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4,2H11A2,2 0 0,1 13,4V20A2,2 0 0,1 11,22H4A2,2 0 0,1 2,20V4A2,2 0 0,1 4,2M4,10V14H11V10H4M4,16V20H11V16H4M4,4V8H11V4H4M17.59,12L15,9.41L16.41,8L19,10.59L21.59,8L23,9.41L20.41,12L23,14.59L21.59,16L19,13.41L16.41,16L15,14.59L17.59,12Z"/></svg>'}
           </button>
@@ -414,7 +427,8 @@ function handleDoneClick() {
             class:active={editorState.isTable}
             disabled={!editorState.canTable}
             onclick={deleteTable}
-            title="Delete Table"
+            aria-label="Delete Table"
+            data-tooltip="Delete Table"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M15.46,15.88L16.88,14.46L19,16.59L21.12,14.46L22.54,15.88L20.41,18L22.54,20.12L21.12,21.54L19,19.41L16.88,21.54L15.46,20.12L17.59,18L15.46,15.88M4,3H18A2,2 0 0,1 20,5V12.08C18.45,11.82 16.92,12.18 15.68,13H12V17H13.08C12.97,17.68 12.97,18.35 13.08,19H4A2,2 0 0,1 2,17V5A2,2 0 0,1 4,3M4,7V11H10V7H4M12,7V11H18V7H12M4,13V17H10V13H4Z"/></svg>'}
           </button>
@@ -424,7 +438,8 @@ function handleDoneClick() {
             class:active={editorState.tableHasBorder}
             disabled={!editorState.canTable}
             onclick={toggleTableBorder}
-            title="Toggle Table Border"
+            aria-label="Toggle Table Border"
+            data-tooltip="Toggle Table Border"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M3 3v18h18V3H3zm8 16H5v-6h6v6zm0-8H5V5h6v6zm8 8h-6v-6h6v6zm0-8h-6V5h6v6z"/></svg>'}
           </button>
@@ -438,7 +453,8 @@ function handleDoneClick() {
             class:active={editorState.isBold}
             disabled={!editorState.canBold}
             onclick={toggleBold}
-            title="Bold"
+            aria-label="Bold"
+            data-tooltip="Bold"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M15.6 10.79c.97-.67 1.65-1.77 1.65-2.79 0-2.26-1.75-4-4-4H7v14h7.04c2.09 0 3.71-1.7 3.71-3.79 0-1.52-.86-2.82-2.15-3.42zM10 6.5h3c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-3v-3zm3.5 9H10v-3h3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5z"/></svg>'}
           </button>
@@ -448,7 +464,8 @@ function handleDoneClick() {
             class:active={editorState.isItalic}
             disabled={!editorState.canItalic}
             onclick={toggleItalic}
-            title="Italic"
+            aria-label="Italic"
+            data-tooltip="Italic"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M10 4v3h2.21l-3.42 8H6v3h8v-3h-2.21l3.42-8H18V4z"/></svg>'}
           </button>
@@ -458,7 +475,8 @@ function handleDoneClick() {
             class:active={editorState.isStrike}
             disabled={!editorState.canStrike}
             onclick={toggleStrike}
-            title="Strikethrough"
+            aria-label="Strikethrough"
+            data-tooltip="Strikethrough"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M10 19h4v-3h-4v3zM5 4v3h5v3h4V7h5V4H5zM3 14h18v-2H3v2z"/></svg>'}
           </button>
@@ -468,7 +486,8 @@ function handleDoneClick() {
             class:active={editorState.isCode}
             disabled={!editorState.canCode}
             onclick={toggleCode}
-            title="Code"
+            aria-label="Code"
+            data-tooltip="Code"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>'}
           </button>
@@ -477,7 +496,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             class:active={editorState.isUnderline}
             onclick={toggleUnderline}
-            title="Underline"
+            aria-label="Underline"
+            data-tooltip="Underline"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M12 17c3.31 0 6-2.69 6-6V3h-2.5v8c0 1.93-1.57 3.5-3.5 3.5S8.5 12.93 8.5 11V3H6v8c0 3.31 2.69 6 6 6zm-7 2v2h14v-2H5z"/></svg>'}
           </button>
@@ -486,7 +506,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             class:active={editorState.isSubScript}
             onclick={toggleSubscript}
-            title="Subscript"
+            aria-label="Subscript"
+            data-tooltip="Subscript"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M22,18h-2v1h3v1h-4v-2c0-0.55,0.45-1,1-1h2v-1h-3v-1h3c0.55,0,1,0.45,1,1v1C23,17.55,22.55,18,22,18z M5.88,18h2.66 l3.4-5.42h0.12l3.4,5.42h2.66l-4.65-7.27L17.81,4h-2.68l-3.07,4.99h-0.12L8.85,4H6.19l4.32,6.73L5.88,18z"/></svg>'}
           </button>
@@ -495,7 +516,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             class:active={editorState.isSuperScript}
             onclick={toggleSuperscript}
-            title="Superscript"
+            aria-label="Superscript"
+            data-tooltip="Superscript"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M22,7h-2v1h3v1h-4V7c0-0.55,0.45-1,1-1h2V5h-3V4h3c0.55,0,1,0.45,1,1v1C23,6.55,22.55,7,22,7z M5.88,20h2.66l3.4-5.42h0.12 l3.4,5.42h2.66l-4.65-7.27L17.81,6h-2.68l-3.07,4.99h-0.12L8.85,6H6.19l4.32,6.73L5.88,20z"/></svg>'}
           </button>
@@ -504,7 +526,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             class:active={editorState.isHeading3}
             onclick={toggleHeading3}
-            title="Heading"
+            aria-label="Heading"
+            data-tooltip="Heading"
           >
             {@html '<svg width="20" height="18" viewBox="0 0 30 28" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M27 4V24H29C29.5 24 30 24.5 30 25V27C30 27.5625 29.5 28 29 28H19C18.4375 28 18 27.5625 18 27V25C18 24.5 18.4375 24 19 24H21V16H9V24H11C11.5 24 12 24.5 12 25V27C12 27.5625 11.5 28 11 28H1C0.4375 28 0 27.5625 0 27V25C0 24.5 0.4375 24 1 24H3V4H1C0.4375 4 0 3.5625 0 3V1C0 0.5 0.4375 0 1 0H11C11.5 0 12 0.5 12 1V3C12 3.5625 11.5 4 11 4H9V12H21V4H19C18.4375 4 18 3.5625 18 3V1C18 0.5 18.4375 0 19 0H29C29.5 0 30 0.5 30 1V3C30 3.5625 29.5 4 29 4H27Z"/></svg>'}
           </button>
@@ -512,7 +535,8 @@ function handleDoneClick() {
             type="button"
             class="pie-toolbar-btn"
             onclick={insertImage}
-            title="Insert Image"
+            aria-label="Insert Image"
+            data-tooltip="Insert Image"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>'}
           </button>
@@ -523,7 +547,10 @@ function handleDoneClick() {
               type="button"
               class="pie-toolbar-btn"
               onclick={() => showAlignMenu = !showAlignMenu}
-              title="Text Alignment"
+              aria-label="Text Alignment"
+              aria-expanded={showAlignMenu}
+              aria-controls={showAlignMenu ? alignMenuId : undefined}
+              data-tooltip="Text Alignment"
             >
               {#if editorState.textAlign === 'right'}
                 {@html '<svg width="20" height="20" viewBox="0 0 66 66" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M65.625 4.75C65.625 7.38672 63.4277 9.4375 60.9375 9.4375H28.125C25.4883 9.4375 23.4375 7.38672 23.4375 4.75C23.4375 2.25977 25.4883 0.0625 28.125 0.0625H60.9375C63.4277 0.0625 65.625 2.25977 65.625 4.75ZM65.625 42.25C65.625 44.8867 63.4277 46.9375 60.9375 46.9375H28.125C25.4883 46.9375 23.4375 44.8867 23.4375 42.25C23.4375 39.7598 25.4883 37.5625 28.125 37.5625H60.9375C63.4277 37.5625 65.625 39.7598 65.625 42.25ZM0 23.5C0 21.0098 2.05078 18.8125 4.6875 18.8125H60.9375C63.4277 18.8125 65.625 21.0098 65.625 23.5C65.625 26.1367 63.4277 28.1875 60.9375 28.1875H4.6875C2.05078 28.1875 0 26.1367 0 23.5ZM65.625 61C65.625 63.6367 63.4277 65.6875 60.9375 65.6875H4.6875C2.05078 65.6875 0 63.6367 0 61C0 58.5098 2.05078 56.3125 4.6875 56.3125H60.9375C63.4277 56.3125 65.625 58.5098 65.625 61Z"/></svg>'}
@@ -535,12 +562,13 @@ function handleDoneClick() {
               <span class="dropdown-arrow">▼</span>
             </button>
             {#if showAlignMenu}
-              <div class="align-menu">
+              <div class="align-menu" id={alignMenuId}>
                 <button
                   type="button"
                   class="align-menu-btn"
                   onclick={() => setTextAlign('left')}
-                  title="Align Left"
+                  aria-label="Align Left"
+                  data-tooltip="Align Left"
                 >
                   {@html '<svg width="20" height="20" viewBox="0 0 66 66" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M42.1875 4.75C42.1875 7.38672 39.9902 9.4375 37.5 9.4375H4.6875C2.05078 9.4375 0 7.38672 0 4.75C0 2.25977 2.05078 0.0625 4.6875 0.0625H37.5C39.9902 0.0625 42.1875 2.25977 42.1875 4.75ZM42.1875 42.25C42.1875 44.8867 39.9902 46.9375 37.5 46.9375H4.6875C2.05078 46.9375 0 44.8867 0 42.25C0 39.7598 2.05078 37.5625 4.6875 37.5625H37.5C39.9902 37.5625 42.1875 39.7598 42.1875 42.25ZM0 23.5C0 21.0098 2.05078 18.8125 4.6875 18.8125H60.9375C63.4277 18.8125 65.625 21.0098 65.625 23.5C65.625 26.1367 63.4277 28.1875 60.9375 28.1875H4.6875C2.05078 28.1875 0 26.1367 0 23.5ZM65.625 61C65.625 63.6367 63.4277 65.6875 60.9375 65.6875H4.6875C2.05078 65.6875 0 63.6367 0 61C0 58.5098 2.05078 56.3125 4.6875 56.3125H60.9375C63.4277 56.3125 65.625 58.5098 65.625 61Z"/></svg>'}
                 </button>
@@ -548,7 +576,8 @@ function handleDoneClick() {
                   type="button"
                   class="align-menu-btn"
                   onclick={() => setTextAlign('center')}
-                  title="Align Center"
+                  aria-label="Align Center"
+                  data-tooltip="Align Center"
                 >
                   {@html '<svg width="20" height="20" viewBox="0 0 66 66" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M51.5625 4.75C51.5625 7.38672 49.3652 9.4375 46.875 9.4375H18.75C16.1133 9.4375 14.0625 7.38672 14.0625 4.75C14.0625 2.25977 16.1133 0.0625 18.75 0.0625H46.875C49.3652 0.0625 51.5625 2.25977 51.5625 4.75ZM65.625 23.5C65.625 26.1367 63.4277 28.1875 60.9375 28.1875H4.6875C2.05078 28.1875 0 26.1367 0 23.5C0 21.0098 2.05078 18.8125 4.6875 18.8125H60.9375C63.4277 18.8125 65.625 21.0098 65.625 23.5ZM0 61C0 58.5098 2.05078 56.3125 4.6875 56.3125H60.9375C63.4277 56.3125 65.625 58.5098 65.625 61C65.625 63.6367 63.4277 65.6875 60.9375 65.6875H4.6875C2.05078 65.6875 0 63.6367 0 61ZM51.5625 42.25C51.5625 44.8867 49.3652 46.9375 46.875 46.9375H18.75C16.1133 46.9375 14.0625 44.8867 14.0625 42.25C14.0625 39.7598 16.1133 37.5625 18.75 37.5625H46.875C49.3652 37.5625 51.5625 39.7598 51.5625 42.25Z"/></svg>'}
                 </button>
@@ -556,7 +585,8 @@ function handleDoneClick() {
                   type="button"
                   class="align-menu-btn"
                   onclick={() => setTextAlign('right')}
-                  title="Align Right"
+                  aria-label="Align Right"
+                  data-tooltip="Align Right"
                 >
                   {@html '<svg width="20" height="20" viewBox="0 0 66 66" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M65.625 4.75C65.625 7.38672 63.4277 9.4375 60.9375 9.4375H28.125C25.4883 9.4375 23.4375 7.38672 23.4375 4.75C23.4375 2.25977 25.4883 0.0625 28.125 0.0625H60.9375C63.4277 0.0625 65.625 2.25977 65.625 4.75ZM65.625 42.25C65.625 44.8867 63.4277 46.9375 60.9375 46.9375H28.125C25.4883 46.9375 23.4375 44.8867 23.4375 42.25C23.4375 39.7598 25.4883 37.5625 28.125 37.5625H60.9375C63.4277 37.5625 65.625 39.7598 65.625 42.25ZM0 23.5C0 21.0098 2.05078 18.8125 4.6875 18.8125H60.9375C63.4277 18.8125 65.625 21.0098 65.625 23.5C65.625 26.1367 63.4277 28.1875 60.9375 28.1875H4.6875C2.05078 28.1875 0 26.1367 0 23.5ZM65.625 61C65.625 63.6367 63.4277 65.6875 60.9375 65.6875H4.6875C2.05078 65.6875 0 63.6367 0 61C0 58.5098 2.05078 56.3125 4.6875 56.3125H60.9375C63.4277 56.3125 65.625 58.5098 65.625 61Z"/></svg>'}
                 </button>
@@ -569,7 +599,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             class:active={editorState.isBulletList}
             onclick={toggleBulletList}
-            title="Bullet List"
+            aria-label="Bullet List"
+            data-tooltip="Bullet List"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg>'}
           </button>
@@ -578,7 +609,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             class:active={editorState.isOrderedList}
             onclick={toggleOrderedList}
-            title="Numbered List"
+            aria-label="Numbered List"
+            data-tooltip="Numbered List"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z"/></svg>'}
           </button>
@@ -587,7 +619,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             disabled={!editorState.canUndo}
             onclick={undo}
-            title="Undo"
+            aria-label="Undo"
+            data-tooltip="Undo"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>'}
           </button>
@@ -596,7 +629,8 @@ function handleDoneClick() {
             class="pie-toolbar-btn"
             disabled={!editorState.canRedo}
             onclick={redo}
-            title="Redo"
+            aria-label="Redo"
+            data-tooltip="Redo"
           >
             {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>'}
           </button>
@@ -608,7 +642,8 @@ function handleDoneClick() {
           type="button"
           class="done-btn"
           onclick={handleDoneClick}
-          title="Done"
+          aria-label="Done"
+          data-tooltip="Done"
         >
           {@html '<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>'}
         </button>

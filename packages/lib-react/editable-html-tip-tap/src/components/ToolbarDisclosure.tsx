@@ -60,7 +60,7 @@ export default function ToolbarDisclosure({ editor, label, trigger, options, onS
         type="button"
         className={className}
         aria-label={label}
-        title={label}
+        data-tooltip={label}
         aria-expanded={open}
         aria-controls={groupId}
         onClick={(event) => {
@@ -89,7 +89,7 @@ export default function ToolbarDisclosure({ editor, label, trigger, options, onS
             type="button"
             className={className}
             aria-label={option.content ? option.label : undefined}
-            title={option.content ? option.label : undefined}
+            data-tooltip={option.content ? option.label : undefined}
             aria-pressed={option.pressed}
             onClick={(event) => {
               event.preventDefault();
