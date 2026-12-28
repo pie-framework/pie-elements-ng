@@ -61,6 +61,203 @@ const groupEnd = (latex, open) => {
 };
 
 /**
+ * A `\` that took the backslash of the command after it, as in `9\\right)` and `9\\frac{1}{2}`.
+ * After a real row break these would be plain words with a delimiter or an argument. The delimiter
+ * of a `\right` can be a command (`\\right\rbrack`), but not one that starts something else:
+ * `\\right\end{matrix}` is a row that holds the word `right`. A command that lacks an argument
+ * (`9\\sqrt[3]`) would take in what follows the answer, so that one stays.
+ */
+const MERGED_BEFORE_COMMAND =
+  /(\\\\)(?=(?!enclose\{[a-z]*\}(?![[{])|[dt]?frac\{[^{}]*\}(?![\da-zA-Z{]))[a-zA-Z]{3,}\{|(?:placeholder|MathQuillMathField)\[|frac\d[\da-zA-Z{]|sqrt(?:\d|\[[^\][]*\][\da-zA-Z{])|(?:left|right)(?:[()[\]|.<>/]|\\(?!left|right|[a-zA-Z]+[{[]|[\s\\])))/;
+/**
+ * A `\` before a character that is no math command with it, at the end, or at the end of a matrix
+ * cell: MathLive writes one space before an `&` and one after a row break, so in `1\ & 2` and
+ * `2\\\ 3` the space is not part of the answer. A typed space there is `1\  & 2`.
+ */
+const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$| &|\\\\ )/;
+/** A `\^` with nothing to raise. Without its `\`, the `^` would take in the brace after it. */
+const EMPTY_SUPERSCRIPT = /\\\^(?=\s*(?:\\?[}&]|\\(?:right|end)(?![a-zA-Z])|\\\\|\\?$))/;
+/** A typed `~`, as it is stored or with the empty argument it is loaded with. */
+const TYPED_TILDE = /(\\~)(?:\{\}|(?!\{))/;
+const TEXT_GROUP = /\\(?:text[a-z]*|mbox|hbox)\{/;
+/** The keypad's commands without an argument, and those MathLive makes of typed text such as `pi` or `<=`. */
+const SYMBOLS = (
+  'Colon Delta Gamma Lambda Leftarrow Leftrightarrow Longrightarrow Omega Phi Pi Psi Rightarrow Sigma ' +
+  'Theta Vert Xi aleph alpha angle approx arccos arcsin arctan arg ast backslash beta bigcap bigcup ' +
+  'bigvee bigwedge bot bowtie cap cdot cdots chi circ coloneq cong cos cosh cot coth csc cup degree ' +
+  'delta det diamond differentialD div divide doubleprime downarrow epsilon equiv eta exists exp ' +
+  'exponentialE forall gamma gcd ge geq gg gt iff imaginaryI imaginaryJ infty int iota kappa lambda ' +
+  'land langle lbrace lbrack lceil ldots le leftarrow leftrightarrow leq lfloor lg lim liminf limsup ll ' +
+  'ln log longleftarrow longrightarrow lor lt ltimes mapsto max measuredangle min models mu nabla ' +
+  'napprox ncong ne neg neq nexists notin nparallel nsim nu odot omega ominus oplus oslash otimes ' +
+  'parallel parallelogram partial perp perpendicular phi pi pm prec preceq prime prod propto psi ' +
+  'questeq rangle rbrace rbrack rceil rfloor rho rightarrow rightarrowtail rtimes sec sigma sim sin ' +
+  'sinh slash square star subset subseteq succeq sum supset supseteq tan tanh tau therefore theta times ' +
+  'to top triangle twoheadrightarrow twoheadrightarrowtail uparrow upsilon varepsilon varphi vartheta ' +
+  'vdash vee wedge xi zeta'
+).split(' ');
+/** A `\` that took the backslash of a symbol or of a typed `~`: `9\\cdot7`, `9\\%`, `9\\~7`. */
+const MERGED_BEFORE_SYMBOL = new RegExp(`(\\\\\\\\)(?:(?=(?:${SYMBOLS.join('|')})(?![a-zA-Z])|[%#$])|(~)(?:\\{\\}|(?!\\{)))`);
+const BACKSLASH_REGEX = new RegExp(
+  [MERGED_BEFORE_COMMAND, MERGED_BEFORE_SYMBOL, EMPTY_SUPERSCRIPT, LONE_BACKSLASH, TYPED_TILDE, TEXT_GROUP, /\\[\s\S]/]
+    .map(({ source }) => source)
+    .join('|'),
+  'g',
+);
+
+/**
+ * Drop a lone backslash at the end, or one that merged with what follows it:
+ *
+ *  - Before a character that is no math command with it (a digit, `=`, `(`, the `]` of a root
+ *    index), MathLive reads an unknown command, a text accent or a math delimiter, which can take
+ *    in the rest of the box. Text keeps its accents: `\text{\'e}`.
+ *  - Before a command it makes a row separator and the command is lost: `(9\` is saved as
+ *    `\left(9\\right)`, a fence that never closes. A row that starts with the word `right` has no
+ *    delimiter after it, so it stays.
+ *  - Before a `^` with nothing to raise, the pair becomes an empty superscript, `^{}`.
+ *
+ * Before a symbol (`9\\pi`) it stays inside an environment, where authored latex can have a row that
+ * starts with the word or with a `$`.
+ *
+ * @param {string} latex
+ * @param {string} tilde what to write for a typed `~`
+ * @param {boolean} delimiters keep a pair of math delimiters, `\(x\)` or `\[x\]`
+ * @returns {string}
+ */
+const repairMergedBackslashes = (latex, tilde, delimiters) => {
+  // Where the last text group ends.
+  let textEnd = 0;
+  // A `\left` after the last `\right` would open a fence that never closes, so that one stays a word.
+  const lastRight = latex.lastIndexOf('\\right');
+  const lastClose = { ')': latex.lastIndexOf('\\)'), ']': latex.lastIndexOf('\\]') };
+  // The end of the pair of math delimiters around this position.
+  let close = '';
+  let environments = 0;
+
+  return latex.replace(BACKSLASH_REGEX, (match, merged, beforeSymbol, mergedTilde, typedTilde, at) => {
+    const name = at + (merged ? 2 : 1);
+
+    if (latex.startsWith('begin{', name)) {
+      environments += 1;
+    } else if (latex.startsWith('end{', name)) {
+      environments -= 1;
+    }
+
+    if (merged) {
+      return at > lastRight && latex.startsWith('left', at + 2) ? match : '\\';
+    }
+
+    const inText = at < textEnd;
+
+    if (beforeSymbol) {
+      if (inText || environments > 0) {
+        return match;
+      }
+
+      return mergedTilde ? tilde : '\\';
+    }
+
+    if (match === '\\^' && !inText) {
+      return '^{}';
+    }
+
+    if (typedTilde) {
+      return inText ? match : tilde;
+    }
+
+    if (match === '\\') {
+      const next = latex[at + 1];
+
+      if (delimiters && !inText) {
+        const end = { '(': ')', '[': ']' }[next];
+
+        if (close ? next === close : lastClose[end] > at) {
+          close = close ? '' : end;
+          return match;
+        }
+      }
+
+      return inText && at < latex.length - 1 ? match : '';
+    }
+
+    if (match.length > 2 && !inText) {
+      const end = groupEnd(latex, at + match.length - 1);
+
+      textEnd = end === -1 ? latex.length : end;
+    }
+
+    return match;
+  });
+};
+
+// A brace right after `\left` or `\right` is a delimiter, so it is no part of a group or a set.
+const GROUP_TOKEN_REGEX = /\\(?:left|right)\\[{}]|\\[\s\S]|[{}]/g;
+
+/**
+ * Drop the backslash that swallowed the closing brace of each group left open, or
+ * add the brace when no `\}` can be the cause. One pass, since the latex can be long.
+ *
+ * @param {string} latex
+ * @returns {string}
+ */
+const closeOpenGroups = (latex) => {
+  // Per open group: how many `\{` still wait for their `\}`, and where its part of `unpaired`,
+  // the positions of the `\}`s without a `\{`, starts.
+  const open = [];
+  const unpaired = [];
+
+  for (const { 0: token, index } of latex.matchAll(GROUP_TOKEN_REGEX)) {
+    const group = open[open.length - 1];
+
+    if (token === '{') {
+      open.push({ literal: 0, from: unpaired.length });
+    } else if (token === '}') {
+      open.pop();
+    } else if (group && token === '\\{') {
+      group.literal += 1;
+    } else if (group && token === '\\}') {
+      if (group.literal > 0) {
+        group.literal -= 1;
+      } else {
+        unpaired.push(index);
+      }
+    }
+  }
+
+  const chars = latex.split('');
+
+  while (open.length) {
+    if (unpaired.length > open.pop().from) {
+      chars[unpaired.pop()] = '';
+    } else {
+      chars.push('}');
+    }
+  }
+
+  return chars.join('');
+};
+
+/**
+ * Remove a backslash that has no command after it, which MathLive keeps when a
+ * typed `\` is committed on its own. At the end of an answer (`90\`) or of a group
+ * (`\frac{1}{4\}`) it escapes the brace that follows, and in a fence it merges with
+ * the `\right`, so the answer box around it never closes. A group that is still open
+ * gets its brace back. Escapes that are complete (`\ `, `\{`, a row break) stay.
+ *
+ * @param {string} latex
+ * @param {string} [tilde] what to write for a typed `~`, by default the stored form
+ * @param {boolean} [delimiters] keep a pair of math delimiters, as item text can have
+ * @returns {string}
+ */
+export const dropDanglingBackslashes = (latex, tilde = '\\~', delimiters = false) => {
+  if (typeof latex !== 'string' || !latex) {
+    return latex || '';
+  }
+
+  return closeOpenGroups(repairMergedBackslashes(latex, tilde, delimiters));
+};
+
+/**
  * Replace every `<command>[id]{content}`, where content may hold nested groups
  * (an answer such as `\frac{1}{2}`), with what `fn(id, content)` returns.
  *
@@ -240,6 +437,30 @@ const ANSWER_BLOCK_EMBED_REGEX = /\\embed\{answerBlock\}\[([^\]]*)\]/g;
 const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
 
 /**
+ * A saved answer as it can be placed in a box. MathLive writes a typed `~` as `\~`, but reads that
+ * back as an accent that takes in what follows: `9\~5` loses its 5, and `\~\right)` its fence. An
+ * empty argument keeps what follows out of the accent. MathLive drops an exponent, subscript or prime
+ * right after that argument, so a zero-width space goes between them. `fromMathLive` removes it.
+ *
+ * @param {string} [savedAnswer]
+ * @param {boolean} [delimiters] keep a pair of math delimiters
+ * @returns {string}
+ */
+export const loadableAnswer = (savedAnswer, delimiters = false) =>
+  dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}', delimiters).replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
+
+/**
+ * Stored latex as the value of a mathfield. Only for writing to the field: a component keeps
+ * comparing and returning its `latex` prop as stored, so what a student types is not written back
+ * over the caret, and math-inline's `completeAnswer` keeps the item's text as authored.
+ *
+ * @param {string} [latex]
+ * @param {boolean} [delimiters] keep a pair of math delimiters, which MathLive does not draw
+ * @returns {string}
+ */
+export const toFieldValue = (latex, delimiters = false) => toMathLive(loadableAnswer(latex, delimiters));
+
+/**
  * Static latex for a filled response area: the answer inside the same box a
  * `\answerBlock` draws, tagged `data-answer-block` with the response id.
  *
@@ -248,10 +469,11 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * MathLive's markup.
  *
  * @param {string} id response id, e.g. `r1`
- * @param {string} [answer] stored latex of the answer
+ * @param {string} [savedAnswer] stored latex of the answer
  * @returns {string}
  */
-export const answerBlockLatex = (id, answer) => {
+export const answerBlockLatex = (id, savedAnswer) => {
+  const answer = loadableAnswer(savedAnswer);
   // A line break inside the box cannot be a top-level `\displaylines` row, so a
   // multiline answer becomes a one-column array.
   const lines = answer ? splitTopLevel(answer, NEWLINE_EMBED) : [];
@@ -260,6 +482,15 @@ export const answerBlockLatex = (id, answer) => {
 
   return `\\htmlData{answer-block=${id}}{\\boxed{\\htmlData{answer-block-index=${id}}{\\textsf{R}}\\enspace ${content}}}`;
 };
+
+/**
+ * Latex for an editable response area holding the saved answer.
+ *
+ * @param {string} id response id, e.g. `r1`
+ * @param {string} [savedAnswer] stored latex of the answer
+ * @returns {string}
+ */
+export const answerFieldLatex = (id, savedAnswer = '') => `${MQ_FIELD}[${id}]{${loadableAnswer(savedAnswer)}}`;
 
 /** Default id used when stored latex has an unnamed field. */
 export const DEFAULT_FIELD_ID = 'r1';
@@ -288,7 +519,8 @@ export const DEFAULT_FIELD_ID = 'r1';
  * Live mathfields need none of this - MathLive manages empty slots itself.
  */
 const EMPTY_SLOT = '\\htmlData{pie-empty=1}{\\rule{0.55em}{0.55em}}';
-const EMPTY_GROUP_REGEX = /\{\s*\}/g;
+/** An empty argument. The one after a `\~` only ends the accent (see `loadableAnswer`), so it is no slot. */
+const EMPTY_GROUP_REGEX = /(\\~)?\{\s*\}/g;
 // The smallest boxes are the ones in a subscript (`x_{}`, `\log_{}`) or exponent
 // (`x^{}`): they sit at script size, so the 0.55em square reads cramped. They get
 // 0.4em more height, and `\rule[-d]` decides which side it grows on:
@@ -345,7 +577,7 @@ export const withVisibleEmptySlots = (latex) =>
     .replace(EMPTY_OVERLINE_REGEX, `${EMPTY_OVERLINE_LABEL_STRUT}\\overline{${EMPTY_OVERLINE_BAR_STRUT}${EMPTY_SLOT}}`)
     .replace(EMPTY_SUBSCRIPT_REGEX, `_{${EMPTY_SUBSCRIPT_SLOT}}${EMPTY_SUBSCRIPT_STRUT}`)
     .replace(EMPTY_SUPERSCRIPT_REGEX, `^{${EMPTY_SUPERSCRIPT_SLOT}}`)
-    .replace(EMPTY_GROUP_REGEX, `{${EMPTY_SLOT}}`)
+    .replace(EMPTY_GROUP_REGEX, (group, tilde) => (tilde ? group : `{${EMPTY_SLOT}}`))
     .replace(EMPTY_FENCE_REGEX, (_m, open, close) => `\\left${open}${EMPTY_FENCE_SLOT}\\right${close}`);
 
 /**
@@ -1009,14 +1241,16 @@ export const fromMathLive = (latex) => {
     return latex || '';
   }
 
-  const match = latex.trim().match(DISPLAYLINES_REGEX);
-  let out = latex;
+  // Before looking for rows: a backslash in the last one can hide the end of `\displaylines`.
+  // Again per row: trimming one that ends in `\ ` leaves its backslash.
+  let out = dropDanglingBackslashes(latex.replace(/\u200b/g, ''));
+  const match = out.trim().match(DISPLAYLINES_REGEX);
 
   // `\\` is a line break only as a top-level row of `\displaylines`; anywhere
   // else (a matrix, an array) it is the environment's own row separator.
   if (match) {
     out = splitTopLevel(match[1], '\\\\')
-      .map((s) => s.trim())
+      .map((s) => dropDanglingBackslashes(s.trim()))
       .join(NEWLINE_EMBED);
   }
 

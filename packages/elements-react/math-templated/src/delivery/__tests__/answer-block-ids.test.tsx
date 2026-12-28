@@ -13,6 +13,9 @@ vi.mock('mathlive', async (importOriginal) => ({
 // The first render waits for MathLive's module graph to load.
 const LOAD = { timeout: 10_000 };
 
+// What fake-mathlive gives of MathLive's <math-field>.
+type AnswerField = { getPrompts(): string[]; getPromptValue(id: string): string };
+
 // main.tsx is untyped, so its class declares no props.
 const MathTemplated = Main as unknown as React.ComponentType<{
   model: object;
@@ -21,7 +24,7 @@ const MathTemplated = Main as unknown as React.ComponentType<{
 }>;
 
 // Every item on a page carries the same response ids, r0 and r1.
-const item = (mode: 'gather' | 'view', answers: [string, string]) => (
+const item = (mode: 'gather' | 'view', answers: [string | number, string]) => (
   <MathTemplated
     model={{
       disabled: mode === 'view',
@@ -67,6 +70,54 @@ describe('math-templated answer blocks', () => {
       expect.stringContaining('78'),
     ]);
     expect(first.querySelectorAll('[data-answer-block-index]')).toHaveLength(2);
+  });
+
+  it.each([
+    ['90\\', '90'],
+    ['\\', ''],
+    ['\\left(9\\\\right)', '\\left(9\\right)'],
+    [0, '0'],
+  ])('stay editable when a saved answer is %s', async (saved, shown) => {
+    // Load MathLive before the field mounts, as on a page that already shows math.
+    await (await import('@pie-lib/math-input-mathlive')).loadMathLive();
+    const { container } = render(item('gather', [saved, '34']));
+
+    await waitFor(() => expect(container.querySelectorAll('math-field')).toHaveLength(2), LOAD);
+    const fields = [...container.querySelectorAll('math-field')] as unknown as AnswerField[];
+    expect(fields.map((field) => field.getPrompts().map((id) => field.getPromptValue(id)))).toEqual([[shown], ['34']]);
+  }, 15_000);
+
+  it('report a saved 0 as text when the item text gets another block', () => {
+    const onSessionChange = vi.fn();
+    const props = (markup: string) => ({
+      model: { markup, responses: {}, env: { mode: 'gather', role: 'student' } },
+      session: { answers: { r0: { value: 0 } } },
+      onSessionChange,
+    });
+    const { rerender } = render(<MathTemplated {...props('<p>{{0}}</p>')} />);
+
+    rerender(<MathTemplated {...props('<p>{{0}} + {{1}}</p>')} />);
+
+    expect(onSessionChange).toHaveBeenLastCalledWith({ answers: { r0: { value: '0' }, r1: { value: '' } } });
+  });
+
+  // Read as an accent, the stored `\~` takes in the 7.
+  it('give way to a correct answer with a typed ~ in full', async () => {
+    const { container } = render(
+      <MathTemplated
+        model={{
+          disabled: true,
+          markup: '<p>{{0}}</p>',
+          responses: { 0: { id: '1', answer: '5\\~7\\', alternates: {} } },
+          alwaysShowCorrect: true,
+          env: { mode: 'evaluate', role: 'instructor' },
+        }}
+        session={{ answers: {} }}
+        onSessionChange={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => expect(container.querySelector('.ML__latex')?.textContent).toMatch(/^5.7$/), LOAD);
   });
 
   it('keep their ids across re-renders', () => {

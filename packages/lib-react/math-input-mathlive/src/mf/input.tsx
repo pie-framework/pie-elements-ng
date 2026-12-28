@@ -12,7 +12,7 @@ import {
   trackPlaceholderCaret,
 } from '../mathlive-instance.js';
 import { describeMathField, labelMathField } from './field-label.js';
-import { toMathLive, fromMathLive, keyToAction, KEYSTROKES } from '../latex-bridge.js';
+import { toFieldValue, fromMathLive, keyToAction, KEYSTROKES } from '../latex-bridge.js';
 import { trackWholeAtomSelection } from '../selection.js';
 import { trackLongDivision } from '../longdiv.js';
 import { keepCaretWhileKeypadFocused } from './inactive-caret.js';
@@ -93,7 +93,7 @@ export class Input extends React.Component {
     this.mathField = createMathField(ml);
     labelMathField(this.mathField, this.props.language, this.relabel);
     describeMathField(this.mathField, this.props.ariaDescribedBy);
-    this.mathField.value = toMathLive(this.props.latex || '');
+    this.mathField.value = toFieldValue(this.props.latex);
     // MathLive fires `input` a tick after an edit. A re-render in that gap must see the mounted latex
     // as already in the field, or it writes it back over the first key pressed (PIE-1509).
     this.lastEmitted = this.props.latex;
@@ -176,7 +176,7 @@ export class Input extends React.Component {
     // what the field already holds. This is the analogue of the old
     // shouldComponentUpdate latex-equality guard and prevents cursor thrash.
     if (latex !== undefined && latex !== null && latex !== this.lastEmitted) {
-      const next = toMathLive(latex);
+      const next = toFieldValue(latex);
 
       if (next !== this.mathField.value) {
         this.mathField.value = next;
@@ -272,7 +272,7 @@ export class Input extends React.Component {
   /** Programmatically replace the content. */
   setLatex(v) {
     if (this.mathField) {
-      this.mathField.value = toMathLive(v || '');
+      this.mathField.value = toFieldValue(v);
     }
   }
 
