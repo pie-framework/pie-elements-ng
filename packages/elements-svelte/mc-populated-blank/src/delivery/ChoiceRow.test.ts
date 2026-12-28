@@ -152,8 +152,8 @@ const radioName = (row: Element) => row.querySelector('input')?.getAttribute('ar
 describe.each([false, true])(
   'ChoiceRow — a choice is exposed once (isHorizontal=%s)',
   (isHorizontal) => {
-    const mountHtml = (labelHtml: string) =>
-      mountRow({ ...BASE, isHorizontal, choice: { id: 'c', labelHtml } });
+    const mountHtml = (labelHtml: string, readsMarkedHiddenText = true) =>
+      mountRow({ ...BASE, isHorizontal, readsMarkedHiddenText, choice: { id: 'c', labelHtml } });
 
     it.each([
       ['bare text', 'teapot', 'teapot'],
@@ -181,6 +181,19 @@ describe.each([false, true])(
       expect(exposedContent(row)).toEqual([]);
     });
 
+    // A read-aloud that skips hidden text would otherwise fall silent on the choice.
+    it('leaves the label to name the radio while read-aloud cannot read it hidden', () => {
+      const row = mountHtml('<p>Look</p>', false);
+      expect(radioName(row)).toBeNull();
+      expect(exposedContent(row)).toEqual(['Look']);
+      expect(row.querySelector('[data-tts-read]')).toBeNull();
+    });
+
+    it('keeps text it wraps clear of the variant sheets that size authored spans', () => {
+      const row = mountHtml('Big <img src="a.png" alt="cat">');
+      expect(row.querySelector('.pie-choice-label > span')?.className).toBe('choice-html-text');
+    });
+
     it('marks what it hides for read-aloud, and leaves authored hiding alone', () => {
       const row = mountHtml(
         '<span aria-hidden="true">s i d e</span><span class="sr-only">side</span>'
@@ -199,9 +212,15 @@ describe.each([false, true])(
 
     it.each([
       ['MathML', '<math><mn>2</mn></math>'],
+      ['prefixed MathML', '<m:math><m:mn>2</m:mn></m:math>'],
       ['TeX', 'x is \\(x^2\\)'],
       ['dollar TeX', '$$x^2$$'],
       ['text in another language', '<span lang="es">casa</span>'],
+      ['a list', '<ul><li>one</li><li>two</li></ul>'],
+      [
+        'content its parent hides and it shows',
+        '<p style="visibility: hidden">a<b style="visibility: visible">b</b></p>',
+      ],
       ['a table', '<table><tbody><tr><td>1</td></tr></tbody></table>'],
       ['a link', '<a href="https://example.com">more</a>'],
       ['an image without alt text', 'cat <img src="a.png">'],

@@ -21,6 +21,7 @@ let {
   instanceId,
   radioGroupName,
   language,
+  readsMarkedHiddenText = false,
 }: {
   choice: Choice;
   choiceMode?: 'text' | 'image';
@@ -32,6 +33,8 @@ let {
   instanceId: string;
   radioGroupName: string;
   language?: string;
+  /** Whether the player's read-aloud reads the label when it is hidden from screen readers. */
+  readsMarkedHiddenText?: boolean;
 } = $props();
 
 /** `language` is the chrome language, resident before this renders. */
@@ -39,7 +42,7 @@ const i18n = $derived(catalogs.forLocale(language));
 
 const showsImage = $derived(choiceMode === 'image' && !!choice.imageUrl);
 const imageAlt = $derived(choice.imageAlt || i18n.t('choiceImage', { id: choice.id }));
-const label = $derived(choiceContent(choice.labelHtml));
+const label = $derived(choiceContent(choice.labelHtml, readsMarkedHiddenText));
 const radioName = $derived(showsImage ? imageAlt : label.name);
 </script>
 
@@ -58,7 +61,6 @@ const radioName = $derived(showsImage ? imageAlt : label.name);
             src={choice.imageUrl}
             alt={imageAlt}
             aria-hidden="true"
-            data-tts-read
             class="choice-image pie-choice-image"
             style="max-width:min(100%, var(--mpb-choice-image-max-width, 9.375rem));max-height:var(--mpb-choice-image-max-height, 9.375rem);"
           />
@@ -94,7 +96,6 @@ const radioName = $derived(showsImage ? imageAlt : label.name);
           src={choice.imageUrl}
           alt={imageAlt}
           aria-hidden="true"
-          data-tts-read
           class="choice-image pie-choice-image"
           style="max-height:var(--mpb-choice-image-max-height, 5rem);"
         />

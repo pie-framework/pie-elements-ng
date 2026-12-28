@@ -2,6 +2,7 @@ import McPopulatedBlankComponent from './McPopulatedBlank.svelte';
 import { defineDeliveryElement } from '@pie-lib/delivery-events-svelte';
 import type { McPopulatedBlankModel, McPopulatedBlankSession } from '../types.js';
 import { selectedChoiceId } from '../shared/session.js';
+import { subscribeReadsMarkedHiddenText } from '@pie-element/shared-player-events';
 import { PromptAudioTracker } from '@pie-element/shared-utils';
 
 const DeliveryElement = defineDeliveryElement<McPopulatedBlankModel, McPopulatedBlankSession>(
@@ -28,12 +29,27 @@ class McPopulatedBlankElement extends DeliveryElement {
   declare onAudioStarted: () => void;
   declare onAudioEnded: () => void;
   declare onAudioFailed: () => void;
+  declare readsMarkedHiddenText: boolean;
+  #disconnectReadAloud: (() => void) | null = null;
 
   constructor() {
     super();
     this.onAudioStarted = () => this.promptAudio.recordStart();
     this.onAudioEnded = () => this.promptAudio.recordEnd();
     this.onAudioFailed = () => this.promptAudio.recordFailure();
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.#disconnectReadAloud ??= subscribeReadsMarkedHiddenText(this, (reads) => {
+      this.readsMarkedHiddenText = reads;
+    });
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#disconnectReadAloud?.();
+    this.#disconnectReadAloud = null;
   }
 
   set model(m: McPopulatedBlankModel | undefined) {

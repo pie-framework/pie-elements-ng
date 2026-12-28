@@ -32,6 +32,9 @@ export interface DeliveryElement<Model = unknown, Session = unknown> extends HTM
    */
   writeSession(next: Session): void;
   dispatchSessionChanged(): void;
+  /** Mounts the component and follows the player's contexts. A subclass that overrides either calls `super`. */
+  connectedCallback(): void;
+  disconnectedCallback(): void;
 }
 
 export type DeliveryElementConstructor<

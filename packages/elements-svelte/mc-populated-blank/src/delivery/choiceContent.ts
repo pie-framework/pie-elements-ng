@@ -6,27 +6,29 @@ export interface ChoiceContent {
   name?: string;
 }
 
-/**
- * Content a flat name loses or gets wrong: math, which the renderer names; pronunciation in
- * another language; structure; anything focusable; authored ARIA; an image without alt text.
- */
-const NEEDS_LABEL = [
-  'math, mjx-container, [data-latex]',
-  '[lang]',
-  'table, svg, audio, video, iframe, object, canvas',
-  'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]',
-  '[role], [aria-label], [aria-labelledby]',
-  'img:not([alt])',
-].join(', ');
+const TEXT_CLASS = 'choice-html-text';
+
+const BLOCKS = ['br', 'center', 'div', 'p'];
+/** The markup a flat name can stand in for; any other element keeps its label. */
+const NAMEABLE = new Set([
+  ...BLOCKS,
+  ...['b', 'big', 'em', 'font', 'i', 'img', 'mark', 'small', 'span', 'strong', 'sub', 'sup', 'u'],
+]);
+/** Pronunciation, authored ARIA and rendered math, an image without alt text, and focus targets. */
+const NEEDS_LABEL =
+  '[lang], [role], [aria-label], [aria-labelledby], [data-latex], [tabindex], [contenteditable], ' +
+  '[style*="visibility" i], img:not([alt])';
 const TEX = /\\|\$[^$]*\$/;
 
-const BLOCK =
-  /^(?:address|article|aside|blockquote|br|center|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|ol|p|pre|section|ul)$/;
+const isNameable = (root: DocumentFragment) =>
+  !root.querySelector(NEEDS_LABEL) &&
+  !TEX.test(root.textContent ?? '') &&
+  [...root.querySelectorAll('*')].every((el) => NAMEABLE.has(el.localName));
 
 const isUnexposed = (el: Element) =>
   el.getAttribute('aria-hidden') === 'true' ||
   el.hasAttribute('hidden') ||
-  /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(el.getAttribute('style') ?? '');
+  /(?:^|;)\s*display\s*:\s*none/i.test(el.getAttribute('style') ?? '');
 
 function nameOf(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
@@ -35,48 +37,52 @@ function nameOf(node: Node): string {
     if (node.localName === 'img') return ` ${node.getAttribute('alt')} `;
   }
   const text = [...node.childNodes].map(nameOf).join('');
-  return node instanceof Element && BLOCK.test(node.localName) ? ` ${text} ` : text;
+  return node instanceof Element && BLOCKS.includes(node.localName) ? ` ${text} ` : text;
 }
 
 /**
  * Hides `parent`'s content, each image on its own: a host wraps an image in a scroll container it
- * makes focusable, which must not sit inside `aria-hidden`.
+ * makes focusable, which must not sit inside `aria-hidden`. `data-tts-read` keeps the text in
+ * pie-players' read-aloud, which speaks no image.
  */
 function hideContent(parent: ParentNode & Node) {
   for (const node of [...parent.childNodes]) {
     if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
       const span = document.createElement('span');
+      span.className = TEXT_CLASS;
       node.replaceWith(span);
       span.append(node);
-      hide(span);
+      hideText(span);
     } else if (node instanceof Element && !isUnexposed(node)) {
-      if (node.querySelector('img')) hideContent(node);
-      else hide(node);
+      if (node.localName === 'img') node.setAttribute('aria-hidden', 'true');
+      else if (node.querySelector('img')) hideContent(node);
+      else hideText(node);
     }
   }
 }
 
-/** `data-tts-read` keeps what this hides in pie-players' read-aloud. */
-function hide(el: Element) {
+function hideText(el: Element) {
   el.setAttribute('aria-hidden', 'true');
   el.setAttribute('data-tts-read', '');
 }
 
 /**
- * A choice's label markup, hidden from screen readers, with the name its radio takes in
- * its place. Left exposed, a native `<label>` reads twice in browse mode: as the radio's name and
- * as its own text. Markup a name cannot stand in for comes back exposed and unnamed.
+ * A choice's label markup. Left exposed, a native `<label>` reads twice in browse mode: as the
+ * radio's name and as its own text. With `hideLabel` the markup comes back hidden from screen
+ * readers, with the name its radio takes in its place, computed here because `aria-labelledby`
+ * skips the hidden content of a label that is itself exposed. Markup a name cannot stand in for
+ * comes back exposed and unnamed.
  */
-export function choiceContent(labelHtml: string): ChoiceContent {
-  const html = wrapBareFlexText(sanitizeModelHtml(labelHtml), 'choice-html-text');
-  if (!html || typeof document === 'undefined') return { html };
-  const template = document.createElement('template');
-  template.innerHTML = sanitizeModelHtml(html);
-  const root = template.content;
-  if (root.querySelector(NEEDS_LABEL) || TEX.test(root.textContent ?? '')) return { html };
-
-  const name = nameOf(root).replace(/\s+/g, ' ').trim();
-  if (!name) return { html };
-  hideContent(root);
-  return { html: template.innerHTML, name };
+export function choiceContent(labelHtml: string, hideLabel: boolean): ChoiceContent {
+  if (hideLabel && labelHtml && typeof document !== 'undefined') {
+    const template = document.createElement('template');
+    template.innerHTML = sanitizeModelHtml(labelHtml);
+    const root = template.content;
+    const name = isNameable(root) && nameOf(root).replace(/\s+/g, ' ').trim();
+    if (name) {
+      hideContent(root);
+      return { html: template.innerHTML, name };
+    }
+  }
+  return { html: wrapBareFlexText(sanitizeModelHtml(labelHtml), TEXT_CLASS) };
 }
