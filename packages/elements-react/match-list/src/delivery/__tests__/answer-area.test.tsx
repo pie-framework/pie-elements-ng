@@ -7,6 +7,7 @@ import { defaultTheme } from '@pie-lib/test-utils';
 
 import { catalogs } from '../../i18n/index.js';
 import AnswerArea from '../answer-area';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 const theme = defaultTheme;
 
@@ -58,10 +59,13 @@ describe('AnswerArea response areas', () => {
 
     const filled = screen.getByRole('group', { name: 'Prompt two' });
     // Named after the choice and where it sits (spec row 7), without dnd-kit's "draggable".
-    const tile = within(filled).getByRole('button', {
-      name: 'Answer choice: Answer four in drop area for Object 2 Prompt two',
-    });
+    // Named after the choice alone, so reading the page does not repeat the object just read; where it
+    // sits is its description, read with it on focus.
+    const tile = within(filled).getByRole('button', { name: 'Answer choice: Answer four' });
+    expect(tile).toHaveAccessibleDescription(/^in drop area for Object 2 Prompt two\. /);
     expect(tile).not.toHaveAttribute('aria-roledescription');
+    // The description is not text of its own in the reading order.
+    expect(screen.queryByText(/in drop area for Object 2/)).not.toBeVisible();
   });
 
   it('make an empty area a button named by its prompt once a choice is selected', () => {
@@ -84,6 +88,15 @@ describe('AnswerArea response areas', () => {
 
     expect(onPlacementClick).toHaveBeenCalledTimes(3);
     expect(onPlacementClick).toHaveBeenCalledWith({ type: 'drop-zone', promptId: 1, instanceId: '1' });
+  });
+
+  it('leave the pick-up instructions off a placed answer the answer eliminator blocks', () => {
+    renderAnswerArea({ eliminatedChoices: [placedAnswerMaskingId(2)] });
+
+    const tile = within(screen.getByRole('group', { name: 'Prompt two' })).getByRole('button', {
+      name: 'Answer choice: Answer four',
+    });
+    expect(tile).toHaveAccessibleDescription('in drop area for Object 2 Prompt two.');
   });
 
   it('leave a placed answer without drag semantics while disabled', () => {

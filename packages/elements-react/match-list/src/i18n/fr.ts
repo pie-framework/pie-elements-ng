@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Réponse {id}',
   dragInstructionsA11y: 'Appuyez sur ENTRÉE pour sélectionner.',
   answerChoiceA11y: 'Choix de réponse : {choice}',
-  answerChoiceInDropAreaA11y: 'Choix de réponse : {choice} dans la zone de dépôt de l\'objet {number} {text}',
+  inDropAreaA11y: 'dans la zone de dépôt de l\'objet {number} {text}',
   introReusableA11y: 'Cette question comporte {total} objets à associer. Chaque objet dispose d\'une zone de dépôt pour un choix de réponse. Les choix de réponse peuvent être réutilisés. Placez un choix de réponse dans chaque zone de dépôt.',
   introNotReusableA11y: 'Cette question comporte {total} objets à associer. Chaque objet dispose d\'une zone de dépôt pour un choix de réponse. Les choix de réponse ne peuvent pas être réutilisés. Placez un choix de réponse dans chaque zone de dépôt.',
   keyboardHelpA11y: 'Utilisez TAB pour passer d\'un choix de réponse ou d\'une zone de dépôt à l\'autre, ENTRÉE pour sélectionner ou déposer, et ÉCHAP pour annuler.',

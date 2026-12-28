@@ -21,7 +21,22 @@ interface DragData {
   promptId?: string | number;
 }
 
-const stripHtml = (html?: string) => (html ? html.replace(/<[^>]*>/g, '').trim() : '');
+/**
+ * Author HTML as the text a screen reader should say. Character references are decoded, so an
+ * author's `&#8212;` is read as a dash rather than "hashtag 8212". A parsed document runs no scripts
+ * and loads nothing.
+ */
+const stripHtml = (html?: string) => {
+  if (!html) {
+    return '';
+  }
+
+  if (typeof DOMParser === 'undefined') {
+    return html.replace(/<[^>]*>/g, '').trim();
+  }
+
+  return (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').trim();
+};
 
 /** Ends a fragment with a full stop so it can be read before the next sentence. */
 const sentence = (text: string) => (!text || /[.!?]$/.test(text) ? text : `${text}.`);
@@ -185,13 +200,12 @@ export const describeObject = (t: Translate, config: Config, index: number, answ
 export const describeSelection = (t: Translate, config: Config, answerId: string | number | undefined) =>
   t('selectedA11y', { choice: choiceLabel(t, config, answerId) });
 
-/** Rows 6 and 7: the name of an answer choice tile, in the pool or in a drop area. */
-export const describeChoiceTile = (
-  t: Translate,
-  config: Config,
-  answerId: string | number | undefined,
-  promptId?: string | number,
-) => {
+/**
+ * Rows 6 and 7: the name of an answer choice tile, in the pool or in a drop area. A tile in a drop
+ * area is named the same: reading the page has just read its object, so where it sits is the tile's
+ * description (`describeDropAreaContext`), which focus reads after the name.
+ */
+export const describeChoiceTile = (t: Translate, config: Config, answerId: string | number | undefined) => {
   const title = config.answers.find((a) => String(a.id) === String(answerId))?.title;
 
   // A choice with an image or math in it would lose that content to a text label; leave it to name itself.
@@ -199,15 +213,14 @@ export const describeChoiceTile = (
     return undefined;
   }
 
-  const choice = choiceLabel(t, config, answerId);
+  return t('answerChoiceA11y', { choice: choiceLabel(t, config, answerId) });
+};
 
-  if (promptId === undefined || promptId === null) {
-    return t('answerChoiceA11y', { choice });
-  }
-
+/** Row 7, after the tile's name: the drop area a placed answer sits in, as a sentence. */
+export const describeDropAreaContext = (t: Translate, config: Config, promptId: string | number) => {
   const { number, text } = objectOf(config, promptId);
 
-  return withText(t, 'answerChoiceInDropAreaA11y', { choice, number, text });
+  return sentence(withText(t, 'inDropAreaA11y', { number, text }));
 };
 
 /** Rows 9 and 18: the selection ended without moving anything. */

@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Respuesta {id}',
   dragInstructionsA11y: 'Presiona ENTER para seleccionar.',
   answerChoiceA11y: 'Opción de respuesta: {choice}',
-  answerChoiceInDropAreaA11y: 'Opción de respuesta: {choice} en el área para soltar del objeto {number} {text}',
+  inDropAreaA11y: 'en el área para soltar del objeto {number} {text}',
   introReusableA11y: 'Esta pregunta tiene {total} objetos que necesitan una pareja. Cada objeto tiene un área para soltar una opción de respuesta. Las opciones de respuesta se pueden reutilizar. Coloca una opción de respuesta en cada área para soltar.',
   introNotReusableA11y: 'Esta pregunta tiene {total} objetos que necesitan una pareja. Cada objeto tiene un área para soltar una opción de respuesta. Las opciones de respuesta no se pueden reutilizar. Coloca una opción de respuesta en cada área para soltar.',
   keyboardHelpA11y: 'Usa TAB para moverte entre las opciones de respuesta y las áreas para soltar, ENTER para seleccionar o soltar, y ESC para cancelar.',

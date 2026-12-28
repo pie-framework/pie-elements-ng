@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Antwoord {id}',
   dragInstructionsA11y: 'Druk op ENTER om te selecteren.',
   answerChoiceA11y: 'Antwoordkeuze: {choice}',
-  answerChoiceInDropAreaA11y: 'Antwoordkeuze: {choice} in het neerzetgebied van object {number} {text}',
+  inDropAreaA11y: 'in het neerzetgebied van object {number} {text}',
   introReusableA11y: 'Deze vraag heeft {total} objecten die een koppeling nodig hebben. Elk object heeft één neerzetgebied voor één antwoordkeuze. Antwoordkeuzes kunnen opnieuw worden gebruikt. Plaats een antwoordkeuze in elk neerzetgebied.',
   introNotReusableA11y: 'Deze vraag heeft {total} objecten die een koppeling nodig hebben. Elk object heeft één neerzetgebied voor één antwoordkeuze. Antwoordkeuzes kunnen niet opnieuw worden gebruikt. Plaats een antwoordkeuze in elk neerzetgebied.',
   keyboardHelpA11y: 'Gebruik TAB om te schakelen tussen antwoordkeuzes en neerzetgebieden, ENTER om te selecteren of neer te zetten en ESC om te annuleren.',

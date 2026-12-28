@@ -5,6 +5,7 @@ import {
   availableAnswers,
   describeCancellation,
   describeDeselection,
+  describeDropAreaContext,
   describeIntro,
   describePlacementResult,
   describeSelection,
@@ -216,6 +217,38 @@ describe('describeCancellation', () => {
     );
     expect(describeDeselection(t, config, 'a')).toBe(
       'Answer choice Alpha is no longer selected. Use TAB to select an answer choice.',
+    );
+  });
+});
+
+describe('author text', () => {
+  it('reads character references as the characters they stand for, not their code', () => {
+    const withEntities = {
+      ...config,
+      prompts: [{ id: 1, title: '<p>Vested in a Congress &#8212; Article I, Section I</p>' }],
+      answers: [{ id: 'a', title: 'Lords &amp; Commons' }],
+    };
+
+    expect(describeFocusTarget(t, withEntities, { type: 'choice', id: 'a' }, { type: 'drop-zone', promptId: 1 })).toBe(
+      'Selected drop area for Object 1 Vested in a Congress \u2014 Article I, Section I. Press ENTER to move selected answer choice Lords & Commons here or TAB to move to a different drop area.',
+    );
+  });
+
+  it('keeps markup-like text the author escaped as text', () => {
+    const escaped = { ...config, answers: [{ id: 'a', title: '<p>x &lt; y</p>' }] };
+
+    expect(describeSelection(t, escaped, 'a')).toBe('Selected answer choice x < y. Use TAB to choose a drop area.');
+  });
+});
+
+describe('describeDropAreaContext (row 7, after the tile name)', () => {
+  it('says where a placed answer sits, as a sentence', () => {
+    expect(describeDropAreaContext(t, config, 1)).toBe('in drop area for Object 1 Cue one.');
+  });
+
+  it('leaves no dangling space when the object has no text', () => {
+    expect(describeDropAreaContext(t, { ...config, prompts: [{ id: 1, title: '' }] }, 1)).toBe(
+      'in drop area for Object 1.',
     );
   });
 });

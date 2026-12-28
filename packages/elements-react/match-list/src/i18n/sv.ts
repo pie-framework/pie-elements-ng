@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Svar {id}',
   dragInstructionsA11y: 'Tryck på ENTER för att välja.',
   answerChoiceA11y: 'Svarsalternativ: {choice}',
-  answerChoiceInDropAreaA11y: 'Svarsalternativ: {choice} i släppytan för objekt {number} {text}',
+  inDropAreaA11y: 'i släppytan för objekt {number} {text}',
   introReusableA11y: 'Den här frågan har {total} objekt som behöver en matchning. Varje objekt har en släppyta för ett svarsalternativ. Svarsalternativen kan återanvändas. Placera ett svarsalternativ i varje släppyta.',
   introNotReusableA11y: 'Den här frågan har {total} objekt som behöver en matchning. Varje objekt har en släppyta för ett svarsalternativ. Svarsalternativen kan inte återanvändas. Placera ett svarsalternativ i varje släppyta.',
   keyboardHelpA11y: 'Använd TAB för att flytta mellan svarsalternativ och släppytor, ENTER för att välja eller släppa och ESC för att avbryta.',

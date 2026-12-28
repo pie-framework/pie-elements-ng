@@ -2,7 +2,7 @@
 
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import PropTypes from 'prop-types';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { debug } from '@pie-element/shared-utils';
 import { styled } from '@mui/material/styles';
 import {
@@ -220,7 +220,9 @@ function DragAndDropAnswer(props) {
     selectedAnswer,
     onSelectClick,
     onPlacementClick,
+    onTargetFocus,
     ariaLabel,
+    ariaDescription,
     blocked = false,
     eliminatedText,
     unavailable = false,
@@ -234,6 +236,10 @@ function DragAndDropAnswer(props) {
   const tileA11y = tileName ? { 'aria-label': tileName } : {};
 
   const dragId = buildDragId({ type, id, promptId });
+  // Where a placed answer sits, read after its name and before dnd-kit's instructions on focus.
+  const descriptionId = ariaDescription ? `${instanceId}-tile-description-${dragId}` : undefined;
+  const describedBy = (instructionsId?: string) =>
+    descriptionId ? { 'aria-describedby': [descriptionId, instructionsId].filter(Boolean).join(' ') } : {};
   // droppable only if promptId exists
   const dropId = promptId !== undefined && promptId !== null ? `drop-${promptId}` : undefined;
 
@@ -291,6 +297,8 @@ function DragAndDropAnswer(props) {
   // below, so hovering a response area while something is selected gets the exact same
   // treatment as hovering it during a real drag — one code path, no duplicated CSS.
   const [isHovered, setIsHovered] = useState(false);
+  // Whether the focus about to arrive was given by a pointer, whose click says what it did.
+  const pointerFocus = useRef(false);
   const hasSelection = !!selectedAnswer;
   const showsHoverEffect = isOver || (hasSelection && isHovered && !disabled);
 
@@ -311,6 +319,8 @@ function DragAndDropAnswer(props) {
   // the inner draggable node instead.
   if (dropId) {
     const handleResponseAreaClick = () => {
+      pointerFocus.current = false;
+
       // A placed answer is blocked only in the answer eliminator's masking mode, which blocks every
       // tile, so nothing is selected to place here either.
       if (disabled || blocked || unavailable) return;
@@ -359,6 +369,26 @@ function DragAndDropAnswer(props) {
     // can be dragged: empty, it would be an unnamed disabled button inside this one, and disabled,
     // it would announce pick-up instructions that do nothing.
 
+    // dnd-kit's attributes, less the instructions for a tile that cannot be picked up, then the tile's
+    // name and description.
+    const placedTileAttributes = () => {
+      const marked = draggableAttributes(attributes);
+
+      return { ...marked, ...tileA11y, ...describedBy(marked['aria-describedby']) };
+    };
+
+    // While a choice is selected by click, Enter on the answer placed here puts the selection here, as
+    // its focus cue says; without this dnd-kit would pick the placed answer up instead. A keyboard drag
+    // keeps focus on the tile it started from, which `isSelected` leaves to dnd-kit.
+    const handlePlacedAnswerKeyDownCapture = (e) => {
+      if (!draggable || !selectedAnswer || isSelected || disabled || blocked || unavailable) return;
+      if (e.code !== 'Space' && e.code !== 'Enter') return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      onPlacementClick?.(dropZoneData);
+    };
+
     const handleResponseAreaKeyDown = (e) => {
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
@@ -375,6 +405,24 @@ function DragAndDropAnswer(props) {
         tabIndex={isNativeTabStop ? 0 : -1}
         onClick={handleResponseAreaClick}
         onKeyDown={isNativeTabStop ? handleResponseAreaKeyDown : undefined}
+        onKeyDownCapture={handlePlacedAnswerKeyDownCapture}
+        onMouseDown={() => {
+          // The focus a press gives arrives before the next frame; a press that gives none (on what
+          // already has focus, or one that becomes a drag) must not silence a later keyboard focus.
+          pointerFocus.current = true;
+          requestAnimationFrame(() => {
+            pointerFocus.current = false;
+          });
+        }}
+        // Focus on the area or on the answer placed in it: keyboard focus arriving says what Enter does here.
+        onFocus={() => {
+          if (pointerFocus.current) {
+            pointerFocus.current = false;
+            return;
+          }
+
+          onTargetFocus?.(promptId);
+        }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         style={{
@@ -390,7 +438,7 @@ function DragAndDropAnswer(props) {
         <div
           ref={setDragRef}
           {...listeners}
-          {...(draggable && !disabled ? { ...draggableAttributes(attributes), ...tileA11y } : {})}
+          {...(draggable && !disabled ? placedTileAttributes() : {})}
           {...(draggable && placedMaskId !== undefined && { [ANSWER_MASKING_PLACED]: placedMaskId })}
           data-tile-id={`${instanceId}:${dragId}`}
           style={{ transform: transformStyle, transition }}
@@ -403,6 +451,12 @@ function DragAndDropAnswer(props) {
             disabled={disabled || blocked}
           />
         </div>
+        {/* Hidden, so it is read only as the tile's description and never on its own in the reading order. */}
+        {descriptionId && draggable && !disabled && (
+          <span id={descriptionId} hidden>
+            {ariaDescription}
+          </span>
+        )}
       </div>
     );
   }
@@ -469,7 +523,11 @@ DragAndDropAnswer.propTypes = {
   selectedAnswer: PropTypes.object,
   onSelectClick: PropTypes.func,
   onPlacementClick: PropTypes.func,
+  /** Called with the prompt id when keyboard focus arrives at a response area or the answer in it. */
+  onTargetFocus: PropTypes.func,
   ariaLabel: PropTypes.string,
+  /** The tile's description, read after its name on focus: where a placed answer sits (row 7). */
+  ariaDescription: PropTypes.string,
   /** Whether the answer eliminator blocks the tile: it cannot be dragged or selected. */
   blocked: PropTypes.bool,
   /** The answer eliminator's wording for a pool choice while it is eliminated, which names its tile. */

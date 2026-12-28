@@ -4,7 +4,7 @@ export default {
   answerA11y: '答案 {id}',
   dragInstructionsA11y: '按 ENTER 键选择。',
   answerChoiceA11y: '答案选项：{choice}',
-  answerChoiceInDropAreaA11y: '答案选项：{choice}，位于对象 {number} {text} 的放置区域中',
+  inDropAreaA11y: '位于对象 {number} {text} 的放置区域中',
   introReusableA11y: '此题有 {total} 个对象需要匹配。每个对象有一个放置区域，可放置一个答案选项。答案选项可以重复使用。请在每个放置区域中放置一个答案选项。',
   introNotReusableA11y: '此题有 {total} 个对象需要匹配。每个对象有一个放置区域，可放置一个答案选项。答案选项不可重复使用。请在每个放置区域中放置一个答案选项。',
   keyboardHelpA11y: '使用 TAB 键在答案选项和放置区域之间移动，使用 ENTER 键选择或放置，使用 ESC 键取消。',
