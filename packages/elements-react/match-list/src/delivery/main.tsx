@@ -425,7 +425,11 @@ export class Main extends React.Component {
         const node = doc.querySelector(selector);
 
         node?.focus();
-        this.announce(result);
+
+        // A selection or drag that began within these frames has said its own cue, which stays the last word.
+        if (!this.state.selectedAnswer && !this.state.draggingElement) {
+          this.announce(result);
+        }
       });
     });
   };

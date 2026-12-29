@@ -8,6 +8,20 @@ import { Main } from '../main';
 
 vi.mock('@pie-element/shared-math-rendering-mathjax', () => ({ renderMath: () => {} }));
 
+// What the item does, in order: each announcement it asks for and each focus it gives, as `said:` and `focus:`.
+const calls: string[] = [];
+vi.mock('@pie-lib/drag', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@pie-lib/drag')>();
+
+  return {
+    ...actual,
+    nextAnnouncement: (message: string) => {
+      calls.push(`said:${message}`);
+      return actual.nextAnnouncement(message);
+    },
+  };
+});
+
 const MatchList = Main as unknown as React.ComponentType<{
   model: object;
   session: { value: Record<string, unknown> };
@@ -142,19 +156,26 @@ describe('a choice selected by click', () => {
     const view = render(
       <MatchList model={model} session={{ value }} onSessionChange={(next: any) => (value = next.value)} />,
     );
-    const region = view.container.querySelector('[role="status"][aria-live="assertive"]') as HTMLElement;
-    let focusedWhenSaid: Element | null = null;
-    new MutationObserver(() => {
-      if (/^Placed/.test(region.textContent || '')) focusedWhenSaid = document.activeElement;
-    }).observe(region, { childList: true, subtree: true, characterData: true });
+    // The order of the calls, not of the DOM writes: React commits the live region's text after the
+    // frame either way, so its mutations cannot tell which came first.
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement) {
+      calls.push(`focus:${this.getAttribute('aria-label')}`);
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
     fireEvent.keyDown(screen.getByRole('button', { name: 'Stamp Act' }), { code: 'Enter' });
+    calls.length = 0;
     view.rerender(<MatchList model={model} session={{ value }} onSessionChange={vi.fn()} />);
 
-    await waitFor(() => expect(focusedWhenSaid).not.toBeNull());
-    expect(focusedWhenSaid).toHaveAccessibleName('Answer choice: 1773');
-    expect(focusedWhenSaid).toHaveAccessibleDescription(/^in drop area for Object 2 Stamp Act\./);
+    await waitFor(() => expect(calls.some((call) => call.startsWith('said:Placed'))).toBe(true));
+    focus.mockRestore();
+    expect(calls.filter((call) => call.startsWith('focus:') || call.startsWith('said:Placed'))).toEqual([
+      'focus:Answer choice: 1773',
+      expect.stringMatching(/^said:Placed answer choice 1773 in drop area for Object 2/),
+    ]);
+    expect(screen.getByRole('button', { name: 'Answer choice: 1773' })).toHaveAccessibleDescription(
+      /^in drop area for Object 2 Stamp Act\./,
+    );
   });
 
   it('has no pool stop while nothing is selected', () => {
@@ -218,11 +239,19 @@ describe('a choice selected by click, after review', () => {
     setup();
     const outside = document.body.appendChild(document.createElement('button'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
+    const tile = screen.getByRole('button', { name: 'Answer choice: 1773' });
+    fireEvent.click(tile);
+    // A real key press from inside the item, so only the handled-event guard can keep the selection.
     const handled = new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true });
+    Object.defineProperty(handled, 'isTrusted', { value: true });
     handled.preventDefault();
-    document.dispatchEvent(handled);
-    fireEvent.keyDown(outside, { code: 'Escape' });
+    act(() => {
+      tile.dispatchEvent(handled);
+    });
+
+    expect(screen.getByRole('button', { name: unplacedStopName })).toBeInTheDocument();
+
+    act(() => pressEscape(outside));
 
     expect(screen.getByRole('button', { name: unplacedStopName })).toBeInTheDocument();
     outside.remove();
@@ -290,6 +319,48 @@ describe('a choice selected by click, after review', () => {
     fireEvent.focus(area);
 
     expect(said()).toMatch(/^Selected drop area for Object 2 Stamp Act\./);
+  });
+});
+
+describe('a choice selected by click, after the second review', () => {
+  it('keeps a newer selection cue over the result of the placement before it', async () => {
+    const { said } = setup();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Stamp Act' }), { code: 'Enter' });
+    // A keyboard drag of another choice, within the frames the result waits for (a click this soon is ignored).
+    const next = screen.getByRole('button', { name: 'Answer choice: 1765' });
+    next.focus();
+    fireEvent.keyDown(next, { code: 'Enter' });
+    const cue = said();
+
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))));
+
+    expect(cue).toMatch(/^Selected answer choice 1765\./);
+    expect(said()).toBe(cue);
+    fireEvent.keyDown(document, { code: 'Escape' });
+  });
+
+  it('keeps the pool outline when the window loses focus while the pool stop in a shadow root has it', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const container = host.attachShadow({ mode: 'open' }).appendChild(document.createElement('div'));
+    render(<MatchList model={model} session={{ value: {} }} onSessionChange={vi.fn()} />, { container });
+
+    fireEvent.click(within(container).getByRole('button', { name: 'Answer choice: 1773' }));
+    const stop = within(container).getByRole('button', { name: /^Press ENTER to leave selected answer choice unplaced/ });
+    const pool = stop.parentElement as HTMLElement;
+    fireEvent.focus(stop);
+
+    // A window losing focus blurs the stop, which stays active in its root; the document sees the host.
+    const root = stop.getRootNode() as ShadowRoot;
+    const rootActive = vi.spyOn(root, 'activeElement', 'get').mockReturnValue(stop);
+    const documentActive = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(host);
+    fireEvent.blur(stop);
+    rootActive.mockRestore();
+    documentActive.mockRestore();
+
+    expect(pool.style.outlineStyle).toBe('solid');
+    host.remove();
   });
 });
 

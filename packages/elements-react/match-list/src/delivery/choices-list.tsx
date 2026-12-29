@@ -117,8 +117,9 @@ export class ChoicesList extends React.Component {
             style={visuallyHidden}
             onFocus={() => this.setState({ stopHasFocus: true })}
             onBlur={(e) => {
-              // The window losing focus blurs it while it stays the active element.
-              if (e.currentTarget.ownerDocument.activeElement !== e.currentTarget) {
+              // The window losing focus blurs it while it stays the active element. Its own root says so:
+              // the document sees only the host of a shadow root the item is rendered in.
+              if ((e.currentTarget.getRootNode() as Document | ShadowRoot).activeElement !== e.currentTarget) {
                 this.setState({ stopHasFocus: false });
               }
             }}
