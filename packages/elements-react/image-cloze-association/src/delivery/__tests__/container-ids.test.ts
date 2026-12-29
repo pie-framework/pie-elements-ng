@@ -81,10 +81,15 @@ describe('image-cloze-association container ids', () => {
 
   it('resolve every reference inside its own item', async () => {
     for (const el of [await mount(), await mount()]) {
-      expect(references(el).length).toBeGreaterThan(0);
-      for (const id of references(el)) {
-        expect(byId(el, id)).not.toBeNull();
-      }
+      // The draggables reference dnd-kit's instructions from the first render, but dnd-kit renders them
+      // a render later. A slow runner can read the item in between, so the references are read once it
+      // has settled.
+      await vi.waitFor(() => {
+        expect(references(el).length).toBeGreaterThan(0);
+        for (const id of references(el)) {
+          expect(byId(el, id)).not.toBeNull();
+        }
+      });
     }
   });
 
