@@ -19,7 +19,7 @@
     "@pie-lib/render-ui": "workspace:*",
     "@pie-element/shared-i18n": "workspace:*",
     "d3-scale": "^4.0.3",
-    "d3-selection": "^3.0.0",
+    "d3-selection": "^3.0.1",
     "mathjs": "^13.2.3",
     "react-transition-group": "^4.4.5",
     "prop-types": "^15.8.1",
