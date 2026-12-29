@@ -103,6 +103,33 @@ describe('math-templated session set while the answer box is shown', () => {
     expect(el.session.answers?.r0.value).toBe('1234');
   });
 
+  it('keeps newer keys on a late copy after a player handed back the latest session', async () => {
+    const el = await mount(model, { id: 's' }, 2);
+    // The player sets a copy of the session after each key.
+    const typeInPlayer = async (key: string) => {
+      await type(el, key);
+      el.session = structuredClone(el.session);
+      await settle();
+      return structuredClone(el.session);
+    };
+    const first = await typeInPlayer('1');
+    const second = await typeInPlayer('2');
+
+    el.session = first;
+    await settle();
+    expect(shown(el).r0).toBe('12');
+
+    await typeInPlayer('3');
+    el.session = second;
+    await settle();
+    expect(shown(el).r0).toBe('123');
+    expect(el.session.answers?.r0.value).toBe('123');
+
+    // A new attempt.
+    el.session = { id: 's' };
+    await vi.waitFor(() => expect(shown(el)).toEqual({ r0: '', r1: '' }));
+  });
+
   it('keeps the first keys when the host hands back a session copied before them', async () => {
     const el = await mount(model, { id: 's' }, 2);
     const untouched = structuredClone(el.session);

@@ -51,6 +51,17 @@ export class PendingEchoes {
     return true;
   }
 
+  /** Whether `value` is an echo, for a parent whose copies can arrive in any order. */
+  has(value: string | undefined): boolean {
+    this.forgetExpired();
+
+    return this.entries.some((entry) => entry.value === value);
+  }
+
+  forget(value: string): void {
+    this.entries = this.entries.filter((entry) => entry.value !== value);
+  }
+
   clear(): void {
     this.entries = [];
   }
@@ -74,14 +85,17 @@ const signature = (value: unknown): string =>
 
 const sessionKey = ({ answers, response }: MathAnswers = {}): string => signature({ answers, response });
 
+const NO_ANSWERS = sessionKey();
+
 /**
  * `PendingEchoes` for the session of a math element: a host that keeps its own copy hands it back
  * through the element's `session` property. A host may copy a state at any time until the next key,
  * so `pending` holds the states that keys replaced, the one the host set included, each from the
- * moment it was replaced.
+ * moment it was replaced. A player hands each state back at once while a host behind it returns its
+ * copies later, so echoes come in any order and the latest state coming back ends none of them.
  *
  * A reset equals the state before the first key when that had no answers either, so it is taken for
- * an echo until that state expires.
+ * an echo until that state expires or the host hands the latest answers back.
  */
 export class SessionEchoes {
   private pending = new PendingEchoes();
@@ -119,17 +133,18 @@ export class SessionEchoes {
       return;
     }
 
-    if (this.pending.take(key)) {
+    if (key === latestKey) {
+      // The host has the answers, so a session without them is a new attempt from here on.
+      this.pending.forget(NO_ANSWERS);
+      return;
+    }
+
+    if (this.pending.has(key)) {
       Object.assign(next, clone(this.latest));
       return;
     }
 
-    // Every replaced state is older than the latest one.
-    this.pending.clear();
-
-    if (key !== latestKey) {
-      this.latest = undefined;
-    }
+    this.clear();
   }
 
   clear(): void {

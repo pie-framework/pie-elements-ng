@@ -157,15 +157,35 @@ describe('SessionEchoes', () => {
     expect(reset).toEqual({ id: 's1' });
   });
 
-  it('leaves an earlier answer set after the host handed back the latest one', () => {
-    const { echoes, session } = typed('1', '12');
+  it('writes the newest answers into every late echo, also after the host handed back the latest state', () => {
+    const { echoes, session } = typed('1', '12', '123');
+    let current = session;
+
+    for (const value of ['123', '12', '1', '0', '123', '1']) {
+      const next = { id: 's1', answers: answers(value) };
+      echoes.receive(next, current);
+      expect(next.answers).toEqual(answers('123'));
+      current = next;
+    }
+
+    echoes.change(current, change('1234'));
+    const late = { id: 's1', answers: answers('1') };
+    echoes.receive(late, current);
+    expect(late.answers).toEqual(answers('1234'));
+  });
+
+  it('leaves a session without answers empty after the host handed back the latest state', () => {
+    const echoes = new SessionEchoes();
+    const session = { id: 's1' };
+
+    echoes.change(session, change('1'));
     const latest = structuredClone(session);
-    const earlier = { id: 's1', answers: answers('1') };
-
     echoes.receive(latest, session);
-    echoes.receive(earlier, latest);
+    echoes.change(latest, change('12'));
+    const attempt = { id: 's1' };
+    echoes.receive(attempt, latest);
 
-    expect(earlier.answers).toEqual(answers('1'));
+    expect(attempt).toEqual({ id: 's1' });
   });
 
   it('keeps recognizing late echoes after the host re-sent the object the element writes to', () => {
