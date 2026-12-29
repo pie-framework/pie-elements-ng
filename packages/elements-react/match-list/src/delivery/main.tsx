@@ -205,6 +205,27 @@ export class Main extends React.Component {
     this.announce(describeCancellation(t, config, selectedAnswer.id));
   };
 
+  // Tab in the pool while a choice is selected by click goes to the first drop area, as the selection's
+  // cue (row 8) and the pool stop's name (rows 11, 12) say. The drop areas come before the pool, so the
+  // page's own Tab order would leave the item instead. From there Tab runs through the drop areas to the
+  // pool stop. A live drag moves with Tab itself, and Shift+Tab keeps the page's order.
+  moveToDropAreaOnTab: any = (event) => {
+    const { selectedAnswer, draggingElement } = this.state;
+
+    if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!selectedAnswer || draggingElement || event.defaultPrevented) return;
+    if (!event.target?.closest?.('[data-answer-pool]')) return;
+
+    const firstDropArea = this.rootRef.current?.querySelector(
+      '[data-drop-area][tabindex="0"], [data-drop-area] [tabindex="0"]',
+    );
+
+    if (!firstDropArea) return;
+
+    event.preventDefault();
+    firstDropArea.focus();
+  };
+
   // A response area takes keyboard focus while a choice is selected by click: it says what Enter does there
   // (row 10), as a keyboard drag says on reaching it. A live drag, and the area the selected answer was
   // picked up from, say it themselves.
@@ -610,7 +631,7 @@ export class Main extends React.Component {
           },
         }}
       >
-        <MainContainer ref={this.rootRef}>
+        <MainContainer ref={this.rootRef} onKeyDown={this.moveToDropAreaOnTab}>
           <PreviewPrompt className="prompt" prompt={prompt} />
 
           {mode === 'gather' && <div style={visuallyHidden}>{describeIntro(t, announcementConfig, announcementValue)}</div>}

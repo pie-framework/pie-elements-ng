@@ -99,6 +99,7 @@ export class ChoicesList extends React.Component {
 
     return (
       <ChoicesContainer
+        data-answer-pool
         style={
           this.state.stopHasFocus
             ? { outlineStyle: 'solid', outlineWidth: 2, outlineColor: color.keyboardFocusOutline(), outlineOffset: 2 }

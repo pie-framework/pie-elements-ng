@@ -180,6 +180,8 @@ export class AnswerArea extends React.Component {
                 <Arrow />
               </ArrowEntry>
 
+              {/* After the object's text and before the answer placed here: what the drop area holds. */}
+              <span style={visuallyHidden}>{reading.dropArea}</span>
               <DragAndDropAnswer
                 className="answer"
                 index={index}
@@ -203,8 +205,6 @@ export class AnswerArea extends React.Component {
                 ariaLabel={isEmpty(sessionAnswer) ? undefined : describeChoiceTile(t, model.config, sessionAnswer.id)}
                 ariaDescription={isEmpty(sessionAnswer) ? undefined : describeDropAreaContext(t, model.config, id)}
               />
-              {/* A filled drop area is already named by its tile; only the empty state needs saying. */}
-              {isEmpty(sessionAnswer) && <span style={visuallyHidden}>{reading.dropArea}</span>}
             </Row>
           );
         })}

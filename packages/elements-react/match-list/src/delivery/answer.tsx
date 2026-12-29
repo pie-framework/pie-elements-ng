@@ -364,8 +364,9 @@ function DragAndDropAnswer(props) {
     // Space/Enter to swap).
     const isNativeTabStop = !draggable && !disabled && hasSelection;
     // A filled area holds a dnd-kit draggable, and a button's children are presentational to
-    // assistive technology, so the area is a button only while it is the tab stop and otherwise a
-    // group. Either way its prompt names it. The inner node takes dnd-kit's attributes only while it
+    // assistive technology, so the area is a button, named by its prompt, only while it is the tab
+    // stop. Otherwise it has no role or name of its own: the object's text has just been read, and
+    // what the area holds is read from the row's own text (rows 2 to 4). The inner node takes dnd-kit's attributes only while it
     // can be dragged: empty, it would be an unnamed disabled button inside this one, and disabled,
     // it would announce pick-up instructions that do nothing.
 
@@ -399,8 +400,8 @@ function DragAndDropAnswer(props) {
     return (
       <div
         ref={setDropRef}
-        role={isNativeTabStop ? 'button' : 'group'}
-        aria-labelledby={labelId}
+        data-drop-area={promptId}
+        {...(isNativeTabStop && { role: 'button', 'aria-labelledby': labelId })}
         {...(unavailable && { 'aria-disabled': true })}
         tabIndex={isNativeTabStop ? 0 : -1}
         onClick={handleResponseAreaClick}

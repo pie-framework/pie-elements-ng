@@ -108,7 +108,7 @@ describe('a choice selected by click', () => {
   it('puts a placed answer back in the pool from the pool stop (rows 11, 17)', async () => {
     const { said, onSessionChange } = setup({ 1: 3 });
 
-    fireEvent.click(screen.getByRole('group', { name: 'Boston Tea Party' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
     const stop = screen.getByRole('button', {
       name: 'Press ENTER to remove selected answer choice from Object 1 drop area or TAB to move to a different drop area. Selected answer choice: 1773. Object 1: Boston Tea Party',
     });
@@ -290,6 +290,55 @@ describe('a choice selected by click, after review', () => {
     fireEvent.focus(area);
 
     expect(said()).toMatch(/^Selected drop area for Object 2 Stamp Act\./);
+  });
+});
+
+describe('Tab after a click selection', () => {
+  const pressTab = (target: Element, init: KeyboardEventInit = {}) =>
+    fireEvent.keyDown(target, { key: 'Tab', code: 'Tab', ...init });
+
+  it('moves from the selected choice to the first drop area, as its cue says, and reads it (rows 8, 10)', () => {
+    const { said } = setup();
+    const choice = screen.getByRole('button', { name: 'Answer choice: 1773' });
+
+    choice.focus();
+    fireEvent.click(choice);
+    pressTab(choice);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Boston Tea Party' }));
+    expect(said()).toMatch(/^Selected drop area for Object 1 Boston Tea Party\./);
+  });
+
+  it('reaches the answer placed in the first drop area when that area is filled', () => {
+    setup({ 1: 4 });
+    const choice = screen.getByRole('button', { name: 'Answer choice: 1773' });
+
+    fireEvent.click(choice);
+    pressTab(choice);
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Answer choice: 1765' }));
+  });
+
+  it('moves from the pool stop to the first drop area, as its name says (row 12)', () => {
+    setup();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: 1773' }));
+    pressTab(screen.getByRole('button', { name: /^Press ENTER to leave selected answer choice unplaced/ }));
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Boston Tea Party' }));
+  });
+
+  it('leaves Tab alone with nothing selected, and Shift+Tab always', () => {
+    setup();
+    const choice = screen.getByRole('button', { name: 'Answer choice: 1773' });
+
+    choice.focus();
+    expect(pressTab(choice)).toBe(true);
+    expect(document.activeElement).toBe(choice);
+
+    fireEvent.click(choice);
+    expect(pressTab(choice, { shiftKey: true })).toBe(true);
+    expect(document.activeElement).toBe(choice);
   });
 });
 
