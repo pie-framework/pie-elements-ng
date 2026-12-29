@@ -4,7 +4,7 @@ import React from 'react';
 import { styled } from '@mui/material/styles';
 
 const StyledPath: any = styled('path')({
-  fill: 'grey',
+  fill: 'currentColor',
 });
 
 const SvgIcon = (Component) => {

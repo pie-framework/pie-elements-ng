@@ -6,7 +6,13 @@
  */
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-type Look = { outline: string; outlineOffset: string; color: string; background: string };
+type Look = {
+  outline: string;
+  outlineOffset: string;
+  color: string;
+  background: string;
+  shadow: string;
+};
 
 const look = (button: Locator): Promise<Look> =>
   button.evaluate((el) => {
@@ -16,6 +22,7 @@ const look = (button: Locator): Promise<Look> =>
       outlineOffset: style.outlineOffset,
       color: style.color,
       background: style.backgroundColor,
+      shadow: style.boxShadow,
     };
   });
 
@@ -61,6 +68,7 @@ function expectFocusRingOnHover({ rest, hover, focus }: { rest: Look; hover: Loo
   expect(hover.outlineOffset).toBe(focus.outlineOffset);
   expect(hover.color).toBe(rest.color);
   expect(hover.background).toBe(rest.background);
+  expect(hover.shadow).toBe(rest.shadow);
 }
 
 type Surface = {
@@ -122,8 +130,7 @@ const surfaces: Surface[] = [
     route: '/simple-cloze/author',
     text: (page) => page.locator('.pie-editable-html [contenteditable="true"]').first(),
     toolbar: '.pie-editable-html .toolbar.focused',
-    // The Svelte editor marks a pressed button with a class only; its look does not change yet.
-    pressed: (button) => expect(button).toHaveClass(/\bactive\b/),
+    pressed: (button) => expect(button).toHaveAttribute('aria-pressed', 'true'),
     buttons: [
       { name: 'Italic', find: (bar) => bar.getByRole('button', { name: 'Italic', exact: true }) },
       { name: 'Done', find: (bar) => bar.locator('.done-btn') },
@@ -172,8 +179,6 @@ test.describe('editor toolbar rollover', () => {
       const { text, toolbar } = await openToolbar(page, surface);
       const bold = toolbar.getByRole('button', { name: 'Bold', exact: true });
       await bold.click();
-      // Typing applies the mark, which the Svelte editor waits for to mark the button pressed.
-      await page.keyboard.type('x');
       await pressed?.(bold);
 
       expectFocusRingOnHover(await looks(page, text, bold));
