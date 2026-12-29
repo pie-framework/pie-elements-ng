@@ -2,12 +2,12 @@
 
 import React from 'react';
 import PropTypes from 'prop-types';
-import { DndContext, DragOverlay, PointerSensor, KeyboardSensor, KeyboardCode } from '@dnd-kit/core';
+import { DndContext, PointerSensor, KeyboardSensor, KeyboardCode } from '@dnd-kit/core';
 import { restrictToWindowEdges  } from '@dnd-kit/modifiers';
 import { closestResponseArea } from './collision-detection.js';
 import { closestDroppableKeyboardCoordinates } from './keyboard-coordinates.js';
 import CorrectAnswerToggle from '@pie-lib/correct-answer-toggle';
-import { LiveAnnouncer, motionSafeDropAnimation, nextAnnouncement, placedAnswerMaskingId } from '@pie-lib/drag';
+import { DragPreviewOverlay, LiveAnnouncer, nextAnnouncement, placedAnswerMaskingId } from '@pie-lib/drag';
 import { color, createUniqueId, Feedback as FeedbackImport, PreviewPrompt as PreviewPromptImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -582,7 +582,7 @@ export class Main extends React.Component {
             <Feedback correctness={model.correctness.correctness} feedback={model.feedback} />
           )}
         </MainContainer>
-        <DragOverlay dropAnimation={motionSafeDropAnimation()}>{this.renderDragOverlay()}</DragOverlay>
+        <DragPreviewOverlay>{this.renderDragOverlay()}</DragPreviewOverlay>
       </DndContext>
     );
   }

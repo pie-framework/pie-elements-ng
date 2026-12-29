@@ -30,13 +30,13 @@ const renderUi =
     ? renderUiDefaultMaybe
     : renderUiNamespaceAny;
 const InputContainer = unwrapReactInteropSymbol(InputContainerImport, 'InputContainer') || unwrapReactInteropSymbol(renderUi.InputContainer, 'InputContainer');
-import { DragProvider, motionSafeDropAnimation } from '@pie-lib/drag';
+import { DragPreviewOverlay, DragProvider } from '@pie-lib/drag';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 import { styled } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import Info from '@mui/icons-material/Info';
 import Tooltip from '@mui/material/Tooltip';
-import { DragOverlay, type ClientRect, type Data, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
+import { type ClientRect, type Data, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import type { DeleteDone, ImageHandler, SoundHandler } from '@pie-element/shared-configure-events';
 import type { ConfigureLanguageOptions, EditableHtmlConfigureProp } from '@pie-element/shared-types';
 
@@ -509,11 +509,11 @@ export class Main extends React.Component<MainProps, State> {
             </StyledInputContainer>
           )}
         </layout.ConfigLayout>
-        <DragOverlay dropAnimation={motionSafeDropAnimation()}>
+        <DragPreviewOverlay>
           <DragPreviewWrapper>
             {renderDragOverlay()}
           </DragPreviewWrapper>
-        </DragOverlay>
+        </DragPreviewOverlay>
       </DragProvider>
     );
   }

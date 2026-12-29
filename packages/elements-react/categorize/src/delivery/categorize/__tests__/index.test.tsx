@@ -31,14 +31,13 @@ vi.mock('@pie-lib/drag', () => ({
     return <div>{props.children}</div>;
   },
   createDragCollision: vi.fn(() => dragCollision),
-  motionSafeDropAnimation: (animation: unknown) => animation,
+  DragPreviewOverlay: ({ children }: any) => <div>{children}</div>,
   placedAnswerMaskingId: (...where: unknown[]) => `placed:${where.join(':')}`,
   LiveAnnouncer: ({ announcement }: any) => <div role="status">{announcement?.text}</div>,
   nextAnnouncement: (text: string) => ({ id: Math.random(), text }),
 }));
 
 vi.mock('@dnd-kit/core', () => ({
-  DragOverlay: ({ children }: any) => <div>{children}</div>,
   useSensor: vi.fn(),
   useSensors: vi.fn(() => []),
   PointerSensor: vi.fn(),
@@ -76,7 +75,7 @@ vi.mock('@pie-lib/config-ui', () => ({
 }));
 // `DragPreviewWrapper` (defined inside `index.tsx` itself, so it can't be mocked via
 // `../categories`/`../choice`-style sibling mocks) calls `renderMath` unconditionally from
-// `componentDidMount` whenever it mounts inside `<DragOverlay>` — which the "provider
+// `componentDidMount` whenever it mounts inside `<DragPreviewOverlay>` — which the "provider
 // DragProvider wiring" tests below do via a real `<CategorizeProvider>` render. The jest
 // source's equivalent real `@pie-lib/math-rendering` is a synchronous, jsdom-safe, locally
 // bundled MathJax build, so pie-elements' test never needed to mock it. The ng package

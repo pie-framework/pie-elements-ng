@@ -1,4 +1,4 @@
-import type { Page, Locator } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
 
 /**
  * Helper utilities for element-demo browser tests
@@ -591,4 +591,41 @@ export async function switchToEvaluate(page: Page) {
   await page.waitForURL((url) => url.searchParams.get('mode') === 'evaluate', {
     timeout: 10_000,
   });
+}
+
+/**
+ * Records every message the live regions matching `regions` say. `@pie-lib/drag`'s `LiveAnnouncer` empties
+ * itself 100 ms after each message (PIE-1547), so a message is caught as it lands rather than read from the
+ * region later. Call before the page loads.
+ */
+export const recordAnnouncements = (page: Page, regions: string) =>
+  page.addInitScript((selector) => {
+    const said: string[] = [];
+    (window as unknown as { __said: string[] }).__said = said;
+    const last = new WeakMap<Element, string>();
+    new MutationObserver(() => {
+      for (const region of document.querySelectorAll(selector)) {
+        const text = (region.textContent ?? '').trim();
+        if (text && text !== last.get(region)) said.push(text);
+        last.set(region, text);
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  }, regions);
+
+/** Every message the recorded live regions have said, oldest first. */
+export const announcements = (page: Page): Promise<string[]> =>
+  page.evaluate(() => (window as unknown as { __said?: string[] }).__said ?? []);
+
+/** Waits until the last recorded message is `expected`. */
+export const expectAnnounced = (page: Page, expected: string | RegExp) => {
+  const last = expect.poll(async () => (await announcements(page)).at(-1) ?? '');
+  return typeof expected === 'string' ? last.toBe(expected) : last.toMatch(expected);
+};
+
+/** dnd-kit's keyboard sensor listens for keys from the task after a pick-up, so each key waits a moment. */
+export async function pressInTurn(page: Page, keys: string[]) {
+  for (const key of keys) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(250);
+  }
 }

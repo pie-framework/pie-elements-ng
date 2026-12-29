@@ -4,7 +4,6 @@ import { getPluginProps } from './utils.js';
 import React from 'react';
 import PropTypes from 'prop-types';
 import { styled } from '@mui/material/styles';
-import { DragOverlay } from '@dnd-kit/core';
 import { FeedbackConfig, InputContainer, layout, settings } from '@pie-lib/config-ui';
 import {
   countInAnswer,
@@ -17,7 +16,7 @@ import {
   verifyAllowMultiplePlacements,
 } from '@pie-lib/categorize';
 import EditableHtml from '@pie-lib/editable-html-tip-tap';
-import { DragProvider, motionSafeDropAnimation, uid } from '@pie-lib/drag';
+import { DragPreviewOverlay, DragProvider, uid } from '@pie-lib/drag';
 import { renderMath } from '@pie-element/shared-math-rendering-mathjax';
 
 import Categories from './categories/index.js';
@@ -769,9 +768,9 @@ export class Design extends React.Component {
               <FeedbackConfig feedback={model.feedback} onChange={this.changeFeedback} toolbarOpts={toolbarOpts} />
             )}
           </layout.ConfigLayout>
-          <DragOverlay dropAnimation={motionSafeDropAnimation()}>
+          <DragPreviewOverlay>
             <DragPreviewWrapper>{this.renderDragOverlay()}</DragPreviewWrapper>
-          </DragOverlay>
+          </DragPreviewOverlay>
         </IdProvider>
       </DragProvider>
     );

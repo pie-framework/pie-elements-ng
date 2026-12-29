@@ -5,11 +5,10 @@ import PropTypes from 'prop-types';
 import {
   DragProvider,
   LiveAnnouncer,
-  motionSafeDropAnimation,
+  DragPreviewOverlay,
   nextAnnouncement,
   placedAnswerMaskingId,
 } from '@pie-lib/drag';
-import { DragOverlay } from '@dnd-kit/core';
 import Choices from './choices/index.js';
 import Choice from './choices/choice.js';
 import Blank from './components/blank.js';
@@ -575,9 +574,9 @@ export default class DragInTheBlank extends React.Component {
             maskingMode={maskingMode}
           />
           {!choicesFirst && choicesPool}
-          <DragOverlay style={{ pointerEvents: 'none' }} dropAnimation={motionSafeDropAnimation(this.state.dropAnimation)}>
+          <DragPreviewOverlay style={{ pointerEvents: 'none' }} dropAnimation={this.state.dropAnimation}>
             {this.renderDragOverlay()}
-          </DragOverlay>
+          </DragPreviewOverlay>
         </div>
       </DragProvider>
     );
