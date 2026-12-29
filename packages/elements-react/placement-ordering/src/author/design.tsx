@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DragEndEvent } from '@dnd-kit/core';
-import { cloneDeep, get, isEmpty, set } from '@pie-element/shared-lodash';
+import { cloneDeep, isEmpty, set } from '@pie-element/shared-lodash';
 import { debug, pluralize } from '@pie-element/shared-utils';
 import { styled } from '@mui/material/styles';
 import Info from '@mui/icons-material/Info';
@@ -90,7 +90,7 @@ export class Design extends React.Component<DesignProps> {
   };
 
   applyUpdate: (modelFn: (model: AuthorModel) => AuthorModel) => void;
-  changeHandler: (modelPath: string, valuePath?: string) => (value: unknown) => void;
+  changeHandler: (modelPath: string) => (value: unknown) => void;
   onPromptChange: (value: unknown) => void;
   onTeacherInstructionsChange: (value: unknown) => void;
   onRationaleChange: (value: unknown) => void;
@@ -109,14 +109,12 @@ export class Design extends React.Component<DesignProps> {
       onModelChanged(update);
     };
 
-    this.changeHandler = (modelPath, valuePath) => {
+    this.changeHandler = (modelPath) => {
       return (value) => {
         log('[changeHandler] value: ', value);
 
-        const v = valuePath ? get(value as object, valuePath) : value;
-
         this.applyUpdate((model) => {
-          set(model, modelPath, v);
+          set(model, modelPath, value);
 
           return model;
         });
@@ -129,9 +127,9 @@ export class Design extends React.Component<DesignProps> {
 
     this.onRationaleChange = this.changeHandler('rationale');
 
-    this.onChoiceAreaLabelChange = this.changeHandler('choiceLabel', 'target.value');
+    this.onChoiceAreaLabelChange = this.changeHandler('choiceLabel');
 
-    this.onAnswerAreaLabelChange = this.changeHandler('targetLabel', 'target.value');
+    this.onAnswerAreaLabelChange = this.changeHandler('targetLabel');
 
     this.onFeedbackChange = this.changeHandler('feedback');
 
