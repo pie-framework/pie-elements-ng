@@ -74,10 +74,10 @@ describe('SessionEchoes', () => {
   };
 
   it('writes the newer answers into a late echo', () => {
-    const { echoes, session } = typed('1', '12');
+    const { echoes } = typed('1', '12');
     const late = { id: 's1', answers: answers('1'), completeAnswer: 'x=1' };
 
-    echoes.receive(late, session);
+    echoes.receive(late);
 
     expect(late).toEqual({ id: 's1', answers: answers('12'), completeAnswer: 'x=12' });
   });
@@ -90,7 +90,7 @@ describe('SessionEchoes', () => {
     echoes.change(session, { response: '12' });
     const late = { response: '1' };
 
-    echoes.receive(late, session);
+    echoes.receive(late);
 
     expect(late.response).toEqual('12');
   });
@@ -103,7 +103,7 @@ describe('SessionEchoes', () => {
     echoes.change(session, { answers: { r1: { value: '12' }, r2: { value: '' } } });
     const late = { answers: { r2: { value: '' }, r1: { value: '1' } } };
 
-    echoes.receive(late, session);
+    echoes.receive(late);
 
     expect(late.answers.r1.value).toEqual('12');
   });
@@ -115,9 +115,9 @@ describe('SessionEchoes', () => {
     const echoes = new SessionEchoes();
     const untouched = structuredClone(session);
 
-    echoes.receive(session, undefined);
+    echoes.receive(session);
     echoes.change(session, change('1'));
-    echoes.receive(untouched, session);
+    echoes.receive(untouched);
 
     expect(untouched).toEqual({ id: 's1', ...change('1') });
   });
@@ -129,17 +129,17 @@ describe('SessionEchoes', () => {
     const late = structuredClone(session);
     echoes.change(session, change('12'));
     vi.advanceTimersByTime(ECHO_LIFETIME_MS - 1);
-    echoes.receive(late, session);
+    echoes.receive(late);
 
     expect(late.answers).toEqual(answers('12'));
   });
 
   it('recognizes a late echo of an answer the student typed twice', () => {
-    const { echoes, session } = typed('1', '12', '1');
+    const { echoes } = typed('1', '12', '1');
 
-    echoes.receive({ id: 's1', answers: answers('1') }, session);
+    echoes.receive({ id: 's1', answers: answers('1') });
     const late = { id: 's1', answers: answers('12') };
-    echoes.receive(late, session);
+    echoes.receive(late);
 
     expect(late.answers).toEqual(answers('1'));
   });
@@ -152,7 +152,7 @@ describe('SessionEchoes', () => {
     vi.advanceTimersByTime(ECHO_LIFETIME_MS);
     echoes.change(session, change('12'));
     const reset = { id: 's1' };
-    echoes.receive(reset, session);
+    echoes.receive(reset);
 
     expect(reset).toEqual({ id: 's1' });
   });
@@ -163,14 +163,14 @@ describe('SessionEchoes', () => {
 
     for (const value of ['123', '12', '1', '0', '123', '1']) {
       const next = { id: 's1', answers: answers(value) };
-      echoes.receive(next, current);
+      echoes.receive(next);
       expect(next.answers).toEqual(answers('123'));
       current = next;
     }
 
     echoes.change(current, change('1234'));
     const late = { id: 's1', answers: answers('1') };
-    echoes.receive(late, current);
+    echoes.receive(late);
     expect(late.answers).toEqual(answers('1234'));
   });
 
@@ -180,10 +180,22 @@ describe('SessionEchoes', () => {
 
     echoes.change(session, change('1'));
     const latest = structuredClone(session);
-    echoes.receive(latest, session);
+    echoes.receive(latest);
     echoes.change(latest, change('12'));
     const attempt = { id: 's1' };
-    echoes.receive(attempt, latest);
+    echoes.receive(attempt);
+
+    expect(attempt).toEqual({ id: 's1' });
+  });
+
+  it('leaves a session without answers empty after the host re-sent the object the element writes to', () => {
+    const echoes = new SessionEchoes();
+    const session = { id: 's1' };
+
+    echoes.change(session, change('1'));
+    echoes.receive(session);
+    const attempt = { id: 's1' };
+    echoes.receive(attempt);
 
     expect(attempt).toEqual({ id: 's1' });
   });
@@ -192,8 +204,8 @@ describe('SessionEchoes', () => {
     const { echoes, session } = typed('1', '12');
     const late = { id: 's1', answers: answers('1') };
 
-    echoes.receive(session, session);
-    echoes.receive(late, session);
+    echoes.receive(session);
+    echoes.receive(late);
 
     expect(late.answers).toEqual(answers('12'));
   });
@@ -203,14 +215,14 @@ describe('SessionEchoes', () => {
     ['a reset', { id: 's1' }],
     ['another session with the same answers', { id: 's2', answers: answers('1') }],
   ])('leaves %s as the host set it, and forgets the earlier answers', (_name, next) => {
-    const { echoes, session } = typed('1', '12');
+    const { echoes } = typed('1', '12');
     const before = structuredClone(next);
 
-    echoes.receive(next, session);
+    echoes.receive(next);
     expect(next).toEqual(before);
 
     const later = { id: 's1', answers: answers('1') };
-    echoes.receive(later, next);
+    echoes.receive(later);
     expect(later.answers).toEqual(answers('1'));
   });
 
@@ -223,27 +235,27 @@ describe('SessionEchoes', () => {
     Object.assign(session, { id: 's2', answers: answers('1') });
     act(echoes, session);
     const expected = structuredClone(session);
-    echoes.receive(session, session);
+    echoes.receive(session);
     expect(session).toEqual(expected);
 
     const restored = { id: 's2', answers: answers('12') };
-    echoes.receive(restored, session);
+    echoes.receive(restored);
     expect(restored.answers).toEqual(answers('12'));
   });
 
   it('leaves an earlier answer set after the echoes expired', () => {
-    const { echoes, session } = typed('1', '12');
+    const { echoes } = typed('1', '12');
     const restored = { id: 's1', answers: answers('1') };
 
     vi.advanceTimersByTime(ECHO_LIFETIME_MS);
-    echoes.receive(restored, session);
+    echoes.receive(restored);
 
     expect(restored.answers).toEqual(answers('1'));
   });
 
   it('accepts no session', () => {
-    const { echoes, session } = typed('1');
+    const { echoes } = typed('1');
 
-    expect(() => echoes.receive(undefined, session)).not.toThrow();
+    expect(() => echoes.receive(undefined)).not.toThrow();
   });
 });

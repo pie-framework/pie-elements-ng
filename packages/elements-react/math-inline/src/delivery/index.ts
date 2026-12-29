@@ -219,7 +219,7 @@ export default class MathInline extends HTMLElement {
 
   set session(s) {
     // A host handing back an earlier state of this session must not undo what was typed since.
-    this._sessionEchoes.receive(s, this._session);
+    this._sessionEchoes.receive(s);
     this._session = s;
     this._render();
   }

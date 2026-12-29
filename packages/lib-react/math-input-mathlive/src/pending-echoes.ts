@@ -120,21 +120,13 @@ export class SessionEchoes {
   /**
    * Receive the session a host sets. A late echo gets the newer answers written into it; any other
    * session is left as the host set it.
-   *
-   * @param next the session being set
-   * @param current the element's session until now
    */
-  receive(next: MathSession | null | undefined, current?: MathSession | null): void {
+  receive(next: MathSession | null | undefined): void {
     const key = next ? sessionKey(next) : undefined;
     const latestKey = this.latest && sessionKey(this.latest);
     const sameSession = this.isSameSession(next);
 
     this.sessionId = next?.id;
-
-    // The host re-sent the object the element writes to.
-    if (next && next === current && sameSession && key === latestKey) {
-      return;
-    }
 
     if (!next || !this.latest || !sameSession) {
       this.clear();
