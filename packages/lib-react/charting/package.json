@@ -24,7 +24,7 @@
     "@visx/shape": "^4.0.0",
     "d3-scale": "^4.0.3",
     "d3-selection": "^3.0.1",
-    "react-draggable": "^4.7.2",
+    "react-draggable": "^5.0.0",
     "prop-types": "^15.8.1",
     "@pie-lib/config-ui": "workspace:*",
     "@pie-element/shared-math-rendering-mathjax": "workspace:*",
