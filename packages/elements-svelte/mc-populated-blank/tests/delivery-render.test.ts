@@ -183,6 +183,18 @@ describe('sentence template', () => {
     expect(templateLine(el).textContent).toBe(`and wild\u00a0${blank}.`);
   });
 
+  it.each([
+    ['{{blank}}.', false, true],
+    ['({{blank}} one', true, false],
+    ['({{blank}})', true, true],
+  ])('marks which sides of the blank %s has punctuation on', async (template, open, close) => {
+    const el = await mount({ layoutProfile: 'inline_sentence', template: `<p>a ${template}</p>` });
+    const glue = el.querySelector('.pie-blank-glue') as HTMLElement;
+
+    expect(glue.classList.contains('pie-blank-glue-open')).toBe(open);
+    expect(glue.classList.contains('pie-blank-glue-close')).toBe(close);
+  });
+
   it('renders the blank alone between words', async () => {
     const el = await mount({ layoutProfile: 'inline_sentence' });
 
