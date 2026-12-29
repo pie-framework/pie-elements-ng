@@ -172,4 +172,19 @@ describe('math-templated session set while the answer box is shown', () => {
     await settle();
     expect(shown(el).r0).toBe('1');
   });
+
+  it('shows the answers to another question when the host changed the model in place', async () => {
+    const itemModel = { ...model };
+    const el = await mount(itemModel, {}, 2);
+    await type(el, '1');
+    const earlier = structuredClone(el.session);
+    await type(el, '2');
+
+    itemModel.id = '2';
+    el.model = itemModel;
+    el.session = earlier;
+
+    await settle();
+    expect(shown(el).r0).toBe('1');
+  });
 });

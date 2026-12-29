@@ -100,11 +100,18 @@ const NO_ANSWERS = sessionKey();
 export class SessionEchoes {
   private pending = new PendingEchoes();
   private latest: MathAnswers | undefined = undefined;
+  /** The id last seen: a host can give the object the element writes to another one. */
+  private sessionId: string | undefined = undefined;
 
   /** Write the student's changes into the element's session. */
   change(session: MathSession, changes: MathAnswers): void {
+    if (!this.isSameSession(session)) {
+      this.clear();
+    }
+
     this.pending.push(sessionKey(session));
     Object.assign(session, changes);
+    this.sessionId = session.id;
 
     const { answers, response, completeAnswer } = session;
     this.latest = clone({ answers, response, completeAnswer });
@@ -120,13 +127,14 @@ export class SessionEchoes {
   receive(next: MathSession | null | undefined, current?: MathSession | null): void {
     const key = next ? sessionKey(next) : undefined;
     const latestKey = this.latest && sessionKey(this.latest);
+    const sameSession = this.isSameSession(next);
+
+    this.sessionId = next?.id;
 
     // The host re-sent the object the element writes to.
-    if (next && next === current && key === latestKey) {
+    if (next && next === current && sameSession && key === latestKey) {
       return;
     }
-
-    const sameSession = next?.id === undefined || current?.id === undefined || next.id === current.id;
 
     if (!next || !this.latest || !sameSession) {
       this.clear();
@@ -150,5 +158,9 @@ export class SessionEchoes {
   clear(): void {
     this.pending.clear();
     this.latest = undefined;
+  }
+
+  private isSameSession(session: MathSession | null | undefined): boolean {
+    return session?.id === undefined || this.sessionId === undefined || session.id === this.sessionId;
   }
 }

@@ -203,12 +203,14 @@ export default class MathInline extends HTMLElement {
 
   set model(m) {
     // Answers to another question are no echo of these. The controller puts the question's id in `config`.
-    const question = (model) => [model?.id, model?.config?.id, model?.config?.expression].join('\n');
+    // Kept as text, since a host can change the model it set before.
+    const question = [m?.id, m?.config?.id, m?.config?.expression].join('\n');
 
-    if (question(m) !== question(this._model)) {
+    if (question !== this._question) {
       this._sessionEchoes.clear();
     }
 
+    this._question = question;
     this._model = m;
     this.dispatchEvent(new ModelSetEvent(this._model, true, !!this._model));
     this.setLangAttribute();

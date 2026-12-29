@@ -214,6 +214,23 @@ describe('SessionEchoes', () => {
     expect(later.answers).toEqual(answers('1'));
   });
 
+  it.each([
+    ['restores an earlier answer', () => {}],
+    ['a student types', (echoes: SessionEchoes, session: object) => echoes.change(session, change('5'))],
+  ])('forgets the earlier answers when the host gives the same object another id and %s', (_name, act) => {
+    const { echoes, session } = typed('1', '12');
+
+    Object.assign(session, { id: 's2', answers: answers('1') });
+    act(echoes, session);
+    const expected = structuredClone(session);
+    echoes.receive(session, session);
+    expect(session).toEqual(expected);
+
+    const restored = { id: 's2', answers: answers('12') };
+    echoes.receive(restored, session);
+    expect(restored.answers).toEqual(answers('12'));
+  });
+
   it('leaves an earlier answer set after the echoes expired', () => {
     const { echoes, session } = typed('1', '12');
     const restored = { id: 's1', answers: answers('1') };

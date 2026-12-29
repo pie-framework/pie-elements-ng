@@ -176,6 +176,21 @@ describe('math-inline session set while the answer box is shown', () => {
     expect(shown(el).r1).toBe('1');
   });
 
+  it('shows the answers to another question when the host changed the model in place', async () => {
+    const itemModel = model('Advanced Multi');
+    const el = await mount(itemModel, {}, 1);
+    await type(el, '1');
+    const earlier = structuredClone(el.session);
+    await type(el, '2');
+
+    itemModel.config.id = '2';
+    el.model = itemModel;
+    el.session = earlier;
+
+    await settle();
+    expect(shown(el).r1).toBe('1');
+  });
+
   it('shows each Simple response the host sets, and keeps newer keys on a late echo', async () => {
     const el = await mount(model('Simple'), { id: 's' }, 1);
     const field = fields(el)[0];
