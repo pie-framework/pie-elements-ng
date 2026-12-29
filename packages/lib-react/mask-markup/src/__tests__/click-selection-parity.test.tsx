@@ -44,6 +44,57 @@ describe('a choice selected by click', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('is kept when another item ends its drag with a made-up Escape on the page', () => {
+    const onChange = vi.fn();
+
+    render(<DragInTheBlank {...props} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+
+    // What match-list and placement-ordering send after a click placement.
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+    });
+
+    expect(screen.queryByText(/is no longer selected/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Blank 1 is empty' }));
+
+    expect(onChange).toHaveBeenCalledWith({ 0: 'a' });
+  });
+
+  it('is kept when Escape is pressed outside the item', () => {
+    const onChange = vi.fn();
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+
+    render(<DragInTheBlank {...props} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+    fireEvent.keyDown(outside, { code: 'Escape', key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Blank 1 is empty' }));
+
+    expect(onChange).toHaveBeenCalledWith({ 0: 'a' });
+    outside.remove();
+  });
+
+  it('is cancelled by an Escape the student presses with focus on the page', () => {
+    const onChange = vi.fn();
+
+    render(<DragInTheBlank {...props} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+
+    const escape = new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true });
+    Object.defineProperty(escape, 'isTrusted', { value: true });
+    act(() => {
+      document.body.dispatchEvent(escape);
+    });
+
+    expect(screen.getByText(/alpha is no longer selected/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Blank 1 is empty' }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('has a blank that takes focus say what Enter will do there', () => {
     render(<DragInTheBlank {...props} onChange={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));

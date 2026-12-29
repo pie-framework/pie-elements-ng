@@ -35,6 +35,10 @@ import {
 // re-trigger a selection for a drag that just completed.
 const CLICK_AFTER_DRAG_GUARD_MS = 250;
 
+// Marks the Escape `endAnyLiveKeyboardDrag` sends after a placement. Registered globally, so every
+// drag-in-the-blank on the page, whichever copy of this module it runs, knows it is not the student cancelling.
+const ENDS_DRAG_FOR_PLACEMENT = Symbol.for('@pie-lib/mask-markup:ends-drag-for-placement');
+
 // The width the markup claims beside the choices before the row wraps them onto a line of their own.
 const MARKUP_BASIS = '16rem';
 // The space between the markup and the choices beside it, on one line or on two.
@@ -177,6 +181,23 @@ export default class DragInTheBlank extends React.Component {
     const { selectedItem, activeDragItem } = this.state;
 
     if (event.code !== 'Escape' || !selectedItem || activeDragItem) return;
+
+    // A placement's own Escape (in this item or another), and an Escape something else already handled.
+    if (event[ENDS_DRAG_FOR_PLACEMENT] || event.defaultPrevented) return;
+
+    // An Escape from outside the item, such as one closing a host's popover, is not about this selection.
+    // One from the page itself is: a screen reader's click need not move focus into the item. Only a real
+    // key press counts from there, since other drag-and-drop items (match-list, placement-ordering,
+    // categorize) end their own drags with a made-up Escape on the page. The event's path, not its target,
+    // says whether it came through the item: a document listener sees a target inside a shadow root as
+    // that root's host.
+    const root = this.rootRef;
+    const target = event.target;
+    const fromPage = target === root?.ownerDocument || target === root?.ownerDocument?.body;
+    const throughItem =
+      !root || (typeof event.composedPath === 'function' ? event.composedPath().includes(root) : root.contains(target));
+
+    if (fromPage ? !event.isTrusted : !throughItem) return;
 
     const { t, config } = this.getAnnouncementContext();
 
@@ -420,7 +441,9 @@ export default class DragInTheBlank extends React.Component {
     this.endingDragForPlacement = true;
 
     try {
-      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+      const escape = new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true });
+      escape[ENDS_DRAG_FOR_PLACEMENT] = true;
+      document.dispatchEvent(escape);
     } finally {
       this.endingDragForPlacement = false;
     }
