@@ -58,10 +58,6 @@ export class PendingEchoes {
     return this.entries.some((entry) => entry.value === value);
   }
 
-  forget(value: string): void {
-    this.entries = this.entries.filter((entry) => entry.value !== value);
-  }
-
   clear(): void {
     this.entries = [];
   }
@@ -85,8 +81,6 @@ const signature = (value: unknown): string =>
 
 const sessionKey = ({ answers, response }: MathAnswers = {}): string => signature({ answers, response });
 
-const NO_ANSWERS = sessionKey();
-
 /**
  * `PendingEchoes` for the session of a math element: a host that keeps its own copy hands it back
  * through the element's `session` property. A host may copy a state at any time until the next key,
@@ -94,8 +88,9 @@ const NO_ANSWERS = sessionKey();
  * moment it was replaced. A player hands each state back at once while a host behind it returns its
  * copies later, so echoes come in any order and the latest state coming back ends none of them.
  *
- * A reset equals the state before the first key when that had no answers either, so it is taken for
- * an echo until that state expires or the host hands the latest answers back.
+ * Typed answers win over a reset. A reset equals the state before the first key when that had no
+ * answers either, so it is taken for an echo, and shows the typed answers, until that state expires.
+ * The latest state coming back does not shorten this: a host can still hold a copy from before it.
  */
 export class SessionEchoes {
   private pending = new PendingEchoes();
@@ -134,8 +129,6 @@ export class SessionEchoes {
     }
 
     if (key === latestKey) {
-      // The host has the answers, so a session without them is a new attempt from here on.
-      this.pending.forget(NO_ANSWERS);
       return;
     }
 

@@ -68,6 +68,7 @@ async function type(el: Host, key: string) {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.innerHTML = '';
 });
 
@@ -126,16 +127,28 @@ describe('math-inline session set while the answer box is shown', () => {
     expect(shown(el).r1).toBe('123');
     expect(el.session.answers?.r1.value).toBe('123');
 
-    // A new attempt.
+    // A new attempt, once the session without answers from before the first key expired.
+    const later = Date.now() + 5000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
     el.session = { id: 's' };
-    await vi.waitFor(() => expect(shown(el)).toEqual({ r1: '', r2: '' }));
+    await settle();
+    expect(shown(el)).toEqual({ r1: '', r2: '' });
   });
 
-  it('keeps the first keys when the host hands back a session copied before them', async () => {
+  it.each([
+    ['', undefined],
+    [', after a player set a copy of the latest one', (session: Session) => structuredClone(session)],
+    [', after a player set the latest one again', (session: Session) => session],
+  ])('keeps the first keys when the host hands back a session copied before them%s', async (_name, handBack) => {
     const el = await mount(model('Advanced Multi'), { id: 's' }, 1);
     const untouched = structuredClone(el.session);
     await type(el, '1');
     await type(el, '2');
+
+    if (handBack) {
+      el.session = handBack(el.session);
+      await settle();
+    }
 
     el.session = untouched;
     await settle();

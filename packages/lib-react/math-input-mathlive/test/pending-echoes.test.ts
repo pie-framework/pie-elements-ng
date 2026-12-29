@@ -174,29 +174,27 @@ describe('SessionEchoes', () => {
     expect(late.answers).toEqual(answers('1234'));
   });
 
-  it('leaves a session without answers empty after the host handed back the latest state', () => {
+  it.each([
+    ['a copy of the latest state', (session: object) => structuredClone(session)],
+    ['the object the element writes to', (session: object) => session],
+  ])('keeps typed answers over a session without answers after the host set %s, until it expires', (_name, handBack) => {
     const echoes = new SessionEchoes();
     const session = { id: 's1' };
 
     echoes.change(session, change('1'));
-    const latest = structuredClone(session);
-    echoes.receive(latest);
-    echoes.change(latest, change('12'));
+    vi.advanceTimersByTime(100);
+    echoes.change(session, change('12'));
+    const current = handBack(session);
+    echoes.receive(current);
+
+    vi.advanceTimersByTime(ECHO_LIFETIME_MS - 101);
+    const late = { id: 's1' };
+    echoes.receive(late);
+    expect(late).toEqual({ id: 's1', ...change('12') });
+
+    vi.advanceTimersByTime(1);
     const attempt = { id: 's1' };
     echoes.receive(attempt);
-
-    expect(attempt).toEqual({ id: 's1' });
-  });
-
-  it('leaves a session without answers empty after the host re-sent the object the element writes to', () => {
-    const echoes = new SessionEchoes();
-    const session = { id: 's1' };
-
-    echoes.change(session, change('1'));
-    echoes.receive(session);
-    const attempt = { id: 's1' };
-    echoes.receive(attempt);
-
     expect(attempt).toEqual({ id: 's1' });
   });
 
