@@ -27,8 +27,8 @@ describe('drag-in-the-blank choice chip size', () => {
     expect(chip.borderTopWidth).toBe('1px');
     expect(chip.borderLeftWidth).toBe('1px');
     expect(chip.outlineStyle).toBe('solid');
-    expect(chip.outlineWidth).toBe('1px');
-    expect(chip.outlineOffset).toBe('-2px');
+    expect(chip.outlineWidth).toBe('3px');
+    expect(chip.outlineOffset).toBe('-3px');
   });
 
   it('draws no ring when not selected', () => {

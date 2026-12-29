@@ -28,7 +28,7 @@ export default {
   placedA11y: '답안 선택지 {choice}을(를) 빈칸 {number}에 놓았습니다',
   movedA11y: '답안 선택지 {choice}을(를) 빈칸 {from}에서 빈칸 {to}(으)로 옮겼습니다.',
   removedA11y: '답안 선택지 {choice}을(를) 빈칸 {number}에서 제거했습니다.',
-  remainingA11y: '빈칸 {total}개 중 {filled}개에 답안 선택지가 있습니다. 사용 가능한 답안 선택지 {available}개. 답안 선택지를 선택하려면 TAB을 사용하세요.',
+  remainingA11y: '빈칸 {total}개 중 {filled}개에 답안 선택지가 있습니다. 사용 가능한 답안 선택지 {available}개. 답안 선택지로 이동하려면 TAB을 사용하세요.',
   completeA11y: '답안이 완성되었습니다. 빈칸 {total}개 중 {total}개에 답안 선택지가 있습니다.',
-  deselectedA11y: '답안 선택지 {choice}의 선택이 해제되었습니다. 답안 선택지를 선택하려면 TAB을 사용하세요.',
+  deselectedA11y: '답안 선택지 {choice}의 선택이 해제되었습니다. 답안 선택지로 이동하려면 TAB을 사용하세요.',
 } satisfies MessageCatalog;

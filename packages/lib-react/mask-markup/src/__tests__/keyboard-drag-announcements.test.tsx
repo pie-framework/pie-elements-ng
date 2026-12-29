@@ -17,7 +17,7 @@ const props = {
 };
 
 const SELECTED_ALPHA = 'Selected answer choice alpha. Use TAB to choose a blank.';
-const ALPHA_NOT_SELECTED = 'Answer choice alpha is no longer selected. Use TAB to select an answer choice.';
+const ALPHA_NOT_SELECTED = 'Answer choice alpha is no longer selected. Use TAB to move to an answer choice.';
 
 /**
  * What a screen reader is handed, in order: the text of a live region each time that text changes, and
@@ -85,7 +85,15 @@ const boxOf = (node: Element): DOMRect => {
 
   if (node.closest(OVERLAY) && lifted && lifted !== document.body && !lifted.closest(OVERLAY)) return boxOf(lifted);
 
-  const blank = node.closest('[aria-label^="Blank "]')?.getAttribute('aria-label') ?? '';
+  // A filled blank is named by hidden text before its answer, an empty one by its label.
+  let blank = node.closest('[aria-label^="Blank "]')?.getAttribute('aria-label') ?? '';
+
+  for (let ancestor: Element | null = node; !blank && ancestor; ancestor = ancestor.parentElement) {
+    const hidden = ancestor.firstElementChild;
+
+    if (hidden?.classList.contains('mathjax_ignore') && /^Blank \d/.test(hidden.textContent ?? '')) blank = hidden.textContent ?? '';
+  }
+
   const named = Object.keys(blankBoxes).find((name) => blank.startsWith(name));
 
   if (named) return blankBoxes[named];

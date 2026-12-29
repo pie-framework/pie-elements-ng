@@ -28,7 +28,7 @@ export default {
   placedA11y: 'Opción de respuesta {choice} colocada en el espacio en blanco {number}',
   movedA11y: 'Opción de respuesta {choice} movida del espacio en blanco {from} al espacio en blanco {to}.',
   removedA11y: 'Opción de respuesta {choice} quitada del espacio en blanco {number}.',
-  remainingA11y: '{filled} de {total} espacios en blanco tienen una opción de respuesta. {available} opciones de respuesta disponibles. Use TAB para seleccionar una opción de respuesta.',
+  remainingA11y: '{filled} de {total} espacios en blanco tienen una opción de respuesta. {available} opciones de respuesta disponibles. Use TAB para ir a una opción de respuesta.',
   completeA11y: 'La respuesta está completa. {total} de {total} espacios en blanco tienen una opción de respuesta.',
-  deselectedA11y: 'La opción de respuesta {choice} ya no está seleccionada. Use TAB para seleccionar una opción de respuesta.',
+  deselectedA11y: 'La opción de respuesta {choice} ya no está seleccionada. Use TAB para ir a una opción de respuesta.',
 } satisfies MessageCatalog;

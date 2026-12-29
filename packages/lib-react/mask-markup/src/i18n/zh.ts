@@ -28,7 +28,7 @@ export default {
   placedA11y: '已将答案选项 {choice} 放入空格 {number}',
   movedA11y: '已将答案选项 {choice} 从空格 {from} 移至空格 {to}。',
   removedA11y: '已将答案选项 {choice} 从空格 {number} 中移除。',
-  remainingA11y: '{total} 个空格中有 {filled} 个已放置答案选项。有 {available} 个可用的答案选项。使用 TAB 键选择答案选项。',
+  remainingA11y: '{total} 个空格中有 {filled} 个已放置答案选项。有 {available} 个可用的答案选项。使用 TAB 键移至某个答案选项。',
   completeA11y: '答案已完成。{total} 个空格中有 {total} 个已放置答案选项。',
-  deselectedA11y: '答案选项 {choice} 已不再处于选中状态。使用 TAB 键选择答案选项。',
+  deselectedA11y: '答案选项 {choice} 已不再处于选中状态。使用 TAB 键移至某个答案选项。',
 } satisfies MessageCatalog;

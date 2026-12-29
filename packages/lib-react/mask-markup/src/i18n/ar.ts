@@ -28,7 +28,7 @@ export default {
   placedA11y: 'تم وضع خيار الإجابة {choice} في الفراغ {number}',
   movedA11y: 'تم نقل خيار الإجابة {choice} من الفراغ {from} إلى الفراغ {to}.',
   removedA11y: 'تمت إزالة خيار الإجابة {choice} من الفراغ {number}.',
-  remainingA11y: '{filled} من {total} فراغات تحتوي على خيار إجابة. {available} من خيارات الإجابة المتاحة. استخدم TAB لتحديد خيار إجابة.',
+  remainingA11y: '{filled} من {total} فراغات تحتوي على خيار إجابة. {available} من خيارات الإجابة المتاحة. استخدم TAB للانتقال إلى خيار إجابة.',
   completeA11y: 'الإجابة مكتملة. {total} من {total} فراغات تحتوي على خيار إجابة.',
-  deselectedA11y: 'لم يعد خيار الإجابة {choice} محددًا. استخدم TAB لتحديد خيار إجابة.',
+  deselectedA11y: 'لم يعد خيار الإجابة {choice} محددًا. استخدم TAB للانتقال إلى خيار إجابة.',
 } satisfies MessageCatalog;

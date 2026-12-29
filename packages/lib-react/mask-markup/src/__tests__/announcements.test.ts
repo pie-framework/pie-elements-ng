@@ -66,22 +66,22 @@ describe('drag-in-the-blank announcements', () => {
 
   it('describes the outcome and what is left (rows 13 to 17)', () => {
     expect(describePlacementResult(t, config, { '0': 'a' }, fromPool('b'), '1')).toBe(
-      'Placed answer choice key in blank 2. 2 of 3 blanks have an answer choice. 2 available answer choices. Use TAB to select an answer choice.',
+      'Placed answer choice key in blank 2. 2 of 3 blanks have an answer choice. 2 available answer choices. Use TAB to move to an answer choice.',
     );
     expect(describePlacementResult(t, config, { '0': 'a', '1': 'b' }, fromPool('c'), '2')).toBe(
       'Placed answer choice kings in blank 3. Answer is complete. 3 of 3 blanks have an answer choice.',
     );
     expect(describePlacementResult(t, config, { '0': 'a' }, fromBlank('0', 'a'), '2')).toBe(
-      'Moved answer choice In fact from blank 1 to blank 3. 1 of 3 blanks have an answer choice. 3 available answer choices. Use TAB to select an answer choice.',
+      'Moved answer choice In fact from blank 1 to blank 3. 1 of 3 blanks have an answer choice. 3 available answer choices. Use TAB to move to an answer choice.',
     );
     expect(describePlacementResult(t, config, { '0': 'a' }, fromBlank('0', 'a'), undefined)).toBe(
-      'Removed answer choice In fact from blank 1. 0 of 3 blanks have an answer choice. 4 available answer choices. Use TAB to select an answer choice.',
+      'Removed answer choice In fact from blank 1. 0 of 3 blanks have an answer choice. 4 available answer choices. Use TAB to move to an answer choice.',
     );
   });
 
   it('says the selection ended when nothing moved (row 18)', () => {
     expect(describePlacementResult(t, config, { '0': 'a' }, fromBlank('0', 'a'), '0')).toBe(
-      'Answer choice In fact is no longer selected. Use TAB to select an answer choice.',
+      'Answer choice In fact is no longer selected. Use TAB to move to an answer choice.',
     );
   });
 
