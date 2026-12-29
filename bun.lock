@@ -2015,7 +2015,7 @@
         "style-loader": "^4.0.0",
         "svelte": "^5.63.0",
         "svelte-loader": "^3.2.4",
-        "webpack": "^5.114.0",
+        "webpack": "^5.114.4",
       },
       "devDependencies": {
         "@types/node": "^26.6.12",
@@ -2209,7 +2209,7 @@
         "glob": "^14.0.3",
         "open": "^11.0.4",
         "ts-json-schema-generator": "^2.10.0",
-        "webpack": "^5.114.0",
+        "webpack": "^5.114.4",
       },
       "devDependencies": {
         "@types/node": "^26.6.12",
@@ -3870,7 +3870,7 @@
 
     "webidl-conversions": ["webidl-conversions@8.0.1", "", {}, "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ=="],
 
-    "webpack": ["webpack@5.114.0", "", { "dependencies": { "@types/estree": "^1.0.8", "@types/json-schema": "^7.0.15", "@webassemblyjs/ast": "^1.14.1", "@webassemblyjs/wasm-edit": "^1.14.1", "@webassemblyjs/wasm-parser": "^1.14.1", "browserslist": "^4.28.1", "chrome-trace-event": "^1.0.2", "enhanced-resolve": "^5.27.2", "events": "^3.2.0", "graceful-fs": "^4.2.11", "mime-db": "^1.54.0", "minimizer-webpack-plugin": "^5.16.1", "schema-utils": "^4.8.7", "tapable": "^2.3.5", "watchpack": "^2.6.4", "webpack-sources": "^3.8.0" }, "peerDependencies": { "webpack-cli": "*" }, "optionalPeers": ["webpack-cli"], "bin": { "webpack": "bin/webpack.js" } }, "sha512-/fWEe5yZabAGtXE7JotwVt5X4x3pLs+RWhJspA3yStf1MrNWuh0VSPdUjPuhzBweyCXxitm1yl0aG9aiN68ZQw=="],
+    "webpack": ["webpack@5.114.4", "", { "dependencies": { "@types/estree": "^1.0.8", "@types/json-schema": "^7.0.15", "@webassemblyjs/ast": "^1.14.1", "@webassemblyjs/wasm-edit": "^1.14.1", "@webassemblyjs/wasm-parser": "^1.14.1", "browserslist": "^4.28.1", "chrome-trace-event": "^1.0.2", "enhanced-resolve": "^5.27.2", "events": "^3.2.0", "graceful-fs": "^4.2.11", "mime-db": "^1.54.0", "minimizer-webpack-plugin": "^5.16.1", "schema-utils": "^4.8.7", "tapable": "^2.3.5", "watchpack": "^2.6.4", "webpack-sources": "^3.8.0" }, "peerDependencies": { "webpack-cli": "*" }, "optionalPeers": ["webpack-cli"], "bin": { "webpack": "bin/webpack.js" } }, "sha512-GxrIRtYblZdYnP29h0N/WMG10+2E4vqrsEJV60VPKFitXF4xfUlFF4I9KZviOe1YzNHrIME4Q2N8tIfcCAWw4g=="],
 
     "webpack-sources": ["webpack-sources@3.8.1", "", {}, "sha512-OjcooOB+EABwfODAWGMN+SU8RLET9q1maeasrRq1gHprkMwRV0N6xwEOrZsHyZPuNFBaY6StBn9TZUIOgXPHig=="],
 
