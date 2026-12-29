@@ -1,8 +1,10 @@
 import type { MathNode } from 'mathjs';
-import { numeric } from '../mathjs.js';
+import { mathjs, numeric, TRAILING_ZEROS_SCOPE } from '../mathjs.js';
 import { sort } from '../node-sort.js';
 import { haveSameZeros, type Polynomial, toPolynomial } from './polynomial.js';
 import { getVariables, haveProportionalValues } from './utils.js';
+
+const m: any = mathjs;
 
 // mathjs rationalize multiplies out powers and products of sums with simplify rules, and its time grows
 // steeply with the number of sums it multiplies and the terms that produces: (x+1)^7 takes 2.4 s,
@@ -31,7 +33,7 @@ const constantExponent = (node: MathNode): number | undefined => {
 
   try {
     // ast-to-mathjs writes 8.0 as tzn(8, 1)
-    const value = numeric.evaluate(node.toString(), { tzn: (n: number) => n });
+    const value = numeric.evaluate(node.toString(), { ...TRAILING_ZEROS_SCOPE });
     return typeof value === 'number' && !Number.isNaN(value) ? value : Number.POSITIVE_INFINITY;
   } catch {
     return Number.POSITIVE_INFINITY;
@@ -264,8 +266,14 @@ export const denominatorFactors = (node: MathNode): MathNode[] => {
   return [...factors.values()];
 };
 
+// built from the nodes, not read back from text, since mathjs doesn't read back every name it writes
+// out, such as text{cm} (PIE-1848)
 const productOf = (factors: MathNode[]): MathNode =>
-  numeric.parse(factors.map((factor) => `(${factor.toString()})`).join(' * ') || '1');
+  factors.length === 0
+    ? new m.ConstantNode(1)
+    : factors
+        .map((factor): MathNode => new m.ParenthesisNode(factor))
+        .reduce((product, factor) => new m.OperatorNode('*', 'multiply', [product, factor]));
 
 // the factors that are polynomials, and the others, such as \sqrt{x}, |x| or a fraction
 const splitPolynomials = (factors: MathNode[], variables: string[]) => {

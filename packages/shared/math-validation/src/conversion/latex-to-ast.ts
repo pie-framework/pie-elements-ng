@@ -477,6 +477,11 @@ export type Opts = {
   unknownCommandBehavior: 'error' | 'passthrough';
   /** Keep a mixed number such as `2\\frac{1}{2}` as `["mixed", 2, ["/", 1, 2]]` instead of a sum. */
   keepMixedNumbers: boolean;
+  /**
+   * Read a whole number before a fraction as a mixed number only when the fraction is made of numbers,
+   * as in `3\\frac{1}{2}`. With a name in the fraction, `3\\frac{x}{2}` is the product 3·x/2, not 3 + x/2.
+   */
+  multiplyNamedFractions: boolean;
   /** Keep each number as `["decimal", "0.10"]`, its digits as written, so a value can be read beyond double precision. */
   exactNumbers: boolean;
 };
@@ -496,12 +501,22 @@ export const DEFAULT_OPTS: Opts = {
   // 'passthrough' reads an unknown command such as \foo as the variable foo
   unknownCommandBehavior: 'passthrough',
   keepMixedNumbers: false,
+  multiplyNamedFractions: false,
   exactNumbers: false,
 };
 
+// whether a tree is made of numbers only, with no variable, unit, function or constant such as pi
+const isNumeric = (tree: unknown): boolean =>
+  Array.isArray(tree)
+    ? tree[0] === 'decimal' || tree.slice(1).every(isNumeric)
+    : typeof tree === 'number';
+
+// a fraction that was parsed ahead, with the state after it
+type ParsedFraction = { fraction: unknown; next: unknown };
+
 export class LatexToAst {
   private lexer: lexer;
-  private token!: Token;
+  private token!: Token & { parsed?: ParsedFraction };
   private opts: Opts;
   constructor(opts?: Partial<Opts>) {
     this.opts = { ...DEFAULT_OPTS, ...opts };
@@ -981,6 +996,17 @@ export class LatexToAst {
           ? ['decimal', numberString.replace(/\D.*$/s, '')]
           : parseInt(numberString, 10);
         const f = this.fraction({});
+        if (this.opts.multiplyNamedFractions && !isNumeric(f)) {
+          // the number is a factor of its own and the fraction the next one, so that in x^3\frac{y}{2}
+          // and 3\frac{x}{2}^2 each exponent stays with its own factor (PIE-1848)
+          this.token = {
+            token_type: 'FRAC',
+            token_text: '\\frac',
+            original_text: '\\frac',
+            parsed: { fraction: f, next: this.return_state() },
+          };
+          return number;
+        }
         // this is correct, to convert a mixed number to an improper fraction we have to multiply the demoninator by the whole number and add the result to the numerator
         return this.opts.keepMixedNumbers ? ['mixed', number, f] : ['+', number, f];
       } catch (e) {
@@ -989,6 +1015,11 @@ export class LatexToAst {
     }
 
     if (this.token.token_type === 'FRAC') {
+      if (this.token.parsed) {
+        const { fraction, next } = this.token.parsed;
+        this.set_state(next);
+        return fraction;
+      }
       return this.fraction({});
     }
 

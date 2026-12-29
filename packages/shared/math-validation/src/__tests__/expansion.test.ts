@@ -125,12 +125,17 @@ describe('hasVariableExponentOfSum', () => {
 });
 
 describe('hasVariableDenominator', () => {
-  it.each(['\\frac{1}{x}', '\\frac{x^{6}-1}{x-1}', '(x+1)^{-2}', 'x^{-1}'])(
-    '%s has one',
-    (latex) => {
-      expect(hasVariableDenominator(node(latex))).toBe(true);
-    }
-  );
+  it.each([
+    '\\frac{1}{x}',
+    '\\frac{x^{6}-1}{x-1}',
+    '(x+1)^{-2}',
+    'x^{-1}',
+    // a longer name is a variable too (PIE-1848)
+    '\\frac{1}{\\theta}',
+    '\\text{cm}^{-2}',
+  ])('%s has one', (latex) => {
+    expect(hasVariableDenominator(node(latex))).toBe(true);
+  });
 
   it.each(['\\frac{x}{2}', '(x+1)^{8}', 'x^{y}'])('%s has none', (latex) => {
     expect(hasVariableDenominator(node(latex))).toBe(false);
@@ -211,5 +216,16 @@ describe('haveSameDenominatorZeros', () => {
   ])('%s and %s are not zero at the same values', (a, b) => {
     expect(same(a, b)).toBe(false);
     expect(same(b, a)).toBe(false);
+  });
+
+  // a longer name is a variable too, and mathjs doesn't read back \text{cm} as it is written out (PIE-1848)
+  it.each([
+    ['\\frac{(x+1)^{5}}{\\text{cm}}', '(x+1)^{5}\\text{cm}^{-1}', true],
+    ['\\frac{(x+1)^{5}}{\\theta}', '\\frac{(x+1)^{5}}{2\\theta}', true],
+    ['\\frac{(x+1)^{5}}{\\text{cm}}', '\\frac{(x+1)^{5}}{\\text{cm}+1}', false],
+    ['\\frac{(x+1)^{5}}{\\theta}', '(x+1)^{5}', false],
+  ])('%s and %s with a longer name: %s', (a, b, expected) => {
+    expect(same(a, b)).toBe(expected);
+    expect(same(b, a)).toBe(expected);
   });
 });

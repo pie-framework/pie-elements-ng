@@ -11,7 +11,7 @@ import {
   haveSameDenominatorZeros,
   isTooLargeToExpand,
 } from './expansion.js';
-import { areNumericallyEquivalent, getVariables } from './utils.js';
+import { areNumericallyEquivalent, getVariables, hasNoValueAtZero } from './utils.js';
 
 const m: any = mathjs;
 const log = logger('mv:symbolic');
@@ -280,6 +280,45 @@ const isPlainExpression = (node: MathNode) =>
   !node.isArrayNode &&
   !RELATIONS.includes(node.fn ?? '');
 
+const TEXT_NAME = /^text\{([\s\S]*)\}$/;
+
+// TeX sets the spaces at the ends of \text{ cm } as spacing and a run of spaces as one, so they don't
+// change the name: \text{ cm} is the unit \text{cm}. Literal validation keeps them apart (PIE-1848).
+const textName = (name: string) => {
+  const text = TEXT_NAME.exec(name)?.[1];
+  return text === undefined ? name : `text{${text.trim().replace(/\s+/g, ' ')}}`;
+};
+
+const hasLooseTextName = (n: any) => n.isSymbolNode && textName(n.name) !== n.name;
+
+const isEmptyText = (n: any) => n.isSymbolNode && n.name === 'text{}';
+
+// children first, since transform doesn't reach the children of a node it replaces. An empty
+// \text{ } between factors, as in 5\text{ }\text{cm}, is a space, not a variable (PIE-1848)
+const tidyText = (node: any): any => {
+  if (node.isSymbolNode) {
+    return hasLooseTextName(node) ? new m.SymbolNode(textName(node.name)) : node;
+  }
+  const tidied = node.map((child: any) => tidyText(child));
+  if (!tidied.isOperatorNode || tidied.fn !== 'multiply') {
+    return tidied;
+  }
+  const factors = tidied.args.filter((arg: any) => !isEmptyText(arg));
+  // spaces alone are kept: they are no factor of 1
+  if (factors.length === tidied.args.length || factors.length === 0) {
+    return tidied;
+  }
+  return factors.length === 1
+    ? factors[0]
+    : new m.OperatorNode('*', 'multiply', factors, tidied.implicit);
+};
+
+// the node itself when no name changes, since normalize changes the node it is given
+const withTextNames = (node: any) =>
+  typeof node?.filter !== 'function' || node.filter(hasLooseTextName).length === 0
+    ? node
+    : tidyText(node);
+
 export const isMathEqual = (a: any, b: any) => {
   let as: MathNode;
   let bs: MathNode;
@@ -297,6 +336,15 @@ export const isMathEqual = (a: any, b: any) => {
     log('[isMathEqual] Mismatched unit comparison:', a?.toString?.(), b?.toString?.());
     return false;
   }
+
+  a = withTextNames(a);
+  b = withTextNames(b);
+
+  // read before normalize, which cancels x^3/x to x^2 (compareEquations says why)
+  const isEquation = a?.fn === 'equal' && b?.fn === 'equal';
+  const noValueAt = (e: any) =>
+    isEquation && hasNoValueAtZero(new m.OperatorNode('-', 'subtract', e.args));
+  const noValueAtZero: [boolean, boolean] = [noValueAt(a), noValueAt(b)];
 
   // when either side is too large, neither is multiplied out, so that both keep a comparable form
   const expand = !isTooLargeToExpand(a) && !isTooLargeToExpand(b);
@@ -333,7 +381,7 @@ export const isMathEqual = (a: any, b: any) => {
 
   // if both expressions are equations
   if (as.fn === 'equal' && bs.fn === 'equal') {
-    return compareEquations(as, bs, false);
+    return compareEquations(as, bs, false, noValueAtZero);
   }
 
   // if both expressions are inequalities treat greater sign as equal sign

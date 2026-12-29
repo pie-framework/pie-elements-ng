@@ -1,4 +1,4 @@
-import { mathjs, numeric } from '../mathjs.js';
+import { mathjs, numeric, TRAILING_ZEROS_SCOPE } from '../mathjs.js';
 import type { MathNode } from 'mathjs';
 import { simplify as customSimplify } from './simplify.js';
 
@@ -6,7 +6,6 @@ const m: any = mathjs;
 
 // separates a variable from a fraction, for equations that rationalize rejects as they are
 const COEFFICIENT_RULES = Object.freeze([
-  { l: '-((n1)*(n2))', r: '(n1)*(n2)' },
   { l: '(n1-n2)/n3', r: 'n1/n3-n2/n3' },
   { l: '(n1+n2)/n3', r: 'n1/n3+n2/n3' },
   { l: '(n1-n2)*n3/n4', r: '(n1*n3)/n4-(n2*n3)/n4' },
@@ -14,7 +13,11 @@ const COEFFICIENT_RULES = Object.freeze([
 ]);
 
 // inequalities keep a leading minus, since dropping it would reverse their sign
-const EQUATION_COEFFICIENT_RULES = Object.freeze([...COEFFICIENT_RULES, { l: '-(n)', r: 'n' }]);
+const EQUATION_COEFFICIENT_RULES = Object.freeze([
+  { l: '-((n1)*(n2))', r: '(n1)*(n2)' },
+  ...COEFFICIENT_RULES,
+  { l: '-(n)', r: 'n' },
+]);
 
 const customRound = (number: number) => Math.round(number * 10000000000000) / 10000000000000;
 
@@ -89,24 +92,54 @@ export const getSamplePoints = (variables: string[], count: number = 12) => {
   );
 };
 
+// mathjs doesn't read back every name it writes out: text{cm}, x[1/1] (x_1) or f^{-1} would be read as
+// something else, or not at all. Before an expression is written out to be read again, each variable
+// is renamed to a plain name, and the result is renamed back where it is used later (PIE-1848).
+const plainNames = (variables: string[]) =>
+  new Map(variables.map((variable, i) => [variable, `_v${i}`]));
+
+const renameVariables = (expr: MathNode, names: Map<string, string>): MathNode =>
+  expr.transform((node: any, path: string) =>
+    node.isSymbolNode && path !== 'fn' && names.has(node.name)
+      ? new m.SymbolNode(names.get(node.name))
+      : node
+  );
+
 // evaluate an expression at each sample point; NaN where it can't be evaluated to a real number
 const evaluateAtPoints = (expr: MathNode, points: Record<string, number>[]) => {
+  const names = plainNames(Object.keys(points[0] ?? {}));
   let compiled: any;
 
   try {
-    compiled = numeric.compile(expr.toString());
+    compiled = numeric.compile(renameVariables(expr, names).toString());
   } catch {
     return points.map(() => NaN);
   }
 
-  return points.map((scope) => {
+  return points.map((point) => {
+    // hasNoValueAtZero reads an equation as it was written, where 2.0 is still tzn(2, 1)
+    const scope = {
+      ...TRAILING_ZEROS_SCOPE,
+      ...Object.fromEntries(
+        Object.entries(point).map(([variable, value]) => [names.get(variable), value])
+      ),
+    };
+
     try {
-      const result = compiled.evaluate({ ...scope });
+      const result = compiled.evaluate(scope);
       return typeof result === 'number' ? result : NaN;
     } catch {
       return NaN;
     }
   });
+};
+
+// whether an expression in one variable has no value where the variable is 0, as x^2/(2x)
+export const hasNoValueAtZero = (expr: MathNode) => {
+  const variables = getVariables(expr);
+  return (
+    variables.length === 1 && !Number.isFinite(evaluateAtPoints(expr, [{ [variables[0]]: 0 }])[0])
+  );
 };
 
 const areClose = (a: number, b: number, tolerance: number) =>
@@ -243,15 +276,18 @@ const isTooLargeToRationalize = (expr: MathNode) => {
   return tooLarge || nodes > MAX_NUMERATOR_NODES;
 };
 
-const getNumerator = (expr: MathNode): MathNode | undefined => {
+const getNumerator = (expr: MathNode, variables: string[]): MathNode | undefined => {
   if (isTooLargeToRationalize(expr)) {
     return undefined;
   }
 
+  const names = plainNames(variables);
+  const originalNames = new Map([...names].map(([variable, name]) => [name, variable]));
+
   try {
     // @types/mathjs leaves out the numerator and denominator of the detailed result
     const { numerator, denominator } = numeric.rationalize(
-      expr.toString(),
+      renameVariables(expr, names).toString(),
       {},
       true
     ) as unknown as {
@@ -259,7 +295,7 @@ const getNumerator = (expr: MathNode): MathNode | undefined => {
       denominator: MathNode | null;
     };
 
-    return denominator ? numerator : undefined;
+    return denominator ? renameVariables(numerator, originalNames) : undefined;
   } catch {
     return undefined;
   }
@@ -283,8 +319,8 @@ export const areEquationsNumericallyEquivalent = (
     return false;
   }
 
-  const firstNumerator = getNumerator(firstExpression);
-  const secondNumerator = getNumerator(secondExpression);
+  const firstNumerator = getNumerator(firstExpression, variables);
+  const secondNumerator = getNumerator(secondExpression, variables);
 
   return (
     (firstNumerator !== undefined || secondNumerator !== undefined) &&
@@ -302,17 +338,40 @@ export const transformEqualityInExpression = (equality: MathNode) =>
   // remove added/subtracted numbers/variables from both sides of the equation
   customSimplify(new m.OperatorNode('-', 'subtract', equality.args));
 
-// check if equation is valid and find out the number of variables and their name
-export const getVariables = (equation: MathNode) => {
-  let variableNames: string[] = [];
+// numbers, not variables; NaN stands for an indeterminate result
+const CONSTANTS = new Set(['pi', 'Infinity', 'NaN']);
 
-  equation.traverse((node) => {
-    if (node.isSymbolNode && node.name!.length === 1 && !variableNames.includes(node.name!)) {
-      variableNames.push(node.name!);
+// the names of the variables, sorted: every symbol but a function's name and the constants above,
+// whatever its length. A longer name such as theta, text{cm} or f^{-1} is a variable as x is; left
+// out, it was missing from the comparison of two equations, so x=7\theta equalled x=5\theta (PIE-1848).
+export const getVariables = (equation: MathNode) => {
+  const variableNames = new Set<string>();
+
+  equation.traverse(({ isSymbolNode, name }, path) => {
+    if (isSymbolNode && name !== undefined && path !== 'fn' && !CONSTANTS.has(name)) {
+      variableNames.add(name);
     }
   });
 
-  return variableNames.sort();
+  return [...variableNames].sort();
+};
+
+// the coefficients of an expression that rationalize can't read because of its leading minus, as in
+// -(x(x+3)), which is how x(x+3)<0 is compared: read from its opposite, with their signs turned back
+const getCoefficientsFromOpposite = (expr: MathNode): number[] | undefined => {
+  const opposite = new m.OperatorNode('-', 'unaryMinus', [
+    renameVariables(expr, plainNames(getVariables(expr))),
+  ]);
+
+  try {
+    // @types/mathjs leaves out the coefficients of the detailed result
+    const { coefficients } = numeric.rationalize(opposite.toString(), {}, true) as unknown as {
+      coefficients: number[];
+    };
+    return coefficients.map((coefficient) => 0 - coefficient);
+  } catch {
+    return undefined;
+  }
 };
 
 export const getCoefficients = (equation: MathNode, isInequality: boolean) => {
@@ -324,10 +383,17 @@ export const getCoefficients = (equation: MathNode, isInequality: boolean) => {
     let coefficients = rationalizedEquation.coefficients;
     let allNegatives = coefficients.every((coefficient: number) => coefficient < 0);
 
-    return allNegatives
+    // -x-3=0 is x+3=0, but -x-3>0 is x+3<0: multiplying by -1 reverses an inequality (PIE-1848)
+    return allNegatives && !isInequality
       ? coefficients.map((coefficient: number) => Math.abs(coefficient))
       : coefficients;
   } catch {
+    // an inequality needs its sign, which the rules below can lose (PIE-1848)
+    const coefficients = isInequality ? getCoefficientsFromOpposite(equation) : undefined;
+    if (coefficients) {
+      return coefficients;
+    }
+
     // rationalize may fail if variable is isolated in a fraction
     // we give it another try to rationalize after applying a new round of simplify to separate the variable
     equation = m.simplify(
