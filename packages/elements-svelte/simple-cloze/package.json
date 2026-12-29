@@ -113,7 +113,7 @@
     "@tiptap/core": "3.35.2",
     "@tiptap/pm": "3.35.2",
     "@tiptap/starter-kit": "3.35.2",
-    "svelte": "^5.60.2",
+    "svelte": "^5.63.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.2"
   }
