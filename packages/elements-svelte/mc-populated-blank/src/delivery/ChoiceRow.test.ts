@@ -215,6 +215,8 @@ describe.each([false, true])(
       ['prefixed MathML', '<m:math><m:mn>2</m:mn></m:math>'],
       ['TeX', 'x is \\(x^2\\)'],
       ['dollar TeX', '$$x^2$$'],
+      ['a superscript', '10<sup>2</sup>'],
+      ['a subscript', 'H<sub>2</sub>O'],
       ['text in another language', '<span lang="es">casa</span>'],
       ['a list', '<ul><li>one</li><li>two</li></ul>'],
       [

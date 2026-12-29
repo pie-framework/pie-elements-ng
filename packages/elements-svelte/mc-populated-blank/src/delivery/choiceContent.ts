@@ -12,7 +12,7 @@ const BLOCKS = ['br', 'center', 'div', 'p'];
 /** The markup a flat name can stand in for; any other element keeps its label. */
 const NAMEABLE = new Set([
   ...BLOCKS,
-  ...['b', 'big', 'em', 'font', 'i', 'img', 'mark', 'small', 'span', 'strong', 'sub', 'sup', 'u'],
+  ...['b', 'big', 'em', 'font', 'i', 'img', 'mark', 'small', 'span', 'strong', 'u'],
 ]);
 /** Pronunciation, authored ARIA and rendered math, an image without alt text, and focus targets. */
 const NEEDS_LABEL =
