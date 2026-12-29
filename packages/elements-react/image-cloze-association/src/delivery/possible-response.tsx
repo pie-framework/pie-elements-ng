@@ -88,7 +88,11 @@ const MaskContainer: any = styled('div')({
 
 const StyledSpan: any = styled(StaticHTMLSpan)(() => ({
   cursor: 'grab',
-  backgroundColor: color.background(),
+  // Text takes the theme's colour, so it keeps the theme's background on a transparent tile, where
+  // the item's image would otherwise be behind it.
+  '&.textSpan': {
+    backgroundColor: color.background(),
+  },
   '&.hiddenSpan': {
     visibility: 'hidden',
   },
@@ -238,7 +242,7 @@ const PossibleResponse = ({
     selected: isSelected && !isDragging,
   });
 
-  const promptClassNames = classNames({ hiddenSpan: data.hidden });
+  const promptClassNames = classNames({ hiddenSpan: data.hidden, textSpan: !containsImage });
 
   const tile = (
     <BaseContainer

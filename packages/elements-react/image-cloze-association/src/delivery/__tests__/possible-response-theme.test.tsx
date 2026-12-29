@@ -39,6 +39,23 @@ describe('image-cloze-association possible response', () => {
     expect(tile.color).toBe('black');
   });
 
+  it.each([
+    ['an image', '<img src="smiley.png" alt="Smiley">', 'rgba(0, 0, 0, 0)'],
+    ['text', 'Mercury', '#1a202c'],
+  ])('with answerChoiceTransparency paints behind %s only what keeps it readable', (_, value, expected) => {
+    const { container } = render(
+      <div style={DARK}>
+        <DndContext>
+          <PossibleResponse canDrag answerChoiceTransparency data={{ id: 'a1', value }} onDragBegin={() => {}} />
+        </DndContext>
+      </div>,
+    );
+    const content = container.querySelector('[data-answer-masking-content]') as HTMLElement;
+    const background = getComputedStyle(content).backgroundColor;
+
+    expect(background || 'rgba(0, 0, 0, 0)').toBe(expected);
+  });
+
   // The choices pool leaves `touch-action` alone so the page scrolls and zooms over it
   // (@pie-lib/drag's placeholder.test.tsx); only a tile a finger can drag claims the touch.
   it.each([
