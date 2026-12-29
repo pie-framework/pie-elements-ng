@@ -26,6 +26,8 @@ const StyledIconButton: any = styled(IconButton)(({ hideBackground }) => ({
   '&.Mui-focusVisible': {
     outline: `4px solid ${color.focusOutline()}`,
     outlineOffset: '-4px',
+    // pie-theme's focus band would cover what surrounds the button.
+    boxShadow: 'none',
   },
   '& .MuiIconButton-label': {
     position: 'absolute',

@@ -68,6 +68,8 @@ const StyledContent: any = styled('button')(() => ({
     outline: `2px solid ${color.buttonFocusOutline()}`,
     // Inset, because the expander around the button clips anything drawn outside it.
     outlineOffset: '-2px',
+    // pie-theme's focus band sits outside the button, where the ring no longer is.
+    boxShadow: 'none',
   },
 }));
 

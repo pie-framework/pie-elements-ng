@@ -124,6 +124,7 @@ const StyledMenuItem: any = styled(MenuItem)(() => ({
   '&.Mui-focusVisible': {
     outline: `3px solid ${color.tertiary()}`,
     outlineOffset: '-1px', // keeps it inside the item
+    boxShadow: 'none', // pie-theme's focus band would cover the items beside it
     color: color.text(),
     backgroundColor: color.background(),
   },

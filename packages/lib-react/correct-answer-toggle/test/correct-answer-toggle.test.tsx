@@ -35,6 +35,13 @@ function ControlledToggle({ show = true, onToggle }: { show?: boolean; onToggle:
   );
 }
 
+// The rules emotion emits for an element's own class, in source order.
+const rulesFor = (el: Element) => {
+  const classes = [...el.classList].filter((c) => c.startsWith('css-'));
+  const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+  return css.split('}').filter((r) => classes.some((c) => r.includes(`.${c}`)));
+};
+
 describe('CorrectAnswerToggle', () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -95,6 +102,14 @@ describe('CorrectAnswerToggle', () => {
     expect(onToggle).toHaveBeenLastCalledWith(false);
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(onToggle).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the focus mark inside the button', () => {
+    const button = render(<Toggle show onToggle={() => {}} />);
+    const focus = rulesFor(button).filter((r) => r.includes(':focus-visible{'));
+
+    expect(focus.at(-1)).toContain('outline-offset:-2px;');
+    expect(focus.at(-1)).toContain('box-shadow:none;');
   });
 
   it('switches once per click', async () => {

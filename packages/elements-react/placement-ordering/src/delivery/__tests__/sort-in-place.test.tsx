@@ -45,6 +45,13 @@ const tile = (root: ParentNode, id: string) => root.querySelector<HTMLElement>(`
 const order = (root: ParentNode) =>
   [...root.querySelectorAll<HTMLElement>('[data-tile-id]')].map((el) => el.textContent?.trim() ?? '');
 
+// The rules emotion emits for an element's own class, in source order.
+const rulesFor = (el: Element) => {
+  const classes = [...el.classList].filter((c) => c.startsWith('css-'));
+  const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+  return css.split('}').filter((r) => classes.some((c) => r.includes(`.${c}`)));
+};
+
 beforeAll(() => loadLocale('en-US'));
 
 describe('PlacementOrdering without response areas: move buttons', () => {
@@ -67,6 +74,14 @@ describe('PlacementOrdering without response areas: move buttons', () => {
     const { container } = render(<Item model={modelOf({ orientation: 'horizontal' })} />);
 
     expect(names(container).slice(0, 3)).toEqual(['Move C right', 'Move B right', 'Move B left']);
+  });
+
+  it('keeps the focus mark of a button inside its half of the strip', () => {
+    const { container } = render(<Item />);
+    const focus = rulesFor(buttons(container)[0]).filter((r) => r.includes(':focus-visible{'));
+
+    expect(focus.at(-1)).toContain('outline-offset:-2px;');
+    expect(focus.at(-1)).toContain('box-shadow:none;');
   });
 
   it('puts the buttons, not the objects, in the tab order', () => {

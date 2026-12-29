@@ -29,5 +29,6 @@ describe('Done button', () => {
 
     const focus = rulesFor(button).filter((r) => r.includes('.Mui-focusVisible{'));
     expect(focus.at(-1)).toContain(`outline:4px solid ${FOCUS_RING};`);
+    expect(focus.at(-1)).toContain('box-shadow:none;');
   });
 });

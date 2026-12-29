@@ -223,6 +223,8 @@ const StyledMoveButton: any = styled('button')(({ theme, vertical, earlier }) =>
       // An inset outline, so focus does not change the size of the strip or of the tile beside it
       outline: `2px solid ${theme.palette.primary.main}`,
       outlineOffset: -2,
+      // Drops the band pie-theme draws around the focused control, which would cover the tile beside it
+      boxShadow: 'none',
       backgroundColor: color.primaryLight(),
     },
   };

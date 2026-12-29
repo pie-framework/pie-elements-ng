@@ -136,6 +136,15 @@ describe('Dropdown combobox styles', () => {
     expect(rules.some((r) => r.includes('.Mui-focused'))).toBe(false);
   });
 
+  it('keeps the focus mark of a menu item inside the item', () => {
+    renderDropdown();
+    fireEvent.click(screen.getByRole('combobox'));
+    const focus = lastRule(rulesFor(screen.getAllByRole('option')[0]), '.Mui-focusVisible{');
+
+    expect(focus).toContain('outline-offset:-1px;');
+    expect(focus).toContain('box-shadow:none;');
+  });
+
   it('inks the view-mode answer in the disabled text colour', () => {
     render(<Dropdown id="0" choices={choices} value="0" disabled onChange={vi.fn()} />);
     const rules = rulesFor(screen.getByRole('combobox'));
