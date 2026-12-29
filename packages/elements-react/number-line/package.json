@@ -20,7 +20,7 @@
     "@pie-element/shared-i18n": "workspace:*",
     "d3-scale": "^4.0.3",
     "d3-selection": "^3.0.0",
-    "mathjs": "^13.2.3",
+    "mathjs": "^15.3.0",
     "react-transition-group": "^4.4.5",
     "prop-types": "^15.8.1",
     "@pie-lib/config-ui": "workspace:*",
