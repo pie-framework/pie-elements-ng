@@ -278,8 +278,9 @@ export const gridDraggable = (opts) => (Comp) => {
       this.stopWatchingTouchCancel();
 
       log('[onStop] lastX/Y: ', dd.lastX, dd.lastY);
-      // a cancelled touch was no tap, however little it moved
-      const isClick = !this._didDrag && !this._cancelled;
+      // A cancelled touch was no tap, however little it moved. react-draggable 5 ends one itself,
+      // before onTouchCancel can set the flag, so the event type has to tell.
+      const isClick = !this._didDrag && !this._cancelled && e?.type !== 'touchcancel';
 
       if (isClick) {
         // For non-disabled marks, stop propagation so the Bg d3 listener
