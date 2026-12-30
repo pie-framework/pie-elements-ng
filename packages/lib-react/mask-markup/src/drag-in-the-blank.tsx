@@ -16,6 +16,7 @@ import { withMask } from './with-mask.js';
 import { closestDroppableKeyboardCoordinates } from './keyboard-coordinates.js';
 import { blanksFirst } from './collision-detection.js';
 import { MATHJAX_IGNORE, visuallyHidden } from './visually-hidden.js';
+import { BLANK_TILE, POOL_CHOICE } from './focus-targets.js';
 import {
   applyPlacement,
   describeDeselection,
@@ -227,14 +228,33 @@ export default class DragInTheBlank extends React.Component {
   commitPlacement: any = (draggedItem, targetId) => {
     const { onChange, value } = this.props;
 
-    if (!onChange) return;
+    if (!onChange) return false;
 
     const next = applyPlacement(value, draggedItem, targetId);
 
     // A drop that changes nothing is not a change to report.
-    if (next !== value) {
-      onChange(next);
-    }
+    if (next === value) return false;
+
+    onChange(next);
+
+    return true;
+  };
+
+  // Focus goes to the tile that now holds the choice: in the blank it went to, or in the pool it went back to.
+  // Left where it was, it sat on the blank, which stops being a tab stop once the selection ends and was read
+  // as a "group" (PIE-1792), or fell to the page when the tile it was on left the pool. The tile only appears
+  // once the host has handed the new session back, so it is looked for a couple of frames later.
+  focusLandedTile: any = (draggedItem, targetId) => {
+    const selector =
+      targetId === undefined
+        ? `[${POOL_CHOICE}="${CSS.escape(String(draggedItem?.choice?.id))}"]`
+        : `[${BLANK_TILE}="${CSS.escape(String(targetId))}"]`;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.rootRef?.querySelector(selector)?.focus();
+      });
+    });
   };
 
   // dnd-kit's announcements name math in words as well, and it would render them beside the element's
@@ -300,7 +320,10 @@ export default class DragInTheBlank extends React.Component {
     const targetId = dropData.toChoiceBoard === true ? undefined : dropData.id;
 
     this.announceResult(draggedData, targetId);
-    this.commitPlacement(draggedData, targetId);
+
+    if (this.commitPlacement(draggedData, targetId)) {
+      this.focusLandedTile(draggedData, targetId);
+    }
   };
 
   onDragCancel: any = () => {
@@ -371,9 +394,13 @@ export default class DragInTheBlank extends React.Component {
     if (!selectedItem) return;
 
     this.announceResult(selectedItem, targetId);
-    this.commitPlacement(selectedItem, targetId);
+    const placed = this.commitPlacement(selectedItem, targetId);
     this.cancelSelection();
     this.endAnyLiveKeyboardDrag();
+
+    if (placed) {
+      this.focusLandedTile(selectedItem, targetId);
+    }
   };
 
   isClickSoonAfterDragEnd = () => Date.now() - this.lastDragEndAt < CLICK_AFTER_DRAG_GUARD_MS;

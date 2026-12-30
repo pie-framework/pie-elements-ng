@@ -13,6 +13,7 @@ import { color } from '@pie-lib/render-ui';
 import { describeBlank, describeChoiceTile, translatorFor } from '../announcements.js';
 import { speakChoice } from '../choice-speech.js';
 import { silenceUnnamedImages } from '../choice-html.js';
+import { BLANK_TILE } from '../focus-targets.js';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 
 const log = debug('pie-lib:mask-markup:blank');
@@ -535,7 +536,7 @@ function DragDropBlank({
       <StyledDragHandle
         ref={setTileRef}
         {...(maskId !== undefined && { [ANSWER_MASKING_CONTENT]: '' })}
-        {...(isInnerDraggable ? { ...draggableAttributes(dragAttributes), ...tileA11y } : {})}
+        {...(isInnerDraggable ? { ...draggableAttributes(dragAttributes), ...tileA11y, [BLANK_TILE]: id } : {})}
         {...dragListeners}
       >
         <BlankContent
