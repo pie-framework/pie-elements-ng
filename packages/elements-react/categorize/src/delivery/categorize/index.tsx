@@ -874,7 +874,9 @@ class CategorizeProvider extends React.Component {
 
     if (!selectedItem) return;
 
-    this.announceResult(selectedItem, targetId, () => this.commitPlacement(selectedItem, targetId), this.dragLive);
+    // Focus goes to the tile that landed, as after a keyboard drop, by a click or ENTER on the target alike: left on
+    // the target, which is no longer a tab stop once the selection ends, it was read as an unnamed "group" (PIE-1792).
+    this.announceResult(selectedItem, targetId, () => this.commitPlacement(selectedItem, targetId), true);
     this.cancelSelection();
     this.endAnyLiveKeyboardDrag();
   };

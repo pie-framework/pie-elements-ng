@@ -722,6 +722,22 @@ describe('categorize', () => {
       expect(provider.getChoiceLabel(landed)).toMatch(/^Placed\./);
     });
 
+    // A click placement leaves focus on the category, which stops being a tab stop and is read as an unnamed
+    // "group" (PIE-1792). Focus goes to the tile that landed instead, which carries the result, as after a
+    // keyboard drop.
+    it('hands a click placement to the landed tile, which carries the result', () => {
+      const provider = makeNamedProvider();
+
+      provider.categorizeRef = { dropChoice: vi.fn(() => 'placed'), removeChoice: vi.fn() };
+      provider.toggleItemSelection(fromPool);
+      provider.placeSelectedItem('cat-2');
+
+      const landed = { id: 'c1', value: 'lists specifics', categoryId: 'cat-2', choiceIndex: 0 };
+
+      expect(provider.shouldFocus(landed)).toBe(true);
+      expect(provider.getChoiceLabel(landed)).toMatch(/^Placed answer choice lists specifics in drop area for category No\./);
+    });
+
     it('notes where a keyboard drop lands: after what the category already holds', () => {
       const provider = makeNamedProvider();
 
