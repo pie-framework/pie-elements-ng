@@ -113,12 +113,14 @@ describe('PlacementOrdering without response areas: move buttons', () => {
   });
 
   it.each([
-    [false, 'none'],
-    [true, 'auto'],
-  ])('with disabled=%s sets touch-action %s on a tile, so only a draggable one stops the page panning', (disabled, expected) => {
+    [false, 'none', 'none'],
+    [true, 'auto', ''],
+  ])('with disabled=%s sets touch-action %s and user-select "%s" on a tile, so only a draggable one claims the touch', (disabled, touchAction, userSelect) => {
     const { container } = render(<Item model={modelOf({}, { disabled })} />);
 
-    expect(getComputedStyle(tile(container, 'a')!).touchAction).toBe(expected);
+    const { style } = tile(container, 'a')!;
+    expect(style.touchAction).toBe(touchAction);
+    expect(style.userSelect).toBe(userSelect);
   });
 
   it('keeps focus on the object that moved, so a button can be pressed again', async () => {

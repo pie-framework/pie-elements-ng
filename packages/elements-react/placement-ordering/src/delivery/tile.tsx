@@ -421,6 +421,8 @@ export const Tile = (props) => {
 
   const dataTileId = slotId ? `${instanceId}:${slotId}` : undefined;
 
+  const claimsTouch = draggable && !disabled;
+
   // The tile does not move while it is dragged: the drag overlay draws the dragged copy.
   const style = {
     ...tileBoxStyle,
@@ -432,7 +434,10 @@ export const Tile = (props) => {
     pointerEvents: 'auto',
     // A finger on a tile it can drag claims the touch, so the page does not pan under the drag. Never
     // cancel `touchstart` for this: the browser would send no click, and a tap could not select or place.
-    touchAction: draggable && !disabled ? 'none' : 'auto',
+    // Holding a finger still, as before a slow drag, would otherwise select the text nearest the tile, whose
+    // own content is unselectable, or open iOS's callout.
+    touchAction: claimsTouch ? 'none' : 'auto',
+    ...(claimsTouch && { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }),
     cursor: disabled
       ? 'not-allowed'
       : (type === 'target' || isReturnSlotOfSelection) && hasSelection

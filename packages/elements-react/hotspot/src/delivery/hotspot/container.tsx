@@ -49,6 +49,9 @@ const BaseContainer: any = styled('div')(({ theme }) => ({
 
 const HiddenFocusable: any = styled('span')({
   position: 'absolute',
+  // In the frame's border, clear of the canvas: iOS VoiceOver touches a button's position before it
+  // sends the click, and a hotspot drawn there would take the touch and be toggled instead.
+  insetInlineStart: -4,
   width: 1,
   height: 1,
   overflow: 'hidden',
@@ -134,7 +137,7 @@ export class Container extends React.Component {
     this.setState({ focusedShapeId: null });
   };
 
-  toggleShape: any = (shapeId, selector) => {
+  toggleShape = (shapeId: string, selector: 'Mouse' | 'Keyboard'): void => {
     const { onSelectChoice, disabled } = this.props;
 
     if (!disabled) {
@@ -317,6 +320,7 @@ export class Container extends React.Component {
                 role="button"
                 aria-label={name}
                 aria-pressed={selected}
+                aria-disabled={disabled || undefined}
                 aria-describedby={evaluateText ? descriptionId : undefined}
                 onFocus={() => this.handleShapeFocus(shape.id)}
                 onBlur={this.handleShapeBlur}

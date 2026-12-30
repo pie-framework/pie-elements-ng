@@ -72,6 +72,26 @@ describe('image-cloze-association possible response', () => {
     expect(getComputedStyle(tile).touchAction).toBe(expected);
   });
 
+  it('keeps its text unselectable after a touch only while a finger can drag it', () => {
+    const tile = (canDrag: boolean) => (
+      <DndContext>
+        <PossibleResponse canDrag={canDrag} data={{ id: 'a1', value: 'Mercury' }} />
+      </DndContext>
+    );
+    const { rerender } = render(tile(true));
+    const node = screen.getByText('Mercury').closest('.textAnswerChoiceStyle') as HTMLElement;
+
+    fireEvent.pointerDown(node, { pointerType: 'touch' });
+    expect(getComputedStyle(node).userSelect).toBe('none');
+
+    fireEvent.pointerDown(node, { pointerType: 'mouse' });
+    expect(getComputedStyle(node).userSelect).not.toBe('none');
+
+    fireEvent.pointerDown(node, { pointerType: 'touch' });
+    rerender(tile(false));
+    expect(getComputedStyle(node).userSelect).not.toBe('none');
+  });
+
   it('leaves a touch alone, so the browser still sends the click that selects it', () => {
     render(
       <DndContext>

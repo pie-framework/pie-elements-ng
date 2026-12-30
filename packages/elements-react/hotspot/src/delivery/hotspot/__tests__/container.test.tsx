@@ -127,6 +127,17 @@ describe('Container hotspot focusables', () => {
 
     expect(onSelectChoice).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [true, 'true'],
+    [false, null],
+  ])('with disabled=%s expose aria-disabled %s', (disabled, expected) => {
+    renderContainer({ disabled });
+
+    for (const shape of screen.getAllByRole('button')) {
+      expect(shape.getAttribute('aria-disabled')).toBe(expected);
+    }
+  });
 });
 
 describe('Container evaluate correctness', () => {

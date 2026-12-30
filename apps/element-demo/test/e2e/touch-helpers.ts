@@ -192,7 +192,8 @@ export type TouchDragOptions = {
 /**
  * Press and hold at a point or a locator, then lift: a long-press. The hold is
  * long enough for the browser's long-press recognition, which is what opens a
- * context menu or starts a text selection on a touch device.
+ * context menu or starts a text selection on a touch device. It is synthesized as
+ * one gesture: Chromium selects no text for a hold sent as separate raw touch events.
  */
 export async function touchLongPress(
   page: Page,
@@ -201,12 +202,12 @@ export async function touchLongPress(
 ): Promise<void> {
   const point = 'x' in target ? target : await centerOf(target);
   const session = await cdp(page);
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: point.x, y: point.y }],
+  await session.send('Input.synthesizeTapGesture', {
+    x: point.x,
+    y: point.y,
+    duration: holdMs,
+    gestureSourceType: 'touch',
   });
-  await page.waitForTimeout(holdMs);
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
 /** Two taps at one point, `gapMs` apart: a double-tap. */

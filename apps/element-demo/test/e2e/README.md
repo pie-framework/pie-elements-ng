@@ -129,7 +129,7 @@ Gestures go through [touch-helpers.ts](./touch-helpers.ts), which sends trusted 
 
 - [graph-elements.touch.spec.ts](./graph-elements.touch.spec.ts): a finger can place a mark and drag a handle in `charting`, `graphing`, `graphing-solution-set` and `number-line`, each checked as a session change.
 - [tap-elements.touch.spec.ts](./tap-elements.touch.spec.ts): in `multiple-choice` (radio and checkbox), `select-text`, `ebsr`, `inline-dropdown`, `matrix`, `likert`, `hotspot`, `fraction-model`, `mc-populated-blank`, `simple-cloze` (tap, then type), `image-cloze-association` and `placement-ordering` (tap a choice, then where it goes), a tap selects with exactly one session change, a second tap deselects (or keeps a radio selected), and a deselected choice looks as it did before it was touched. For each of them:
-  - a long-press opens no context menu (a `contextmenu` event nobody cancelled) and selects no text, and changes the session at most once;
+  - a long-press selects no text and changes the session at most once;
   - a double-tap makes one session change per tap that lands (two for a toggle, one for a radio) and, at the phone viewport only, leaves `visualViewport.scale` at 1. `inline-dropdown`, `simple-cloze`, `image-cloze-association` and `placement-ordering` skip the double-tap specs: their gesture is a sequence (open, then pick; focus, then type; pick up, then place), not two taps on one control.
 
   It also covers `extended-text-entry` annotations, using the `annotations` demo in evaluate mode as instructor.
