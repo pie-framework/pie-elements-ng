@@ -134,21 +134,22 @@ export class Container extends React.Component {
     this.setState({ focusedShapeId: null });
   };
 
+  toggleShape: any = (shapeId, selector) => {
+    const { onSelectChoice, disabled } = this.props;
+
+    if (!disabled) {
+      const shape = this.getAllShapesSorted().find((s) => s.id === shapeId);
+
+      if (shape) {
+        onSelectChoice({ id: shapeId, selected: !this.isSelected(shape), selector });
+      }
+    }
+  };
+
   handleShapeKeyDown: any = (e, shapeId) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-
-      const { onSelectChoice, disabled } = this.props;
-
-      if (!disabled) {
-        const shape = this.getAllShapesSorted().find((s) => s.id === shapeId);
-
-        if (shape) {
-          const selected = this.isSelected(shape);
-
-          onSelectChoice({ id: shapeId, selected: !selected, selector: 'Keyboard' });
-        }
-      }
+      this.toggleShape(shapeId, 'Keyboard');
     }
   };
 
@@ -319,6 +320,8 @@ export class Container extends React.Component {
                 aria-describedby={evaluateText ? descriptionId : undefined}
                 onFocus={() => this.handleShapeFocus(shape.id)}
                 onBlur={this.handleShapeBlur}
+                // Screen readers activate a button with a click: VoiceOver's double-tap sends no key.
+                onClick={() => this.toggleShape(shape.id, 'Mouse')}
                 onKeyDown={(e) => this.handleShapeKeyDown(e, shape.id)}
               />
               {evaluateText && (

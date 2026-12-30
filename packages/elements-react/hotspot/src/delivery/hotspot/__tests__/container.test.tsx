@@ -108,6 +108,25 @@ describe('Container hotspot focusables', () => {
     expect(onSelectChoice).toHaveBeenCalledTimes(2);
     expect(onSelectChoice).toHaveBeenCalledWith({ id: '3', selected: true, selector: 'Keyboard' });
   });
+
+  it('toggle a shape with the click a screen reader sends', () => {
+    const onSelectChoice = vi.fn();
+    renderContainer({ onSelectChoice });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hotspot 3 of 3' }));
+
+    expect(onSelectChoice).toHaveBeenCalledTimes(1);
+    expect(onSelectChoice).toHaveBeenCalledWith({ id: '3', selected: true, selector: 'Mouse' });
+  });
+
+  it('ignore a click when disabled', () => {
+    const onSelectChoice = vi.fn();
+    renderContainer({ onSelectChoice, disabled: true });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hotspot 3 of 3' }));
+
+    expect(onSelectChoice).not.toHaveBeenCalled();
+  });
 });
 
 describe('Container evaluate correctness', () => {
