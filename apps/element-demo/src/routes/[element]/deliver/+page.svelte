@@ -29,7 +29,9 @@ import {
   iifeBuildLoading,
   iifeBuildRequestVersion,
   theme,
+  colorScheme,
 } from '#lib/stores/demo-state.ts';
+import { colorSchemeAttribute } from '#lib/config/color-schemes.ts';
 import type { LayoutData } from '../$types';
 
 let { data }: { data: LayoutData } = $props();
@@ -440,7 +442,7 @@ function handleBuildState(event: CustomEvent) {
 >
   {#snippet children()}
     <pie-element-theme-daisyui theme={$theme}>
-      <div class="delivery-view" class:page-layout={layout === 'page'}>
+      <div class="delivery-view" class:page-layout={layout === 'page'} data-color-scheme={colorSchemeAttribute($colorScheme)}>
         {#if layout === 'page'}
           <div class="page-filler page-filler-before" data-testid="page-filler-before">
             <p>Page content above the item.</p>

@@ -69,6 +69,7 @@
         "@pie-element/element-player": "workspace:*",
         "@pie-element/element-theme-daisyui": "workspace:*",
         "@pie-lib/math-rendering-module": "6.0.0",
+        "@pie-players/pie-theme": "0.3.75",
         "@tiptap/core": "3.35.3",
         "@tiptap/extension-code-block-lowlight": "3.35.3",
         "@tiptap/extension-document": "3.35.3",
@@ -2690,6 +2691,8 @@
     "@pie-players/pie-context": ["@pie-players/pie-context@1.0.0-beta.15", "", {}, "sha512-4OpaIZlFhGugaL1v0wjAATQ1tfKo6OlsPqfAAeWxirzKjF2OWlnsav5Ov+WuVk9jwU12cPJvn2mwPZ/Qb9zzNA=="],
 
     "@pie-players/pie-language-tags": ["@pie-players/pie-language-tags@1.0.0-beta.9", "", {}, "sha512-PEnS9LeqgZeNb+Qp07s0doUrUxu/80l3aS9WPAJZDnzLnEJhg1D4CRApLqKQvaoMiFtkymSV+qJhzta0t+6sQQ=="],
+
+    "@pie-players/pie-theme": ["@pie-players/pie-theme@0.3.75", "", {}, "sha512-RroqB+GhDHBMXXoguBX1DSlOJxgkCR7COkiK4+vMLyedxkb+LQDhdM712t4tI+NUv/rwttqmecoCs26icIbziw=="],
 
     "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 

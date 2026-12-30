@@ -21,7 +21,9 @@ import {
   iifeBuildLoading,
   iifeBuildRequestVersion,
   theme,
+  colorScheme,
 } from '#lib/stores/demo-state.ts';
+import { colorSchemeAttribute } from '#lib/config/color-schemes.ts';
 import type { LayoutData } from '../$types';
 
 let { data }: { data: LayoutData } = $props();
@@ -309,7 +311,7 @@ $effect(() => {
       </div>
     {/if}
     <pie-element-theme-daisyui theme={$theme}>
-      <div class="author-view" class:iife-author-player={playerType === 'iife'}>
+      <div class="author-view" class:iife-author-player={playerType === 'iife'} data-color-scheme={colorSchemeAttribute($colorScheme)}>
         <div class="configure-container">
           <pie-element-player
             bind:this={authorPlayerEl}

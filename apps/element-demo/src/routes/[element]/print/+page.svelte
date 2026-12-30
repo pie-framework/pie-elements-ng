@@ -21,7 +21,9 @@ import {
   iifeBuildLoading,
   iifeBuildRequestVersion,
   theme,
+  colorScheme,
 } from '#lib/stores/demo-state.ts';
+import { colorSchemeAttribute } from '#lib/config/color-schemes.ts';
 import type { LayoutData } from '../$types';
 
 let { data }: { data: LayoutData } = $props();
@@ -77,7 +79,7 @@ function handleBuildState(event: CustomEvent) {
 >
   {#snippet children()}
     <pie-element-theme-daisyui theme={$theme}>
-      <div class="print-view">
+      <div class="print-view" data-color-scheme={colorSchemeAttribute($colorScheme)}>
         <pie-element-player
           strategy={playerType}
           runtime-support-check="on"

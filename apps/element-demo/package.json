@@ -33,6 +33,7 @@
     "@pie-element/element-player": "workspace:*",
     "@pie-element/element-theme-daisyui": "workspace:*",
     "@pie-lib/math-rendering-module": "6.0.0",
+    "@pie-players/pie-theme": "0.3.75",
     "@tiptap/core": "3.35.3",
     "@tiptap/extension-code-block-lowlight": "3.35.3",
     "@tiptap/extension-document": "3.35.3",

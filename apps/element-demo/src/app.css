@@ -105,3 +105,14 @@ body {
   border-color: var(--site-accent);
   color: var(--color-secondary-content);
 }
+
+/*
+ * A pie-players colour scheme picked in the navbar sets the --pie-* tokens on an element view's root
+ * (`data-color-scheme`); the view is painted with the scheme's own page and text, as a host is.
+ */
+.delivery-view[data-color-scheme],
+.author-view[data-color-scheme],
+.print-view[data-color-scheme] {
+  background: var(--pie-background);
+  color: var(--pie-text);
+}

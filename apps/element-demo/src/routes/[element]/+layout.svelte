@@ -166,7 +166,8 @@ const activeTab = $derived(page.url.pathname.split('/')[2] || 'deliver');
 const packageName = $derived(data.packageName || `@pie-element/${data.elementName}`);
 
 // Import stores for mode, role, and theme
-import { mode, role, theme } from '#lib/stores/demo-state.ts';
+import { colorScheme, mode, role, theme } from '#lib/stores/demo-state.ts';
+import { COLOR_SCHEMES } from '#lib/config/color-schemes.ts';
 
 // Sync URL parameters with stores for bookmarkability
 onMount(() => {
@@ -374,7 +375,18 @@ let showAudioTranscript = $state(false);
           </div>
         </a>
       </div>
-      <div class="shrink-0">
+      <div class="shrink-0 flex items-center gap-2">
+        <select
+          class="select select-sm w-56 whitespace-nowrap"
+          aria-label="Colour scheme"
+          title="Colour scheme (pie-players)"
+          data-testid="color-scheme-select"
+          bind:value={$colorScheme}
+        >
+          {#each COLOR_SCHEMES as scheme (scheme.id)}
+            <option value={scheme.id}>{scheme.name}</option>
+          {/each}
+        </select>
         <label class="swap swap-rotate">
           <input
             type="checkbox"
