@@ -198,6 +198,25 @@ export const EditableHtml = (props) => {
 
   commitEditorContentRef.current = commitEditorContent;
 
+  // This editor's blur saves nothing while a response area is open, so text typed before the area
+  // was opened is saved here once it closes. The wait lets the area save its answer first. With focus
+  // back in this editor or another area open, a later blur or close saves instead.
+  const commitAfterAreaCloses = useCallback((editor, closedIndex) => {
+    setTimeout(() => {
+      if (editor.isDestroyed || editor.view.hasFocus()) {
+        return;
+      }
+
+      const openNode = editor.state.selection.node;
+      const closedAreaStillSelected =
+        openNode?.type.name === 'explicit_constructed_response' && openNode.attrs.index === closedIndex;
+
+      if (closedAreaStillSelected || !isEditingElsewhere(editor)) {
+        commitEditorContentRef.current(editor);
+      }
+    }, 0);
+  }, []);
+
   // When the caller passes idleSaveDelay, commits the content once the user stops typing for that
   // many ms, so it isn't saved only on blur. Without it the editor saves on blur only.
   const { idleSaveDelay } = props;
@@ -251,8 +270,9 @@ export const EditableHtml = (props) => {
       ...defaultResponseAreaProps,
       ...props.responseAreaProps,
       onInlineDropdownToolbarClose: commitEditorContent,
+      onExplicitConstructedResponseClose: commitAfterAreaCloses,
     }),
-    [props.responseAreaProps, commitEditorContent],
+    [props.responseAreaProps, commitEditorContent, commitAfterAreaCloses],
   );
 
   const activePluginsToUse = useMemo(() => {

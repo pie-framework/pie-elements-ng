@@ -99,6 +99,17 @@ export const ResponseAreaExtension = Extension.create({
       new Plugin({
         key,
 
+        props: {
+          // Pressing the mouse on an area selects it, and an area with an editor of its own then
+          // opens it and moves focus there. On release ProseMirror would focus this editor again,
+          // and the area's editor saves on blur, which rewrites the node and so closes the area.
+          handleClickOn: (view, _pos, _node, nodePos, _event, direct) => {
+            const areaEditor = direct && view.nodeDOM(nodePos)?.querySelector?.('[contenteditable="true"]');
+
+            return !!areaEditor && areaEditor.contains(view.root.activeElement);
+          },
+        },
+
         view: (view) => {
           const { lastIndexMap } = this.storage;
           lastIndexMap[typeName] = Math.max(lastIndexMap[typeName] ?? 0, getMaxIndex(view.state.doc, typeName));
