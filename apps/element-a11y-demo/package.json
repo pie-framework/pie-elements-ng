@@ -21,8 +21,8 @@
     "test:a11y:headed": "playwright test --config=playwright.a11y.config.ts --headed"
   },
   "dependencies": {
-    "@pie-element/element-theme-daisyui": "workspace:*",
-    "@pie-element/element-player": "workspace:*"
+    "@pie-element/element-player": "workspace:*",
+    "@pie-players/pie-theme": "1.0.0-beta.15"
   },
   "devDependencies": {
     "@pie-element/cli": "workspace:*",

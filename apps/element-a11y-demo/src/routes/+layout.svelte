@@ -2,7 +2,6 @@
 import '../app.css';
 import { onMount } from 'svelte';
 import { theme } from '#lib/stores/demo-state.ts';
-import '@pie-element/element-theme-daisyui';
 
 const { children } = $props();
 

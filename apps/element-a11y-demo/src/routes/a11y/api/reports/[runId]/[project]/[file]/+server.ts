@@ -1,6 +1,7 @@
 import { dev } from '$app/env';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { isA11yScanProject } from '#lib/a11y/scan-projects.ts';
 import {
   assertReportPathWithinApp,
   getA11yReportFile,
@@ -9,7 +10,7 @@ import {
 import { readFileSync } from 'node:fs';
 
 function isReportFileKey(value: string): value is A11yReportFileKey {
-  return ['scenario-json', 'scenario-md', 'inventory-json', 'inventory-md', 'html'].includes(value);
+  return ['scenario-json', 'scenario-md', 'inventory-json', 'inventory-md'].includes(value);
 }
 
 export const GET: RequestHandler = async ({ params }) => {
@@ -24,7 +25,11 @@ export const GET: RequestHandler = async ({ params }) => {
     return json({ error: `Unknown report file: ${params.file}` }, { status: 404 });
   }
 
-  const reportFile = getA11yReportFile(params.runId, params.file);
+  if (!isA11yScanProject(params.project)) {
+    return json({ error: `Unknown scan project: ${params.project}` }, { status: 404 });
+  }
+
+  const reportFile = getA11yReportFile(params.runId, params.project, params.file);
   if (!reportFile) {
     return json(
       { error: `Report file is not available for run: ${params.runId}` },

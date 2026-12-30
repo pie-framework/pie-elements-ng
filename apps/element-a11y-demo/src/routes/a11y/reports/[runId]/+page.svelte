@@ -41,11 +41,32 @@ function concerns(record: any) {
       <p class="text-sm text-base-content/60 mb-2">
         Generated {data.summary.generatedAt}
       </p>
-      <h1 class="text-4xl font-bold">{title}</h1>
+      <h1 class="text-4xl font-bold">{title}: {data.project.title}</h1>
       <p class="text-base-content/70 mt-3 max-w-3xl">
         Formatted local report for the latest completed a11y run. Findings are non-blocking
         until the suite is explicitly configured to enforce them.
       </p>
+
+      {#if data.projects.length > 1}
+        <nav class="mt-4 flex flex-wrap gap-2" aria-label="Scan projects">
+          {#each data.projects as project (project.name)}
+            <a
+              class={['btn btn-sm', project.name === data.project.name ? 'btn-primary' : 'btn-outline']}
+              href="?project={project.name}"
+              aria-current={project.name === data.project.name ? 'page' : undefined}
+            >
+              {project.title} ({project.findingCount} with findings)
+            </a>
+          {/each}
+        </nav>
+      {/if}
+
+      {#if data.project.forcedColors}
+        <p class="alert alert-info mt-4 max-w-3xl">
+          Axe does not judge how forced colours render, so a passed scenario says nothing about it.
+          Review the screenshot attached to each scenario in the Playwright HTML report.
+        </p>
+      {/if}
 
       <div class="stats shadow mt-6">
         {#if data.reportType === 'inventory'}

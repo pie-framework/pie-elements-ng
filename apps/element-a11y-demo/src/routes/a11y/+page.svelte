@@ -57,7 +57,7 @@ let { data }: { data: PageData } = $props();
         <A11yRunControls
           scope="full-scenarios"
           label="Run full a11y suite"
-          help="Runs all curated scenarios locally and links to the generated JSON, Markdown, and HTML reports."
+          help="Runs all curated scenarios locally, with default media settings, reduced motion and forced colours, and links to the generated JSON, Markdown, and HTML reports."
         />
       </div>
     </section>

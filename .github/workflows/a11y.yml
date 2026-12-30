@@ -53,42 +53,56 @@ jobs:
       # (Vite), which compiles element sources on the fly, so a production build
       # is not needed for the a11y scan run.
       - run: bunx playwright install --with-deps chromium
-      - run: bun run test:a11y
-      # The broad inventory sweep (~7 min) is skipped on regular PRs to keep
-      # per-PR feedback fast. It runs on release PRs into master (develop ->
-      # master, i.e. base branch master) and on manual dispatch.
+      - run: bun run test:a11y --project=chromium --project=reduced-motion
+      # The forced-colours projects and the broad inventory sweep (~7 min) are
+      # skipped on regular PRs to keep per-PR feedback fast. They run on release
+      # PRs into master (develop -> master, i.e. base branch master) and on
+      # manual dispatch. Playwright replaces the HTML report directory on every
+      # run, so the forced-colours run names its own. `!cancelled()` runs each step
+      # even when an earlier one failed, so one broken test costs one report.
+      - run: bun run test:a11y --project=forced-colors-light --project=forced-colors-dark
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'master') }}
+        env:
+          A11Y_PLAYWRIGHT_REPORT_DIR: playwright-a11y-report/forced-colors
       - run: bun run test:a11y:inventory
-        if: github.event_name == 'workflow_dispatch' || github.base_ref == 'master'
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || github.base_ref == 'master') }}
       - name: Publish a11y report to job summary
         if: always()
+        env:
+          release_boundary: ${{ github.event_name == 'workflow_dispatch' || github.base_ref == 'master' }}
         run: |
           report_dir="apps/element-a11y-demo/test-results/a11y"
           {
             echo "# Axe Accessibility Report (non-blocking)"
             echo
-            echo "_Informational suite — it does not block merges. Download the \`axe-a11y-reports\` artifact for full JSON and Playwright HTML detail, including selectors, DOM context, and suggested Jira titles._"
+            echo "_Informational suite — it does not block merges. Download the \`axe-a11y-reports\` artifact for full JSON and Playwright HTML detail, including selectors, DOM context, suggested Jira titles, and the forced-colours screenshots._"
             echo
-            if [ -f "$report_dir/axe-a11y-scenarios-report.md" ]; then
-              echo "## Curated scenarios"
+            # GitHub drops a step summary over 1 MiB, so each of the five reports
+            # gets at most 200 kB.
+            for project in chromium reduced-motion forced-colors-light forced-colors-dark; do
+              report="$report_dir/$project/axe-a11y-scenarios-report.md"
+              echo "## Curated scenarios: $project"
               echo
-              head -c 400000 "$report_dir/axe-a11y-scenarios-report.md"
+              if [ -f "$report" ]; then
+                head -c 200000 "$report"
+              elif [ "$release_boundary" != "true" ] && [[ "$project" == forced-colors-* ]]; then
+                echo "_The forced-colours projects run only on release PRs into \`master\` (and on manual dispatch), so this one is not included for this PR._"
+              else
+                echo "> Scenario report not found ($report)."
+              fi
               echo
-            else
-              echo "> Scenario report not found ($report_dir/axe-a11y-scenarios-report.md)."
-              echo
-            fi
-            if [ -f "$report_dir/axe-a11y-report.md" ]; then
-              echo "## Inventory baseline"
-              echo
-              head -c 400000 "$report_dir/axe-a11y-report.md"
-              echo
-            elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            done
+            echo "## Inventory baseline"
+            echo
+            inventory="$report_dir/chromium/axe-a11y-report.md"
+            if [ -f "$inventory" ]; then
+              head -c 200000 "$inventory"
+            elif [ "$release_boundary" != "true" ]; then
               echo "_The broad inventory baseline runs only on release PRs into \`master\` (and on manual dispatch), so it is not included for this PR._"
-              echo
             else
-              echo "> Inventory report not found ($report_dir/axe-a11y-report.md)."
-              echo
+              echo "> Inventory report not found ($inventory)."
             fi
+            echo
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()

@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { getAllA11yScenarios } from '../../src/lib/a11y/scenarios/catalog';
 import type {
   A11yAutomatedCheck,
@@ -12,6 +12,8 @@ import type {
 import { ELEMENT_REGISTRY, type ElementMetadata } from '../../src/lib/elements/registry';
 import { waitForMathRendering } from '../e2e/test-helpers';
 import { findUnnamedControls } from './control-names';
+import { findMotion } from './motion';
+import { projectReportDir } from './report-dir';
 import { waitForRenderedScanSubject } from './scan-readiness';
 
 type ScanStatus = 'passed' | 'findings' | 'error';
@@ -49,7 +51,7 @@ type ScanTarget = {
 };
 
 type CheckResult = {
-  check: A11yAutomatedCheck;
+  check: A11yAutomatedCheck | 'reduced-motion' | 'screenshot';
   status: CheckStatus;
   message: string;
   details?: string[];
@@ -65,9 +67,6 @@ type ScanRecord = ScanTarget & {
   consoleErrors: string[];
 };
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const reportDir = resolve(process.cwd(), process.env.A11Y_REPORT_DIR || 'test-results/a11y');
 const records: ScanRecord[] = [];
 
 const elementFilter = process.env.A11Y_ELEMENT?.trim();
@@ -76,6 +75,18 @@ const concernFilter = process.env.A11Y_CONCERN?.trim() as A11yConcern | undefine
 const maxTargets = Number.parseInt(process.env.A11Y_MAX_TARGETS || '', 10);
 const enforce = process.env.A11Y_ENFORCE === '1';
 const runScenarioSuite = process.env.A11Y_SUITE !== 'inventory';
+
+function isForcedColorsRun(testInfo: TestInfo): boolean {
+  return testInfo.project.use.forcedColors === 'active';
+}
+
+function isReducedMotionRun(testInfo: TestInfo): boolean {
+  return testInfo.project.use.reducedMotion === 'reduce';
+}
+
+function screenshotDir(testInfo: TestInfo): string {
+  return resolve(projectReportDir(testInfo), 'screenshots');
+}
 
 function buildRoute(elementName: string, scenarioId: string): string {
   const params = new URLSearchParams({ scenario: scenarioId });
@@ -125,9 +136,58 @@ function summarizeViolation(
   };
 }
 
+/**
+ * The audit input for forced colours, which axe does not judge. It goes to the project's report
+ * directory under the scenario's name, and to the Playwright report as an attachment.
+ *
+ * Content behind a "Show ..." button, such as a rubric or a rationale, is opened for the image and
+ * closed again, so the checks read the page every other project reads. A failure is reported as a
+ * failed check, because throwing would discard the rest of the scan.
+ */
+async function attachScreenshot(
+  page: Page,
+  target: ScanTarget,
+  testInfo: TestInfo
+): Promise<CheckResult> {
+  const name = `${target.element.name}--${target.scenario.id}.png`;
+  const path = resolve(screenshotDir(testInfo), name);
+  const subject = page.locator('[data-testid="a11y-scan-subject"]');
+  // Handles, because the button's name changes to "Hide ..." once it is open.
+  const toggles = await subject
+    .getByRole('button', { name: /^show /i, expanded: false })
+    .elementHandles();
+  const clickToggles = async () => {
+    for (const toggle of toggles) {
+      // A dispatched click leaves no hover or focus style in the image.
+      await toggle.dispatchEvent('click');
+    }
+    if (toggles.length > 0) {
+      await waitForMathRendering(page);
+    }
+  };
+
+  try {
+    await clickToggles();
+    await subject.screenshot({ path, animations: 'disabled' });
+    await testInfo.attach(name, { path, contentType: 'image/png' });
+    return { check: 'screenshot', status: 'passed', message: `Screenshot attached: ${name}` };
+  } catch (err) {
+    return {
+      check: 'screenshot',
+      status: 'failed',
+      message: 'No screenshot was taken, so forced colours are unreviewed for this scenario',
+      details: [stripVTControlCharacters(err instanceof Error ? err.message : String(err))],
+    };
+  } finally {
+    await clickToggles();
+  }
+}
+
 async function runAxeScan(page: Page, target: ScanTarget, testInfo: TestInfo): Promise<ScanRecord> {
   const started = Date.now();
   const consoleErrors: string[] = [];
+  // Outside the `try`, so an error record keeps the results the project's own checks reached.
+  const projectChecks: CheckResult[] = [];
   const onConsole = (message: { type: () => string; text: () => string }) => {
     if (message.type() === 'error') {
       consoleErrors.push(message.text());
@@ -142,15 +202,27 @@ async function runAxeScan(page: Page, target: ScanTarget, testInfo: TestInfo): P
     await waitForRenderedScanSubject(page);
     await waitForMathRendering(page);
 
-    const results = await new AxeBuilder({ page })
+    // Ahead of the scenario's checks, which move focus.
+    if (isForcedColorsRun(testInfo)) {
+      projectChecks.push(await attachScreenshot(page, target, testInfo));
+    }
+    if (isReducedMotionRun(testInfo)) {
+      projectChecks.push(await checkReducedMotion(page));
+    }
+
+    const axe = new AxeBuilder({ page })
       .include('[data-testid="a11y-scan-subject"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']);
+    // Under forced colours the palette is the user's, so its contrast is no finding of ours.
+    if (isForcedColorsRun(testInfo)) {
+      axe.disableRules(['color-contrast']);
+    }
+    const results = await axe.analyze();
 
     const violations = (results.violations as RawAxeViolation[]).map((violation) =>
       summarizeViolation(target.element.name, target.scenario, violation)
     );
-    const checks = await runScenarioChecks(page, target.scenario);
+    const checks = [...projectChecks, ...(await runScenarioChecks(page, target.scenario))];
     const failedChecks = checks.filter((check) => check.status === 'failed');
 
     if (violations.length > 0) {
@@ -182,7 +254,7 @@ async function runAxeScan(page: Page, target: ScanTarget, testInfo: TestInfo): P
       durationMs: Date.now() - started,
       violationCount: 0,
       violations: [],
-      checks: [],
+      checks: projectChecks,
       error: err instanceof Error ? err.message : String(err),
       consoleErrors,
     };
@@ -217,6 +289,20 @@ async function runScenarioChecks(
   }
 
   return results;
+}
+
+async function checkReducedMotion(page: Page): Promise<CheckResult> {
+  const details = await findMotion(page, '[data-testid="a11y-scan-subject"]');
+
+  return {
+    check: 'reduced-motion',
+    status: details.length > 0 ? 'failed' : 'passed',
+    message:
+      details.length > 0
+        ? `${details.length} element(s) or pseudo-element(s) keep a transition or animation with reduce motion on`
+        : 'No element keeps a transition or animation with reduce motion on',
+    details,
+  };
 }
 
 async function checkGroupLabels(page: Page): Promise<CheckResult> {
@@ -637,7 +723,7 @@ async function checkStatusMessage(page: Page): Promise<CheckResult> {
   };
 }
 
-function reportSummary() {
+function reportSummary(testInfo: TestInfo) {
   const byStatus = records.reduce<Record<ScanStatus, number>>(
     (summary, record) => {
       summary[record.status] += 1;
@@ -673,6 +759,7 @@ function reportSummary() {
 
   return {
     generatedAt: new Date().toISOString(),
+    project: testInfo.project.name,
     totals: {
       scenarios: records.length,
       passedScenarios: byStatus.passed,
@@ -693,10 +780,11 @@ function escapeMarkdownCell(value: string): string {
   return value.replace(/\|/g, '\\|').replace(/\n/g, '<br>');
 }
 
-function writeReports() {
+function writeReports(testInfo: TestInfo) {
+  const reportDir = projectReportDir(testInfo);
   mkdirSync(reportDir, { recursive: true });
 
-  const summary = reportSummary();
+  const summary = reportSummary(testInfo);
   const jsonReport = {
     summary,
     records,
@@ -706,15 +794,29 @@ function writeReports() {
     resolve(reportDir, 'axe-a11y-scenarios-report.json'),
     JSON.stringify(jsonReport, null, 2)
   );
-  writeFileSync(resolve(reportDir, 'axe-a11y-scenarios-report.md'), renderMarkdownReport(summary));
+  writeFileSync(
+    resolve(reportDir, 'axe-a11y-scenarios-report.md'),
+    renderMarkdownReport(summary, isForcedColorsRun(testInfo))
+  );
 }
 
-function renderMarkdownReport(summary: ReturnType<typeof reportSummary>): string {
+function renderMarkdownReport(
+  summary: ReturnType<typeof reportSummary>,
+  forcedColors: boolean
+): string {
   const lines = [
     '# PIE Axe Accessibility Scenarios',
     '',
     `Generated: ${summary.generatedAt}`,
     '',
+    `Project: \`${summary.project}\``,
+    '',
+    ...(forcedColors
+      ? [
+          'Axe does not judge how forced colours render, so a passed scenario says nothing about it: review the images in `screenshots/`.',
+          '',
+        ]
+      : []),
     '## Summary',
     '',
     `- Scenarios: ${summary.totals.scenarios}`,
@@ -792,6 +894,11 @@ test.describe('Axe accessibility scenarios', () => {
     return;
   }
 
+  test.beforeAll(() => {
+    // A filtered run writes some of the screenshots, so an earlier run's would pass for current.
+    rmSync(screenshotDir(test.info()), { recursive: true, force: true });
+  });
+
   test('scenario catalog covers every registered element', () => {
     const scenarioElements = new Set(getAllA11yScenarios().map((scenario) => scenario.element));
     const missing = ELEMENT_REGISTRY.filter((element) => !scenarioElements.has(element.name)).map(
@@ -813,6 +920,6 @@ test.describe('Axe accessibility scenarios', () => {
   }
 
   test.afterAll(() => {
-    writeReports();
+    writeReports(test.info());
   });
 });

@@ -4,6 +4,23 @@ Status: Initial scenario coverage in progress.
 
 This directory tracks the WCAG 2.2 Level AA accessibility coverage for every PIE element in the demo registry. The automated suite lives in `apps/element-a11y-demo/src/lib/a11y/scenarios/catalog.ts` and runs through `apps/element-a11y-demo/test/a11y/axe-scenarios.spec.ts`.
 
+## Scan Projects
+
+Every scenario runs in four Chromium projects of `apps/element-a11y-demo/playwright.a11y.config.ts`, one per set of media settings. Each writes its report to `test-results/a11y/<project>/`.
+
+| Project               | Media settings                               | Checks on top of the scenario's own                                                    | Runs in CI                                           |
+| --------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `chromium`            | Browser defaults                             | None                                                                                   | Every pull request                                   |
+| `reduced-motion`      | `prefers-reduced-motion: reduce`             | `reduced-motion`: no element keeps a transition or animation                           | Every pull request                                   |
+| `forced-colors-light` | Forced colours with the light system palette | None: one screenshot per scenario to review by eye. Axe's `color-contrast` rule is off | Release pull requests into `master`, manual dispatch |
+| `forced-colors-dark`  | Forced colours with the dark system palette  | The same as `forced-colors-light`                                                      | Release pull requests into `master`, manual dispatch |
+
+**Rendering.** The scan player renders each element as pie-players does: inside `<pie-theme>` and a `data-pie-content` root, with `@pie-players/pie-theme/components.css` loaded. The reduced-motion, focus and forced-colours rules that stylesheet and theme apply are therefore part of what every project measures.
+
+**Reduced motion.** The check walks the scan subject, its open shadow roots, and each element's `::before` and `::after`. It reports every one whose computed transition time (duration plus delay) is above 0s, or whose animation lasts longer than 0.01ms or repeats. `components.css` already stops motion in light DOM, so a finding is usually inside a shadow root, where that stylesheet does not reach. These stay manual checks: motion a script drives, an SVG `<animate>`, a closed shadow root, an iframe's document, and content an element opens on `<body>`, outside the scan subject, such as the editor's character picker.
+
+**Forced colours.** Axe does not judge how forced colours render. A passed scenario in these projects says nothing about whether a mark, a state or a focus ring is still visible, and the screenshots are the audit input. They are in `test-results/a11y/<project>/screenshots/` and in the Playwright report. Content behind a "Show ..." button, such as a rubric, a rationale or a transcript, is opened for the image. Menus, pop-ups, and hover and focus states are not in it, so review those by hand. `color-contrast` is off because the system palette belongs to the user. Both projects keep PIE's light theme, as hosts do: its dark inks vanish only on the dark palette. The emulated palette is Chromium's, so check a finding against a real Windows contrast theme.
+
 ## Coverage Matrix
 
 | Element                                                           | Scenario Coverage                                 | Automated Focus                                                                                  | Remaining Manual / Unclear Work                                                      |
