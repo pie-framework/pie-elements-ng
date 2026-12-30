@@ -36,6 +36,9 @@ const hiddenText = (container: HTMLElement) =>
     .filter((n) => n.getAttribute('role') !== 'status')
     .map((n) => n.textContent);
 
+// A click placement's result is read in the name of the tile that takes focus where the choice lands (PIE-1792).
+const focusedName = () => document.activeElement?.getAttribute('aria-label') ?? '';
+
 describe('single drop area, end to end by click', () => {
   it('row 7: "drop area" without "a"', () => {
     const { region } = setup();
@@ -53,13 +56,13 @@ describe('single drop area, end to end by click', () => {
   });
 
   it('row 12: a second choice replaces the first and says so', async () => {
-    const { region } = setup({}, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
+    setup({}, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: B' }));
     fireEvent.click(screen.getByRole('group', { name: 'the sand' }));
     await waitFor(() =>
-      expect(region.textContent).toBe(
-        'Placed answer choice B in the sand drop area. To make room for it, answer choice A was removed.',
+      expect(focusedName()).toBe(
+        'Placed answer choice B in the sand drop area. To make room for it, answer choice A was removed. Answer choice: B in drop area the sand',
       ),
     );
     // the replaced choice is back in the pool
@@ -67,11 +70,11 @@ describe('single drop area, end to end by click', () => {
   });
 
   it('row 14: removes a placed choice', async () => {
-    const { region } = setup({}, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
+    setup({}, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: A in drop area the sand' }));
     fireEvent.click(screen.getByRole('group', { name: 'Choices list' }));
-    await waitFor(() => expect(region.textContent).toBe('Removed answer choice A from the sand drop area.'));
+    await waitFor(() => expect(focusedName()).toBe('Removed answer choice A from the sand drop area. Answer choice: A'));
   });
 
   it('row 3: a filled one-answer area reads on one line', () => {
@@ -98,12 +101,12 @@ describe('announcement rules', () => {
   });
 
   it('reusable choices are read as reusable and stay in the pool after a placement', async () => {
-    const { container, region } = setup({ duplicateResponses: true, possibleResponses: ['<p>A</p>'] });
+    const { container } = setup({ duplicateResponses: true, possibleResponses: ['<p>A</p>'] });
 
     expect(hiddenText(container)[0]).toContain('There is 1 answer choice, which can be reused.');
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: A' }));
     fireEvent.click(screen.getByRole('button', { name: 'the sand' }));
-    await waitFor(() => expect(region.textContent).toContain('Placed answer choice A in the sand drop area.'));
+    await waitFor(() => expect(focusedName()).toMatch(/^Placed answer choice A in the sand drop area\. /));
     expect(screen.getAllByRole('button', { name: /Answer choice: A/ }).length).toBe(2);
   });
 
@@ -143,7 +146,8 @@ describe('announcement rules', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: A' }));
     fireEvent.click(screen.getByRole('button', { name: 'the sand' }));
-    await waitFor(() => expect(region.textContent).toContain('Placed'));
+    await waitFor(() => expect(focusedName()).toMatch(/^Placed/));
+    expect(focusedName()).not.toMatch(/\d+ of \d+|complete|filled/i);
     expect(region.textContent).not.toMatch(/\d+ of \d+|complete|filled/i);
   });
 
@@ -360,6 +364,66 @@ describe('keyboard drops are read wherever focus ends up', () => {
   });
 });
 
+// A click or ENTER on a drop area or the pool leaves focus on it, which then is no longer a tab stop and was read
+// as a "group" (PIE-1792). Focus goes to the tile where the choice lands instead, and its name says the result.
+describe('click placements hand focus to where the choice lands', () => {
+  const twoAreas = [
+    { index: 0, x: 0, y: 0, width: '20%', height: '20%', ariaLabel: 'left' },
+    { index: 1, x: 50, y: 0, width: '20%', height: '20%', ariaLabel: 'right' },
+  ];
+  const reusable = { duplicateResponses: true, maxResponsePerZone: 7, possibleResponses: ['<p>A</p>'] };
+  // A target is a button while it can take the selection, and a group once it holds an answer.
+  const target = (name: string) => screen.queryByRole('button', { name }) ?? screen.getByRole('group', { name });
+
+  const placeByClick = (choice: RegExp | string, where: string) => {
+    fireEvent.click(screen.getByRole('button', { name: choice }));
+    const element = target(where);
+
+    element.focus();
+    fireEvent.click(element);
+  };
+
+  it('row 12, not reusable: focus goes to the placed choice, which says the placement', async () => {
+    setup();
+
+    placeByClick('Answer choice: A', 'the sand');
+
+    await waitFor(() =>
+      expect(focusedName()).toBe('Placed answer choice A in the sand drop area. Answer choice: A in drop area the sand'),
+    );
+  });
+
+  it('row 12, reusable: focus goes to the new copy in the area, not the pool tile that stays', async () => {
+    setup(reusable);
+
+    placeByClick('Answer choice: A', 'the sand');
+
+    await waitFor(() =>
+      expect(focusedName()).toBe('Placed answer choice A in the sand drop area. Answer choice: A in drop area the sand'),
+    );
+  });
+
+  it('row 13: focus follows the choice to the other area', async () => {
+    setup({ responseContainers: twoAreas }, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
+
+    placeByClick('Answer choice: A in drop area left', 'right');
+
+    await waitFor(() =>
+      expect(focusedName()).toBe(
+        'Moved answer choice A from left drop area to right drop area. Answer choice: A in drop area right',
+      ),
+    );
+  });
+
+  it('row 14: focus goes to the pool tile, which says the removal', async () => {
+    setup({}, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
+
+    placeByClick('Answer choice: A in drop area the sand', 'Choices list');
+
+    await waitFor(() => expect(focusedName()).toBe('Removed answer choice A from the sand drop area. Answer choice: A'));
+  });
+});
+
 describe('saved answers and moves keep every answer apart', () => {
   const twoAreas = [
     { index: 0, x: 0, y: 0, width: '20%', height: '20%', ariaLabel: 'left' },
@@ -393,14 +457,15 @@ describe('saved answers and moves keep every answer apart', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: C in drop area the sand' }));
     fireEvent.click(screen.getByRole('group', { name: 'Choices list' }));
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Answer choice: C' })).toBeInTheDocument());
+    // Back in the pool, where it takes focus and its name says the removal first.
+    await waitFor(() => expect(screen.getByRole('button', { name: /Answer choice: C$/ })).toBeInTheDocument());
     expect(placedIn('the sand').map((tile) => tile.getAttribute('aria-label'))).toEqual([
       'Answer choice: A in drop area the sand',
     ]);
   });
 
   it('row 13, reusable: a copy moved onto a full one-answer area leaves the area it came from', async () => {
-    const { region } = setup(
+    setup(
       { duplicateResponses: true, responseContainers: twoAreas },
       {
         answers: [
@@ -414,13 +479,11 @@ describe('saved answers and moves keep every answer apart', () => {
     fireEvent.click(screen.getByRole('group', { name: 'right' }));
 
     await waitFor(() =>
-      expect(region.textContent).toBe(
-        'Moved answer choice A from left drop area to right drop area. To make room for it, answer choice B was removed.',
+      expect(focusedName()).toBe(
+        'Moved answer choice A from left drop area to right drop area. To make room for it, answer choice B was removed. Answer choice: A in drop area right',
       ),
     );
     expect(placedIn('left')).toHaveLength(0);
-    expect(placedIn('right').map((tile) => tile.getAttribute('aria-label'))).toEqual([
-      'Answer choice: A in drop area right',
-    ]);
+    expect(placedIn('right')).toHaveLength(1);
   });
 });
