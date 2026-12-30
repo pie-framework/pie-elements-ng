@@ -1,8 +1,9 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ELEMENT_REGISTRY } from '#lib/elements/registry.ts';
+import { A11Y_SCAN_PROJECTS, type A11yScanProject } from '#lib/a11y/scan-projects.ts';
 import { getA11yScenario } from '#lib/a11y/scenarios/catalog.ts';
 import type {
   A11yReportLink,
@@ -18,13 +19,33 @@ type InternalA11yRunJob = A11yRunJobSnapshot & {
   htmlReportDir: string;
 };
 
-export type A11yReportFileKey =
-  'scenario-json' | 'scenario-md' | 'inventory-json' | 'inventory-md' | 'html';
+export type A11yReportFileKey = 'scenario-json' | 'scenario-md' | 'inventory-json' | 'inventory-md';
 
 export interface A11yReportFile {
   path: string;
   contentType: string;
 }
+
+const jsonType = 'application/json; charset=utf-8';
+const markdownType = 'text/markdown; charset=utf-8';
+
+/** The files a project writes to its report directory. */
+const REPORT_FILES: Record<A11yReportFileKey, { name: string; contentType: string }> = {
+  'scenario-json': { name: 'axe-a11y-scenarios-report.json', contentType: jsonType },
+  'scenario-md': { name: 'axe-a11y-scenarios-report.md', contentType: markdownType },
+  'inventory-json': { name: 'axe-a11y-report.json', contentType: jsonType },
+  'inventory-md': { name: 'axe-a11y-report.md', contentType: markdownType },
+};
+
+/** What the Playwright report's own page, its screenshots and its trace viewer load. */
+const HTML_REPORT_CONTENT_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.md': markdownType,
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+};
 
 const jobs = new Map<string, InternalA11yRunJob>();
 const appRoot = process.cwd();
@@ -93,6 +114,7 @@ export function getA11yRun(id: string): A11yRunJobSnapshot | undefined {
 
 export function getA11yReportFile(
   runId: string,
+  project: A11yScanProject,
   fileKey: A11yReportFileKey
 ): A11yReportFile | undefined {
   const job = jobs.get(runId);
@@ -100,31 +122,31 @@ export function getA11yReportFile(
     return undefined;
   }
 
-  const candidates: Record<A11yReportFileKey, A11yReportFile> = {
-    'scenario-json': {
-      path: join(appRoot, job.reportDir, 'axe-a11y-scenarios-report.json'),
-      contentType: 'application/json; charset=utf-8',
-    },
-    'scenario-md': {
-      path: join(appRoot, job.reportDir, 'axe-a11y-scenarios-report.md'),
-      contentType: 'text/markdown; charset=utf-8',
-    },
-    'inventory-json': {
-      path: join(appRoot, job.reportDir, 'axe-a11y-report.json'),
-      contentType: 'application/json; charset=utf-8',
-    },
-    'inventory-md': {
-      path: join(appRoot, job.reportDir, 'axe-a11y-report.md'),
-      contentType: 'text/markdown; charset=utf-8',
-    },
-    html: {
-      path: join(appRoot, job.htmlReportDir, 'index.html'),
-      contentType: 'text/html; charset=utf-8',
-    },
-  };
+  const { name, contentType } = REPORT_FILES[fileKey];
+  const path = join(appRoot, job.reportDir, project, name);
+  return existsSync(path) ? { path, contentType } : undefined;
+}
 
-  const file = candidates[fileKey];
-  return existsSync(file.path) ? file : undefined;
+/** A file of the run's Playwright report: its page, or an attachment that page links to. */
+export function getA11yHtmlReportFile(runId: string, path: string): A11yReportFile | undefined {
+  const job = jobs.get(runId);
+  if (!job) {
+    return undefined;
+  }
+
+  const root = join(appRoot, job.htmlReportDir);
+  const filePath = resolve(root, path);
+  if (
+    !filePath.startsWith(`${root}${sep}`) ||
+    !statSync(filePath, { throwIfNoEntry: false })?.isFile()
+  ) {
+    return undefined;
+  }
+
+  return {
+    path: filePath,
+    contentType: HTML_REPORT_CONTENT_TYPES[extname(filePath)] ?? 'application/octet-stream',
+  };
 }
 
 function validateRunRequest(request: A11yRunRequest) {
@@ -194,19 +216,20 @@ function finishJob(job: InternalA11yRunJob, status: A11yRunStatus) {
 }
 
 function inferCompletedStatus(job: InternalA11yRunJob): A11yRunStatus {
-  const scenarioSummary = readJsonSummary(
-    join(appRoot, job.reportDir, 'axe-a11y-scenarios-report.json')
-  );
-  const inventorySummary = readJsonSummary(join(appRoot, job.reportDir, 'axe-a11y-report.json'));
+  const hasFindings = A11Y_SCAN_PROJECTS.some(({ name }) => {
+    const projectDir = join(appRoot, job.reportDir, name);
+    const scenarios = readJsonSummary(join(projectDir, REPORT_FILES['scenario-json'].name));
+    const inventory = readJsonSummary(join(projectDir, REPORT_FILES['inventory-json'].name));
 
-  const hasScenarioFindings =
-    Number(scenarioSummary?.totals?.scenariosWithFindings ?? 0) > 0 ||
-    Number(scenarioSummary?.totals?.errorScenarios ?? 0) > 0;
-  const hasInventoryFindings =
-    Number(inventorySummary?.totals?.targetsWithViolations ?? 0) > 0 ||
-    Number(inventorySummary?.totals?.errorTargets ?? 0) > 0;
+    return (
+      Number(scenarios?.totals?.scenariosWithFindings ?? 0) > 0 ||
+      Number(scenarios?.totals?.errorScenarios ?? 0) > 0 ||
+      Number(inventory?.totals?.targetsWithViolations ?? 0) > 0 ||
+      Number(inventory?.totals?.errorTargets ?? 0) > 0
+    );
+  });
 
-  return hasScenarioFindings || hasInventoryFindings ? 'findings' : 'passed';
+  return hasFindings ? 'findings' : 'passed';
 }
 
 function readJsonSummary(path: string): any {
@@ -225,18 +248,18 @@ function buildReportLinks(runId: string, scope: A11yRunScope): A11yReportLink[] 
   const reportLinks =
     scope === 'inventory'
       ? [
-          { label: 'Inventory JSON', href: `${prefix}/inventory-json` },
-          { label: 'Inventory Markdown', href: `${prefix}/inventory-md` },
+          { label: 'Inventory JSON', href: `${prefix}/chromium/inventory-json` },
+          { label: 'Inventory Markdown', href: `${prefix}/chromium/inventory-md` },
         ]
-      : [
-          { label: 'Scenario JSON', href: `${prefix}/scenario-json` },
-          { label: 'Scenario Markdown', href: `${prefix}/scenario-md` },
-        ];
+      : A11Y_SCAN_PROJECTS.flatMap(({ name, title }) => [
+          { label: `${title}: scenario JSON`, href: `${prefix}/${name}/scenario-json` },
+          { label: `${title}: scenario Markdown`, href: `${prefix}/${name}/scenario-md` },
+        ]);
 
   return [
     { label: 'Formatted report', href: `/a11y/reports/${runId}` },
     ...reportLinks,
-    { label: 'Playwright HTML', href: `${prefix}/html` },
+    { label: 'Playwright HTML', href: `${prefix}/html/index.html` },
   ];
 }
 

@@ -1,7 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type Project } from '@playwright/test';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+import type { A11yScanProject } from './src/lib/a11y/scan-projects';
 
 function resolveLocalBrowsersDir(): string | undefined {
   const systemCache = join(homedir(), 'Library', 'Caches', 'ms-playwright');
@@ -74,10 +75,60 @@ const useExternalServer = process.env.PIE_A11Y_EXTERNAL_SERVER === '1';
 const suiteName = process.env.A11Y_SUITE === 'inventory' ? 'inventory' : 'scenarios';
 const htmlReportDir =
   process.env.A11Y_PLAYWRIGHT_REPORT_DIR || `playwright-a11y-report/${suiteName}`;
+const baseURL = 'http://localhost:5223';
+
+type ScanProject = Project & { name: A11yScanProject };
+
+const defaultProject: ScanProject = {
+  name: 'chromium',
+  use: { ...devices['Desktop Chrome'] },
+};
+
+/**
+ * The demo app follows the colour scheme, which would put PIE's dark theme on the dark system
+ * palette. Hosts keep the light theme there, and only its dark inks vanish on that palette, so
+ * both forced-colours projects pin it.
+ */
+const lightTheme = {
+  cookies: [],
+  origins: [{ origin: baseURL, localStorage: [{ name: 'theme', value: 'light' }] }],
+};
+
+/**
+ * Chromium only: its emulated system palette follows `colorScheme`, where Firefox emulates a
+ * light palette and WebKit forces no colours.
+ */
+const mediaProjects: ScanProject[] = [
+  {
+    name: 'reduced-motion',
+    use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
+  },
+  {
+    name: 'forced-colors-light',
+    use: {
+      ...devices['Desktop Chrome'],
+      forcedColors: 'active',
+      colorScheme: 'light',
+      storageState: lightTheme,
+    },
+  },
+  {
+    name: 'forced-colors-dark',
+    use: {
+      ...devices['Desktop Chrome'],
+      forcedColors: 'active',
+      colorScheme: 'dark',
+      storageState: lightTheme,
+    },
+  },
+];
 
 export default defineConfig({
   testDir: './test/a11y',
   testMatch: ['**/*.spec.ts'],
+  // Playwright empties this directory when a run starts, so it cannot hold the reports: a second
+  // run, such as CI's inventory sweep, would delete the first one's.
+  outputDir: './test-results/playwright',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
@@ -88,24 +139,20 @@ export default defineConfig({
     timeout: 10_000,
   },
   use: {
-    baseURL: 'http://localhost:5223',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     actionTimeout: 10_000,
     navigationTimeout: 20_000,
     ...(localChromium ? { launchOptions: { executablePath: localChromium } } : {}),
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-  ],
+  // The inventory is a baseline of the default media settings.
+  projects: suiteName === 'inventory' ? [defaultProject] : [defaultProject, ...mediaProjects],
   webServer: useExternalServer
     ? undefined
     : {
         command: 'bun run dev',
-        url: 'http://localhost:5223',
+        url: baseURL,
         reuseExistingServer: true,
         timeout: 120_000,
       },

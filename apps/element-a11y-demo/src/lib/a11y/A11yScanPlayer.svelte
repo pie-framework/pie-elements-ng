@@ -1,5 +1,9 @@
 <script lang="ts">
 import { onMount } from 'svelte';
+// A player loads this stylesheet and the theme element itself, so the scan does too: the
+// stylesheet carries the reduced-motion, focus and forced-colours rules elements get in production.
+import '@pie-players/pie-theme/components.css';
+import '@pie-players/pie-theme';
 import '@pie-element/element-player';
 import '#lib/element-player/configure-loader.ts';
 import { theme } from '#lib/stores/demo-state.ts';
@@ -219,30 +223,33 @@ function handleSessionChanged(event: CustomEvent) {
   {:else if !modelReady}
     <div class="a11y-scan-status" data-testid="a11y-scan-status">Preparing view model...</div>
   {:else}
-    <pie-element-theme-daisyui theme={$theme}>
-      <main
-        class="a11y-scan-subject"
-        data-testid="a11y-scan-subject"
-        aria-label="{elementName} accessibility scan subject"
-      >
-        <pie-element-player
-          strategy="esm"
-          runtime-support-check="on"
-          view="delivery"
-          element-name={elementName}
-          package-name={packageName}
-          element-version={elementVersion}
-          model={elementModel}
-          session={elementSession}
-          onsession-changed={handleSessionChanged}
-          onload-complete={handleLoadComplete}
-          onplayer-error={handlePlayerError}
-        ></pie-element-player>
-      </main>
+    <!-- No provider: `auto` would take the palette from this page's DaisyUI chrome. -->
+    <pie-theme theme={$theme} provider="none">
+      <div data-pie-content>
+        <main
+          class="a11y-scan-subject"
+          data-testid="a11y-scan-subject"
+          aria-label="{elementName} accessibility scan subject"
+        >
+          <pie-element-player
+            strategy="esm"
+            runtime-support-check="on"
+            view="delivery"
+            element-name={elementName}
+            package-name={packageName}
+            element-version={elementVersion}
+            model={elementModel}
+            session={elementSession}
+            onsession-changed={handleSessionChanged}
+            onload-complete={handleLoadComplete}
+            onplayer-error={handlePlayerError}
+          ></pie-element-player>
+        </main>
+      </div>
       {#if renderIssue}
         <div class="a11y-scan-status" data-testid="a11y-scan-render-issue">{renderIssue}</div>
       {/if}
-    </pie-element-theme-daisyui>
+    </pie-theme>
   {/if}
 </div>
 

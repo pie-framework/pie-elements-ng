@@ -352,11 +352,18 @@ A11Y_ELEMENT=multiple-choice bun run test:a11y
 A11Y_ELEMENT=multiple-choice A11Y_SCENARIO=single-select-radio-group bun run test:a11y
 A11Y_CONCERN=keyboard-focus bun run test:a11y
 
+# Run one set of media settings; without --project all four run
+bun run test:a11y --project=reduced-motion
+
 # Run the broad demo inventory baseline
 bun run test:a11y:inventory
 
-# Reports are written under apps/element-a11y-demo/test-results/a11y/
+# Each project reports to apps/element-a11y-demo/test-results/a11y/<project>/
 ```
+
+The scenarios run with default media settings, with reduce motion on, and under forced colours
+with a light and a dark system palette. [Scan Projects](a11y/TRACKING.md#scan-projects) states
+what each project checks and when CI runs it.
 
 ### Manual Testing
 

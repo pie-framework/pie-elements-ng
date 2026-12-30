@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ELEMENT_REGISTRY, type ElementMetadata } from '../../src/lib/elements/registry';
 import { waitForMathRendering } from '../e2e/test-helpers';
+import { projectReportDir } from './report-dir';
 import { waitForRenderedScanSubject } from './scan-readiness';
 
 type ScanMode = 'gather' | 'evaluate';
@@ -62,7 +63,6 @@ type RawAxeViolation = {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const samplesRoot = resolve(__dirname, '../../src/lib/samples');
-const reportDir = resolve(process.cwd(), process.env.A11Y_REPORT_DIR || 'test-results/a11y');
 const records: ScanRecord[] = [];
 
 const elementFilter = process.env.A11Y_ELEMENT?.trim();
@@ -268,7 +268,7 @@ function escapeMarkdownCell(value: string): string {
   return value.replace(/\|/g, '\\|').replace(/\n/g, '<br>');
 }
 
-function writeReports() {
+function writeReports(reportDir: string) {
   mkdirSync(reportDir, { recursive: true });
 
   const summary = reportSummary();
@@ -361,6 +361,6 @@ test.describe('Axe accessibility inventory', () => {
   }
 
   test.afterAll(() => {
-    writeReports();
+    writeReports(projectReportDir(test.info()));
   });
 });
