@@ -77,10 +77,10 @@ export class ECRToolbar extends React.Component {
 
     const { tr } = editor.state;
 
-    // Type check before calling setNodeMarkup: if the node at the current position is a text node,
-    // missing, or not an inline atom, bail out to avoid errors after a delete.
+    // Deleting the area blurs its editor, which saves here. By then another node, possibly the next
+    // response area, can be at this position, and the deleted area's answer must not go into it.
     const nodeAtPos = tr.doc.nodeAt(pos);
-    if (!nodeAtPos || nodeAtPos.isText || !nodeAtPos.isAtom || !nodeAtPos.isInline) {
+    if (nodeAtPos?.type !== node.type || nodeAtPos.attrs.index !== node.attrs.index) {
       return false;
     }
 

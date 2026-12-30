@@ -10,6 +10,7 @@ export class AlternateResponses extends React.Component {
   static propTypes = {
     choicesErrors: PropTypes.object,
     model: PropTypes.object.isRequired,
+    sectionKey: PropTypes.func.isRequired,
     onChange: PropTypes.func.isRequired,
     onLengthChange: PropTypes.func.isRequired,
     maxLengthPerChoiceEnabled: PropTypes.bool.isRequired,
@@ -174,6 +175,7 @@ export class AlternateResponses extends React.Component {
       spellCheck,
       choicesErrors,
       pluginProps,
+      sectionKey,
     } = this.props;
 
     return (
@@ -185,7 +187,7 @@ export class AlternateResponses extends React.Component {
 
             return (
               <AlternateSection
-                key={key}
+                key={sectionKey(Number(key))}
                 responseAreaIndex={key}
                 value={selected && selected.value}
                 errors={choicesErrors && choicesErrors[key]}

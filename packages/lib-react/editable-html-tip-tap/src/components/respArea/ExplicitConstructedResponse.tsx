@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
 import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
@@ -15,7 +15,12 @@ const ExplicitConstructedResponse = (props) => {
   const { respAreaToolbar, error: errorFn } = options;
   const pos = getPos();
   const [showToolbar, setShowToolbar] = useState(false);
-  const EcrToolbar = respAreaToolbar([node, pos], editor, () => {});
+  // One component for as long as the area is open. A new one on each render would replace the area's
+  // editor with an empty one that takes focus, even as the area closes.
+  const EcrToolbar = useMemo(
+    () => respAreaToolbar([node, pos], editor, () => {}),
+    [showToolbar, pos, attributes.index],
+  );
   const toolbarRef = useRef(null);
 
   let error;
@@ -41,6 +46,12 @@ const ExplicitConstructedResponse = (props) => {
   }, [editor, node, selected]);
 
   useEffect(() => {
+    if (showToolbar) {
+      return () => options.onExplicitConstructedResponseClose?.(editor, attributes.index);
+    }
+  }, [showToolbar]);
+
+  useEffect(() => {
     const handleClickOutside = (event) => {
       const insideCharacterPicker =
         event.target.closest('.insert-character-dialog') || event.target.closest('[data-toolbar-for]');
@@ -51,6 +62,13 @@ const ExplicitConstructedResponse = (props) => {
         !toolbarRef.current.contains(event.target) &&
         !event.target.closest('[data-inline-node]')
       ) {
+        // The area's editor saves its answer on blur, and Safari sends no blur when the focused
+        // editor is removed from the page, which closing does.
+        const { activeElement } = toolbarRef.current.getRootNode();
+        if (toolbarRef.current.contains(activeElement)) {
+          activeElement.blur();
+        }
+
         setShowToolbar(false);
       }
     };

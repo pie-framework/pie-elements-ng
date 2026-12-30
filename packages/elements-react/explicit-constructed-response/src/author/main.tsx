@@ -119,6 +119,16 @@ const createElementFromHTML = (htmlString: string) => {
 export class Main extends React.Component<MainProps, State> {
   state: State = {};
 
+  // The React key of each response area's section under Define Alternates, by the area's index.
+  // `onChange` renumbers the areas and moves the keys along, so a field the author has already
+  // clicked into stays with its area.
+  private sectionKeys: string[] = [];
+  private sectionKeyCount = 0;
+
+  private newSectionKey = () => `area-${this.sectionKeyCount++}`;
+
+  sectionKey = (index: number) => (this.sectionKeys[index] ??= this.newSectionKey());
+
   componentDidMount() {
     const {
       model: { slateMarkup, choices, maxLengthPerChoice = [] },
@@ -233,6 +243,7 @@ export class Main extends React.Component<MainProps, State> {
     const updatedMaxLengthPerChoice: number[] = [];
     // Each area's spelling-variant choice follows it to its new index, as its maximum length does.
     const updatedFoldLetterVariantsPerChoice: boolean[] = [];
+    const updatedSectionKeys: string[] = [];
 
     allRespAreas.forEach((el, index) => {
       const areaIndex = el.dataset.index as string;
@@ -251,9 +262,14 @@ export class Main extends React.Component<MainProps, State> {
 
       allChoices[index] = newChoices;
       el.dataset.index = `${index}`;
+
+      // A pasted copy of an area carries the original's index, and keys have to be unique.
+      const key = this.sectionKey(Number(areaIndex));
+      updatedSectionKeys[index] = updatedSectionKeys.includes(key) ? this.newSectionKey() : key;
     });
 
-    const callback = () =>
+    const callback = () => {
+      this.sectionKeys = updatedSectionKeys;
       onModelChanged({
         choices: allChoices,
         slateMarkup: domMarkup.innerHTML,
@@ -263,6 +279,7 @@ export class Main extends React.Component<MainProps, State> {
           foldLetterVariantsPerChoice: Array.from(updatedFoldLetterVariantsPerChoice, (fold) => fold === true),
         }),
       });
+    };
 
     this.setState({ cachedChoices: undefined }, callback);
   };
@@ -538,6 +555,7 @@ export class Main extends React.Component<MainProps, State> {
         )}
         <AlternateResponses
           model={model}
+          sectionKey={this.sectionKey}
           onChange={this.onResponsesChanged}
           onLengthChange={this.onLengthChanged}
           maxLengthPerChoiceEnabled={maxLengthPerChoiceEnabled as boolean}
