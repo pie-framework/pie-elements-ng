@@ -402,30 +402,7 @@ export const Tile = (props) => {
     }
   };
 
-  const ref = React.useRef(null);
-
-  React.useEffect(() => {
-    const currentRef = ref.current;
-
-    const handleTouchStart = (e) => {
-      // A move button needs its synthesized click, which preventDefault would suppress.
-      if (e.target instanceof Element && e.target.closest('[data-move]')) return;
-      e.preventDefault(); // Prevent the default touch event behavior
-    };
-
-    if (currentRef) {
-      currentRef.addEventListener('touchstart', handleTouchStart, { passive: false });
-    }
-
-    return () => {
-      if (currentRef) {
-        currentRef.removeEventListener('touchstart', handleTouchStart);
-      }
-    };
-  }, []);
-
   const setRefs = (element) => {
-    ref.current = element;
     setDragRef(element);
     setDropRef(element);
   };
@@ -453,6 +430,9 @@ export const Tile = (props) => {
       alignItems: 'stretch',
     }),
     pointerEvents: 'auto',
+    // A finger on a tile it can drag claims the touch, so the page does not pan under the drag. Never
+    // cancel `touchstart` for this: the browser would send no click, and a tap could not select or place.
+    touchAction: draggable && !disabled ? 'none' : 'auto',
     cursor: disabled
       ? 'not-allowed'
       : (type === 'target' || isReturnSlotOfSelection) && hasSelection

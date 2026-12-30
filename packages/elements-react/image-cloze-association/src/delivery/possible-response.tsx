@@ -115,7 +115,6 @@ const PossibleResponse = ({
   containerStyle = {},
   data,
   getChoiceLabel,
-  onDragBegin,
   answerChoiceTransparency = false,
   isOverlay = false,
   resultNote = null,
@@ -126,7 +125,6 @@ const PossibleResponse = ({
   const rootRef = useRef(null);
   // Not memoized: the name follows the item's language and its drop areas' labels, which the tile cannot see change.
   const label = getChoiceLabel?.(data.value, data.containerIndex, data.id);
-  const longPressTimer = useRef(null);
   const holdsResult = !isOverlay && isResultTile(resultNote, data);
 
   // The tile a keyboard drop leaves the choice on takes focus, so its name, which says what the drop did, is read.
@@ -184,42 +182,6 @@ const PossibleResponse = ({
     }
   };
 
-  const handleTouchEnd = () => {
-    clearTimeout(longPressTimer.current);
-  };
-
-  const handleTouchMove = () => {
-    clearTimeout(longPressTimer.current);
-  };
-
-  const handleTouchStart = (e) => {
-    // A blocked tile never drags, and leaves the touch to the page.
-    if (blocked) return;
-
-    e.preventDefault();
-    longPressTimer.current = setTimeout(() => {
-      if (canDrag && rootRef.current) {
-        onDragBegin(data);
-      }
-    }, 500); // start drag after 500ms (touch and hold duration) for chromebooks and other touch devices
-  };
-
-  useEffect(() => {
-    const node = rootRef.current;
-
-    if (!node) return;
-
-    node.addEventListener('touchstart', handleTouchStart, { passive: false });
-    node.addEventListener('touchend', handleTouchEnd);
-    node.addEventListener('touchmove', handleTouchMove, { passive: false });
-
-    return () => {
-      node.removeEventListener('touchstart', handleTouchStart);
-      node.removeEventListener('touchend', handleTouchEnd);
-      node.removeEventListener('touchmove', handleTouchMove);
-    };
-  }, [canDrag, blocked, data]);
-
   const { isCorrect } = data || {};
   const evaluationStyle = {
     fontSize: 14,
@@ -247,9 +209,9 @@ const PossibleResponse = ({
   const tile = (
     <BaseContainer
       className={containerClassNames}
-      // A finger on a tile it can drag claims the touch, so the page does not pan under the drag even
-      // when the `touchstart` below cannot be cancelled (during a momentum scroll), and in Safari; the
-      // pool around the tiles leaves the touch to the page.
+      // A finger on a tile it can drag claims the touch, so the page does not pan under the drag; the
+      // pool around the tiles leaves the touch to the page. Never cancel `touchstart` for this: the
+      // browser would send no click, and a tap could not select or place.
       style={{ touchAction: canDrag && !blocked ? 'none' : 'auto', ...containerStyle }}
       ref={(ref) => {
         rootRef.current = ref;
@@ -294,7 +256,6 @@ PossibleResponse.propTypes = {
   containerStyle: PropTypes.object,
   data: PropTypes.object.isRequired,
   getChoiceLabel: PropTypes.func,
-  onDragBegin: PropTypes.func.isRequired,
   answerChoiceTransparency: PropTypes.bool,
   isOverlay: PropTypes.bool,
   resultNote: PropTypes.object,

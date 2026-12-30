@@ -21,7 +21,6 @@ const PossibleResponses = ({
   canDrag,
   data,
   getChoiceLabel,
-  onDragBegin,
   answerChoiceTransparency,
   customStyle,
   isVertical,
@@ -79,7 +78,6 @@ const PossibleResponses = ({
             key={item.id}
             data={item}
             getChoiceLabel={getChoiceLabel}
-            onDragBegin={onDragBegin}
             answerChoiceTransparency={answerChoiceTransparency}
             containerStyle={{ margin: '4px' }}
             resultNote={resultNote}
@@ -97,7 +95,6 @@ PossibleResponses.propTypes = {
   canDrag: PropTypes.bool.isRequired,
   data: PropTypes.array.isRequired,
   getChoiceLabel: PropTypes.func,
-  onDragBegin: PropTypes.func.isRequired,
   answerChoiceTransparency: PropTypes.bool,
   customStyle: PropTypes.object,
   isVertical: PropTypes.bool,

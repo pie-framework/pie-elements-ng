@@ -6,6 +6,7 @@ import {
   getSessionState,
   mountedElement,
   openDeliverRoute,
+  openPlacementArea,
   switchTab,
   updateModelInSource,
   waitForMathRendering,
@@ -312,16 +313,7 @@ test.describe('placement-ordering: releasing a tile outside the element', () => 
   // The demo with a placement area and no column labels, so the tiles' grid starts at the first
   // slot: Blueberry (c1), Lemon (c2), Melon (c3) and Pear (c4) in the pool, beside four slots.
   async function open(page: Page) {
-    await page.goto('/placement-ordering/source?demo=default');
-    await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
-    const model = await getModelFromSource(page);
-    await updateModelInSource(page, {
-      ...model,
-      placementArea: true,
-      choiceLabel: '',
-      targetLabel: '',
-    });
-    await switchTab(page, 'deliver');
+    await openPlacementArea(page);
     const root = deliveryContainer(page);
     await expect(root.locator(DRAGGABLE).first()).toBeVisible();
     return root;

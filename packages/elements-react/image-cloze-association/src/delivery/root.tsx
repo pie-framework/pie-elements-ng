@@ -553,7 +553,6 @@ export class ImageClozeAssociationComponent extends React.Component {
         canDrag={false}
         data={draggingElement}
         getChoiceLabel={this.getChoiceLabel}
-        onDragBegin={() => {}}
         isOverlay
         containerStyle={{
           ...(model.answerChoiceTransparency ? { opacity: '0.8' } : {}),
@@ -760,8 +759,6 @@ export class ImageClozeAssociationComponent extends React.Component {
       image,
       language,
       onAnswerSelect: this.handleOnAnswerSelect,
-      onDragAnswerBegin: this.onDragStart,
-      onDragAnswerEnd: this.onDragEnd,
       responseContainers,
       showDashedBorder,
       responseAreaFill,
@@ -798,7 +795,6 @@ export class ImageClozeAssociationComponent extends React.Component {
           data={possibleResponses}
           getChoiceLabel={this.getChoiceLabel}
           onAnswerRemove={this.handleOnAnswerRemove}
-          onDragBegin={this.onDragStart}
           answerChoiceTransparency={answerChoiceTransparency}
           customStyle={{
             minWidth: isVertical ? '130px' : image?.width || 'fit-content',

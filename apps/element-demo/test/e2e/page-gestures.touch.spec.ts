@@ -13,6 +13,7 @@ import {
   getSessionState,
   openDeliverRoute,
   DND_DRAGGABLE,
+  ICA_AREA,
 } from './test-helpers';
 import { assertTouchEnabled, touchDrag, touchPinch } from './touch-helpers';
 
@@ -215,12 +216,12 @@ const CASES: GestureCase[] = [
   {
     element: 'image-cloze-association',
     handles: DRAGGABLE,
-    // The response areas over the image cancel every `touchstart`, so only the pool is a surface.
-    surfaces: [{ name: 'choices pool', locate: (root) => root.locator('.board').first() }],
+    surfaces: [
+      { name: 'choices pool', locate: (root) => root.locator('.board').first() },
+      { name: 'response area', locate: (root) => root.locator(ICA_AREA).first() },
+    ],
     // The first named response area, as in dnd-elements.touch.spec.ts.
-    handleDrag: choiceDragTo((root) =>
-      root.locator(`:is([role="button"], [role="group"])[aria-label]:not(${DRAGGABLE})`).first()
-    ),
+    handleDrag: choiceDragTo((root) => root.locator(ICA_AREA).first()),
   },
   {
     element: 'drag-in-the-blank',

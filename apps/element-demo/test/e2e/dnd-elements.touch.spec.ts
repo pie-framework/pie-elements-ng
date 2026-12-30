@@ -2,13 +2,12 @@ import { expect, test, type Locator, type Page, type TestInfo } from '@playwrigh
 import {
   categorizeTarget,
   deliveryContainer,
-  getModelFromSource,
   getSessionState,
   openDeliverRoute,
-  switchTab,
-  updateModelInSource,
+  openPlacementArea,
   waitForMathRendering,
   DND_DRAGGABLE,
+  ICA_AREA,
 } from './test-helpers';
 import {
   assertTouchEnabled,
@@ -42,10 +41,9 @@ import {
  * the page. That is the document, not an inner scroll container, because the demos have no long
  * list or tall item. Venn is left out: its pointer code has no scrolling.
  *
- * What keeps the touch from becoming a page pan differs by element. categorize, match-list,
- * drag-in-the-blank and venn rely on `touch-action: none`: with it forced to `auto` their cases fail.
- * placement-ordering and image-cloze-association register their own non-passive `touchstart`
- * `preventDefault`, so they stay green either way. A pass here is not a `touch-action` check for those two.
+ * What keeps the touch from becoming a page pan is `touch-action: none` on each choice: with it forced
+ * to `auto` the drags fail. Cancelling `touchstart` would keep it too, but the browser then sends no
+ * click, which `tap-elements.touch.spec.ts` checks for the elements placed by tap (PIE-1894).
  *
  * The route opens with `layout=page`. Elsewhere the demo never scrolls, so Chromium has no pan to
  * claim, never sends `pointercancel`, and a handle missing `touch-action: none` passes.
@@ -107,7 +105,6 @@ function forDefect(item: DndCase, key: TestKey) {
 }
 
 const DRAGGABLE = `${DND_DRAGGABLE}[aria-disabled="false"]`;
-const ICA_AREA = `:is([role="button"], [role="group"])[aria-label]:not(${DND_DRAGGABLE})`;
 
 const CATEGORIZE: DndCase = {
   element: 'categorize',
@@ -139,32 +136,8 @@ const CASES: DndCase[] = [
   },
   {
     element: 'placement-ordering',
-    open: async (page) => {
-      // The default demo has no placement area, so a drag only reorders the pool; this one drops
-      // into a slot, as dnd-release-outside.spec.ts does.
-      await page.goto('/placement-ordering/source?demo=default');
-      await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
-      const model = await getModelFromSource(page);
-      await updateModelInSource(page, {
-        ...model,
-        placementArea: true,
-        choiceLabel: '',
-        targetLabel: '',
-      });
-      await switchTab(page, 'deliver');
-      // A reload would drop the edited model, so the layout changes through the router: a click on
-      // a link, which SvelteKit handles without leaving the page.
-      await page.evaluate(() => {
-        const url = new URL(location.href);
-        url.searchParams.set('layout', 'page');
-        const link = document.createElement('a');
-        link.href = url.pathname + url.search;
-        document.body.append(link);
-        link.click();
-        link.remove();
-      });
-      await expect(page).toHaveURL(/layout=page/);
-    },
+    // The default demo has no placement area, so a drag only reorders the pool.
+    open: (page) => openPlacementArea(page, { layout: 'page' }),
     choices: (root) => root.locator(DRAGGABLE),
     target: (root) => root.locator('[data-tile-id$=":target-0"]'),
     otherTarget: (root) => root.locator('[data-tile-id$=":target-1"]'),
@@ -174,7 +147,6 @@ const CASES: DndCase[] = [
   {
     element: 'image-cloze-association',
     choices: (root) => root.locator(DRAGGABLE),
-    // A named response area: a group while nothing is selected, a button once one is and it is empty.
     target: (root) => root.locator(ICA_AREA).first(),
     otherTarget: (root) => root.locator(ICA_AREA).nth(1),
     autoscroll: true,

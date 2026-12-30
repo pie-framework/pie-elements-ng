@@ -24,8 +24,6 @@ class ImageContainer extends Component {
       image: { alt, height, src, width } = {},
       language,
       onAnswerSelect,
-      onDragAnswerBegin,
-      onDragAnswerEnd,
       responseContainers,
       showDashedBorder,
       responseAreaFill,
@@ -78,8 +76,6 @@ class ImageContainer extends Component {
               index={r.index}
               label={areaLabel(i18n, responseContainers, r.index ?? i)}
               onDrop={(item) => onAnswerSelect(item, r.index)}
-              onDragAnswerBegin={onDragAnswerBegin}
-              onDragAnswerEnd={onDragAnswerEnd}
               showDashedBorder={showDashedBorder}
               responseAreaFill={responseAreaFill}
               answerChoiceTransparency={answerChoiceTransparency}
@@ -108,8 +104,6 @@ ImageContainer.propTypes = {
   image: PropTypes.object.isRequired,
   language: PropTypes.string,
   onAnswerSelect: PropTypes.func.isRequired,
-  onDragAnswerBegin: PropTypes.func.isRequired,
-  onDragAnswerEnd: PropTypes.func.isRequired,
   responseContainers: PropTypes.array.isRequired,
   showDashedBorder: PropTypes.bool,
   answerChoiceTransparency: PropTypes.bool,

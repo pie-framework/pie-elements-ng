@@ -1,7 +1,7 @@
 import React from 'react';
 import type { CSSProperties } from 'react';
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 
 import PossibleResponse from '../possible-response';
@@ -17,7 +17,7 @@ const renderTile = (vars: CSSProperties) => {
   render(
     <div style={vars}>
       <DndContext>
-        <PossibleResponse canDrag data={{ id: 'a1', value: 'Mercury' }} onDragBegin={() => {}} />
+        <PossibleResponse canDrag data={{ id: 'a1', value: 'Mercury' }} />
       </DndContext>
     </div>,
   );
@@ -46,7 +46,7 @@ describe('image-cloze-association possible response', () => {
     const { container } = render(
       <div style={DARK}>
         <DndContext>
-          <PossibleResponse canDrag answerChoiceTransparency data={{ id: 'a1', value }} onDragBegin={() => {}} />
+          <PossibleResponse canDrag answerChoiceTransparency data={{ id: 'a1', value }} />
         </DndContext>
       </div>,
     );
@@ -64,11 +64,21 @@ describe('image-cloze-association possible response', () => {
   ])('with canDrag=%s sets touch-action %s', (canDrag, expected) => {
     render(
       <DndContext>
-        <PossibleResponse canDrag={canDrag} data={{ id: 'a1', value: 'Mercury' }} onDragBegin={() => {}} />
+        <PossibleResponse canDrag={canDrag} data={{ id: 'a1', value: 'Mercury' }} />
       </DndContext>,
     );
     const tile = screen.getByText('Mercury').closest('.textAnswerChoiceStyle') as HTMLElement;
 
     expect(getComputedStyle(tile).touchAction).toBe(expected);
+  });
+
+  it('leaves a touch alone, so the browser still sends the click that selects it', () => {
+    render(
+      <DndContext>
+        <PossibleResponse canDrag data={{ id: 'a1', value: 'Mercury' }} />
+      </DndContext>,
+    );
+
+    expect(fireEvent.touchStart(screen.getByText('Mercury'))).toBe(true); // not default-prevented
   });
 });
