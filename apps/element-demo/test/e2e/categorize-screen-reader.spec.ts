@@ -500,10 +500,13 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
         'Selected drop area for category in row Range and column Volume. Press ENTER to move selected answer choice soft to loud here or TAB to move to a different drop area.'
       );
     await page.keyboard.press('Enter');
-    await expectSaid(
-      page,
-      'Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice.'
-    );
+    // Focus goes back to the tile, whose name says the selection ended: left on the cell, which is no longer
+    // a tab stop, it was read as a "group" (PIE-1792).
+    await expect
+      .poll(() => focusedName(page))
+      .toMatch(
+        /^Answer choice soft to loud is no longer selected\. Use TAB to move to an answer choice\. /
+      );
     expect(await placed(page)).toEqual(before);
   });
 });

@@ -612,8 +612,9 @@ class CategorizeProvider extends React.Component {
 
   // Applies the drop and announces what it did. The wording is read against the answers as they are
   // before the drop; `apply` says whether the drop took effect, so a refusal is never announced as a
-  // placement. `viaTile` is for a keyboard drop, which hands focus to a tile.
-  announceResult: any = (selected, targetId, apply, viaTile = false) => {
+  // placement. `viaTile` is for a keyboard drop, which hands focus to a tile, and `fromTarget` for a placement
+  // made by a click or ENTER on the target, which has focus instead of the tile.
+  announceResult: any = (selected, targetId, apply, viaTile = false, fromTarget = false) => {
     const { i18n, config } = this.getAnnouncementContext();
     const target = targetId === CHOICES_BOARD_ID ? undefined : targetId;
     const answers = this.props.session?.answers ?? [];
@@ -628,6 +629,16 @@ class CategorizeProvider extends React.Component {
 
     // Any other drop that did not take effect changes nothing and reads as the end of the selection.
     if (result !== Placement.PLACED) {
+      // From the target, focus goes back to the tile the choice never left, which says the selection ended: left on
+      // the target, which is no longer a tab stop, it was read as a "group" (PIE-1792).
+      if (fromTarget) {
+        const { id, categoryId, choiceIndex } = selected;
+
+        this.setResultNote({ id, categoryId, choiceIndex, message: describeDeselection(i18n, config, selected) });
+
+        return;
+      }
+
       // The choice stays in the tile that has focus, so no new focus would read a note in its name.
       this.announce(describeDeselection(i18n, config, selected), viaTile ? 0 : RESULT_DELAY_MS);
 
@@ -876,7 +887,7 @@ class CategorizeProvider extends React.Component {
 
     // Focus goes to the tile that landed, as after a keyboard drop, by a click or ENTER on the target alike: left on
     // the target, which is no longer a tab stop once the selection ends, it was read as an unnamed "group" (PIE-1792).
-    this.announceResult(selectedItem, targetId, () => this.commitPlacement(selectedItem, targetId), true);
+    this.announceResult(selectedItem, targetId, () => this.commitPlacement(selectedItem, targetId), true, true);
     this.cancelSelection();
     this.endAnyLiveKeyboardDrag();
   };
