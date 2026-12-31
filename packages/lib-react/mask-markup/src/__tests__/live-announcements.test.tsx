@@ -68,7 +68,7 @@ describe('DragInTheBlank screen reader announcements', () => {
     expect(container.textContent).not.toContain('available answer choices');
   });
 
-  it('announces a click selection, then the placement and what is left', () => {
+  it('announces a click selection, then the placement and what is left', async () => {
     const onChange = vi.fn();
 
     render(<DragInTheBlank {...props} onChange={onChange} />);
@@ -79,7 +79,11 @@ describe('DragInTheBlank screen reader announcements', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Blank 2 is empty' }));
 
     expect(onChange).toHaveBeenCalledWith({ '1': 'a' });
-    expect(regionOf(/^Placed answer choice alpha in blank 2\. 1 of 2 blanks have an answer choice\. 1 available/)).toHaveAttribute(
+    // Said once focus has moved to the placed choice (PIE-1792).
+    const placed = await screen.findByText(/^Placed answer choice alpha in blank 2\. 1 of 2 blanks have an answer choice\. 1 available/, undefined, {
+      timeout: 2000,
+    });
+    expect(placed.closest('[role="status"]')).toHaveAttribute(
       'aria-live',
       'polite',
     );
@@ -188,6 +192,8 @@ describe('DragInTheBlank live region from one drag to the next', () => {
       press('Space', ' ');
       press('Tab');
       press('Space', ' ');
+      // The result follows focus to the placed choice (PIE-1792).
+      tick(800);
       results.push(said());
       tick(400);
 
@@ -217,6 +223,7 @@ describe('DragInTheBlank live region from one drag to the next', () => {
     tick(400);
 
     fireEvent.click(screen.getByRole('button', { name: 'Blank 1 is empty' }));
+    tick(800);
     expect(said()).toEqual([expect.stringMatching(/^Placed answer choice alpha in blank 1\./)]);
   });
 });

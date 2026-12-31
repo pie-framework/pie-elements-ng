@@ -136,13 +136,17 @@ describe('ImageClozeAssociationComponent screen reader intro', () => {
     expect(region.textContent).toBe('Answer choice Mars is no longer selected. Use TAB to move to an answer choice.');
   });
 
-  it('announces a placement and a removal', async () => {
-    const { container } = renderRoot({ model: { mode: 'gather' } });
-    const region = container.querySelector('[role="status"]') as HTMLElement;
+  // Focus goes to the placed choice, whose name says the placement (PIE-1792).
+  it('announces a placement in the name of the choice that takes focus', async () => {
+    renderRoot({ model: { mode: 'gather' } });
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: Mars' }));
     fireEvent.click(screen.getByRole('button', { name: 'Response area 1 of 1' }));
-    await waitFor(() => expect(region.textContent).toBe('Placed answer choice Mars in Response area 1 of 1 drop area.'));
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toMatch(
+        /^Placed answer choice Mars in Response area 1 of 1 drop area\. /,
+      ),
+    );
   });
 });
 
@@ -157,7 +161,7 @@ describe('ImageClozeAssociationComponent math choices', () => {
   });
 
   it('does not announce a refused drop as a placement', async () => {
-    const { container } = renderRoot({
+    renderRoot({
       model: {
         mode: 'gather',
         maxResponsePerZone: 2,
@@ -165,11 +169,15 @@ describe('ImageClozeAssociationComponent math choices', () => {
       },
       session: { answers: [{ value: '<p>A</p>', containerIndex: 0 }, { value: '<p>B</p>', containerIndex: 0 }] },
     });
-    const region = container.querySelector('[role="status"]') as HTMLElement;
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: C' }));
     fireEvent.click(screen.getByRole('group', { name: 'Response area 1 of 1' }));
-    await waitFor(() => expect(region.textContent).toBe('You’ve reached the limit of 2 responses per area. To add another response, one must first be removed.'));
+    // Focus goes back to the choice, which says why (PIE-1792).
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'You’ve reached the limit of 2 responses per area. To add another response, one must first be removed. Answer choice: C',
+      ),
+    );
   });
 
   it('renames a tile when the interface language changes', () => {
@@ -221,37 +229,50 @@ describe('ImageClozeAssociationComponent announcements, end to end by click', ()
     expect(region.textContent).toBe('Selected answer choice A. Use TAB to move to a drop area.');
   });
 
+  // A placement's result is read in the name of the choice that takes focus where it lands (PIE-1792).
+  const focusedName = () => document.activeElement?.getAttribute('aria-label') ?? '';
+
   it('row 12: places a choice in the area that was clicked', async () => {
-    const { region } = setup();
+    setup();
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: A' }));
     fireEvent.click(screen.getByRole('button', { name: 'right' }));
-    await waitFor(() => expect(region.textContent).toBe('Placed answer choice A in right drop area.'));
-    expect(screen.getByRole('button', { name: 'Answer choice: A in drop area right' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(focusedName()).toBe('Placed answer choice A in right drop area. Answer choice: A in drop area right'),
+    );
   });
 
   it('row 13: moves a placed choice to the other area', async () => {
-    const { region } = setup({ answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
+    setup({ answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: A in drop area left' }));
     fireEvent.click(screen.getByRole('button', { name: 'right' }));
-    await waitFor(() => expect(region.textContent).toBe('Moved answer choice A from left drop area to right drop area.'));
+    await waitFor(() =>
+      expect(focusedName()).toBe(
+        'Moved answer choice A from left drop area to right drop area. Answer choice: A in drop area right',
+      ),
+    );
   });
 
   it('row 14: removes a placed choice by selecting the pool', async () => {
-    const { region } = setup({ answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
+    setup({ answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: A in drop area left' }));
     fireEvent.click(screen.getByRole('group', { name: 'Choices list' }));
-    await waitFor(() => expect(region.textContent).toBe('Removed answer choice A from left drop area.'));
+    await waitFor(() => expect(focusedName()).toBe('Removed answer choice A from left drop area. Answer choice: A'));
   });
 
-  it('row 15: selecting the pool for a choice already in the pool only ends the selection', async () => {
-    const { region } = setup();
+  // Left on the pool, which is no longer a tab stop, focus was read as a "group" (PIE-1792).
+  it('row 15: selecting the pool for a choice already in the pool ends the selection on that choice', async () => {
+    setup();
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: B' }));
     fireEvent.click(screen.getByRole('group', { name: 'Choices list' }));
-    await waitFor(() => expect(region.textContent).toBe('Answer choice B is no longer selected. Use TAB to move to an answer choice.'));
+    await waitFor(() =>
+      expect(focusedName()).toBe(
+        'Answer choice B is no longer selected. Use TAB to move to an answer choice. Answer choice: B',
+      ),
+    );
   });
 
   it('a placed choice leaves the intro pool list, and the area list shows it', () => {

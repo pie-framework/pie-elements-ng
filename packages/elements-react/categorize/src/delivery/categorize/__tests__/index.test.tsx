@@ -722,6 +722,36 @@ describe('categorize', () => {
       expect(provider.getChoiceLabel(landed)).toMatch(/^Placed\./);
     });
 
+    // A click placement leaves focus on the category, which stops being a tab stop and is read as an unnamed
+    // "group" (PIE-1792). Focus goes to the tile that landed instead, which carries the result, as after a
+    // keyboard drop.
+    it('hands a click placement to the landed tile, which carries the result', () => {
+      const provider = makeNamedProvider();
+
+      provider.categorizeRef = { dropChoice: vi.fn(() => 'placed'), removeChoice: vi.fn() };
+      provider.toggleItemSelection(fromPool);
+      provider.placeSelectedItem('cat-2');
+
+      const landed = { id: 'c1', value: 'lists specifics', categoryId: 'cat-2', choiceIndex: 0 };
+
+      expect(provider.shouldFocus(landed)).toBe(true);
+      expect(provider.getChoiceLabel(landed)).toMatch(/^Placed answer choice lists specifics in drop area for category No\./);
+    });
+
+    // Left on the target, focus would again be on a box that is no longer a tab stop, read as a "group".
+    it('hands a click placement that moves nothing back to the tile it was made from', () => {
+      const provider = makeNamedProvider();
+
+      provider.categorizeRef = { dropChoice: vi.fn(() => 'unchanged'), removeChoice: vi.fn() };
+      provider.toggleItemSelection(placed);
+      provider.placeSelectedItem('cat-1');
+
+      expect(provider.shouldFocus(placed)).toBe(true);
+      expect(provider.getChoiceLabel(placed)).toMatch(
+        /^Answer choice explains ideas is no longer selected\. Use TAB to move to an answer choice\. /,
+      );
+    });
+
     it('notes where a keyboard drop lands: after what the category already holds', () => {
       const provider = makeNamedProvider();
 

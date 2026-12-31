@@ -17,6 +17,7 @@ import { color } from '@pie-lib/render-ui';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import { describeChoiceTile, describeUnnamedImage, translatorFor } from '../announcements.js';
 import { silenceUnnamedImages } from '../choice-html.js';
+import { POOL_CHOICE } from '../focus-targets.js';
 
 export const DRAG_TYPE = 'MaskBlank';
 
@@ -180,6 +181,7 @@ export default function Choice({
       {...listeners}
       {...draggableAttributes(attributes)}
       {...tileA11y}
+      {...(!dragOverlay && { [POOL_CHOICE]: choice.id })}
     >
       <StyledChip
         clickable={false}

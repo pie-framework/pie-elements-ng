@@ -310,12 +310,18 @@ test.describe('categorize: screen reader announcements, categories in a list', (
 
   // A message stays in the reading order only until it is said: reading on later past the end of the
   // choices met the last result again.
+  // A placement's result is read in the name of the tile that lands, which keeps it only while it has focus.
   test('a result is not left behind in the reading order', async ({ page }) => {
     await choice(page, PROBLEM).click();
     await pressInTurn(page, ['Tab', 'Enter']);
-    await expectSaid(page, `Placed answer choice ${PROBLEM} in drop area for category ${YES}.`);
+    await expect
+      .poll(() => focusedName(page))
+      .toMatch(new RegExp(`^Placed answer choice ${PROBLEM} in drop area for category ${YES}\\. `));
     await expect(resultRegion(page)).toHaveText('');
-    expect((await readingOrder(page)).join(' ')).not.toContain('Placed answer choice');
+    await page.keyboard.press('Tab');
+    await expect
+      .poll(async () => (await readingOrder(page)).join(' '))
+      .not.toContain('Placed answer choice');
   });
 
   // NVDA and JAWS turn ENTER into a click in browse mode, so the choice is selected by click and focus
@@ -355,14 +361,13 @@ test.describe('categorize: screen reader announcements, categories in a list', (
     await choice(page, PROBLEM).click();
     await pressInTurn(page, ['Tab', 'Enter']);
     await expect.poll(async () => Object.keys(await placed(page)).length).toBe(1);
-    await expectSaid(page, `Placed answer choice ${PROBLEM} in drop area for category ${YES}.`);
-    // The category keeps focus, and has no name left: a new one would be read before the result.
-    expect(
-      await page.evaluate(() => [
-        document.activeElement?.getAttribute('aria-label') ?? null,
-        document.activeElement?.getAttribute('aria-labelledby') ?? null,
-      ])
-    ).toEqual([null, null]);
+    // Focus goes to the tile that landed, whose name says the result: left on the category, which is no
+    // longer a tab stop, it was read as an unnamed "group" (PIE-1792).
+    await expect
+      .poll(() => focusedName(page))
+      .toBe(
+        `Placed answer choice ${PROBLEM} in drop area for category ${YES}. Answer choice: ${PROBLEM} in category ${YES}`
+      );
   });
 
   test('the mouse path never speaks the keyboard instructions', async ({ page }) => {
@@ -495,10 +500,13 @@ test.describe('categorize: screen reader announcements, categories in a matrix',
         'Selected drop area for category in row Range and column Volume. Press ENTER to move selected answer choice soft to loud here or TAB to move to a different drop area.'
       );
     await page.keyboard.press('Enter');
-    await expectSaid(
-      page,
-      'Answer choice soft to loud is no longer selected. Use TAB to move to an answer choice.'
-    );
+    // Focus goes back to the tile, whose name says the selection ended: left on the cell, which is no longer
+    // a tab stop, it was read as a "group" (PIE-1792).
+    await expect
+      .poll(() => focusedName(page))
+      .toMatch(
+        /^Answer choice soft to loud is no longer selected\. Use TAB to move to an answer choice\. /
+      );
     expect(await placed(page)).toEqual(before);
   });
 });

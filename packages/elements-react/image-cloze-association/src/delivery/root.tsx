@@ -256,8 +256,9 @@ export class ImageClozeAssociationComponent extends React.Component {
   // Applies the drop and announces what it did. The wording is read against the answers as they are
   // before the drop; `apply` says whether the drop took effect, so a refusal is never announced as a
   // placement, whichever rule refused it. `viaTile` is for a keyboard drop, whose result is read wherever
-  // focus is once the drop has rendered (see settleKeyboardDrop).
-  announceResult: any = (selected, target, apply, viaTile = false) => {
+  // focus is once the drop has rendered (see settleKeyboardDrop), and `fromTarget` for a placement made by a click
+  // or ENTER on the target, which has focus instead of the tile.
+  announceResult: any = (selected, target, apply, viaTile = false, fromTarget = false) => {
     const { i18n, config } = this.getAnnouncementContext();
     const { answers, maxResponsePerZone } = this.state;
     const message = describePlacementResult(i18n, config, answers, selected, target);
@@ -273,9 +274,22 @@ export class ImageClozeAssociationComponent extends React.Component {
           ? message
           : describeDeselection(i18n, config, selected);
 
+    // A placement from the target that moved nothing hands focus back to the tile the choice never left, which
+    // says why: the selection ended, or the area is full, whose warning is shown inline and takes no focus. Left
+    // on the target, which is no longer a tab stop, focus was read as a "group" (PIE-1792).
+    const movedFromTarget = result === Placement.PLACED && selected.containerIndex !== target;
+
+    if (fromTarget && !movedFromTarget) {
+      const { id, value, containerIndex } = selected;
+
+      this.setResultNote({ id, value, containerIndex, message: text });
+
+      return;
+    }
+
     if (viaTile && result !== Placement.AREA_FULL) {
       // Which tile holds the choice after the drop is only known once the drop has rendered.
-      this.setState(null, () => this.settleKeyboardDrop(selected, target, text));
+      this.setState(null, () => this.settleKeyboardDrop(selected, target, text, fromTarget));
 
       return;
     }
@@ -290,10 +304,13 @@ export class ImageClozeAssociationComponent extends React.Component {
   // says it: a reusable choice placed from the pool, which stays there, or a drop that moved nothing. Otherwise
   // the dragged tile is gone and the tile now holding the choice takes focus, its name carrying the result. For a
   // reusable choice that tile is a new copy, or the pool's own tile, so dnd-kit cannot hand focus to it by id.
-  settleKeyboardDrop: any = (selected, target, text) => {
+  // After a placement from the target (`fromTarget`) focus is on the target, which is no longer a tab stop once
+  // the selection ends and was read as a "group" (PIE-1792), so the tile holding the choice takes focus even
+  // when the tile it came from stays.
+  settleKeyboardDrop: any = (selected, target, text, fromTarget = false) => {
     const { answers, possibleResponses } = this.state;
     const tilesOfOrigin = selected.containerIndex === undefined ? possibleResponses : answers;
-    const stays = tilesOfOrigin.some((tile) => isResultTile(selected, tile));
+    const stays = !fromTarget && tilesOfOrigin.some((tile) => isResultTile(selected, tile));
     // A choice placed in an area is the last of that area's answers; one sent back is the pool's tile for it.
     const landing = stays
       ? undefined
@@ -467,7 +484,7 @@ export class ImageClozeAssociationComponent extends React.Component {
       }
 
       return this.handleOnAnswerSelect(selectedResponse, containerIndex);
-    }, this.dragLive);
+    }, true, true);
 
     this.cancelSelection();
     this.endAnyLiveKeyboardDrag();
@@ -872,6 +889,10 @@ export class ImageClozeAssociationComponent extends React.Component {
         accessibility={{
           announcements,
           screenReaderInstructions: { draggable: i18n.t('dragInstructionsA11y') },
+          // Focus after a drop goes to the tile holding the choice (`resultNote`). dnd-kit would put it back on the
+          // tile a keyboard drag started from a frame later, which a reusable choice leaves in the pool, when a click
+          // on a target ends that drag (PIE-1792).
+          restoreFocus: false,
         }}
         onDragStart={this.onDragStart}
         onDragEnd={this.onDragEnd}
