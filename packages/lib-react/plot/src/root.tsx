@@ -160,7 +160,14 @@ const LEFT_AXIS_CLEARANCE = 4;
  * clear the left label: the plot starts `leftPadding + plotOffset` px in, and the left label takes
  * `leftLabelWidth` of that.
  */
-const leftAxisLabelsExtraPadding = ({ reach, leftPadding, plotOffset = 0, leftLabelWidth = 0 }) =>
+type LeftAxisPadding = {
+  reach?: number;
+  leftPadding: number;
+  plotOffset?: number;
+  leftLabelWidth?: number;
+};
+
+const leftAxisLabelsExtraPadding = ({ reach, leftPadding, plotOffset = 0, leftLabelWidth = 0 }: LeftAxisPadding): number =>
   reach == null
     ? 0
     : Math.max(0, Math.ceil(reach - (leftPadding + plotOffset - leftLabelWidth - LEFT_AXIS_CLEARANCE)));

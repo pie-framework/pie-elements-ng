@@ -132,8 +132,15 @@ export const sharedValues = (
 
 export const firstNegativeValue = (interval) => (interval || []).find((element) => element < 0);
 
+/** What yAxisLabelsOverhang reads of the graph's props. */
+type YAxisGraphProps = {
+  scale: { x: (value: number) => number };
+  domain: { min: number; max: number };
+  range: { min: number; max: number; step?: number; labelStep?: number };
+};
+
 /** How far left of the plot the y-axis labels reach; zero or less when they fit inside it or there is no y-axis. */
-export const yAxisLabelsOverhang = ({ scale, domain, range }) => {
+export const yAxisLabelsOverhang = ({ scale, domain, range }: YAxisGraphProps): number => {
   if (domain.min > 0) {
     return 0;
   }

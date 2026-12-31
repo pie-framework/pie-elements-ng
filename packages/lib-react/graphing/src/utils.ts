@@ -50,13 +50,13 @@ const MINUS_WIDTH = 4.7;
 const POINT_WIDTH = 3.9;
 
 /** About how wide a tick label is drawn, from the characters it shows. */
-export const tickLabelWidth = (value) =>
+export const tickLabelWidth = (value: number): number =>
   String(value)
     .split('')
     .reduce((width, char) => width + (char === '-' ? MINUS_WIDTH : char === '.' ? POINT_WIDTH : DIGIT_WIDTH), 0);
 
 /** How far left of the y-axis its widest label reaches, tick included. */
-export const yLabelsReach = (values) =>
+export const yLabelsReach = (values?: readonly number[] | null): number =>
   Y_TICK_LENGTH + Y_LABEL_GAP + Math.max(0, ...(values || []).map(tickLabelWidth));
 
 export const countWords = (label) => {

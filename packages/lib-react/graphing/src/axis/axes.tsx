@@ -136,8 +136,15 @@ export const axisPosition = ({ min, max }) => Math.min(Math.max(0, min), max);
 
 export const firstNegativeValue = (interval) => (interval || []).find((element) => element < 0);
 
+/** What yAxisLabelsOverhang reads of the graph's props. */
+type YAxisGraphProps = {
+  scale: { x: (value: number) => number };
+  domain: { min: number; max: number };
+  range: { min: number; max: number; step?: number; labelStep?: number };
+};
+
 /** How far left of the plot the y-axis labels reach; negative when they fit inside it. */
-export const yAxisLabelsOverhang = ({ scale, domain, range }) => {
+export const yAxisLabelsOverhang = ({ scale, domain, range }: YAxisGraphProps): number => {
   const labelled = getTickValues({ ...range, step: range.labelStep }).filter((value) => value !== 0);
 
   return yLabelsReach(labelled) - scale.x(axisPosition(domain));
