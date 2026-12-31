@@ -275,10 +275,11 @@ export class ImageClozeAssociationComponent extends React.Component {
           : describeDeselection(i18n, config, selected);
 
     // A placement from the target that moved nothing hands focus back to the tile the choice never left, which
-    // says the selection ended: left on the target, which is no longer a tab stop, it was read as a "group".
+    // says why: the selection ended, or the area is full, whose warning is shown inline and takes no focus. Left
+    // on the target, which is no longer a tab stop, focus was read as a "group" (PIE-1792).
     const movedFromTarget = result === Placement.PLACED && selected.containerIndex !== target;
 
-    if (fromTarget && !movedFromTarget && result !== Placement.AREA_FULL) {
+    if (fromTarget && !movedFromTarget) {
       const { id, value, containerIndex } = selected;
 
       this.setResultNote({ id, value, containerIndex, message: text });

@@ -208,7 +208,9 @@ test.describe('image-cloze-association: screen reader announcements', () => {
     await choice(page, 'pets').click();
     await root.getByRole('group', { name: BOTH, exact: true }).click();
 
-    await expect(resultRegion(page)).toHaveText(sentence);
+    // Focus goes back to the choice, which says why: the warning takes none, and left on the area, which is no
+    // longer a tab stop, focus was read as a "group" (PIE-1792).
+    await expect.poll(() => focusedName(page)).toMatch(sentence);
     await expect(root.getByText(sentence).first()).toBeVisible();
     await expect(root.getByText('Full', { exact: true })).toHaveCount(0);
     expect(await areasHolding(page)).toHaveLength(2);

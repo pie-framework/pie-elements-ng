@@ -161,7 +161,7 @@ describe('ImageClozeAssociationComponent math choices', () => {
   });
 
   it('does not announce a refused drop as a placement', async () => {
-    const { container } = renderRoot({
+    renderRoot({
       model: {
         mode: 'gather',
         maxResponsePerZone: 2,
@@ -169,11 +169,15 @@ describe('ImageClozeAssociationComponent math choices', () => {
       },
       session: { answers: [{ value: '<p>A</p>', containerIndex: 0 }, { value: '<p>B</p>', containerIndex: 0 }] },
     });
-    const region = container.querySelector('[role="status"]') as HTMLElement;
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: C' }));
     fireEvent.click(screen.getByRole('group', { name: 'Response area 1 of 1' }));
-    await waitFor(() => expect(region.textContent).toBe('You’ve reached the limit of 2 responses per area. To add another response, one must first be removed.'));
+    // Focus goes back to the choice, which says why (PIE-1792).
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'You’ve reached the limit of 2 responses per area. To add another response, one must first be removed. Answer choice: C',
+      ),
+    );
   });
 
   it('renames a tile when the interface language changes', () => {

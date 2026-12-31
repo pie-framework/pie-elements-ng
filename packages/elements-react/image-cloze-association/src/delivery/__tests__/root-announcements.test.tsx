@@ -111,16 +111,17 @@ describe('announcement rules', () => {
   });
 
   it('a full area announces the limit, not a placement, and keeps its answers', async () => {
-    const { region } = setup(
+    setup(
       { maxResponsePerZone: 2, possibleResponses: ['<p>A</p>', '<p>B</p>', '<p>C</p>'] },
       { answers: [{ value: '<p>A</p>', containerIndex: 0 }, { value: '<p>B</p>', containerIndex: 0 }] },
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: C' }));
     fireEvent.click(screen.getByRole('group', { name: 'the sand' }));
-    await waitFor(() => expect(region.textContent).toMatch(/^You’ve reached the limit of 2 responses per area/));
-    expect(region.textContent).not.toContain('Placed');
-    expect(screen.getByRole('button', { name: 'Answer choice: C' })).toBeInTheDocument();
+    // Said by the choice, which takes focus back (PIE-1792).
+    await waitFor(() => expect(focusedName()).toMatch(/^You’ve reached the limit of 2 responses per area/));
+    expect(focusedName()).not.toContain('Placed');
+    expect(screen.getByRole('button', { name: /Answer choice: C$/ })).toBeInTheDocument();
   });
 
   it('a full area shows the same sentence on screen as the screen reader hears', async () => {
@@ -427,6 +428,18 @@ describe('click placements hand focus to where the choice lands', () => {
     );
 
     expect(ref.current?.render().props.accessibility.restoreFocus).toBe(false);
+  });
+
+  // The warning is shown inline and takes no focus, so focus goes back to the choice, which says why.
+  it('a full area hands focus back to the choice, which says the limit', async () => {
+    setup(
+      { maxResponsePerZone: 2, possibleResponses: ['<p>A</p>', '<p>B</p>', '<p>C</p>'] },
+      { answers: [{ value: '<p>A</p>', containerIndex: 0 }, { value: '<p>B</p>', containerIndex: 0 }] },
+    );
+
+    placeByClick('Answer choice: C', 'the sand');
+
+    await waitFor(() => expect(focusedName()).toMatch(/^You’ve reached the limit of 2 responses per area\. .* Answer choice: C$/));
   });
 
   it('row 14: focus goes to the pool tile, which says the removal', async () => {
