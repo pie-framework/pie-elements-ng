@@ -13,8 +13,18 @@ const choices = [
 ];
 
 /** The element with the session it would get back from its host. */
-const Host = ({ initial = {}, duplicates = false }: { initial?: Record<string, string>; duplicates?: boolean }) => {
+const Host = ({
+  initial = {},
+  duplicates = false,
+  delay = 0,
+}: {
+  initial?: Record<string, string>;
+  duplicates?: boolean;
+  /** How long the host takes to hand the session back, as a player saving it first would. */
+  delay?: number;
+}) => {
   const [value, setValue] = useState<Record<string, string>>(initial);
+  const onChange = (next: Record<string, string>) => (delay ? setTimeout(() => setValue(next), delay) : setValue(next));
 
   return (
     <DragInTheBlank
@@ -23,7 +33,7 @@ const Host = ({ initial = {}, duplicates = false }: { initial?: Record<string, s
       value={value}
       duplicates={duplicates}
       language="en-US"
-      onChange={setValue}
+      onChange={onChange}
     />
   );
 };
@@ -49,6 +59,16 @@ describe('DragInTheBlank focus after a click placement', () => {
 
     await waitFor(() => expect(focused()?.getAttribute('aria-label')).toBe('Answer choice: alpha in blank 1'));
     expect(focused()?.getAttribute('role')).toBe('button');
+  });
+
+  it('moves focus to the choice placed in the blank when the host hands the session back late', async () => {
+    render(<Host delay={300} />);
+
+    placeByClick('Answer choice: alpha', 'Blank 1 is empty');
+
+    await waitFor(() => expect(focused()?.getAttribute('aria-label')).toBe('Answer choice: alpha in blank 1'), {
+      timeout: 2000,
+    });
   });
 
   it('moves focus to the choice placed in the blank when choices are reusable', async () => {

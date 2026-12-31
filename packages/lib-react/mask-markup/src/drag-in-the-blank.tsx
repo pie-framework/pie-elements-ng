@@ -39,6 +39,10 @@ const CLICK_AFTER_DRAG_GUARD_MS = 250;
 // newly focused tile, and drops a live region that changes while it does.
 const RESULT_DELAY_MS = 700;
 
+// How long focus waits for the tile a placement lands on: it appears only once the host hands the session back.
+// A host that never does still hears the result, once the wait is over.
+const FOCUS_WAIT_MS = 1500;
+
 // The width the markup claims beside the choices before the row wraps them onto a line of their own.
 const MARKUP_BASIS = '16rem';
 // The space between the markup and the choices beside it, on one line or on two.
@@ -162,6 +166,8 @@ export default class DragInTheBlank extends React.Component {
   };
 
   componentDidUpdate(prevProps) {
+    this.focusPendingTile();
+
     // A choice or placed answer picked up by a click and then blocked is put down, so no later click
     // places it. A live drag says so when its drop is refused; a click selection is said so here.
     const { selectedItem, activeDragItem } = this.state;
@@ -197,6 +203,7 @@ export default class DragInTheBlank extends React.Component {
     if (active?.data?.current) {
       // A new pick-up outdates the last drop's result, which would otherwise interrupt it.
       clearTimeout(this.announceTimer);
+      this.dropPendingFocus();
       this.setState({
         activeDragItem: active.data.current,
         dropAnimation: undefined, // default during drag
@@ -249,19 +256,42 @@ export default class DragInTheBlank extends React.Component {
 
   // Focus goes to the tile that now holds the choice: in the blank it went to, or in the pool it went back to.
   // Left where it was, it sat on the blank, which stops being a tab stop once the selection ends and was read
-  // as a "group" (PIE-1792), or fell to the page when the tile it was on left the pool. The tile only appears
-  // once the host has handed the new session back, so it is looked for a couple of frames later.
-  focusLandedTile: any = (draggedItem, targetId) => {
+  // as a "group" (PIE-1792), or fell to the page when the tile it was on left the pool. The tile appears only
+  // once the host has handed the new session back, which may take a while, so each render looks for it until
+  // it is there or the wait is over. The result is said once focus is on it, which a screen reader reads first.
+  focusLandedTile: any = (draggedItem, targetId, message) => {
     const selector =
       targetId === undefined
         ? `[${POOL_CHOICE}="${CSS.escape(String(draggedItem?.choice?.id))}"]`
         : `[${BLANK_TILE}="${CSS.escape(String(targetId))}"]`;
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        this.rootRef?.querySelector(selector)?.focus();
-      });
-    });
+    this.dropPendingFocus();
+    this.pendingFocus = { selector, message, until: Date.now() + FOCUS_WAIT_MS };
+    // A placement that changes nothing renders nothing new, so the tile, which is already there, is looked for now;
+    // and a host that never hands the session back renders nothing either, so the wait ends on its own.
+    requestAnimationFrame(() => requestAnimationFrame(() => this.focusPendingTile()));
+    this.focusWaitTimer = setTimeout(() => this.focusPendingTile(true), FOCUS_WAIT_MS);
+  };
+
+  // `waitIsOver` comes from the timer that ends the wait, which may run a moment before the clock says so.
+  focusPendingTile: any = (waitIsOver = false) => {
+    const pending = this.pendingFocus;
+
+    if (!pending) return;
+
+    const node = this.rootRef?.querySelector(pending.selector);
+
+    if (!node && !waitIsOver && Date.now() < pending.until) return;
+
+    this.dropPendingFocus();
+    node?.focus();
+    this.announce(pending.message, node ? RESULT_DELAY_MS : 0);
+  };
+
+  // A new selection or pick-up outdates a placement whose tile has not appeared yet.
+  dropPendingFocus: any = () => {
+    clearTimeout(this.focusWaitTimer);
+    this.pendingFocus = null;
   };
 
   // dnd-kit's announcements name math in words as well, and it would render them beside the element's
@@ -286,6 +316,7 @@ export default class DragInTheBlank extends React.Component {
 
   componentWillUnmount() {
     clearTimeout(this.announceTimer);
+    this.dropPendingFocus();
   }
 
   // Each message is a new announcement. `delay` is for a result that follows a focus move.
@@ -350,8 +381,7 @@ export default class DragInTheBlank extends React.Component {
     // A drop that moved the choice hands focus to where it landed, and its result follows that. One that moved
     // nothing leaves focus on the dragged tile, which a keyboard drag never moved.
     if (this.commitPlacement(draggedData, targetId)) {
-      this.focusLandedTile(draggedData, targetId);
-      this.announce(message, RESULT_DELAY_MS);
+      this.focusLandedTile(draggedData, targetId, message);
     } else {
       this.announce(message);
     }
@@ -381,6 +411,7 @@ export default class DragInTheBlank extends React.Component {
 
     // A result still waiting to be said is outdated by the new selection, which it would otherwise interrupt.
     clearTimeout(this.announceTimer);
+    this.dropPendingFocus();
 
     this.setState((state) => {
       const deselecting = this.isSameItem(state.selectedItem, data);
@@ -435,8 +466,7 @@ export default class DragInTheBlank extends React.Component {
 
     // Focus goes to the tile holding the choice: where it landed, or, when nothing moved, the tile it never left
     // (the pool's own for a choice there). Either way the target has focus now, which stops being a tab stop.
-    this.focusLandedTile(selectedItem, placed ? targetId : selectedItem.fromChoice ? undefined : selectedItem.id);
-    this.announce(message, RESULT_DELAY_MS);
+    this.focusLandedTile(selectedItem, placed ? targetId : selectedItem.fromChoice ? undefined : selectedItem.id, message);
   };
 
   isClickSoonAfterDragEnd = () => Date.now() - this.lastDragEndAt < CLICK_AFTER_DRAG_GUARD_MS;
