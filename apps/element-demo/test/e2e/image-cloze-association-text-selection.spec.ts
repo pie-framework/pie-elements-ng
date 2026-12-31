@@ -15,6 +15,21 @@ const grass = (page: Page) =>
 const selectedText = (page: Page) =>
   page.evaluate(() => window.getSelection()?.toString().trim() ?? '');
 
+/** Holds a finger on the choice, and checks that the touch reached it: without one, nothing is selected either. */
+const holdFinger = async (page: Page) => {
+  await grass(page).evaluate((node: HTMLElement) => {
+    node.addEventListener(
+      'pointerdown',
+      ({ isTrusted, pointerType }) => {
+        node.dataset.pressedBy = isTrusted ? pointerType : 'script';
+      },
+      { once: true }
+    );
+  });
+  await touchLongPress(page, grass(page));
+  await expect(grass(page)).toHaveAttribute('data-pressed-by', 'touch');
+};
+
 for (const { mainPointer, hasTouch } of [
   { mainPointer: 'mouse', hasTouch: false },
   { mainPointer: 'finger', hasTouch: true },
@@ -36,13 +51,13 @@ for (const { mainPointer, hasTouch } of [
       await expect.poll(() => selectedText(page)).toBe('grass');
 
       await page.evaluate(() => getSelection()?.removeAllRanges());
-      await touchLongPress(page, grass(page));
+      await holdFinger(page);
       await grass(page).dblclick();
       await expect.poll(() => selectedText(page)).toBe('grass');
     });
 
     test('a finger held on it selects nothing', async ({ page }) => {
-      await touchLongPress(page, grass(page));
+      await holdFinger(page);
       await page.waitForTimeout(750);
 
       expect(await selectedText(page)).toBe('');

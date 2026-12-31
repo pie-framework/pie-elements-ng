@@ -24,7 +24,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
  * `touch-webkit` project runs only taps, which `touchTap` sends through
  * `page.touchscreen` there; the other gestures need `supportsTrustedTouch`.
  *
- * A project must set `hasTouch: true` for any of this to work;
+ * A project must set `hasTouch: true` for any of this to work, except
+ * `touchLongPress`, whose gesture Chromium synthesizes either way;
  * `assertTouchEnabled` fails loudly rather than letting a spec silently pass on
  * a non-touch project.
  */

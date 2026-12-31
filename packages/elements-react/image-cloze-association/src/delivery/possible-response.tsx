@@ -209,7 +209,7 @@ const PossibleResponse = ({
   const claimsTouch = canDrag && !blocked;
 
   // Set on the node, since the selection a press starts does not wait for a render.
-  const recordPointer = ({ currentTarget, pointerType }) => {
+  const recordPointer: React.PointerEventHandler<HTMLDivElement> = ({ currentTarget, pointerType }) => {
     currentTarget.dataset.lastPointer = pointerType;
   };
 
