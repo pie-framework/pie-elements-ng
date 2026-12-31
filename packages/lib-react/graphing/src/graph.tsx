@@ -9,6 +9,7 @@ import { dynamicMessageKey } from '@pie-element/shared-i18n';
 import { debug } from '@pie-element/shared-utils';
 
 import { Axes, AxisPropTypes } from './axis/index.js';
+import { yAxisLabelsOverhang } from './axis/axes.js';
 import Grid from './grid.js';
 import { LabelType } from './labels.js';
 import Bg from './bg.js';
@@ -291,6 +292,7 @@ export class Graph extends React.Component {
         mathMlOptions={mathMlOptions}
         ariaLabel={ariaLabel}
         ariaDescription={ariaDescription}
+        leftAxisReach={yAxisLabelsOverhang(graphProps)}
         {...common}
       >
         <g

@@ -149,6 +149,22 @@ const SidePixelIndicator: any = styled('div')({
   },
 });
 
+// How wide the rotated left label is drawn, its margin included: as an editor it is taller than as text.
+const EDITABLE_LEFT_LABEL_WIDTH = 40;
+const READ_ONLY_LEFT_LABEL_WIDTH = 30;
+// the space kept between the left axis's labels and the left label, or the graph's border
+const LEFT_AXIS_CLEARANCE = 4;
+
+/**
+ * How much the left padding has to grow for left axis labels reaching `reach` px left of the plot to
+ * clear the left label: the plot starts `leftPadding + plotOffset` px in, and the left label takes
+ * `leftLabelWidth` of that.
+ */
+const leftAxisLabelsExtraPadding = ({ reach, leftPadding, plotOffset = 0, leftLabelWidth = 0 }) =>
+  reach == null
+    ? 0
+    : Math.max(0, Math.ceil(reach - (leftPadding + plotOffset - leftLabelWidth - LEFT_AXIS_CLEARANCE)));
+
 export class Root extends React.Component {
   constructor(props) {
     super(props);
@@ -184,6 +200,8 @@ export class Root extends React.Component {
     ariaDescription: PropTypes.string,
     // room the left axis's labels need beyond the default left padding, so they clear the left label
     leftAxisOverhang: PropTypes.number,
+    // how far left of the plot the left axis's labels reach; the left padding grows until they clear the left label
+    leftAxisReach: PropTypes.number,
   };
 
   mouseMove: any = (g, event) => {
@@ -315,6 +333,7 @@ export class Root extends React.Component {
       ariaLabel,
       ariaDescription,
       leftAxisOverhang = 0,
+      leftAxisReach,
     } = this.props;
     const {
       size: { width = 500, height = 500 },
@@ -323,9 +342,20 @@ export class Root extends React.Component {
     } = graphProps;
 
     const topPadding = 40;
-    const leftPadding =
+    const defaultLeftPadding =
       (isEmptyString(extractTextFromHTML(labels?.left)) && isEmptyObject(labelsPlaceholders) ? 48 : 70) +
       leftAxisOverhang;
+    // the left label is hidden when it is read-only and empty, see Label
+    const leftLabelHidden = disabledLabels && !isChart && isEmptyString(extractTextFromHTML(labels?.left));
+    const leftLabelWidth =
+      !showLabels || leftLabelHidden ? 0 : disabledLabels ? READ_ONLY_LEFT_LABEL_WIDTH : EDITABLE_LEFT_LABEL_WIDTH;
+    const leftAxisRoom = leftAxisLabelsExtraPadding({
+      reach: leftAxisReach,
+      leftPadding: defaultLeftPadding,
+      plotOffset: domain.padding || 0,
+      leftLabelWidth,
+    });
+    const leftPadding = defaultLeftPadding + leftAxisRoom;
     const rightPadding =
       isEmptyString(extractTextFromHTML(labels?.right)) && isEmptyObject(labelsPlaceholders) ? 48 : 70;
     const finalWidth = width + leftPadding + rightPadding + (domain.padding || 0) * 2;
@@ -358,7 +388,7 @@ export class Root extends React.Component {
     return (
       <StyledRoot>
         {showPixelGuides && (
-          <TopPixelGuides style={{ marginLeft: isChart ? 80 : showLabels ? 30 : 10 }}>
+          <TopPixelGuides style={{ marginLeft: (isChart ? 80 : showLabels ? 30 : 10) + leftAxisRoom }}>
             {[...Array(nbOfVerticalLines + 1).keys()].map((value) => (
               <Readable false key={`top-guide-${value}`}>
                 <TopPixelIndicator>

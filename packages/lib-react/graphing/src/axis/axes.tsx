@@ -6,7 +6,15 @@ import { types } from '@pie-lib/plot';
 import PropTypes from 'prop-types';
 import Arrow from './arrow.js';
 import { styled } from '@mui/material/styles';
-import { amountToIncreaseWidth, countWords, findLongestWord, getTickValues } from '../utils.js';
+import {
+  amountToIncreaseWidth,
+  countWords,
+  findLongestWord,
+  getTickValues,
+  Y_LABEL_GAP,
+  Y_TICK_LENGTH,
+  yLabelsReach,
+} from '../utils.js';
 import { color, Readable as ReadableImport } from '@pie-lib/render-ui';
 
 function isRenderableReactInteropType(value: any) {
@@ -89,6 +97,17 @@ const tickLabelStyles = {
   cursor: 'inherit',
 };
 
+// right-aligned just past the tick, so the labels line up whatever their digits, sign or locale; left to
+// right even in a right-to-left item, where `end` would otherwise start them at the tick and run them across it
+const yTickLabelProps = () => ({
+  ...tickLabelStyles,
+  textAnchor: 'end',
+  style: { direction: 'ltr' },
+  dy: 4,
+  dx: -Y_LABEL_GAP,
+  'data-pie-readable': false,
+});
+
 export const sharedValues = (
   firstNegativeX,
   firstNegativeY,
@@ -116,6 +135,13 @@ export const sharedValues = (
 export const axisPosition = ({ min, max }) => Math.min(Math.max(0, min), max);
 
 export const firstNegativeValue = (interval) => (interval || []).find((element) => element < 0);
+
+/** How far left of the plot the y-axis labels reach; negative when they fit inside it. */
+export const yAxisLabelsOverhang = ({ scale, domain, range }) => {
+  const labelled = getTickValues({ ...range, step: range.labelStep }).filter((value) => value !== 0);
+
+  return yLabelsReach(labelled) - scale.x(axisPosition(domain));
+};
 
 export class RawXAxis extends React.Component {
   static propTypes = {
@@ -202,18 +228,9 @@ export class RawYAxis extends React.Component {
           label={range.label}
           labelProps={{ 'data-pie-readable': false }}
           rangePadding={8}
-          tickLength={10}
+          tickLength={Y_TICK_LENGTH}
           tickFormat={customTickFormat}
-          tickLabelProps={(value) => {
-            let digits = value.toLocaleString().replace(/[.-]/g, '').length || 1;
-
-            return {
-              ...tickLabelStyles,
-              dy: 4,
-              dx: -10 - digits * 9,
-              'data-pie-readable': false,
-            };
-          }}
+          tickLabelProps={yTickLabelProps}
           hideZero={true}
           tickTextAnchor={'bottom'}
           tickValues={rowTickValues}
