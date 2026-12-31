@@ -161,9 +161,9 @@ describe('DragInTheBlank keyboard drag announcements', () => {
     tick(400);
     expect(said()).toEqual([SELECTED_ALPHA]);
 
-    // The click ends the keyboard drag itself; the placement says what it did.
+    // The click ends the keyboard drag itself; the placement says what it did once focus is on the placed choice.
     fireEvent.click(screen.getByRole('button', { name: 'Blank 1 is empty' }));
-    tick(400);
+    tick(800);
     expect(said()).toEqual([expect.stringMatching(/^Placed answer choice alpha in blank 1\./)]);
 
     screen.getByRole('button', { name: 'Answer choice: alpha in blank 1' }).focus();

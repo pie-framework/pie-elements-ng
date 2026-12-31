@@ -68,4 +68,24 @@ describe('DragInTheBlank focus after a click placement', () => {
 
     await waitFor(() => expect(focused()?.getAttribute('aria-label')).toBe('Answer choice: alpha'));
   });
+
+  it('hands a placement that moves nothing back to the tile it was made from', async () => {
+    render(<Host />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: alpha' }));
+    // The pool is no tab stop, so this is a click on it, here on its closing text.
+    fireEvent.click(screen.getByText(/^End of available answer choices/));
+
+    await waitFor(() => expect(focused()?.getAttribute('aria-label')).toBe('Answer choice: alpha'));
+  });
+
+  // A screen reader drops a live region that changes while focus moves, so the result follows the focus move.
+  it('says the result once focus has moved, not as it moves', async () => {
+    render(<Host />);
+
+    placeByClick('Answer choice: alpha', 'Blank 1 is empty');
+
+    expect(screen.queryByText(/^Placed answer choice alpha in blank 1/)).toBeNull();
+    expect(await screen.findByText(/^Placed answer choice alpha in blank 1/, undefined, { timeout: 2000 })).toBeInTheDocument();
+  });
 });
