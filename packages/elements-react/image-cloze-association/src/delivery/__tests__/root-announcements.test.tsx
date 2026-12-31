@@ -415,6 +415,20 @@ describe('click placements hand focus to where the choice lands', () => {
     );
   });
 
+  // dnd-kit would put focus back on a tile a live keyboard drag started from, which a reusable choice leaves in the
+  // pool, after the tile the choice landed on took it.
+  it('leaves focus after a drop to the element, not to dnd-kit', () => {
+    const ref = React.createRef<{ render: () => React.ReactElement<{ accessibility: { restoreFocus?: boolean } }> }>();
+
+    render(
+      <ThemeProvider theme={theme}>
+        <Root ref={ref} model={base} session={{ answers: [] }} updateAnswer={vi.fn()} />
+      </ThemeProvider>,
+    );
+
+    expect(ref.current?.render().props.accessibility.restoreFocus).toBe(false);
+  });
+
   it('row 14: focus goes to the pool tile, which says the removal', async () => {
     setup({}, { answers: [{ value: '<p>A</p>', containerIndex: 0 }] });
 

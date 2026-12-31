@@ -258,12 +258,17 @@ describe('ImageClozeAssociationComponent announcements, end to end by click', ()
     await waitFor(() => expect(focusedName()).toBe('Removed answer choice A from left drop area. Answer choice: A'));
   });
 
-  it('row 15: selecting the pool for a choice already in the pool only ends the selection', async () => {
-    const { region } = setup();
+  // Left on the pool, which is no longer a tab stop, focus was read as a "group" (PIE-1792).
+  it('row 15: selecting the pool for a choice already in the pool ends the selection on that choice', async () => {
+    setup();
 
     fireEvent.click(screen.getByRole('button', { name: 'Answer choice: B' }));
     fireEvent.click(screen.getByRole('group', { name: 'Choices list' }));
-    await waitFor(() => expect(region.textContent).toBe('Answer choice B is no longer selected. Use TAB to move to an answer choice.'));
+    await waitFor(() =>
+      expect(focusedName()).toBe(
+        'Answer choice B is no longer selected. Use TAB to move to an answer choice. Answer choice: B',
+      ),
+    );
   });
 
   it('a placed choice leaves the intro pool list, and the area list shows it', () => {

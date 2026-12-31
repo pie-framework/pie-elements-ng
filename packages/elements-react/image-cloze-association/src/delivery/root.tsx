@@ -274,10 +274,19 @@ export class ImageClozeAssociationComponent extends React.Component {
           ? message
           : describeDeselection(i18n, config, selected);
 
-    // A placement from the target that moved nothing leaves focus there, as a keyboard drop that moved nothing does.
+    // A placement from the target that moved nothing hands focus back to the tile the choice never left, which
+    // says the selection ended: left on the target, which is no longer a tab stop, it was read as a "group".
     const movedFromTarget = result === Placement.PLACED && selected.containerIndex !== target;
 
-    if (viaTile && result !== Placement.AREA_FULL && (!fromTarget || movedFromTarget)) {
+    if (fromTarget && !movedFromTarget && result !== Placement.AREA_FULL) {
+      const { id, value, containerIndex } = selected;
+
+      this.setResultNote({ id, value, containerIndex, message: text });
+
+      return;
+    }
+
+    if (viaTile && result !== Placement.AREA_FULL) {
       // Which tile holds the choice after the drop is only known once the drop has rendered.
       this.setState(null, () => this.settleKeyboardDrop(selected, target, text, fromTarget));
 
@@ -879,6 +888,10 @@ export class ImageClozeAssociationComponent extends React.Component {
         accessibility={{
           announcements,
           screenReaderInstructions: { draggable: i18n.t('dragInstructionsA11y') },
+          // Focus after a drop goes to the tile holding the choice (`resultNote`). dnd-kit would put it back on the
+          // tile a keyboard drag started from a frame later, which a reusable choice leaves in the pool, when a click
+          // on a target ends that drag (PIE-1792).
+          restoreFocus: false,
         }}
         onDragStart={this.onDragStart}
         onDragEnd={this.onDragEnd}
