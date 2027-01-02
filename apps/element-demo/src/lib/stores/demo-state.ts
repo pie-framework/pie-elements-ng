@@ -56,6 +56,8 @@ export const partialScoring = writable<boolean>(true);
 
 // Theme
 export const theme = writable<'light' | 'dark'>('light');
+// A pie-players colour scheme laid over the theme in the element views (#lib/config/color-schemes.ts).
+export const colorScheme = writable<string>('default');
 
 // Has configure/print capabilities
 export const hasConfigure = derived(capabilities, ($caps) => $caps.includes('author'));

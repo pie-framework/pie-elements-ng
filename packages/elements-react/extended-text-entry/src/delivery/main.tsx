@@ -213,7 +213,6 @@ export class Main extends React.Component {
             minHeight={height && height.toString()}
             maxHeight={maxHeight}
             disabled={disabled}
-            highlightShape={true}
             toolbarOpts={toolbarOpts}
             spellCheck={spellCheckEnabled}
             charactersLimit={50000}
