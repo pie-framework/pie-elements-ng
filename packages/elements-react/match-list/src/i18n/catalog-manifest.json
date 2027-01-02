@@ -7,7 +7,7 @@
         "keys": [
           "dragInstructionsA11y",
           "answerChoiceA11y",
-          "answerChoiceInDropAreaA11y",
+          "inDropAreaA11y",
           "introReusableA11y",
           "introNotReusableA11y",
           "keyboardHelpA11y",
@@ -35,7 +35,7 @@
         "answerA11y": "Answer {id}",
         "dragInstructionsA11y": "Press ENTER to select.",
         "answerChoiceA11y": "Answer choice: {choice}",
-        "answerChoiceInDropAreaA11y": "Answer choice: {choice} in drop area for Object {number} {text}",
+        "inDropAreaA11y": "in drop area for Object {number} {text}",
         "introReusableA11y": "This question has {total} objects that need a match. Each object has one drop area for one answer choice. Answer choices can be reused. Place an answer choice in every drop area.",
         "introNotReusableA11y": "This question has {total} objects that need a match. Each object has one drop area for one answer choice. Answer choices cannot be reused. Place an answer choice in every drop area.",
         "keyboardHelpA11y": "Use TAB to move between answer choices and drop areas, ENTER to select/drop, and ESC to cancel.",
@@ -58,97 +58,97 @@
         "deselectedA11y": "Answer choice {choice} is no longer selected. Use TAB to select an answer choice.",
         "cancelledA11y": "Answer choice {choice} is no longer selected. Use TAB to move to an answer choice."
       },
-      "reviewedAt": "2026-11-23"
+      "reviewedAt": "2026-12-28"
     },
     "th-TH": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/th-TH.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "en-GB": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; delta locale per pie-players' briefs/en-GB.md, identical to en-US where no key carries a British form",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "en-AU": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; shares en-GB's values per pie-players' briefs/en-AU.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "fr": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/fr.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ar": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ar.md; carries all six CLDR plural categories",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "pt": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/pt.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ko": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ko.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ja": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ja.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "zh": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/zh.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "cy": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/cy.md; carries all six CLDR plural categories",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "sv": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/sv.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "nl-NL": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/nl-NL.md",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     },
     "ro": {
       "status": "generated",
-      "sourceHash": "9d486c860a3e76b2e26d8fc2aea179c022cd1de0e81e8f9517ff3e52e977c2e2",
+      "sourceHash": "5a17e8f651752efd1960a3186d4d90a6a3f4e51ae92aca207cbb4c75611ab22f",
       "from": "machine-generated from en-US, unreviewed; register and terminology follow pie-players' packages/pie-i18n-generated/briefs/ro.md; three CLDR plural forms with 'de' in other",
-      "generatedAt": "2026-11-17",
+      "generatedAt": "2026-12-28",
       "model": "Claude (Anthropic), agent-driven generation in the pie-elements-ng repo"
     }
   }

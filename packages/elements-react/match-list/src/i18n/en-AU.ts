@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Answer {id}',
   dragInstructionsA11y: 'Press ENTER to select.',
   answerChoiceA11y: 'Answer choice: {choice}',
-  answerChoiceInDropAreaA11y: 'Answer choice: {choice} in drop area for Object {number} {text}',
+  inDropAreaA11y: 'in drop area for Object {number} {text}',
   introReusableA11y: 'This question has {total} objects that need a match. Each object has one drop area for one answer choice. Answer choices can be reused. Place an answer choice in every drop area.',
   introNotReusableA11y: 'This question has {total} objects that need a match. Each object has one drop area for one answer choice. Answer choices cannot be reused. Place an answer choice in every drop area.',
   keyboardHelpA11y: 'Use TAB to move between answer choices and drop areas, ENTER to select/drop, and ESC to cancel.',

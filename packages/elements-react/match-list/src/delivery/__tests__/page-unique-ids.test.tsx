@@ -40,10 +40,13 @@ describe('match-list ids', () => {
     expect(new Set(ids(document)).size).toBe(ids(document).length);
     // The drag instructions every tile references: dnd-kit's own `DndDescribedBy-<n>` counter
     // restarts in each element bundle, so the id must come from the item.
-    const [instructions] = references(first, 'aria-describedby');
-    expect(references(first, 'aria-describedby')).toHaveLength(1);
+    // A placed answer also references its own description, which the uniqueness check above covers.
+    const instructionsOf = (root: ParentNode) =>
+      references(root, 'aria-describedby').filter((id) => !id.includes('-tile-description-'));
+    const [instructions] = instructionsOf(first);
+    expect(instructionsOf(first)).toHaveLength(1);
     expect(instructions).not.toMatch(/^DndDescribedBy-\d+$/);
-    expect(references(second, 'aria-describedby')).not.toEqual([instructions]);
+    expect(instructionsOf(second)).not.toEqual([instructions]);
   });
 
   it('resolve labels and drag instructions inside their own item', () => {

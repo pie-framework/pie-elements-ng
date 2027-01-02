@@ -61,6 +61,10 @@ import {
 // re-trigger a selection for a drag that just completed.
 const CLICK_AFTER_DRAG_GUARD_MS = 250;
 
+// Marks the Escape `endAnyLiveKeyboardDrag` sends after a placement. Registered globally, so every
+// match-list on the page, whichever copy of this module it runs, knows it is not the student cancelling.
+const ENDS_DRAG_FOR_PLACEMENT = Symbol.for('@pie-element/match-list:ends-drag-for-placement');
+
 const sensors = [
   // Without an activationConstraint, dnd-kit's PointerSensor calls its internal
   // handleStart() synchronously on pointerdown, before any movement — meaning a plain
@@ -152,7 +156,94 @@ export class Main extends React.Component {
     // Whether focus has left the place the drag started from; until then dnd-kit's initial
     // "over" event must not talk over the selection announcement (row 8).
     this.movedSinceStart = false;
+    this.rootRef = React.createRef();
   }
+
+  componentDidMount() {
+    // The element's own document, which inside an iframe is not the global one; kept for the unmount, by
+    // which the root's ref is already cleared.
+    this.escapeDocument = this.rootRef.current?.ownerDocument ?? document;
+    this.escapeDocument.addEventListener('keydown', this.cancelClickSelectionOnEscape);
+  }
+
+  componentWillUnmount() {
+    this.escapeDocument?.removeEventListener('keydown', this.cancelClickSelectionOnEscape);
+  }
+
+  // A choice selected by a click (a screen reader's Enter can reach the page as a click alone, and then no
+  // keyboard drag starts) is cancelled by Escape, as a keyboard drag is by dnd-kit's own handler (row 9).
+  cancelClickSelectionOnEscape: any = (event) => {
+    const { selectedAnswer, draggingElement } = this.state;
+
+    if (event.code !== 'Escape' || !selectedAnswer || draggingElement) {
+      return;
+    }
+
+    // A placement's own Escape (in this item or another), and an Escape something else already handled.
+    if (event[ENDS_DRAG_FOR_PLACEMENT] || event.defaultPrevented) {
+      return;
+    }
+
+    // An Escape from outside the item, such as one closing a host's popover, is not about this selection.
+    // One from the page itself is: a screen reader's click need not move focus into the item. Only a real
+    // key press counts from there, since other drag-and-drop items end their own drags with a made-up Escape
+    // on the page. The event's path, not its target, says whether it came through the item: a document
+    // listener sees a target inside a shadow root as that root's host.
+    const root = this.rootRef.current;
+    const target = event.target;
+    const fromPage = target === root?.ownerDocument || target === root?.ownerDocument?.body;
+    const throughItem =
+      !root || (typeof event.composedPath === 'function' ? event.composedPath().includes(root) : root.contains(target));
+
+    if (fromPage ? !event.isTrusted : !throughItem) {
+      return;
+    }
+
+    const { t, config } = this.getAnnouncementContext();
+
+    this.cancelSelection();
+    this.announce(describeCancellation(t, config, selectedAnswer.id));
+  };
+
+  // Tab in the pool while a choice is selected by click goes to the first drop area, as the selection's
+  // cue (row 8) and the pool stop's name (rows 11, 12) say. The drop areas come before the pool, so the
+  // page's own Tab order would leave the item instead. From there Tab runs through the drop areas to the
+  // pool stop. A live drag moves with Tab itself, and Shift+Tab keeps the page's order.
+  moveToDropAreaOnTab: any = (event) => {
+    const { selectedAnswer, draggingElement } = this.state;
+
+    if (event.key !== 'Tab' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!selectedAnswer || draggingElement || event.defaultPrevented) return;
+    if (!event.target?.closest?.('[data-answer-pool]')) return;
+
+    const firstDropArea = this.rootRef.current?.querySelector(
+      '[data-drop-area][tabindex="0"], [data-drop-area] [tabindex="0"]',
+    );
+
+    if (!firstDropArea) return;
+
+    event.preventDefault();
+    firstDropArea.focus();
+  };
+
+  // A response area takes keyboard focus while a choice is selected by click: it says what Enter does there
+  // (row 10), as a keyboard drag says on reaching it. A live drag, and the area the selected answer was
+  // picked up from, say it themselves.
+  onTargetFocus: any = (promptId) => {
+    const { selectedAnswer, draggingElement } = this.state;
+
+    if (!selectedAnswer || draggingElement) {
+      return;
+    }
+
+    if (selectedAnswer.promptId != null && String(selectedAnswer.promptId) === String(promptId)) {
+      return;
+    }
+
+    const { t, config } = this.getAnnouncementContext();
+
+    this.announce(describeFocusTarget(t, config, selectedAnswer, { type: 'drop-zone', promptId }));
+  };
 
   // A tile picked up by a click and then blocked is put down, so no later click places or moves it.
   componentDidUpdate(prevProps) {
@@ -254,13 +345,12 @@ export class Main extends React.Component {
   };
 
   // Describes the placement against the session as it is *before* the placement is applied.
-  announceResult: any = (activeData, overData) => {
+  describeResult: any = (activeData, overData) => {
     const { t, config, value } = this.getAnnouncementContext();
-    const resultMessage = overData
+
+    return overData
       ? describePlacementResult(t, config, value, activeData, overData)
       : describeDeselection(t, config, activeData.id);
-
-    this.announce(resultMessage);
   };
 
   onPlaceAnswer: any = (event) => {
@@ -281,11 +371,11 @@ export class Main extends React.Component {
 
     const destinationDragId = this.getDestinationDragId(activeData, overData);
 
-    this.announceResult(activeData, overData);
+    const result = this.describeResult(activeData, overData);
     this.placeAnswer(activeData, overData);
     this.cancelSelection();
     this.lastDragEndAt = Date.now();
-    this.focusTile(destinationDragId);
+    this.focusTile(destinationDragId, result);
   };
 
   // dnd-kit's KeyboardSensor keeps/restores native DOM focus on the originally
@@ -317,18 +407,29 @@ export class Main extends React.Component {
   // The destination tile only appears in the DOM after this component (and the host's
   // session-driven re-render) commits, so wait a couple of animation frames — long
   // enough for React's DOM commit and the browser's next paint — before querying for it.
-  focusTile: any = (dragId) => {
+  //
+  // `result` (what the placement did, rows 13 to 18) is announced once focus has moved: a screen
+  // reader reads the tile that takes focus, and the result has to come after that, not be followed
+  // by the tile's name and its object's text read again.
+  focusTile: any = (dragId, result?) => {
     if (!dragId) {
+      this.announce(result);
       return;
     }
 
     const selector = `[data-tile-id="${this.instanceId}:${dragId}"]`;
+    const doc = this.rootRef.current?.ownerDocument ?? document;
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        const node = document.querySelector(selector);
+        const node = doc.querySelector(selector);
 
         node?.focus();
+
+        // A selection or drag that began within these frames has said its own cue, which stays the last word.
+        if (!this.state.selectedAnswer && !this.state.draggingElement) {
+          this.announce(result);
+        }
       });
     });
   };
@@ -371,7 +472,9 @@ export class Main extends React.Component {
     this.endingDragForPlacement = true;
 
     try {
-      document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true }));
+      const escape = new KeyboardEvent('keydown', { code: 'Escape', bubbles: true, cancelable: true });
+      escape[ENDS_DRAG_FOR_PLACEMENT] = true;
+      document.dispatchEvent(escape);
     } finally {
       this.endingDragForPlacement = false;
     }
@@ -386,12 +489,12 @@ export class Main extends React.Component {
 
     const destinationDragId = this.getDestinationDragId(selectedAnswer, overData);
 
-    this.announceResult(selectedAnswer, overData);
+    const result = this.describeResult(selectedAnswer, overData);
     this.placeAnswer(selectedAnswer, overData);
     this.cancelSelection();
     this.endAnyLiveKeyboardDrag();
     this.lastDragEndAt = Date.now();
-    this.focusTile(destinationDragId);
+    this.focusTile(destinationDragId, result);
   };
 
   isClickSoonAfterDragEnd = () => Date.now() - this.lastDragEndAt < CLICK_AFTER_DRAG_GUARD_MS;
@@ -448,7 +551,7 @@ export class Main extends React.Component {
     const element = this;
 
     // Every announcement goes through `element.announce` into the one live region, and dnd-kit's
-    // own region gets nothing. What a drop did is announced by `announceResult`, which knows the
+    // own region gets nothing. What a drop did is described by `describeResult`, which knows the
     // session before and after.
     const announcements = {
       onDragStart({ active }) {
@@ -532,7 +635,7 @@ export class Main extends React.Component {
           },
         }}
       >
-        <MainContainer>
+        <MainContainer ref={this.rootRef} onKeyDown={this.moveToDropAreaOnTab}>
           <PreviewPrompt className="prompt" prompt={prompt} />
 
           {mode === 'gather' && <div style={visuallyHidden}>{describeIntro(t, announcementConfig, announcementValue)}</div>}
@@ -558,6 +661,7 @@ export class Main extends React.Component {
                 selectedAnswer={this.state.selectedAnswer}
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
+                onTargetFocus={this.onTargetFocus}
                 eliminatedChoices={eliminatedChoices}
                 maskingMode={maskingMode}
               />
@@ -572,6 +676,7 @@ export class Main extends React.Component {
                 selectedAnswer={this.state.selectedAnswer}
                 onChoiceClick={this.onChoiceClick}
                 onPlacementClick={this.onPlacementClick}
+                poolStop={!!this.state.selectedAnswer && !this.state.draggingElement}
                 eliminatedChoices={eliminatedChoices}
                 eliminatedText={eliminatedText}
               />

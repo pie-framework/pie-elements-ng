@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Ateb {id}',
   dragInstructionsA11y: 'Pwyswch ENTER i ddewis.',
   answerChoiceA11y: 'Opsiwn ateb: {choice}',
-  answerChoiceInDropAreaA11y: 'Opsiwn ateb: {choice} yn ardal gollwng gwrthrych {number} {text}',
+  inDropAreaA11y: 'yn ardal gollwng gwrthrych {number} {text}',
   introReusableA11y: 'Mae gan y cwestiwn hwn {total} gwrthrych sydd angen paru. Mae gan bob gwrthrych un ardal gollwng ar gyfer un opsiwn ateb. Gellir ailddefnyddio opsiynau ateb. Rhowch opsiwn ateb ym mhob ardal gollwng.',
   introNotReusableA11y: 'Mae gan y cwestiwn hwn {total} gwrthrych sydd angen paru. Mae gan bob gwrthrych un ardal gollwng ar gyfer un opsiwn ateb. Ni ellir ailddefnyddio opsiynau ateb. Rhowch opsiwn ateb ym mhob ardal gollwng.',
   keyboardHelpA11y: 'Defnyddiwch TAB i symud rhwng opsiynau ateb ac ardaloedd gollwng, ENTER i ddewis neu ollwng, ac ESC i ganslo.',

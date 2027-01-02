@@ -54,8 +54,11 @@ const target = (element: any, id: string) => targets(element).find((choice) => c
 
 const poolTile = (name: string) => screen.getByRole('button', { name: `Answer choice: ${name}` });
 
-// A response area is a button while it is empty and a choice is selected, and a group otherwise.
-const area = (name: string) => screen.queryByRole('button', { name }) ?? screen.getByRole('group', { name });
+// A response area is a button while it is empty and a choice is selected; otherwise it has no role, and is
+// found in its prompt's row.
+const area = (name: string) =>
+  screen.queryByRole('button', { name }) ??
+  (screen.getByText(name).parentElement?.querySelector('[data-drop-area]') as HTMLElement);
 
 const placed = (element: any) =>
   Object.entries(element.session.value as Record<string, number | undefined>)

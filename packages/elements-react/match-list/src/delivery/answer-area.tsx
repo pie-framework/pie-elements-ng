@@ -10,7 +10,7 @@ import DragAndDropAnswer from './answer.js';
 import { placedAnswerMaskingId } from '@pie-lib/drag';
 import { color } from '@pie-lib/render-ui';
 import { sanitizeModelHtml } from '@pie-element/shared-utils';
-import { describeChoiceTile, describeObject } from './announcements.js';
+import { describeChoiceTile, describeDropAreaContext, describeObject } from './announcements.js';
 import { visuallyHidden } from './visually-hidden.js';
 
 // matches the min width of the answer entries (see AnswerContainer in ./answer), so the two columns
@@ -69,6 +69,7 @@ export class AnswerArea extends React.Component {
     selectedAnswer: PropTypes.object,
     onChoiceClick: PropTypes.func,
     onPlacementClick: PropTypes.func,
+    onTargetFocus: PropTypes.func,
     t: PropTypes.func.isRequired,
     /** The answer-masking ids the answer eliminator blocks; a placed answer's comes from `placedAnswerMaskingId`. */
     eliminatedChoices: PropTypes.arrayOf(PropTypes.string),
@@ -151,6 +152,7 @@ export class AnswerArea extends React.Component {
       selectedAnswer,
       onChoiceClick,
       onPlacementClick,
+      onTargetFocus,
       t,
       model,
       eliminatedChoices = [],
@@ -178,6 +180,8 @@ export class AnswerArea extends React.Component {
                 <Arrow />
               </ArrowEntry>
 
+              {/* After the object's text and before the answer placed here: what the drop area holds. */}
+              <span style={visuallyHidden}>{reading.dropArea}</span>
               <DragAndDropAnswer
                 className="answer"
                 index={index}
@@ -197,10 +201,10 @@ export class AnswerArea extends React.Component {
                 selectedAnswer={selectedAnswer}
                 onSelectClick={onChoiceClick}
                 onPlacementClick={onPlacementClick}
-                ariaLabel={isEmpty(sessionAnswer) ? undefined : describeChoiceTile(t, model.config, sessionAnswer.id, id)}
+                onTargetFocus={onTargetFocus}
+                ariaLabel={isEmpty(sessionAnswer) ? undefined : describeChoiceTile(t, model.config, sessionAnswer.id)}
+                ariaDescription={isEmpty(sessionAnswer) ? undefined : describeDropAreaContext(t, model.config, id)}
               />
-              {/* A filled drop area is already named by its tile; only the empty state needs saying. */}
-              {isEmpty(sessionAnswer) && <span style={visuallyHidden}>{reading.dropArea}</span>}
             </Row>
           );
         })}

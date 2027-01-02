@@ -4,7 +4,7 @@ export default {
   answerA11y: 'Răspunsul {id}',
   dragInstructionsA11y: 'Apăsați ENTER pentru a selecta.',
   answerChoiceA11y: 'Variantă de răspuns: {choice}',
-  answerChoiceInDropAreaA11y: 'Variantă de răspuns: {choice} în zona de plasare a obiectului {number} {text}',
+  inDropAreaA11y: 'în zona de plasare a obiectului {number} {text}',
   introReusableA11y: 'Această întrebare are {total} obiecte care necesită o pereche. Fiecare obiect are o zonă de plasare pentru o variantă de răspuns. Variantele de răspuns pot fi reutilizate. Plasați o variantă de răspuns în fiecare zonă de plasare.',
   introNotReusableA11y: 'Această întrebare are {total} obiecte care necesită o pereche. Fiecare obiect are o zonă de plasare pentru o variantă de răspuns. Variantele de răspuns nu pot fi reutilizate. Plasați o variantă de răspuns în fiecare zonă de plasare.',
   keyboardHelpA11y: 'Folosiți TAB pentru a vă deplasa între variantele de răspuns și zonele de plasare, ENTER pentru a selecta sau a plasa și ESC pentru a anula.',

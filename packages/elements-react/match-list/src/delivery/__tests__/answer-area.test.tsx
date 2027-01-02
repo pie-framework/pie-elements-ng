@@ -7,6 +7,7 @@ import { defaultTheme } from '@pie-lib/test-utils';
 
 import { catalogs } from '../../i18n/index.js';
 import AnswerArea from '../answer-area';
+import { placedAnswerMaskingId } from '@pie-lib/drag';
 
 const theme = defaultTheme;
 
@@ -49,19 +50,26 @@ const renderAnswerArea = (extras?: any) =>
   );
 
 describe('AnswerArea response areas', () => {
-  it('are groups named by their prompts while nothing is selected', () => {
-    renderAnswerArea();
+  it('read the object text once, then what the drop area holds, while nothing is selected (rows 2-4)', () => {
+    const { container } = renderAnswerArea();
 
-    const empty = screen.getByRole('group', { name: 'Prompt one' });
-    expect(empty).toHaveAttribute('tabindex', '-1');
-    expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
+    // The prompt text is already read as the object's own text; an area named by it would read it again.
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(container.querySelector('[aria-labelledby]')).toBeNull();
 
-    const filled = screen.getByRole('group', { name: 'Prompt two' });
-    // Named after the choice and where it sits (spec row 7), without dnd-kit's "draggable".
-    const tile = within(filled).getByRole('button', {
-      name: 'Answer choice: Answer four in drop area for Object 2 Prompt two',
-    });
+    const contains = screen.getByText('Drop area 2 contains the answer choice Answer four');
+    // Named after the choice alone, without dnd-kit's "draggable"; where it sits is its description,
+    // read with it on focus (row 7).
+    const tile = screen.getByRole('button', { name: 'Answer choice: Answer four' });
+    expect(contains.compareDocumentPosition(tile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Prompt two').compareDocumentPosition(contains) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tile).toHaveAccessibleDescription(/^in drop area for Object 2 Prompt two\. /);
     expect(tile).not.toHaveAttribute('aria-roledescription');
+    // The description is not text of its own in the reading order.
+    expect(screen.queryByText(/in drop area for Object 2/)).not.toBeVisible();
+
+    expect(screen.getByText('Drop area 1 is empty')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Prompt one' })).not.toBeInTheDocument();
   });
 
   it('make an empty area a button named by its prompt once a choice is selected', () => {
@@ -70,7 +78,7 @@ describe('AnswerArea response areas', () => {
     const empty = screen.getByRole('button', { name: 'Prompt one' });
     expect(empty).toHaveAttribute('tabindex', '0');
     expect(within(empty).queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Prompt two' })).toBeInTheDocument();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 
   it('place the selection with Enter, Space or a click on the empty area', () => {
@@ -86,26 +94,35 @@ describe('AnswerArea response areas', () => {
     expect(onPlacementClick).toHaveBeenCalledWith({ type: 'drop-zone', promptId: 1, instanceId: '1' });
   });
 
+  it('leave the pick-up instructions off a placed answer the answer eliminator blocks', () => {
+    renderAnswerArea({ eliminatedChoices: [placedAnswerMaskingId(2)] });
+
+    const tile = screen.getByRole('button', { name: 'Answer choice: Answer four' });
+    expect(tile).toHaveAccessibleDescription('in drop area for Object 2 Prompt two.');
+  });
+
   it('leave a placed answer without drag semantics while disabled', () => {
     renderAnswerArea({ disabled: true });
 
-    const filled = screen.getByRole('group', { name: 'Prompt two' });
-    expect(filled).toHaveTextContent('Answer four');
-    expect(within(filled).queryByRole('button')).not.toBeInTheDocument();
-    expect(filled.querySelector('[aria-roledescription]')).toBeNull();
+    expect(screen.getByText('Drop area 2 contains the answer choice Answer four')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(document.querySelector('[aria-roledescription]')).toBeNull();
   });
 
   it('keep a placed answer selectable by click', () => {
     const onChoiceClick = vi.fn();
     renderAnswerArea({ onChoiceClick });
 
-    fireEvent.click(screen.getByRole('group', { name: 'Prompt two' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer choice: Answer four' }));
 
     expect(onChoiceClick).toHaveBeenCalledWith(expect.objectContaining({ type: 'target', id: 4, promptId: 2 }));
   });
 
   it('take label ids from the instance id, so two instances do not share them', () => {
-    const { container } = renderAnswerArea();
+    const { container } = renderAnswerArea({
+      session: { value: {} },
+      selectedAnswer: { type: 'answer', id: 3, instanceId: '1' },
+    });
     const ids = [...container.querySelectorAll('[aria-labelledby]')].map((node) => node.getAttribute('aria-labelledby'));
 
     expect(ids).toEqual(['1-prompt-label-1', '1-prompt-label-2']);

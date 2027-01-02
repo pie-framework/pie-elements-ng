@@ -6,8 +6,11 @@ export default {
   dragInstructionsA11y: 'Press ENTER to select.',
   /** Name of a focused answer choice in the pool; `{choice}` is its text. */
   answerChoiceA11y: 'Answer choice: {choice}',
-  /** Name of a focused answer choice that sits in a drop area; `{number}` and `{text}` name the object. */
-  answerChoiceInDropAreaA11y: 'Answer choice: {choice} in drop area for Object {number} {text}',
+  /**
+   * Description of an answer choice that sits in a drop area, read after its name on focus; `{number}`
+   * and `{text}` name the object.
+   */
+  inDropAreaA11y: 'in drop area for Object {number} {text}',
 
   /** Read before the objects: `{total}` objects, then whether answer choices can be reused. */
   introReusableA11y:

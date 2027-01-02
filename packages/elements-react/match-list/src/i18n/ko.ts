@@ -4,7 +4,7 @@ export default {
   answerA11y: '답 {id}',
   dragInstructionsA11y: '선택하려면 ENTER를 누르세요.',
   answerChoiceA11y: '답안 선택지: {choice}',
-  answerChoiceInDropAreaA11y: '답안 선택지: {choice}, 개체 {number} {text}의 놓기 영역에 있음',
+  inDropAreaA11y: '개체 {number} {text}의 놓기 영역에 있음',
   introReusableA11y: '이 문제에는 짝을 찾아야 하는 개체가 {total}개 있습니다. 각 개체에는 답안 선택지 하나를 놓을 수 있는 놓기 영역이 하나씩 있습니다. 답안 선택지는 다시 사용할 수 있습니다. 모든 놓기 영역에 답안 선택지를 놓으세요.',
   introNotReusableA11y: '이 문제에는 짝을 찾아야 하는 개체가 {total}개 있습니다. 각 개체에는 답안 선택지 하나를 놓을 수 있는 놓기 영역이 하나씩 있습니다. 답안 선택지는 다시 사용할 수 없습니다. 모든 놓기 영역에 답안 선택지를 놓으세요.',
   keyboardHelpA11y: '답안 선택지와 놓기 영역 사이를 이동하려면 TAB, 선택하거나 놓으려면 ENTER, 취소하려면 ESC를 사용하세요.',

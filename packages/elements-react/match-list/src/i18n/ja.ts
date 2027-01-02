@@ -4,7 +4,7 @@ export default {
   answerA11y: '解答 {id}',
   dragInstructionsA11y: '選択するには ENTER を押します。',
   answerChoiceA11y: '解答の選択肢：{choice}',
-  answerChoiceInDropAreaA11y: '解答の選択肢：{choice}（オブジェクト {number} {text} のドロップ領域内）',
+  inDropAreaA11y: 'オブジェクト {number} {text} のドロップ領域内',
   introReusableA11y: 'この問題には、対応づけが必要なオブジェクトが {total} 個あります。各オブジェクトには、解答の選択肢を 1 つ置けるドロップ領域が 1 つあります。解答の選択肢は再利用できます。すべてのドロップ領域に解答の選択肢を置いてください。',
   introNotReusableA11y: 'この問題には、対応づけが必要なオブジェクトが {total} 個あります。各オブジェクトには、解答の選択肢を 1 つ置けるドロップ領域が 1 つあります。解答の選択肢は再利用できません。すべてのドロップ領域に解答の選択肢を置いてください。',
   keyboardHelpA11y: '解答の選択肢とドロップ領域の間を移動するには TAB、選択または配置するには ENTER、キャンセルするには ESC を使います。',
