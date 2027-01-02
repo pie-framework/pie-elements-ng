@@ -36,6 +36,26 @@ export const getTickValues = (prop) => {
   return [];
 };
 
+// The y-axis ticks reach Y_TICK_LENGTH left of the axis, and each label ends Y_LABEL_GAP past its tick.
+export const Y_TICK_LENGTH = 10;
+export const Y_LABEL_GAP = 3;
+
+// Advance widths, in px, of the 14px tick label font: the widest of Roboto and the fonts a page falls
+// back to without it (Arial, Times), so room sized from them never cuts a label short.
+const DIGIT_WIDTH = 7.9;
+const MINUS_WIDTH = 4.7;
+const POINT_WIDTH = 3.9;
+
+/** About how wide a tick label is drawn, from the characters it shows. */
+export const tickLabelWidth = (value: number): number =>
+  String(value)
+    .split('')
+    .reduce((width, char) => width + (char === '-' ? MINUS_WIDTH : char === '.' ? POINT_WIDTH : DIGIT_WIDTH), 0);
+
+/** How far left of the y-axis its widest label reaches, tick included. */
+export const yLabelsReach = (values?: readonly number[] | null): number =>
+  Y_TICK_LENGTH + Y_LABEL_GAP + Math.max(0, ...(values || []).map(tickLabelWidth));
+
 export const countWords = (label) => {
   if (label == null || isEmpty(label)) {
     return 1;

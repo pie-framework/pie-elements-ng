@@ -4,7 +4,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import * as vx from '@visx/grid';
 import { types } from '@pie-lib/plot';
-import { getTickValues } from './utils.js';
+import { getTickValues, Y_LABEL_GAP, yLabelsReach } from './utils.js';
 
 export class Grid extends React.Component {
   static propTypes = {
@@ -31,20 +31,8 @@ export class Grid extends React.Component {
       step: domain.labelStep,
     }).filter((value) => columnTickValues.includes(value));
 
-    const minValueLength =
-      (rowTickLabelValues.length &&
-        Math.min(...rowTickLabelValues)
-          .toString()
-          .replace(/[.-]/g, '').length) ||
-      1;
-    const maxValueLength =
-      (rowTickLabelValues.length &&
-        Math.max(...rowTickLabelValues)
-          .toString()
-          .replace(/[.-]/g, '').length) ||
-      1;
-
-    const rowLabelLength = Math.max(minValueLength, maxValueLength) * 9 + 22;
+    // the gridlines break behind the y-axis labels, a few px wider than the widest of them
+    const rowLabelLength = yLabelsReach(rowTickLabelValues) + Y_LABEL_GAP;
     const horizontalDistanceToZero = scale.x(0);
     const verticalDistanceToZero = scale.y(0);
     const columnLabelLength = 28;
