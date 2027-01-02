@@ -198,6 +198,43 @@ describe('SessionEchoes', () => {
     expect(attempt).toEqual({ id: 's1' });
   });
 
+  describe.each(['pie-item-player', 'pie-player'])('in a %s', (tag) => {
+    const inPlayer = (id: string) => {
+      const player = Object.assign(document.createElement(tag), { session: { id, data: [] as object[] } });
+      const element = player.appendChild(document.createElement('div'));
+      return { player, echoes: new SessionEchoes(element) };
+    };
+
+    it('leaves a new attempt empty', () => {
+      const { player, echoes } = inPlayer('attempt-1');
+      const session = { id: 'm1' };
+      echoes.receive(session);
+      echoes.change(session, change('12'));
+
+      player.session = { id: 'attempt-2', data: [] };
+      const attempt = { id: 'm1' };
+      echoes.receive(attempt);
+      expect(attempt).toEqual({ id: 'm1' });
+    });
+
+    it.each(['attempt-1', ''])('keeps typed answers over a late copy of the same attempt with id "%s"', (id) => {
+      const { player, echoes } = inPlayer('attempt-1');
+      const session = { id: 'm1' };
+      echoes.receive(session);
+      echoes.change(session, change('12'));
+
+      player.session = { id, data: [] };
+      const late = { id: 'm1' };
+      echoes.receive(late);
+      expect(late).toEqual({ id: 'm1', ...change('12') });
+
+      player.session = { id: 'attempt-2', data: [] };
+      const attempt = { id: 'm1' };
+      echoes.receive(attempt);
+      expect(attempt).toEqual({ id: 'm1' });
+    });
+  });
+
   it('keeps recognizing late echoes after the host re-sent the object the element writes to', () => {
     const { echoes, session } = typed('1', '12');
     const late = { id: 's1', answers: answers('1') };

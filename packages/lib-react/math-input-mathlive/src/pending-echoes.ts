@@ -88,15 +88,22 @@ const sessionKey = ({ answers, response }: MathAnswers = {}): string => signatur
  * moment it was replaced. A player hands each state back at once while a host behind it returns its
  * copies later, so echoes come in any order and the latest state coming back ends none of them.
  *
- * Typed answers win over a reset. A reset equals the state before the first key when that had no
- * answers either, so it is taken for an echo, and shows the typed answers, until that state expires.
- * The latest state coming back does not shorten this: a host can still hold a copy from before it.
+ * A new attempt is no echo: the player around the element then holds a session with another id, while
+ * a late copy keeps the id. Without that id, typed answers win over a reset. A reset equals the state
+ * before the first key when that had no answers either, so it is taken for an echo, and shows the
+ * typed answers, until that state expires. The latest state coming back does not shorten this: a host
+ * can still hold a copy from before it.
  */
 export class SessionEchoes {
   private pending = new PendingEchoes();
   private latest: MathAnswers | undefined = undefined;
   /** The id last seen: a host can give the object the element writes to another one. */
   private sessionId: string | undefined = undefined;
+  /** The id of the player's session that the element's session came from. */
+  private attemptId: string | undefined = undefined;
+
+  /** `element` is the math element, whose player tells one attempt from another. */
+  constructor(private element?: Element) {}
 
   /** Write the student's changes into the element's session. */
   change(session: MathSession, changes: MathAnswers): void {
@@ -104,6 +111,8 @@ export class SessionEchoes {
       this.clear();
     }
 
+    // The player can hold the next attempt before the element receives it, so an id stays as received.
+    this.attemptId ??= this.playerSessionId();
     this.pending.push(sessionKey(session));
     Object.assign(session, changes);
     this.sessionId = session.id;
@@ -119,9 +128,12 @@ export class SessionEchoes {
   receive(next: MathSession | null | undefined): void {
     const key = next ? sessionKey(next) : undefined;
     const latestKey = this.latest && sessionKey(this.latest);
-    const sameSession = this.isSameSession(next);
+    const attemptId = this.playerSessionId();
+    const newAttempt = !!attemptId && !!this.attemptId && attemptId !== this.attemptId;
+    const sameSession = !newAttempt && this.isSameSession(next);
 
     this.sessionId = next?.id;
+    this.attemptId = attemptId ?? this.attemptId;
 
     if (!next || !this.latest || !sameSession) {
       this.clear();
@@ -143,6 +155,13 @@ export class SessionEchoes {
   clear(): void {
     this.pending.clear();
     this.latest = undefined;
+  }
+
+  /** A player without an id, or with an empty one, does not tell attempts apart. */
+  private playerSessionId(): string | undefined {
+    const player = this.element?.closest<Element & { session?: { id?: string } }>('pie-item-player, pie-player');
+
+    return player?.session?.id || undefined;
   }
 
   private isSameSession(session: MathSession | null | undefined): boolean {

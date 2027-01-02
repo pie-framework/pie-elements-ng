@@ -134,6 +134,24 @@ describe('math-templated session set while the answer box is shown', () => {
     expect(shown(el)).toEqual({ r0: '', r1: '' });
   });
 
+  it('opens a new attempt empty right after the first keys when the player has another session id', async () => {
+    const el = await mount(model, { id: 's' }, 2);
+    const player = Object.assign(document.createElement('pie-item-player'), { session: { id: 'attempt-1' } });
+    document.body.appendChild(player).appendChild(el);
+    await vi.waitFor(() => expect(fields(el)).toHaveLength(2));
+    el.session = { id: 's' };
+    await type(el, '1');
+    await type(el, '2');
+
+    player.session = { id: 'attempt-2' };
+    el.session = { id: 's' };
+    await settle();
+    expect(shown(el)).toEqual({ r0: '', r1: '' });
+
+    await type(el, '7');
+    expect(el.session.answers?.r0.value).toBe('7');
+  });
+
   it.each([
     ['', undefined],
     [', after a player set a copy of the latest one', (session: Session) => structuredClone(session)],

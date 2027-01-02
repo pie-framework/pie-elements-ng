@@ -135,6 +135,24 @@ describe('math-inline session set while the answer box is shown', () => {
     expect(shown(el)).toEqual({ r1: '', r2: '' });
   });
 
+  it('opens a new attempt empty right after the first keys when the player has another session id', async () => {
+    const el = await mount(model('Advanced Multi'), { id: 's' }, 1);
+    const player = Object.assign(document.createElement('pie-item-player'), { session: { id: 'attempt-1' } });
+    document.body.appendChild(player).appendChild(el);
+    await vi.waitFor(() => expect(fields(el)).toHaveLength(1));
+    el.session = { id: 's' };
+    await type(el, '1');
+    await type(el, '2');
+
+    player.session = { id: 'attempt-2' };
+    el.session = { id: 's' };
+    await settle();
+    expect(shown(el)).toEqual({ r1: '', r2: '' });
+
+    await type(el, '7');
+    expect(el.session.answers?.r1.value).toBe('7');
+  });
+
   it.each([
     ['', undefined],
     [', after a player set a copy of the latest one', (session: Session) => structuredClone(session)],

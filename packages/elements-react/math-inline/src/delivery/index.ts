@@ -79,7 +79,7 @@ export default class MathInline extends HTMLElement {
       { delayMs: 1000 },
     );
     this.sessionChangedEventCaller = () => this._sessionNotifier.notify();
-    this._sessionEchoes = new SessionEchoes();
+    this._sessionEchoes = new SessionEchoes(this);
     // The rendered Main once React commits it, and the focus calls waiting for that.
     this._main = null;
     this._mainWaiters = [];

@@ -35,7 +35,7 @@ export default class MathTemplated extends HTMLElement {
       { delayMs: 1000 },
     );
     this.sessionChangedEventCaller = () => this._sessionNotifier.notify();
-    this._sessionEchoes = new SessionEchoes();
+    this._sessionEchoes = new SessionEchoes(this);
   }
 
   set model(m) {
