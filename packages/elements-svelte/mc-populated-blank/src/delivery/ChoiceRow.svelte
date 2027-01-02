@@ -1,6 +1,7 @@
 <script lang="ts">
-import { sanitizeModelHtml, wrapBareFlexText } from '@pie-element/shared-utils';
+import { sanitizeModelHtml } from '@pie-element/shared-utils';
 import { catalogs } from '../i18n/index.js';
+import { choiceContent } from './choiceContent.js';
 
 interface Choice {
   id: string;
@@ -20,6 +21,7 @@ let {
   instanceId,
   radioGroupName,
   language,
+  readsMarkedHiddenText = false,
 }: {
   choice: Choice;
   choiceMode?: 'text' | 'image';
@@ -31,10 +33,17 @@ let {
   instanceId: string;
   radioGroupName: string;
   language?: string;
+  /** Whether the player's read-aloud reads the label when it is hidden from screen readers. */
+  readsMarkedHiddenText?: boolean;
 } = $props();
 
 /** `language` is the chrome language, resident before this renders. */
 const i18n = $derived(catalogs.forLocale(language));
+
+const showsImage = $derived(choiceMode === 'image' && !!choice.imageUrl);
+const imageAlt = $derived(choice.imageAlt || i18n.t('choiceImage', { id: choice.id }));
+const label = $derived(choiceContent(choice.labelHtml ?? '', readsMarkedHiddenText));
+const radioName = $derived(showsImage ? imageAlt : label.name);
 </script>
 
 <div
@@ -47,15 +56,16 @@ const i18n = $derived(catalogs.forLocale(language));
       class="choice-tile pie-choice-tile"
     >
       <span class="choice-tile-content pie-choice-tile-content">
-        {#if choiceMode === 'image' && choice.imageUrl}
+        {#if showsImage}
           <img
             src={choice.imageUrl}
-            alt={choice.imageAlt || i18n.t('choiceImage', { id: choice.id })}
+            alt={imageAlt}
+            aria-hidden="true"
             class="choice-image pie-choice-image"
             style="max-width:min(100%, var(--mpb-choice-image-max-width, 9.375rem));max-height:var(--mpb-choice-image-max-height, 9.375rem);"
           />
         {:else}
-          <span class="choice-html pie-choice-label">{@html wrapBareFlexText(sanitizeModelHtml(choice.labelHtml), 'choice-html-text')}</span>
+          <span class="choice-html pie-choice-label">{@html sanitizeModelHtml(label.html)}</span>
         {/if}
       </span>
       <input
@@ -63,6 +73,7 @@ const i18n = $derived(catalogs.forLocale(language));
         name={radioGroupName}
         id={`${instanceId}-opt-${choice.id}`}
         value={choice.id}
+        aria-label={radioName}
         checked={isSelected}
         disabled={isDisabled}
         class="choice-radio-bottom pie-choice-radio pie-choice-radio-bottom"
@@ -74,20 +85,22 @@ const i18n = $derived(catalogs.forLocale(language));
       name={radioGroupName}
       id={`${instanceId}-opt-${choice.id}`}
       value={choice.id}
+      aria-label={radioName}
       checked={isSelected}
       disabled={isDisabled}
       class="choice-radio-inline pie-choice-radio pie-choice-radio-inline"
     />
     <label for={`${instanceId}-opt-${choice.id}`} class="choice-label-wrap pie-choice-label-wrap">
-      {#if choiceMode === 'image' && choice.imageUrl}
+      {#if showsImage}
         <img
           src={choice.imageUrl}
-          alt={choice.imageAlt || i18n.t('choiceImage', { id: choice.id })}
+          alt={imageAlt}
+          aria-hidden="true"
           class="choice-image pie-choice-image"
           style="max-height:var(--mpb-choice-image-max-height, 5rem);"
         />
       {:else}
-        <span class="choice-html pie-choice-label">{@html wrapBareFlexText(sanitizeModelHtml(choice.labelHtml), 'choice-html-text')}</span>
+        <span class="choice-html pie-choice-label">{@html sanitizeModelHtml(label.html)}</span>
       {/if}
     </label>
   {/if}

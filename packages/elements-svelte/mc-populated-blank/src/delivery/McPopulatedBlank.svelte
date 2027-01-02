@@ -6,6 +6,7 @@
       session: { type: 'Object' },
       options: { type: 'Object' },
       interfaceLocale: { type: 'String' },
+      readsMarkedHiddenText: { type: 'Boolean' },
       onSessionChange: {},
       onAudioStarted: {},
       onAudioEnded: {},
@@ -45,6 +46,7 @@ let {
   model,
   session,
   interfaceLocale = undefined,
+  readsMarkedHiddenText = false,
   onSessionChange,
   onAudioStarted,
   onAudioEnded,
@@ -55,6 +57,8 @@ let {
   options?: any;
   /** The locale the player publishes; the element shell sets it. */
   interfaceLocale?: string;
+  /** Whether the player's read-aloud reads the choice labels when hidden; the element sets it. */
+  readsMarkedHiddenText?: boolean;
   onSessionChange?: (session: any) => void;
   onAudioStarted?: () => void;
   onAudioEnded?: () => void;
@@ -452,6 +456,7 @@ $effect(() => {
           {instanceId}
           {radioGroupName}
           language={language.current}
+          {readsMarkedHiddenText}
         />
       {/each}
     </div>

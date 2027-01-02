@@ -132,6 +132,110 @@ describe('ChoiceRow — radio target size', () => {
   });
 });
 
+/** Text and images a screen reader meets outside the radio. */
+const exposedContent = (row: Element) => {
+  const found: string[] = [];
+  const visit = (node: Node) => {
+    if (node instanceof Element) {
+      if (node.matches('[aria-hidden="true"], [hidden], [style*="display:none"], input')) return;
+      if (node.matches('img')) found.push(node.getAttribute('alt') ?? '');
+    } else if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+      found.push(node.textContent.trim());
+    }
+    node.childNodes.forEach(visit);
+  };
+  visit(row);
+  return found;
+};
+const radioName = (row: Element) => row.querySelector('input')?.getAttribute('aria-label');
+
+describe.each([false, true])(
+  'ChoiceRow — a choice is exposed once (isHorizontal=%s)',
+  (isHorizontal) => {
+    const mountHtml = (labelHtml: string, readsMarkedHiddenText = true) =>
+      mountRow({ ...BASE, isHorizontal, readsMarkedHiddenText, choice: { id: 'c', labelHtml } });
+
+    it.each([
+      ['bare text', 'teapot', 'teapot'],
+      ['a paragraph', '<p>Look  at\n it</p>', 'Look at it'],
+      ['blocks and line breaks', '<p>one</p><p>two<br>three</p>', 'one two three'],
+      ['inline markup inside a word', '<b>in</b>side', 'inside'],
+      [
+        'separate screen reader text',
+        '<span aria-hidden="true">s i d e</span><span class="sr-only">side</span>',
+        'side',
+      ],
+      ['an image', '<img src="a.png" alt="A cat">', 'A cat'],
+      ['text around an image', '<p>Big <img src="a.png" alt="cat"> here</p>', 'Big cat here'],
+      ['a decorative image', '<p><img src="a.png" alt="">cat</p>', 'cat'],
+      ['unrendered content', 'cat<span hidden>dog</span><i style="display:none">cow</i>', 'cat'],
+    ])('names the radio from %s', (_case, labelHtml, name) => {
+      const row = mountHtml(labelHtml);
+      expect(radioName(row)).toBe(name);
+      expect(exposedContent(row)).toEqual([]);
+    });
+
+    it('names the radio from the image of an image choice', () => {
+      const row = mountRow({ ...BASE, isHorizontal, choice: CHOICE_IMG, choiceMode: 'image' });
+      expect(radioName(row)).toBe('A cat');
+      expect(exposedContent(row)).toEqual([]);
+    });
+
+    // A read-aloud that skips hidden text would otherwise fall silent on the choice.
+    it('leaves the label to name the radio while read-aloud cannot read it hidden', () => {
+      const row = mountHtml('<p>Look</p>', false);
+      expect(radioName(row)).toBeNull();
+      expect(exposedContent(row)).toEqual(['Look']);
+      expect(row.querySelector('[data-tts-read]')).toBeNull();
+    });
+
+    it('keeps text it wraps clear of the variant sheets that size authored spans', () => {
+      const row = mountHtml('Big <img src="a.png" alt="cat">');
+      expect(row.querySelector('.pie-choice-label > span')?.className).toBe('choice-html-text');
+    });
+
+    it('marks what it hides for read-aloud, and leaves authored hiding alone', () => {
+      const row = mountHtml(
+        '<span aria-hidden="true">s i d e</span><span class="sr-only">side</span>'
+      );
+      const [spelled, spoken] = row.querySelectorAll('.pie-choice-label > span');
+      expect(spelled.hasAttribute('data-tts-read')).toBe(false);
+      expect(spoken.hasAttribute('data-tts-read')).toBe(true);
+    });
+
+    // pie-players wraps an image and makes the wrapper focusable while it scrolls.
+    it('hides an image itself, so a wrapper a host puts around it stays exposed', () => {
+      const img = mountHtml('<p>Big <img src="a.png" alt="cat"></p>').querySelector('img');
+      expect(img?.getAttribute('aria-hidden')).toBe('true');
+      expect(img?.parentElement?.closest('[aria-hidden="true"]')).toBeNull();
+    });
+
+    it.each([
+      ['MathML', '<math><mn>2</mn></math>'],
+      ['prefixed MathML', '<m:math><m:mn>2</m:mn></m:math>'],
+      ['TeX', 'x is \\(x^2\\)'],
+      ['dollar TeX', '$$x^2$$'],
+      ['a superscript', '10<sup>2</sup>'],
+      ['a subscript', 'H<sub>2</sub>O'],
+      ['text in another language', '<span lang="es">casa</span>'],
+      ['a list', '<ul><li>one</li><li>two</li></ul>'],
+      [
+        'content its parent hides and it shows',
+        '<p style="visibility: hidden">a<b style="visibility: visible">b</b></p>',
+      ],
+      ['a table', '<table><tbody><tr><td>1</td></tr></tbody></table>'],
+      ['a link', '<a href="https://example.com">more</a>'],
+      ['an image without alt text', 'cat <img src="a.png">'],
+      ['authored ARIA', '<span role="img" aria-label="cat">:3</span>'],
+      ['no readable text', '<p></p>'],
+    ])('leaves the label to name the radio for %s', (_case, labelHtml) => {
+      const row = mountHtml(labelHtml);
+      expect(radioName(row)).toBeNull();
+      expect(row.querySelector('[data-tts-read]')).toBeNull();
+    });
+  }
+);
+
 describe('ChoiceRow — CSS state classes', () => {
   it('applies is-selected and pie-choice-selected when isSelected=true', () => {
     const target = mountRow({ ...BASE, isSelected: true });

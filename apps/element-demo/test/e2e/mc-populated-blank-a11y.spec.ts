@@ -14,7 +14,7 @@
  */
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import {
   deliveryContainer,
   openDeliverRoute,
@@ -70,6 +70,43 @@ test('axe: no violations in gather mode after selecting a choice', async ({ page
     .analyze();
 
   expect(results.violations).toEqual([]);
+});
+
+/** Answers as a player whose read-aloud reads text marked `data-tts-read`; the demo app has none. */
+function answerReadAloudContext(page: Page) {
+  return page.addInitScript(() => {
+    document.addEventListener('context-request', (event) => {
+      const request = event as Event & { context?: unknown; callback?: (value: unknown) => void };
+      if (request.context !== Symbol.for('pie.readAloud')) return;
+      event.stopPropagation();
+      request.callback?.({ readsMarkedHiddenText: true });
+    });
+  });
+}
+
+// A native label's text stays in the accessibility tree next to the radio it names, so a screen
+// reader reads the choice twice in browse mode.
+for (const demo of [NO_AUDIO_DEMO, 'variant-sel-r1-plusggg']) {
+  test(`${demo}: each choice is in the accessibility tree once`, async ({ page }) => {
+    await answerReadAloudContext(page);
+    await openDeliverRoute(page, 'mc-populated-blank', demo);
+    await waitForMathRendering(page);
+    const choices = deliveryContainer(page).locator('.pie-choice');
+    await expect(choices.first()).toBeVisible();
+
+    for (const choice of await choices.all()) {
+      const text = (await choice.locator('.pie-choice-label').innerText()).trim();
+      expect(await choice.ariaSnapshot()).toBe(`- radio "${text}"`);
+    }
+  });
+}
+
+test('choice labels stay exposed in a host without the read-aloud context', async ({ page }) => {
+  await openGatherRoute(page);
+  const choice = deliveryContainer(page).locator('.pie-choice').first();
+  const text = (await choice.locator('.pie-choice-label').innerText()).trim();
+  await expect(choice.getByRole('radio', { name: text, exact: true })).toBeVisible();
+  await expect(choice.locator('[aria-hidden="true"]')).toHaveCount(0);
 });
 
 // ---------------------------------------------------------------------------

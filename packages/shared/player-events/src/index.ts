@@ -67,3 +67,5 @@ export {
   resolveIdleSaveDelay,
   subscribeIdleSaveDelay,
 } from './idle-save-delay.js';
+
+export { subscribeReadsMarkedHiddenText } from './read-aloud.js';
