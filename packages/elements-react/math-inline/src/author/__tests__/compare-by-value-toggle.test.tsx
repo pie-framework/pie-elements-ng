@@ -46,6 +46,13 @@ describe('authoring: Compare Numbers By Value checkbox', () => {
   });
 
   it('shows when the host enables it', async () => {
-    expect(await renderLabels({ compareNumbersByValue: { enabled: true, label: LABEL } } as any)).toContain(LABEL);
+    expect(await renderLabels({ compareNumbersByValue: { enabled: true } } as any)).toContain(LABEL);
+  });
+
+  it('keeps a label the host sets', async () => {
+    const labels = await renderLabels({ compareNumbersByValue: { enabled: true, label: 'Equal value' } } as any);
+
+    expect(labels).toContain('Equal value');
+    expect(labels).not.toContain(LABEL);
   });
 });
