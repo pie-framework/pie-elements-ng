@@ -54,6 +54,11 @@ export default class MathInlineConfigure extends HTMLElement {
     const newConfiguration = {
       ...defaults.configuration,
       ...c,
+      // Off by default, so a host turns it on with `enabled` alone and keeps the default label.
+      compareNumbersByValue: {
+        ...defaults.configuration.compareNumbersByValue,
+        ...c?.compareNumbersByValue,
+      },
     };
 
     this._configuration = newConfiguration;
