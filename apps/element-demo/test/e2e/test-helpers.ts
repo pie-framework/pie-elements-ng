@@ -11,6 +11,12 @@ import { expect, type Page, type Locator } from '@playwright/test';
  */
 export const DND_DRAGGABLE = '[data-dnd-draggable]';
 
+/**
+ * A named response area of image-cloze-association: a group while nothing is selected, a button once
+ * something is and the area is empty.
+ */
+export const ICA_AREA = `:is([role="button"], [role="group"])[aria-label]:not(${DND_DRAGGABLE})`;
+
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
@@ -354,6 +360,37 @@ export async function openDeliverRoute(
   await page.waitForSelector('[data-testid="role-student"], pie-element-player[view="delivery"]', {
     timeout: onDevice ? 30_000 : 20_000,
   });
+}
+
+/**
+ * Open placement-ordering's delivery view with a placement area, which none of its demos has: the
+ * default demo edited in the source tab, without column labels, so the tiles' grid starts at the
+ * first slot.
+ */
+export async function openPlacementArea(page: Page, { layout }: { layout?: 'page' } = {}) {
+  await page.goto('/placement-ordering/source?demo=default');
+  await page.locator('[data-testid="source-editor"]').waitFor({ timeout: 60_000 });
+  const model = await getModelFromSource(page);
+  await updateModelInSource(page, {
+    ...model,
+    placementArea: true,
+    choiceLabel: '',
+    targetLabel: '',
+  });
+  await switchTab(page, 'deliver');
+  if (!layout) return;
+  // A reload would drop the edited model, so the layout changes through the router: a click on
+  // a link, which SvelteKit handles without leaving the page.
+  await page.evaluate((layout) => {
+    const url = new URL(location.href);
+    url.searchParams.set('layout', layout);
+    const link = document.createElement('a');
+    link.href = url.pathname + url.search;
+    document.body.append(link);
+    link.click();
+    link.remove();
+  }, layout);
+  await page.waitForURL(new RegExp(`layout=${layout}`));
 }
 
 /**

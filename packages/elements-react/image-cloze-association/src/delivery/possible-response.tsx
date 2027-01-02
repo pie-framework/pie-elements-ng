@@ -20,6 +20,8 @@ import StaticHTMLSpan from './static-html-span.js';
 
 const TEXT_CHOICE_MARGIN = '4px 6px';
 
+const UNSELECTABLE = { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' } as const;
+
 const BaseContainer: any = styled('div')(() => ({
   position: 'relative',
   // A tile that cannot be dragged, such as one the answer eliminator blocks, says so to the pointer.
@@ -40,6 +42,14 @@ const BaseContainer: any = styled('div')(() => ({
     // This will prevent the context menu from appearing and not allowing other interactions with the image.
     // If interactions with the image in the token will be requested we should handle only the context Menu.
     pointerEvents: 'none',
+  },
+  // Holding a finger still, as before a slow drag, would otherwise select the choice's text or open
+  // iOS's callout. A mouse can still select the text, such as for a dictionary or a highlighter. The
+  // pointer last pressed on the tile decides, since a laptop with a touchscreen has both; until then, the
+  // device's main pointer does.
+  '&.claimsTouch[data-last-pointer]:not([data-last-pointer="mouse"])': UNSELECTABLE,
+  '@media (pointer: coarse)': {
+    '&.claimsTouch:not([data-last-pointer])': UNSELECTABLE,
   },
   '&.textAnswerChoiceStyle': {
     padding: '0 10px',
@@ -115,7 +125,6 @@ const PossibleResponse = ({
   containerStyle = {},
   data,
   getChoiceLabel,
-  onDragBegin,
   answerChoiceTransparency = false,
   isOverlay = false,
   resultNote = null,
@@ -126,7 +135,6 @@ const PossibleResponse = ({
   const rootRef = useRef(null);
   // Not memoized: the name follows the item's language and its drop areas' labels, which the tile cannot see change.
   const label = getChoiceLabel?.(data.value, data.containerIndex, data.id);
-  const longPressTimer = useRef(null);
   const holdsResult = !isOverlay && isResultTile(resultNote, data);
 
   // The tile a keyboard drop leaves the choice on takes focus, so its name, which says what the drop did, is read.
@@ -184,42 +192,6 @@ const PossibleResponse = ({
     }
   };
 
-  const handleTouchEnd = () => {
-    clearTimeout(longPressTimer.current);
-  };
-
-  const handleTouchMove = () => {
-    clearTimeout(longPressTimer.current);
-  };
-
-  const handleTouchStart = (e) => {
-    // A blocked tile never drags, and leaves the touch to the page.
-    if (blocked) return;
-
-    e.preventDefault();
-    longPressTimer.current = setTimeout(() => {
-      if (canDrag && rootRef.current) {
-        onDragBegin(data);
-      }
-    }, 500); // start drag after 500ms (touch and hold duration) for chromebooks and other touch devices
-  };
-
-  useEffect(() => {
-    const node = rootRef.current;
-
-    if (!node) return;
-
-    node.addEventListener('touchstart', handleTouchStart, { passive: false });
-    node.addEventListener('touchend', handleTouchEnd);
-    node.addEventListener('touchmove', handleTouchMove, { passive: false });
-
-    return () => {
-      node.removeEventListener('touchstart', handleTouchStart);
-      node.removeEventListener('touchend', handleTouchEnd);
-      node.removeEventListener('touchmove', handleTouchMove);
-    };
-  }, [canDrag, blocked, data]);
-
   const { isCorrect } = data || {};
   const evaluationStyle = {
     fontSize: 14,
@@ -234,7 +206,15 @@ const PossibleResponse = ({
 
   const masked = maskId !== undefined && !isOverlay;
 
+  const claimsTouch = canDrag && !blocked;
+
+  // Set on the node, since the selection a press starts does not wait for a render.
+  const recordPointer: React.PointerEventHandler<HTMLDivElement> = ({ currentTarget, pointerType }) => {
+    currentTarget.dataset.lastPointer = pointerType;
+  };
+
   const containerClassNames = classNames({
+    claimsTouch,
     inMaskContainer: masked,
     answerChoiceTransparency: answerChoiceTransparency && !isDragging,
     [correctnessClass]: !!correctnessClass,
@@ -247,16 +227,18 @@ const PossibleResponse = ({
   const tile = (
     <BaseContainer
       className={containerClassNames}
-      // A finger on a tile it can drag claims the touch, so the page does not pan under the drag even
-      // when the `touchstart` below cannot be cancelled (during a momentum scroll), and in Safari; the
-      // pool around the tiles leaves the touch to the page.
-      style={{ touchAction: canDrag && !blocked ? 'none' : 'auto', ...containerStyle }}
+      // A finger on a tile it can drag claims the touch, so the page does not pan under the drag; the
+      // pool around the tiles leaves the touch to the page. Never cancel `touchstart` for this: the
+      // browser would send no click, and a tap could not select or place.
+      style={{ touchAction: claimsTouch ? 'none' : 'auto', ...containerStyle }}
       ref={(ref) => {
         rootRef.current = ref;
         setNodeRef(ref);
       }}
       {...(placedMaskId !== undefined && !isOverlay && { [ANSWER_MASKING_PLACED]: placedMaskId })}
       onClick={handleClick}
+      // In the capture phase, since dnd-kit's `listeners` hold the tile's `onPointerDown`.
+      onPointerDownCapture={recordPointer}
       {...listeners}
       {...draggableAttributes(attributes)}
       // The name says what the tile is: "Answer choice: …", with the drop area it sits in.
@@ -294,7 +276,6 @@ PossibleResponse.propTypes = {
   containerStyle: PropTypes.object,
   data: PropTypes.object.isRequired,
   getChoiceLabel: PropTypes.func,
-  onDragBegin: PropTypes.func.isRequired,
   answerChoiceTransparency: PropTypes.bool,
   isOverlay: PropTypes.bool,
   resultNote: PropTypes.object,

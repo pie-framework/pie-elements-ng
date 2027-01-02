@@ -101,14 +101,26 @@ describe('PlacementOrdering without response areas: move buttons', () => {
     expect(onChange).toHaveBeenLastCalledWith(['c', 'b', 'a', 'e', 'd']);
   });
 
-  it('leaves a touch on a button alone, so the browser still sends it a click', () => {
+  it('leaves a touch alone, so the browser still sends a click', () => {
     const { container } = render(<Item onChange={vi.fn()} />);
 
     const onButton = fireEvent.touchStart(tile(container, 'a')!.querySelector('[data-move="earlier"]')!);
     const onTile = fireEvent.touchStart(tile(container, 'a')!);
 
-    expect(onButton).toBe(true); // not default-prevented
-    expect(onTile).toBe(false); // the tile still blocks touch scrolling and long-press
+    // Not default-prevented.
+    expect(onButton).toBe(true);
+    expect(onTile).toBe(true);
+  });
+
+  it.each([
+    [false, 'none', 'none'],
+    [true, 'auto', ''],
+  ])('with disabled=%s sets touch-action %s and user-select "%s" on a tile, so only a draggable one claims the touch', (disabled, touchAction, userSelect) => {
+    const { container } = render(<Item model={modelOf({}, { disabled })} />);
+
+    const { style } = tile(container, 'a')!;
+    expect(style.touchAction).toBe(touchAction);
+    expect(style.userSelect).toBe(userSelect);
   });
 
   it('keeps focus on the object that moved, so a button can be pressed again', async () => {

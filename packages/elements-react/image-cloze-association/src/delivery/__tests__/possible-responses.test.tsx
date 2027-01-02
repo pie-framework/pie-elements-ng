@@ -22,7 +22,7 @@ const renderPool = (extras?: any) =>
   render(
     <ThemeProvider theme={theme}>
       <DndContext>
-        <PossibleResponses canDrag data={choices} onDragBegin={vi.fn()} {...extras} />
+        <PossibleResponses canDrag data={choices} {...extras} />
       </DndContext>
     </ThemeProvider>,
   );

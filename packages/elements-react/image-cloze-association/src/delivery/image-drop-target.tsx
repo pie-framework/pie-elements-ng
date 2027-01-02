@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDroppable } from '@dnd-kit/core';
 import { styled } from '@mui/material/styles';
@@ -38,8 +38,6 @@ const ImageDropTarget = ({
   containerStyle,
   draggingElement,
   getChoiceLabel,
-  onDragAnswerBegin,
-  onDragAnswerEnd,
   showDashedBorder,
   responseAreaFill,
   responseContainerPadding = '10px',
@@ -58,7 +56,6 @@ const ImageDropTarget = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [shouldHaveSmallPadding, setShouldHaveSmallPadding] = useState(false);
-  const dropContainerRef = useRef(null);
   const dropContainerResponsesHeightRef = useRef(null);
 
   const { setNodeRef, isOver } = useDroppable({
@@ -68,22 +65,6 @@ const ImageDropTarget = ({
       onDrop,
     },
   });
-
-  useEffect(() => {
-    const container = dropContainerRef.current;
-
-    if (!container) return;
-
-    const handleTouchStart = (e) => {
-      e.preventDefault();
-    };
-
-    container.addEventListener('touchstart', handleTouchStart, { passive: false });
-
-    return () => {
-      container.removeEventListener('touchstart', handleTouchStart);
-    };
-  }, []);
 
   const isDraggingElement = !!draggingElement.id;
   const hasSelection = !!selectedResponse;
@@ -135,10 +116,7 @@ const ImageDropTarget = ({
 
   return (
     <ResponseContainer
-      ref={(ref) => {
-        dropContainerRef.current = ref;
-        setNodeRef(ref);
-      }}
+      ref={setNodeRef}
       className={containerClasses}
       style={updatedContainerStyle}
       role={role}
@@ -167,8 +145,6 @@ const ImageDropTarget = ({
               blocked={placedMaskId !== undefined && eliminatedChoices.includes(placedMaskId)}
               placedMaskId={placedMaskId}
               getChoiceLabel={getChoiceLabel}
-              onDragBegin={() => onDragAnswerBegin(answer)}
-              onDragEnd={onDragAnswerEnd}
               answerChoiceTransparency={answerChoiceTransparency}
               containerStyle={{
                 padding: imageDropTargetPadding ? imageDropTargetPadding : shouldHaveSmallPadding ? '2px' : '6px 10px',
@@ -193,8 +169,6 @@ ImageDropTarget.propTypes = {
   containerStyle: PropTypes.object.isRequired,
   draggingElement: PropTypes.object.isRequired,
   getChoiceLabel: PropTypes.func,
-  onDragAnswerBegin: PropTypes.func.isRequired,
-  onDragAnswerEnd: PropTypes.func.isRequired,
   onDrop: PropTypes.func.isRequired,
   showDashedBorder: PropTypes.bool,
   responseAreaFill: PropTypes.string,

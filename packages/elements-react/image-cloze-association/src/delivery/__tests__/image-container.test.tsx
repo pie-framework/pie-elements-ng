@@ -31,8 +31,6 @@ const tree = (extras?: any) => (
           draggingElement={{}}
           image={{ src: 'planets.png', width: 400, height: 200 }}
           onAnswerSelect={vi.fn()}
-          onDragAnswerBegin={vi.fn()}
-          onDragAnswerEnd={vi.fn()}
           responseContainers={responseContainers}
           {...extras}
         />
@@ -85,6 +83,14 @@ describe('ImageContainer drop targets', () => {
 
     expect(onPlacementClick).toHaveBeenCalledTimes(3);
     expect(onPlacementClick).toHaveBeenCalledWith(2);
+  });
+
+  it('leave a touch alone, so the browser still sends the click that places the selection', () => {
+    renderImageContainer({ selectedResponse: { id: 'a2', value: 'Venus' } });
+
+    // Not default-prevented.
+    expect(fireEvent.touchStart(screen.getByRole('button', { name: 'Response area 3 of 3' }))).toBe(true);
+    expect(fireEvent.touchStart(screen.getByRole('group', { name: 'Response area 2 of 3' }))).toBe(true);
   });
 
   it('place the selection with Enter on a filled target', () => {

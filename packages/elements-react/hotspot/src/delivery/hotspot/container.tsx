@@ -49,6 +49,9 @@ const BaseContainer: any = styled('div')(({ theme }) => ({
 
 const HiddenFocusable: any = styled('span')({
   position: 'absolute',
+  // In the frame's border, clear of the canvas: iOS VoiceOver touches a button's position before it
+  // sends the click, and a hotspot drawn there would take the touch and be toggled instead.
+  insetInlineStart: -4,
   width: 1,
   height: 1,
   overflow: 'hidden',
@@ -134,21 +137,22 @@ export class Container extends React.Component {
     this.setState({ focusedShapeId: null });
   };
 
+  toggleShape = (shapeId: string, selector: 'Mouse' | 'Keyboard'): void => {
+    const { onSelectChoice, disabled } = this.props;
+
+    if (!disabled) {
+      const shape = this.getAllShapesSorted().find((s) => s.id === shapeId);
+
+      if (shape) {
+        onSelectChoice({ id: shapeId, selected: !this.isSelected(shape), selector });
+      }
+    }
+  };
+
   handleShapeKeyDown: any = (e, shapeId) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-
-      const { onSelectChoice, disabled } = this.props;
-
-      if (!disabled) {
-        const shape = this.getAllShapesSorted().find((s) => s.id === shapeId);
-
-        if (shape) {
-          const selected = this.isSelected(shape);
-
-          onSelectChoice({ id: shapeId, selected: !selected, selector: 'Keyboard' });
-        }
-      }
+      this.toggleShape(shapeId, 'Keyboard');
     }
   };
 
@@ -316,9 +320,12 @@ export class Container extends React.Component {
                 role="button"
                 aria-label={name}
                 aria-pressed={selected}
+                aria-disabled={disabled || undefined}
                 aria-describedby={evaluateText ? descriptionId : undefined}
                 onFocus={() => this.handleShapeFocus(shape.id)}
                 onBlur={this.handleShapeBlur}
+                // Screen readers activate a button with a click: VoiceOver's double-tap sends no key.
+                onClick={() => this.toggleShape(shape.id, 'Mouse')}
                 onKeyDown={(e) => this.handleShapeKeyDown(e, shape.id)}
               />
               {evaluateText && (
