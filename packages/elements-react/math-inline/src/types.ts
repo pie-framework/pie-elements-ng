@@ -244,7 +244,7 @@ export interface MathInlineConfiguration {
   ignoreOrder?: ConfigurePropWithEnabled;
   /** Allow Trailing Zeros configuration; `enabled` shows the control on each response */
   allowTrailingZeros?: ConfigurePropWithEnabled;
-  /** Compare Numbers By Value configuration; `enabled` shows the control on each response */
+  /** Compare Numbers By Value configuration; `enabled` shows the control on each response, hidden by default */
   compareNumbersByValue?: ConfigurePropWithEnabled;
   /** Maximum number of response areas */
   maxResponseAreas?: number;

@@ -113,7 +113,7 @@ export default {
     compareNumbersByValue: {
       settings: false,
       label: 'Compare Numbers By Value',
-      enabled: true,
+      enabled: false,
     },
     maxImageWidth: {
       teacherInstructions: 300,
