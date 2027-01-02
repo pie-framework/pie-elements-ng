@@ -49,9 +49,9 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react-dom"
         update-types: ["version-update:semver-major"]
-      # mathjs 14+ pulls in fraction.js 5, which uses BigInt and `**`. bundler-shared compiles
-      # to es2015, where esbuild lowers `**` to Math.pow, and Math.pow throws on BigInt, so
-      # Number Line never renders. Hold the major until PIE-1006 raises the bundler target.
+      # mathjs 14+ pulls in fraction.js 5, which raises BigInts with `**`. Below es2016 esbuild
+      # lowers `**` to Math.pow, which throws on BigInt. bundler-shared keeps `**` native; hold
+      # the major until the pie-api-aws bundler does too in every environment (PIE-1006).
       - dependency-name: "mathjs"
         update-types: ["version-update:semver-major"]
       # Material UI majors are a planned migration (PIE-974): MUI 9 raises the browser floor, which
