@@ -483,7 +483,7 @@ describe('mathlive-instance', () => {
     });
 
     it('constructs the class when nothing is registered', () => {
-      class MathfieldElement {}
+      class MathfieldElement extends EventTarget {}
 
       vi.stubGlobal('customElements', { get: () => undefined });
 
@@ -493,7 +493,7 @@ describe('mathlive-instance', () => {
     // MathLive's default export wraps a copy in `$$ … $$`, which pasted into a rich-text field as
     // text (PIE-1815).
     it("copies the selection's latex as pie saves it, without MathLive's `$$ … $$`", () => {
-      class MathfieldElement {
+      class MathfieldElement extends EventTarget {
         getValue = vi.fn((range, format) => (format === 'latex' && range[1] === 3 ? '\\frac12<\\gt' : ''));
       }
 
@@ -504,7 +504,7 @@ describe('mathlive-instance', () => {
     });
 
     it('copies the pie macros that MathLive expands in the latex it hands the hook', () => {
-      class MathfieldElement {
+      class MathfieldElement extends EventTarget {
         getValue = vi.fn((_range, format) => (format === 'latex' ? '\\parallelogram ABCD' : ''));
       }
 
@@ -514,6 +514,67 @@ describe('mathlive-instance', () => {
       expect(field.onExport(field, '\\htmlData{pie-macro=parallelogram}{\\unicode{"25B1}}ABCD', [0, 5])).toEqual(
         '\\parallelogram ABCD',
       );
+    });
+
+    describe('a typed ~', () => {
+      const typing = (init) => {
+        class MathfieldElement extends EventTarget {
+          isConnected = true;
+          _mathfield = { inlineShortcutBuffer: [{ keystrokes: ['~'] }] };
+          // MathLive forgets the typed keys on every `insert`.
+          insert = vi.fn(() => {
+            this._mathfield.inlineShortcutBuffer.length = 0;
+          });
+        }
+
+        vi.stubGlobal('customElements', { get: () => undefined });
+        const field = instance.createMathField({ MathfieldElement });
+        const event = new InputEvent('beforeinput', { cancelable: true, ...init });
+
+        field.dispatchEvent(event);
+
+        return { field, event };
+      };
+
+      it("goes in as pie's macro in place of MathLive's accent", () => {
+        const { field, event } = typing({ data: '\\~', inputType: 'insertText' });
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(field.insert).toHaveBeenCalledWith('\\typedTilde', expect.objectContaining({ format: 'latex' }));
+        expect(field.macros.typedTilde).toBeDefined();
+      });
+
+      it('is announced as an edit once the insert is done', () => {
+        vi.useFakeTimers();
+
+        try {
+          const { field } = typing({ data: '\\~', inputType: 'insertText' });
+          const onInput = vi.fn();
+
+          field.addEventListener('input', onInput);
+          expect(onInput).not.toHaveBeenCalled();
+          vi.runAllTimers();
+          expect(onInput).toHaveBeenCalledTimes(1);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
+      it('stays the first key of `~~` and `~=`', () => {
+        const { field } = typing({ data: '\\~', inputType: 'insertText' });
+
+        expect(field._mathfield.inlineShortcutBuffer).toEqual([{ keystrokes: ['~'] }]);
+      });
+
+      it.each([
+        [{ data: '7', inputType: 'insertText' }],
+        [{ data: '\\~', inputType: 'insertFromPaste' }],
+      ])('leaves %o to MathLive', (init) => {
+        const { field, event } = typing(init);
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(field.insert).not.toHaveBeenCalled();
+      });
     });
   });
 });

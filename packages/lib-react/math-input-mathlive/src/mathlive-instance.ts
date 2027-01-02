@@ -1,7 +1,15 @@
 // @ts-nocheck
 
 import { debug } from '@pie-element/shared-utils';
-import { fromMathLive, NEWLINE_EMBED, toAccessibleLatex, toMathLive, withVisibleEmptySlots } from './latex-bridge.js';
+import {
+  fromMathLive,
+  NEWLINE_EMBED,
+  toAccessibleLatex,
+  toMathLive,
+  TYPED_TILDE_COMMAND,
+  withTypedTildes,
+  withVisibleEmptySlots,
+} from './latex-bridge.js';
 import { ROOT_INDEX_CSS, PARALLEL_CSS } from './mf/common-styles.js';
 import { fixLongDivisionWhenReady } from './longdiv.js';
 import { KEYPAD_CARET_CSS } from './mf/inactive-caret.js';
@@ -131,6 +139,10 @@ export const PIE_MACROS = {
   divide: '\\div',
   degree: '^{\\circ}',
   square: '\\unicode{"25A1}',
+
+  // A typed `~` (see TYPED_TILDE_COMMAND in latex-bridge). `expand: false` keeps the name in the
+  // latex MathLive puts on the clipboard.
+  typedTilde: { def: '\\char"7E', captureSelection: true, expand: false },
 
   // Argument-taking commands, kept ONLY so previously authored latex still
   // parses and renders. They are never used for editing: MathLive serialises a
@@ -610,7 +622,7 @@ export function applyStaticMath(element, latex, options = {}) {
     return undefined;
   }
 
-  element.innerHTML = ml.convertLatexToMarkup(withVisibleEmptySlots(toMathLive(source)), {
+  element.innerHTML = ml.convertLatexToMarkup(withVisibleEmptySlots(withTypedTildes(toMathLive(source))), {
     macros: { ...getMacros(), ...(options.macros || {}) },
   });
 
@@ -641,7 +653,7 @@ export function latexToMarkup(latex, options = {}) {
     // Empty groups render as nothing in static markup, so give them a visible
     // box. This covers every static path: keypad labels, mf.Static in display
     // mode, and applyStaticMath.
-    return ml.convertLatexToMarkup(withVisibleEmptySlots(toMathLive(latex)), {
+    return ml.convertLatexToMarkup(withVisibleEmptySlots(withTypedTildes(toMathLive(latex))), {
       ...options,
       macros: { ...getMacros(), ...(options.macros || {}) },
     });
@@ -689,6 +701,39 @@ export function latexToMathMl(latex) {
 const exportLatex = (mathField) => (_mathfield, _latex, range) => fromMathLive(mathField.getValue(range, 'latex'));
 
 /**
+ * Insert a typed `~` as pie's macro, in place of MathLive's `\~` (see TYPED_TILDE_COMMAND).
+ *
+ * MathLive dispatches `beforeinput` with its own notifications off, so this insert fires no `input`
+ * and the edit has to be announced here, a task later as MathLive does. `insert` also forgets the
+ * keys typed so far, which MathLive needs to recognize `~~` and `~=`.
+ */
+const onBeforeInput = (event) => {
+  if (event.data !== '\\~' || event.inputType !== 'insertText') {
+    return;
+  }
+
+  const field = event.target;
+  const shortcutKeys = field._mathfield?.inlineShortcutBuffer;
+  const typedKeys = [...(shortcutKeys ?? [])];
+
+  event.preventDefault();
+  field.insert(TYPED_TILDE_COMMAND, {
+    format: 'latex',
+    insertionMode: 'replaceSelection',
+    selectionMode: 'after',
+  });
+  shortcutKeys?.push(...typedKeys);
+
+  setTimeout(() => {
+    if (field.isConnected) {
+      field.dispatchEvent(
+        new InputEvent('input', { data: '\\~', inputType: 'insertText', bubbles: true, composed: true }),
+      );
+    }
+  });
+};
+
+/**
  * A new `<math-field>`, configured with the pie macros and pie's clipboard text.
  *
  * Built through the registry, not with `new MathfieldElement()`: every IIFE
@@ -705,6 +750,7 @@ export function createMathField(ml) {
 
   mathField.macros = getMacros();
   mathField.onExport = exportLatex(mathField);
+  mathField.addEventListener('beforeinput', onBeforeInput);
 
   return mathField;
 }

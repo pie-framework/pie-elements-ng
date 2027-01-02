@@ -116,7 +116,7 @@ export class SimpleQuestionBlock extends React.Component {
           <div id={this.mathToolBarId}>
             <MathToolbar
               classNames={{ editor: 'response-editor' }}
-              latex={session.response}
+              latex={session.response ?? ''}
               keypadMode={equationEditor}
               onChange={onSimpleResponseChange}
               onDone={() => {}}

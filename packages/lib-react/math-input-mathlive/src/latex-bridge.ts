@@ -72,7 +72,8 @@ const MERGED_BEFORE_COMMAND =
 /**
  * A `\` before a character that is no math command with it, at the end, or at the end of a matrix
  * cell: MathLive writes one space before an `&` and one after a row break, so in `1\ & 2` and
- * `2\\\ 3` the space is not part of the answer. A typed space there is `1\  & 2`.
+ * `2\\\ 3` the space is not part of the answer. A typed space there is `1\  & 2`. Stored latex can
+ * have the escaped space itself there, so those two stay when it is loaded.
  */
 const LONE_BACKSLASH = /\\(?=[^a-zA-Z\s\\{}|,:;!>/%$#&_~]|$| &|\\\\ )/;
 /** A `\^` with nothing to raise. Without its `\`, the `^` would take in the brace after it. */
@@ -122,9 +123,10 @@ const BACKSLASH_REGEX = new RegExp(
  * @param {string} latex
  * @param {string} tilde what to write for a typed `~`
  * @param {boolean} delimiters keep a pair of math delimiters, `\(x\)` or `\[x\]`
+ * @param {boolean} stored the latex is not MathLive's own: keep a `\ ` at the edge of a matrix cell
  * @returns {string}
  */
-const repairMergedBackslashes = (latex, tilde, delimiters) => {
+const repairMergedBackslashes = (latex, tilde, delimiters, stored) => {
   // Where the last text group ends.
   let textEnd = 0;
   // A `\left` after the last `\right` would open a fence that never closes, so that one stays a word.
@@ -167,6 +169,10 @@ const repairMergedBackslashes = (latex, tilde, delimiters) => {
 
     if (match === '\\') {
       const next = latex[at + 1];
+
+      if (stored && (next === ' ' || next === '\\')) {
+        return match;
+      }
 
       if (delimiters && !inText) {
         const end = { '(': ')', '[': ']' }[next];
@@ -247,14 +253,15 @@ const closeOpenGroups = (latex) => {
  * @param {string} latex
  * @param {string} [tilde] what to write for a typed `~`, by default the stored form
  * @param {boolean} [delimiters] keep a pair of math delimiters, as item text can have
+ * @param {boolean} [stored] keep a `\ ` at the edge of a matrix cell, as stored latex can have
  * @returns {string}
  */
-export const dropDanglingBackslashes = (latex, tilde = '\\~', delimiters = false) => {
+export const dropDanglingBackslashes = (latex, tilde = '\\~', delimiters = false, stored = false) => {
   if (typeof latex !== 'string' || !latex) {
     return latex || '';
   }
 
-  return closeOpenGroups(repairMergedBackslashes(latex, tilde, delimiters));
+  return closeOpenGroups(repairMergedBackslashes(latex, tilde, delimiters, stored));
 };
 
 /**
@@ -447,7 +454,24 @@ const ANSWER_BLOCK_MACRO_REGEX = /\\answerBlock\{([^{}]*)\}/g;
  * @returns {string}
  */
 export const loadableAnswer = (savedAnswer, delimiters = false) =>
-  dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}', delimiters).replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
+  dropDanglingBackslashes(String(savedAnswer ?? ''), '\\~{}', delimiters, true).replace(/\\~\{\}(?=\s*[\^_'])/g, '\\~{}\u200b');
+
+/**
+ * A typed `~` inside MathLive, the macro of that name in `PIE_MACROS`. MathLive's own `\~` loses an
+ * exponent or subscript typed after it, takes in the digit after it when `/` makes a fraction, and
+ * is drawn as an acute accent. Only a field and static markup know the macro: storage has `\~`.
+ */
+export const TYPED_TILDE_COMMAND = '\\typedTilde';
+const TYPED_TILDE_COMMAND_REGEX = /\\typedTilde(?![a-zA-Z]) ?/g;
+
+/**
+ * Draw a `~` that `loadableAnswer` prepared as a tilde.
+ *
+ * @param {string} latex
+ * @returns {string}
+ */
+export const withTypedTildes = (latex) =>
+  latex.replace(/\\~\{\}\u200b?/g, `${TYPED_TILDE_COMMAND} `);
 
 /**
  * Stored latex as the value of a mathfield. Only for writing to the field: a component keeps
@@ -458,7 +482,10 @@ export const loadableAnswer = (savedAnswer, delimiters = false) =>
  * @param {boolean} [delimiters] keep a pair of math delimiters, which MathLive does not draw
  * @returns {string}
  */
-export const toFieldValue = (latex, delimiters = false) => toMathLive(loadableAnswer(latex, delimiters));
+export const toFieldValue = (latex, delimiters = false) =>
+  toMathLive(
+    dropDanglingBackslashes(String(latex ?? '').replace(/\u200b/g, ''), `${TYPED_TILDE_COMMAND} `, delimiters, true),
+  );
 
 /**
  * Static latex for a filled response area: the answer inside the same box a
@@ -1243,7 +1270,7 @@ export const fromMathLive = (latex) => {
 
   // Before looking for rows: a backslash in the last one can hide the end of `\displaylines`.
   // Again per row: trimming one that ends in `\ ` leaves its backslash.
-  let out = dropDanglingBackslashes(latex.replace(/\u200b/g, ''));
+  let out = dropDanglingBackslashes(latex.replace(/\u200b/g, '').replace(TYPED_TILDE_COMMAND_REGEX, '\\~'));
   const match = out.trim().match(DISPLAYLINES_REGEX);
 
   // `\\` is a line break only as a top-level row of `\displaylines`; anywhere

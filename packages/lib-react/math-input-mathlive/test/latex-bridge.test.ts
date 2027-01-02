@@ -26,6 +26,7 @@ import {
   answerFieldLatex,
   loadableAnswer,
   dropDanglingBackslashes,
+  withTypedTildes,
   withVisibleEmptySlots,
 } from '../src/latex-bridge';
 
@@ -51,6 +52,8 @@ describe('latex-bridge', () => {
       ['9\\\\begin{matrix}a\\\\ b\\end{matrix}', '9\\begin{matrix}a\\\\ b\\end{matrix}'],
       ['\\begin{bmatrix} & \\\\  & 9\\\\end{bmatrix}', '\\begin{bmatrix} & \\\\  & 9\\end{bmatrix}'],
       ['\\begin{matrix}9\\\\left(3\\right)\\end{matrix}', '\\begin{matrix}9\\left(3\\right)\\end{matrix}'],
+      ['\\begin{matrix}9\\\\frac{1}{2} & 2\\\\ 3 & 4\\end{matrix}', '\\begin{matrix}9\\frac{1}{2} & 2\\\\ 3 & 4\\end{matrix}'],
+      ['\\begin{matrix}9\\\\text{ab} & 2\\end{matrix}', '\\begin{matrix}9\\text{ab} & 2\\end{matrix}'],
       ['\\left\\{9\\\\right\\}', '\\left\\{9\\right\\}'],
       ['9\\\\%', '9\\%'],
       ['\\left|9\\\\right|', '\\left|9\\right|'],
@@ -187,6 +190,15 @@ describe('latex-bridge', () => {
       expect(fromMathLive(latex)).toEqual(saved);
     });
 
+    it.each([
+      '\\begin{matrix}1\\ & 2\\\\ 3\\ & 4\\end{matrix}',
+      '\\begin{matrix}1 & 2\\\\\\ 3 & 4\\end{matrix}',
+    ])('are told from the spaces at the edge of a cell when %s is loaded', (saved) => {
+      expect(loadableAnswer(saved)).toEqual(saved);
+      expect(toFieldValue(saved)).toEqual(saved);
+      expect(answerFieldLatex('r1', saved)).toEqual(`\\MathQuillMathField[r1]{${saved}}`);
+    });
+
     it('are dropped from long latex without rescanning it', () => {
       const n = 100_000;
 
@@ -249,6 +261,23 @@ describe('latex-bridge', () => {
     it.each(['\\text{\\~n}', '\\text{\\~{}}', '\\~{n}', '9\\\\\\text{\\~A}'])('keep the ~ in %s', (latex) => {
       expect(answerFieldLatex('r1', latex)).toEqual(`\\MathQuillMathField[r1]{${latex}}`);
       expect(fromMathLive(latex)).toEqual(latex);
+    });
+  });
+
+  describe('a typed ~ inside MathLive', () => {
+    it.each([
+      ['1\\~2', '1\\typedTilde 2'],
+      ['1\\~^2', '1\\typedTilde ^2'],
+      ['1\\~\\frac{2}{7}', '1\\typedTilde \\frac{2}{7}'],
+      ['x\\~', 'x\\typedTilde '],
+    ])('goes into the field from %s as %s, and back', (stored, value) => {
+      expect(toFieldValue(stored)).toEqual(value);
+      expect(fromMathLive(value)).toEqual(stored);
+    });
+
+    it('is drawn as a tilde in a response area', () => {
+      expect(withTypedTildes(loadableAnswer('1\\~^2'))).toEqual('1\\typedTilde ^2');
+      expect(withTypedTildes('\\text{\\~n}')).toEqual('\\text{\\~n}');
     });
   });
 

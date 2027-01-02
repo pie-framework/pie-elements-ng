@@ -18,6 +18,7 @@ import {
   getMacros,
   PIE_MACROS,
 } from './mathlive-instance.js';
+import { SessionEchoes } from './pending-echoes.js';
 import { toMathLive, fromMathLive, fieldIds, keyToAction, answerBlockLatex, answerFieldLatex, loadableAnswer, NEWLINE_EMBED } from './latex-bridge.js';
 
 const addLeftBracket = (s) => (s.indexOf('\\(') === 0 ? s : `\\(${s}`);
@@ -69,4 +70,5 @@ export {
   loadableAnswer,
   NEWLINE_EMBED,
   deepActiveElement,
+  SessionEchoes,
 };

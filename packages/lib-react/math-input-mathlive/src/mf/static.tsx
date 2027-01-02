@@ -40,15 +40,35 @@ const SR_ONLY =
 // An answer block in pasted latex: pie's `\MathQuillMathField[id]{…}` or MathLive's `\placeholder[id]{…}`.
 const HOLDS_FIELD = /\\(?:MathQuillMathField|placeholder)\[/;
 
+const isApple = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
+
 /** MathLive's select all: Cmd+A, and Ctrl+A except on macOS, where Ctrl+A moves to the start. */
 const isSelectAll = (event) => {
   if (event?.key?.toLowerCase() !== 'a' || event.altKey || event.shiftKey) {
     return false;
   }
 
-  const apple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
+  return !!event.metaKey || (!!event.ctrlKey && !isApple());
+};
 
-  return !!event.metaKey || (!!event.ctrlKey && !apple);
+/**
+ * Where a key moves the caret in the whole field: Home, End, Cmd+Left and Cmd+Right, and Ctrl+A and
+ * Ctrl+E on macOS.
+ *
+ * @returns {'start' | 'end' | undefined}
+ */
+const fieldEdge = (event) => {
+  const { key, altKey, ctrlKey, metaKey, shiftKey } = event || {};
+
+  if (altKey || shiftKey || (ctrlKey && metaKey)) {
+    return undefined;
+  }
+
+  if (ctrlKey) {
+    return isApple() ? { a: 'start', e: 'end' }[key?.toLowerCase()] : undefined;
+  }
+
+  return (metaKey ? { ArrowLeft: 'start', ArrowRight: 'end' } : { Home: 'start', End: 'end' })[key];
 };
 
 const Holder = styled('span')({
@@ -183,6 +203,7 @@ export default class Static extends React.Component {
     this.mathField.addEventListener('keydown', this.onKeyDown);
     // Capture: MathLive handles these on its keyboard input, inside the shadow root.
     this.mathField.addEventListener('keydown', this.onSelectAll, true);
+    this.mathField.addEventListener('keydown', this.onFieldEdge, true);
     this.mathField.addEventListener('copy', this.onCopy, true);
     this.mathField.addEventListener('cut', this.onCopy, true);
     this.mathField.addEventListener('paste', this.onPaste, true);
@@ -261,11 +282,12 @@ export default class Static extends React.Component {
   /**
    * Put answers from the latex prop into their prompts, leaving alone any the
    * field reported itself: the prop is usually the parent echoing the last
-   * `onSubFieldChange`, and reassigning the field moves the caret out of the
-   * prompt, so the next keys typed would be lost.
+   * `onSubFieldChange`. Reassigning a prompt moves the caret out of it, where the
+   * next keys typed would be lost, so a focused field gets its caret back.
    */
   syncPrompts() {
     const values = fieldValues(this.props.latex);
+    let written = false;
 
     Object.keys(values).forEach((id) => {
       const stored = fromMathLive(values[id]);
@@ -276,7 +298,12 @@ export default class Static extends React.Component {
 
       this.mathField.setPromptValue(id, toFieldValue(values[id]), {});
       this.promptValues[id] = stored;
+      written = true;
     });
+
+    if (written && this.mathField.hasFocus?.()) {
+      this.returnCaretToPrompt();
+    }
   }
 
   componentWillUnmount() {
@@ -315,6 +342,7 @@ export default class Static extends React.Component {
       this.mathField.removeEventListener('selection-change', this.onSelectionChange);
       this.mathField.removeEventListener('keydown', this.onKeyDown);
       this.mathField.removeEventListener('keydown', this.onSelectAll, true);
+      this.mathField.removeEventListener('keydown', this.onFieldEdge, true);
       this.mathField.removeEventListener('copy', this.onCopy, true);
       this.mathField.removeEventListener('cut', this.onCopy, true);
       this.mathField.removeEventListener('paste', this.onPaste, true);
@@ -412,6 +440,56 @@ export default class Static extends React.Component {
     event.stopImmediatePropagation();
     field.selection = { ranges: [[range[0], range[1]]] };
   };
+
+  /**
+   * Home, End and their macOS equivalents move the caret to the edge of the answer in the block that
+   * has it, as MathQuill did. MathLive moves it to the edge of the whole field, outside every block,
+   * where nothing can be typed. With Shift they extend the selection, which `keepSelectionInPrompt`
+   * confines to the block.
+   */
+  onFieldEdge = (event) => {
+    const field = this.mathField;
+    const edge = field && fieldEdge(event);
+
+    if (!edge) {
+      return;
+    }
+
+    const prompt = this.promptContaining(this.caretOffset());
+
+    if (!prompt) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    this.focusPrompt(prompt, edge === 'end');
+  };
+
+  /**
+   * Cut a selection that reaches past the answer block it was made in back to that block. MathLive
+   * extends one to the edge of the field on Shift+Home and Shift+End, and selects a whole block, or
+   * the whole field, on a double and a triple click. What is typed over such a selection is lost.
+   */
+  keepSelectionInPrompt() {
+    const field = this.mathField;
+    const [from, to] = field.selection?.ranges?.[0] ?? [];
+    const range = this.focusedPrompt && field.getPromptRange(this.focusedPrompt);
+
+    if (field.mode === 'latex' || typeof from !== 'number' || from === to || !range) {
+      return;
+    }
+
+    const start = Math.max(from, range[0]);
+    const end = Math.min(to, range[1]);
+
+    if (start > end || (start === from && end === to)) {
+      return;
+    }
+
+    field.selection = { ranges: [[start, end]], direction: field.selection.direction };
+    field.executeCommand?.('scrollIntoView');
+  }
 
   /**
    * A copy, or a cut, with nothing selected in an answer block puts that block's answer on the
@@ -739,6 +817,7 @@ export default class Static extends React.Component {
   onSelectionChange = () => {
     // Only a caret the student moves: placing it without focus (see parkCaret) is no focus.
     if (this.mathField?.hasFocus?.()) {
+      this.keepSelectionInPrompt();
       this.reportFocusedPrompt(false);
     }
   };

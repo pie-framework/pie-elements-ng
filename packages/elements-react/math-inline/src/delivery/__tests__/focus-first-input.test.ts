@@ -128,8 +128,10 @@ describe('math-inline focusFirstInput', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const error = new Error('render failed');
     const el = mount({
-      get config() {
-        throw error;
+      config: {
+        get responseType() {
+          throw error;
+        },
       },
     });
 

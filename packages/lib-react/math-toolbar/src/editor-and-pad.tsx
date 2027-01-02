@@ -372,9 +372,14 @@ export class EditorAndPad extends React.Component {
     onChange(latex);
   };
 
-  /** Only render if the editor's latex is different
+  /** Only render if the latex changed, the editor's latex is different
    * or the keypad state changed from one state to the other (shown / hidden) */
   shouldComponentUpdate(nextProps, nextState) {
+    // The input tells an echo of its own change from latex set by the parent, so it has to see both.
+    if (this.props.latex !== nextProps.latex) {
+      return true;
+    }
+
     // MathLive loads asynchronously, so the input may not be ready yet; treat that as different
     // so the first real render is not skipped.
     const inputIsDifferent = !this.input || this.input.latex() !== nextProps.latex;

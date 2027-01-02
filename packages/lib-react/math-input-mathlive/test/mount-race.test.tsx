@@ -176,7 +176,7 @@ describe('async mount race', () => {
 
   // Read as an accent, a bare `\~` takes in the 7, and `\\right` is a row break and a word.
   it.each([
-    ['5\\~7', '5\\~{}7'],
+    ['5\\~7', '5\\typedTilde 7'],
     ['\\left(9\\\\right)', '\\left(9\\right)'],
     [0, '0'],
   ])('loads a stored %s in full on mount, on a new prop and through setLatex', async (stored, loaded) => {
@@ -191,21 +191,21 @@ describe('async mount race', () => {
     expect(input.mathField.value).toEqual(loaded);
 
     input.mathField.value = '1';
-    input.lastEmitted = '1';
     input.componentDidUpdate({ latex: '1' });
     expect(input.mathField.value).toEqual(loaded);
   });
 
-  it('leaves the field alone when the prop echoes a typed ~ as it is stored', async () => {
+  it('leaves the field alone when the prop is a late echo of a typed ~', async () => {
     const input = new Input({ latex: '5\\~7' });
 
     holderFor(input);
     await input.componentDidMount();
-    input.mathField.value = '5\\~78';
-    input.lastEmitted = '5\\~7';
+    input.mathField.value = '5\\typedTilde 78';
+    input.echoes.push('5\\~7');
+    input.echoes.push('5\\~78');
     input.componentDidUpdate({ latex: '5' });
 
-    expect(input.mathField.value).toEqual('5\\~78');
+    expect(input.mathField.value).toEqual('5\\typedTilde 78');
   });
 
   it('reports itself through innerRef on mount and clears it on unmount', async () => {

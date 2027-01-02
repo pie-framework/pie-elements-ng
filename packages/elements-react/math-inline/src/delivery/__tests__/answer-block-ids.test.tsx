@@ -129,7 +129,7 @@ describe('math-inline answer blocks', () => {
 
     await waitFor(() => expect(container.querySelector('math-field')).not.toBeNull(), LOAD);
     const field = container.querySelector('math-field') as unknown as { value: string };
-    expect(field.value.replace(/\s/g, '')).toEqual('5\\~{}\\placeholder[r1]{12}=\\placeholder[r2]{34}');
+    expect(field.value.replace(/\s/g, '')).toEqual('5\\typedTilde\\placeholder[r1]{12}=\\placeholder[r2]{34}');
   }, 15_000);
 
   // Read as an accent, the stored `\~` takes in the 7.
